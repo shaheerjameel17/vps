@@ -9,7 +9,8 @@
     "prepare": "simple-git-hooks"
   },
   "devDependencies": {
-    "simple-git-hooks": "2.14.0"
+    "simple-git-hooks": "2.14.0",
+    "turbo": "2.11.14"
   },
   "simple-git-hooks": {
     "pre-push": "sh scripts/pre-push.sh"
