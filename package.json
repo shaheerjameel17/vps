@@ -9,10 +9,16 @@
     "prepare": "simple-git-hooks"
   },
   "devDependencies": {
+    "@vps/config": "workspace:*",
+    "eslint": "10.16.0",
+    "prettier": "3.10.2",
     "simple-git-hooks": "2.14.0",
-    "turbo": "2.11.14"
+    "turbo": "2.11.14",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
   },
   "simple-git-hooks": {
     "pre-push": "sh scripts/pre-push.sh"
-  }
+  },
+  "prettier": "@vps/config/prettier"
 }
