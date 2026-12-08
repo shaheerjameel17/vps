@@ -1,0 +1,10 @@
+{
+  "extends": "@vps/config/tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    // Types for CSS imports and import.meta.glob.
+    "types": ["vite/client"]
+  },
+  "include": [".storybook/**/*.ts", ".storybook/**/*.tsx", "src", "tests"]
+}

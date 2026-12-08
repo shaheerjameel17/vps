@@ -17,3 +17,6 @@ node_modules/
 dist/
 coverage/
 .turbo/
+
+# Local docs-site screenshots (PLT-40)
+apps/docs/screenshots/

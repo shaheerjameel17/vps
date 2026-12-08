@@ -1,0 +1,77 @@
+/*
+ * Docs chrome beyond what Storybook's theme object can express (ENG-006 §13, §14).
+ * Token variables only. The selectors rely on Storybook's markup, so check them
+ * after every Storybook upgrade.
+ */
+body {
+  font-size: var(--type-body-size);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Header: a 44px bar with a hairline (ENG-006 §13.4). */
+.sb-bar {
+  min-height: 44px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+/* Search trigger is a pill (ENG-006 §14.1). */
+.search-field,
+.search-field input {
+  border-radius: var(--radius-pill);
+}
+
+/* Section labels: sentence case, 12px, muted (ENG-006 §13.4). */
+.sidebar-subheading,
+.sidebar-subheading button {
+  font-size: var(--type-label-size);
+  font-weight: var(--type-weight-medium);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--color-text-muted);
+}
+
+/* Row height is not set: Storybook's virtualised tree positions rows at 28px. */
+.sidebar-container .sidebar-item {
+  font-size: var(--type-body-size);
+}
+
+/* Tree icons are neutral; Storybook's defaults use the accent and its own hues. */
+.sidebar-container .sidebar-item svg {
+  color: var(--color-icon-muted);
+}
+
+.sidebar-container .sidebar-item::before {
+  border-radius: var(--radius-control);
+}
+
+/* The current item is a neutral fill, not the accent (ENG-006 §14.5). */
+.sidebar-container .sidebar-item[data-selected="true"] {
+  color: var(--color-text-primary);
+  font-weight: var(--type-weight-medium);
+}
+
+.sidebar-container .sidebar-item[data-selected="true"]::before {
+  background: var(--color-bg-pressed);
+}
+
+.sidebar-container .sidebar-item[data-selected="true"] svg {
+  color: var(--color-icon-default);
+}
+
+.sidebar-container .sidebar-item[data-selected="true"] button {
+  background: transparent;
+  box-shadow: none;
+}
+
+.sidebar-container [data-selection-line="true"] {
+  background: var(--color-border-strong);
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+::selection {
+  background: var(--color-bg-selected);
+}

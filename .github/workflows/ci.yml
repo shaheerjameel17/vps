@@ -49,3 +49,6 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      - name: Build docs site
+        run: pnpm docs:build

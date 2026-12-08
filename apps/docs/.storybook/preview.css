@@ -1,0 +1,21 @@
+/* Page surface and text for stories and docs pages, from tokens only. */
+body.sb-show-main {
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-family: var(--docs-font-ui);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+}
+
+a {
+  color: var(--color-text-link);
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+::selection {
+  background: var(--color-bg-selected);
+}

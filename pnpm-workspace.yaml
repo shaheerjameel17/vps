@@ -7,3 +7,14 @@ packages:
 # install script is not needed and is not run.
 allowBuilds:
   simple-git-hooks: false
+  # esbuild's script only checks the platform binary, which arrives as an optional
+  # dependency, so it is not needed and is not run.
+  esbuild: false
+
+# geist is used only for its font files (apps/docs). Its "next" peer is for the
+# Next.js loader, which this repository does not use.
+packageExtensions:
+  geist@1.9.2:
+    peerDependenciesMeta:
+      next:
+        optional: true

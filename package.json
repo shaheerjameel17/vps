@@ -14,7 +14,9 @@
     "lint": "eslint . && prettier --check .",
     "boundaries": "depcruise --config packages/config/boundaries/dependency-cruiser.mjs --output-type err-long \"{apps,packages,server}\"",
     "boundaries:fixture": "cd packages/config/boundaries/fixtures/forbidden && depcruise --config ../../dependency-cruiser.mjs --output-type err-long server",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "docs:dev": "pnpm --filter @vps/docs dev",
+    "docs:build": "turbo run build --filter=@vps/docs"
   },
   "devDependencies": {
     "@vps/config": "workspace:*",
