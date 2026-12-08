@@ -1,0 +1,4 @@
+# The root "prepare" script installs the git hooks, so the dependency's own
+# install script is not needed and is not run.
+allowBuilds:
+  simple-git-hooks: false

@@ -1,0 +1,8 @@
+**/tests/**          review-test
+**/*.test.ts         review-test
+**/*.spec.ts         review-test
+packages/api-client/src/generated/**  review-generated
+**/openapi.json      review-generated
+AGENTS.md            review-agent-guidance
+CLAUDE.md            review-agent-guidance
+pnpm-lock.yaml       linguist-generated=true

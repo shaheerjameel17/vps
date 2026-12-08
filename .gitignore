@@ -1,0 +1,14 @@
+# Node
+node_modules/
+*.log
+.pnpm-store/
+
+# Local configuration (ENG-001 §5)
+.env.local
+
+# macOS
+.DS_Store
+
+# Worktree folders
+.worktrees/
+.claude/worktrees/
