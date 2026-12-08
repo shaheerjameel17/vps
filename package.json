@@ -1,17 +1,34 @@
 {
   "name": "vps",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=26.14.0 <27"
   },
   "scripts": {
-    "prepare": "simple-git-hooks"
+    "prepare": "simple-git-hooks",
+    "check": "turbo run typecheck //#typecheck:root //#lint //#boundaries",
+    "test": "turbo run //#test:unit",
+    "typecheck:root": "tsc -p tsconfig.json",
+    "lint": "eslint . && prettier --check .",
+    "boundaries": "depcruise --config packages/config/boundaries/dependency-cruiser.mjs --output-type err-long \"{apps,packages,server}\"",
+    "boundaries:fixture": "cd packages/config/boundaries/fixtures/forbidden && depcruise --config ../../dependency-cruiser.mjs --output-type err-long server",
+    "test:unit": "vitest run"
   },
   "devDependencies": {
-    "simple-git-hooks": "2.14.0"
+    "@vps/config": "workspace:*",
+    "dependency-cruiser": "18.9.0",
+    "eslint": "10.16.0",
+    "prettier": "3.10.2",
+    "simple-git-hooks": "2.14.0",
+    "turbo": "2.11.14",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
   },
   "simple-git-hooks": {
     "pre-push": "sh scripts/pre-push.sh"
-  }
+  },
+  "prettier": "@vps/config/prettier"
 }

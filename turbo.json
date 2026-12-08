@@ -1,0 +1,34 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "remoteCache": { "enabled": false },
+  "globalDependencies": ["mise.toml", "pnpm-workspace.yaml", "packages/config/**"],
+  "tasks": {
+    "typecheck": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/{packages,server}/**/*.ts"],
+      "outputs": []
+    },
+    "//#typecheck:root": {
+      "inputs": ["tsconfig.json", "*.ts"],
+      "outputs": []
+    },
+    "//#lint": {
+      "inputs": [
+        "**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json,yaml,yml,css,html}",
+        ".prettierignore",
+        ".editorconfig",
+        "!**/node_modules/**",
+        "!design-reference/**",
+        "!pnpm-lock.yaml"
+      ],
+      "outputs": []
+    },
+    "//#boundaries": {
+      "inputs": ["{apps,packages,server}/**", "!**/node_modules/**"],
+      "outputs": []
+    },
+    "//#test:unit": {
+      "inputs": ["vitest.config.ts", "{apps,packages,server}/**", "!**/node_modules/**"],
+      "outputs": []
+    }
+  }
+}

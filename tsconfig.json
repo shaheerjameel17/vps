@@ -1,0 +1,4 @@
+{
+  "extends": "@vps/config/tsconfig.base.json",
+  "include": ["*.ts"]
+}

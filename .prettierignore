@@ -1,0 +1,11 @@
+design-reference/
+pnpm-lock.yaml
+# Prose and repository templates are maintained by hand (ENG-003 §8).
+*.md
+.github/
+# Build output and local worktrees
+dist/
+coverage/
+.turbo/
+.worktrees/
+.claude/
