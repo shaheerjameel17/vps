@@ -10,12 +10,14 @@
   },
   "devDependencies": {
     "@vps/config": "workspace:*",
+    "dependency-cruiser": "18.9.0",
     "eslint": "10.16.0",
     "prettier": "3.10.2",
     "simple-git-hooks": "2.14.0",
     "turbo": "2.11.14",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
   },
   "simple-git-hooks": {
     "pre-push": "sh scripts/pre-push.sh"
