@@ -20,6 +20,8 @@ A pull request that changes `apps/docs`, `packages/ui`, `pnpm-lock.yaml` or
 project `vulto-docs` on the branch `pr-<number>`. One bot comment on the pull request
 carries the link and is updated by later pushes. A preview is not an approval, and the
 job is not a required check. There is no production deploy.
+The first link of a new Pages project can fail the TLS handshake for a few minutes while
+Cloudflare issues its certificate.
 
 Anyone who has the link can open a preview. `public/_headers` and `public/robots.txt`
 ask search engines to stay away.
