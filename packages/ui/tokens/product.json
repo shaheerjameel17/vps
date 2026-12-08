@@ -1,0 +1,29 @@
+{
+  "layer": "product",
+  "type": "color",
+  "product": "vps",
+  "tokens": {
+    "color/bg/selected/light": "{blue.100}",
+    "color/bg/selected/dark": "{blue.900}",
+    "color/text/link/light": "{blue.600}",
+    "color/text/link/dark": "{blue.200}",
+    "color/border/selected/light": "{blue.600}",
+    "color/border/selected/dark": "{blue.300}",
+    "color/focus/ring/light": "{blue.600}",
+    "color/focus/ring/dark": "{blue.300}",
+    "color/focus/halo/light": "{blue.200}",
+    "color/focus/halo/dark": "{blue.800}",
+    "color/accent/default/light": "{blue.600}",
+    "color/accent/default/dark": "{blue.400}",
+    "color/accent/hover/light": "{blue.700}",
+    "color/accent/hover/dark": "{blue.300}",
+    "color/accent/pressed/light": "{blue.800}",
+    "color/accent/pressed/dark": "{blue.200}",
+    "color/accent/subtle/light": "{blue.100}",
+    "color/accent/subtle/dark": "{blue.900}",
+    "color/accent/on/light": "{neutral.0}",
+    "color/accent/on/dark": "{neutral.950}",
+    "color/accent/border/light": "{blue.700}",
+    "color/accent/border/dark": "{blue.300}"
+  }
+}

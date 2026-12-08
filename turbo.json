@@ -7,6 +7,10 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/{packages,server}/**/*.ts"],
       "outputs": []
     },
+    "tokens:check": {
+      "inputs": ["tokens/**", "scripts/**", "src/tokens/**", "package.json"],
+      "outputs": []
+    },
     "//#typecheck:root": {
       "inputs": ["tsconfig.json", "*.ts"],
       "outputs": []

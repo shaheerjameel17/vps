@@ -1,0 +1,89 @@
+{
+  "layer": "type",
+  "styles": {
+    "display": {
+      "family": "{type.family.ui}",
+      "size": "{type.display.size}",
+      "lineHeight": "{type.display.line-height}",
+      "weight": "{type.weight.semibold}",
+      "tabularFigures": false
+    },
+    "title-lg": {
+      "family": "{type.family.ui}",
+      "size": "{type.title-lg.size}",
+      "lineHeight": "{type.title-lg.line-height}",
+      "weight": "{type.weight.semibold}",
+      "tabularFigures": false
+    },
+    "title": {
+      "family": "{type.family.ui}",
+      "size": "{type.title.size}",
+      "lineHeight": "{type.title.line-height}",
+      "weight": "{type.weight.semibold}",
+      "tabularFigures": false
+    },
+    "subtitle": {
+      "family": "{type.family.ui}",
+      "size": "{type.subtitle.size}",
+      "lineHeight": "{type.subtitle.line-height}",
+      "weight": "{type.weight.semibold}",
+      "tabularFigures": false
+    },
+    "body": {
+      "family": "{type.family.ui}",
+      "size": "{type.body.size}",
+      "lineHeight": "{type.body.line-height}",
+      "weight": "{type.weight.regular}",
+      "tabularFigures": false
+    },
+    "body-strong": {
+      "family": "{type.family.ui}",
+      "size": "{type.body-strong.size}",
+      "lineHeight": "{type.body-strong.line-height}",
+      "weight": "{type.weight.medium}",
+      "tabularFigures": false
+    },
+    "label": {
+      "family": "{type.family.ui}",
+      "size": "{type.label.size}",
+      "lineHeight": "{type.label.line-height}",
+      "weight": "{type.weight.medium}",
+      "tabularFigures": false
+    },
+    "meta": {
+      "family": "{type.family.ui}",
+      "size": "{type.meta.size}",
+      "lineHeight": "{type.meta.line-height}",
+      "weight": "{type.weight.regular}",
+      "tabularFigures": false
+    },
+    "caption": {
+      "family": "{type.family.ui}",
+      "size": "{type.caption.size}",
+      "lineHeight": "{type.caption.line-height}",
+      "weight": "{type.weight.medium}",
+      "tabularFigures": false
+    },
+    "mono": {
+      "family": "{type.family.mono}",
+      "size": "{type.mono.size}",
+      "lineHeight": "{type.mono.line-height}",
+      "weight": "{type.weight.medium}",
+      "tabularFigures": false
+    },
+    "numeric": {
+      "family": "{type.family.ui}",
+      "size": "{type.numeric.size}",
+      "lineHeight": "{type.numeric.line-height}",
+      "weight": "{type.weight.medium}",
+      "tabularFigures": true
+    },
+    "reading": {
+      "family": "{type.family.ui}",
+      "size": 15,
+      "lineHeight": 24,
+      "weight": "{type.weight.regular}",
+      "tabularFigures": false
+    }
+  }
+}

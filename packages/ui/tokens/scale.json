@@ -1,0 +1,301 @@
+{
+  "layer": "scale",
+  "tokens": {
+    "space/0": {
+      "type": "dimension",
+      "value": 0
+    },
+    "space/2": {
+      "type": "dimension",
+      "value": 2
+    },
+    "space/4": {
+      "type": "dimension",
+      "value": 4
+    },
+    "space/6": {
+      "type": "dimension",
+      "value": 6
+    },
+    "space/8": {
+      "type": "dimension",
+      "value": 8
+    },
+    "space/12": {
+      "type": "dimension",
+      "value": 12
+    },
+    "space/16": {
+      "type": "dimension",
+      "value": 16
+    },
+    "space/20": {
+      "type": "dimension",
+      "value": 20
+    },
+    "space/24": {
+      "type": "dimension",
+      "value": 24
+    },
+    "space/32": {
+      "type": "dimension",
+      "value": 32
+    },
+    "space/40": {
+      "type": "dimension",
+      "value": 40
+    },
+    "space/48": {
+      "type": "dimension",
+      "value": 48
+    },
+    "space/64": {
+      "type": "dimension",
+      "value": 64
+    },
+    "radius/mark": {
+      "type": "dimension",
+      "value": 4
+    },
+    "radius/control": {
+      "type": "dimension",
+      "value": 8
+    },
+    "radius/card": {
+      "type": "dimension",
+      "value": 12
+    },
+    "radius/panel": {
+      "type": "dimension",
+      "value": 14
+    },
+    "radius/pill": {
+      "type": "dimension",
+      "value": 999
+    },
+    "border/width/default": {
+      "type": "dimension",
+      "value": 1
+    },
+    "border/width/dashed": {
+      "type": "dimension",
+      "value": 1.5
+    },
+    "focus/width": {
+      "type": "dimension",
+      "value": 2
+    },
+    "focus/offset": {
+      "type": "dimension",
+      "value": 2
+    },
+    "icon/stroke": {
+      "type": "dimension",
+      "value": 1.75
+    },
+    "type/caption/section-tracking": {
+      "type": "dimension",
+      "value": 0.44
+    },
+    "elevation/1/y": {
+      "type": "dimension",
+      "value": 1
+    },
+    "elevation/1/blur": {
+      "type": "dimension",
+      "value": 2
+    },
+    "elevation/2/y": {
+      "type": "dimension",
+      "value": 4
+    },
+    "elevation/2/blur": {
+      "type": "dimension",
+      "value": 16
+    },
+    "elevation/3/primary-y": {
+      "type": "dimension",
+      "value": 16
+    },
+    "elevation/3/primary-blur": {
+      "type": "dimension",
+      "value": 40
+    },
+    "elevation/3/secondary-y": {
+      "type": "dimension",
+      "value": 2
+    },
+    "elevation/3/secondary-blur": {
+      "type": "dimension",
+      "value": 6
+    },
+    "type/family/ui": {
+      "type": "fontFamily",
+      "value": "Geist"
+    },
+    "type/family/mono": {
+      "type": "fontFamily",
+      "value": "Geist Mono"
+    },
+    "type/weight/regular": {
+      "type": "number",
+      "value": 400
+    },
+    "type/weight/medium": {
+      "type": "number",
+      "value": 500
+    },
+    "type/weight/semibold": {
+      "type": "number",
+      "value": 600
+    },
+    "type/display/size": {
+      "type": "dimension",
+      "value": 24
+    },
+    "type/display/line-height": {
+      "type": "dimension",
+      "value": 32
+    },
+    "type/title-lg/size": {
+      "type": "dimension",
+      "value": 20
+    },
+    "type/title-lg/line-height": {
+      "type": "dimension",
+      "value": 28
+    },
+    "type/title/size": {
+      "type": "dimension",
+      "value": 16
+    },
+    "type/title/line-height": {
+      "type": "dimension",
+      "value": 24
+    },
+    "type/subtitle/size": {
+      "type": "dimension",
+      "value": 14
+    },
+    "type/subtitle/line-height": {
+      "type": "dimension",
+      "value": 20
+    },
+    "type/body/size": {
+      "type": "dimension",
+      "value": 13
+    },
+    "type/body/line-height": {
+      "type": "dimension",
+      "value": 20
+    },
+    "type/body-strong/size": {
+      "type": "dimension",
+      "value": 13
+    },
+    "type/body-strong/line-height": {
+      "type": "dimension",
+      "value": 20
+    },
+    "type/label/size": {
+      "type": "dimension",
+      "value": 12
+    },
+    "type/label/line-height": {
+      "type": "dimension",
+      "value": 16
+    },
+    "type/meta/size": {
+      "type": "dimension",
+      "value": 12
+    },
+    "type/meta/line-height": {
+      "type": "dimension",
+      "value": 16
+    },
+    "type/caption/size": {
+      "type": "dimension",
+      "value": 11
+    },
+    "type/caption/line-height": {
+      "type": "dimension",
+      "value": 16
+    },
+    "type/mono/size": {
+      "type": "dimension",
+      "value": 12
+    },
+    "type/mono/line-height": {
+      "type": "dimension",
+      "value": 16
+    },
+    "type/numeric/size": {
+      "type": "dimension",
+      "value": 13
+    },
+    "type/numeric/line-height": {
+      "type": "dimension",
+      "value": 20
+    },
+    "motion/instant": {
+      "type": "duration",
+      "value": 0
+    },
+    "motion/fast": {
+      "type": "duration",
+      "value": 120
+    },
+    "motion/base": {
+      "type": "duration",
+      "value": 180
+    },
+    "motion/slow": {
+      "type": "duration",
+      "value": 260
+    },
+    "motion/easing/standard": {
+      "type": "easing",
+      "value": "cubic-bezier(0.2, 0, 0, 1)"
+    },
+    "motion/easing/exit": {
+      "type": "easing",
+      "value": "cubic-bezier(0.4, 0, 1, 1)"
+    },
+    "size/overlay/palette": {
+      "type": "dimension",
+      "value": 640
+    },
+    "size/overlay/dialog-sm": {
+      "type": "dimension",
+      "value": 400
+    },
+    "size/overlay/dialog-md": {
+      "type": "dimension",
+      "value": 560
+    },
+    "size/overlay/dialog-lg": {
+      "type": "dimension",
+      "value": 720
+    },
+    "size/panel/peek": {
+      "type": "dimension",
+      "value": 480
+    },
+    "size/nav/sidebar": {
+      "type": "dimension",
+      "value": 240
+    },
+    "size/nav/rail": {
+      "type": "dimension",
+      "value": 56
+    },
+    "size/panel/properties": {
+      "type": "dimension",
+      "value": 320
+    },
+    "size/column/label": {
+      "type": "dimension",
+      "value": 220
+    }
+  }
+}
