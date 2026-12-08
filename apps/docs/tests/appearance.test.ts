@@ -8,7 +8,7 @@ import {
 import { themes } from "../.storybook/theme";
 
 const sources = import.meta.glob(
-  ["../.storybook/*.{ts,tsx,css}", "../src/*.{ts,tsx,css}", "../styles/*.css"],
+  ["../.storybook/*.{ts,tsx,css}", "../src/**/*.{ts,tsx,css}", "../styles/*.css"],
   { query: "?raw", import: "default", eager: true },
 ) as Record<string, string>;
 

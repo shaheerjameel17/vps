@@ -8,8 +8,9 @@ export interface ContrastPair {
   minimum: number;
 }
 
-const textMinimum = 4.5;
-const markMinimum = 3;
+/** The §8 minimum for text, and for marks such as outlines and focus rings. */
+export const textContrastMinimum = 4.5;
+export const markContrastMinimum = 3;
 
 const surfaces = ["surface", "subtle", "canvas"];
 
@@ -22,17 +23,17 @@ const pair = (foreground: string, background: string, minimum: number): Contrast
 /** Every pair that must reach its minimum in both themes. */
 export const contrastPairs: readonly ContrastPair[] = [
   ...["primary", "secondary", "muted"].flatMap((text) =>
-    surfaces.map((bg) => pair(`text.${text}`, `bg.${bg}`, textMinimum)),
+    surfaces.map((bg) => pair(`text.${text}`, `bg.${bg}`, textContrastMinimum)),
   ),
-  pair("text.muted", "bg.selected", textMinimum),
-  pair("text.muted", "bg.pressed", textMinimum),
-  pair("text.link", "bg.surface", textMinimum),
-  pair("accent.on", "accent.default", textMinimum),
+  pair("text.muted", "bg.selected", textContrastMinimum),
+  pair("text.muted", "bg.pressed", textContrastMinimum),
+  pair("text.link", "bg.surface", textContrastMinimum),
+  pair("accent.on", "accent.default", textContrastMinimum),
   ...["neutral", "info", "success", "attention", "warning", "danger"].map((status) =>
-    pair(`status.${status}.text`, `status.${status}.bg`, textMinimum),
+    pair(`status.${status}.text`, `status.${status}.bg`, textContrastMinimum),
   ),
   ...["border.field", "focus.ring"].flatMap((mark) =>
-    surfaces.map((bg) => pair(mark, `bg.${bg}`, markMinimum)),
+    surfaces.map((bg) => pair(mark, `bg.${bg}`, markContrastMinimum)),
   ),
 ];
 
