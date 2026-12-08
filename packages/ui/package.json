@@ -3,8 +3,14 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens/generated/tokens.css"
+  },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "tokens:build": "node scripts/build-tokens.ts",
+    "tokens:check": "node scripts/build-tokens.ts --check"
   },
   "devDependencies": {
     "@vps/config": "workspace:*"

@@ -1,4 +1,9 @@
 {
   "extends": "@vps/config/tsconfig.base.json",
+  "compilerOptions": {
+    // The scripts run under Node's own type stripping, which needs both of these.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
+  },
   "include": ["**/*.ts"]
 }

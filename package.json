@@ -8,7 +8,7 @@
   },
   "scripts": {
     "prepare": "simple-git-hooks",
-    "check": "turbo run typecheck //#typecheck:root //#lint //#boundaries",
+    "check": "turbo run typecheck tokens:check //#typecheck:root //#lint //#boundaries",
     "test": "turbo run //#test:unit",
     "typecheck:root": "tsc -p tsconfig.json",
     "lint": "eslint . && prettier --check .",
