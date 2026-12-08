@@ -11,12 +11,14 @@ This folder holds Linear screenshots that the founder adds by hand, as visual re
 ## Capture rules
 
 - 100% zoom.
-- The same window size every time: 1710 x 1112.
+- Full window, about 1710 x 1007.
 - No browser chrome.
 - Fictional or blank data only.
 
 ## Notes and precedence
 
 Each subfolder under `linear/` may have an optional `NOTES.md` that says what to look at. It must not contain specifications.
+
+`linear/timeline/` holds screens showing time, planning or timeline views.
 
 When a screenshot and ENG-006 (in Linear) disagree, ENG-006 wins, and the agent reports the difference.
