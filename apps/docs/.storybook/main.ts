@@ -22,6 +22,9 @@ const config: StorybookConfig = {
     menuOnboardingChecklist: false,
   },
   staticDirs: [
+    // Copied to the site root: _headers and robots.txt keep previews out of search
+    // results (Linear PLT-41).
+    { from: "../public", to: "/" },
     {
       from: `${geist}/dist/fonts/geist-sans/Geist-Variable.woff2`,
       to: "/fonts/Geist-Variable.woff2",

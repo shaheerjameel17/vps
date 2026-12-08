@@ -1,0 +1,138 @@
+# Shared preview of the docs site for each pull request (Linear PLT-41, ADR-012).
+# Previews only: there is no production deploy. No job here is a required check.
+name: Docs preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - apps/docs/**
+      - packages/ui/**
+      - .github/workflows/docs-preview.yml
+      - pnpm-lock.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # A job-level "if" cannot read secrets, so this job reports only whether both
+  # exist. Dependabot and fork pull requests get none, and the preview is skipped.
+  secrets:
+    name: preview secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      available: ${{ steps.look.outputs.available }}
+    steps:
+      - name: Look for the Cloudflare secrets
+        id: look
+        env:
+          AVAILABLE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          echo "available=$AVAILABLE" >> "$GITHUB_OUTPUT"
+          if [ "$AVAILABLE" != "true" ]; then
+            echo "::notice title=Docs preview skipped::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not available to this run."
+          fi
+
+  preview:
+    name: docs preview
+    needs: secrets
+    if: needs.secrets.outputs.available == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      PROJECT: vulto-docs
+      PREVIEW_BRANCH: pr-${{ github.event.pull_request.number }}
+      WRANGLER_SEND_METRICS: "false"
+      WRANGLER_SEND_ERROR_REPORTS: "false"
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install toolchain from mise.toml
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build docs site
+        run: pnpm docs:build
+
+      - name: Confirm the noindex files are in the build
+        run: |
+          grep -q 'X-Robots-Tag: noindex, nofollow' apps/docs/dist/_headers
+          grep -q '^Disallow: /$' apps/docs/dist/robots.txt
+
+      # The Cloudflare secrets are set only on the two steps that call Cloudflare.
+      - name: Create the Pages project if it is missing
+        shell: bash
+        working-directory: apps/docs
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          projects=$(pnpm exec wrangler pages project list --json)
+          if ! jq -e --arg name "$PROJECT" 'any(.[]; ."Project Name" == $name)' <<< "$projects" > /dev/null; then
+            pnpm exec wrangler pages project create "$PROJECT" --production-branch=main
+          fi
+
+      - name: Upload the preview
+        shell: bash
+        working-directory: apps/docs
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
+        run: |
+          pnpm exec wrangler pages deploy dist \
+            --project-name="$PROJECT" \
+            --branch="$PREVIEW_BRANCH" \
+            --commit-hash="$HEAD_SHA" \
+            --commit-message="$PREVIEW_BRANCH"
+
+      - name: Post or update the preview comment
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          OUTPUT: ${{ runner.temp }}/wrangler-output.ndjson
+        run: |
+          result=$(jq -c 'select(.type == "pages-deploy-detailed")' "$OUTPUT" | tail -n 1)
+          [ "$(jq -r '.environment' <<< "$result")" = "preview" ]
+
+          deployment=$(jq -er '.url' <<< "$result")
+          # The branch alias. If wrangler could not read it back, it is the
+          # deployment URL with the branch name as the first label.
+          url=$(jq -r '.alias // empty' <<< "$result")
+          url=${url:-https://$PREVIEW_BRANCH.${deployment#https://*.}}
+
+          marker='<!-- docs-preview -->'
+          body=$(printf '%s\n' \
+            "$marker" \
+            "**Docs preview:** $url" \
+            "" \
+            "Commit \`${HEAD_SHA:0:7}\` · [this deployment]($deployment)" \
+            "" \
+            "This is an automated preview. It is not a review or an approval.")
+
+          ids=$(MARKER="$marker" gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARKER))) | .id')
+          id=${ids%%$'\n'*}
+
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -f body="$body" > /dev/null
+          fi
+          echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"

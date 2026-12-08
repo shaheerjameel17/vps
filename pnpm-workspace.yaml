@@ -10,6 +10,9 @@ allowBuilds:
   # esbuild's script only checks the platform binary, which arrives as an optional
   # dependency, so it is not needed and is not run.
   esbuild: false
+  # wrangler (apps/docs, previews only) pulls in workerd. Its script only checks the
+  # platform binary, and uploading to Pages does not run workerd.
+  workerd: false
 
 # geist is used only for its font files (apps/docs). Its "next" peer is for the
 # Next.js loader, which this repository does not use.
