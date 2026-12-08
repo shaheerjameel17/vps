@@ -23,6 +23,7 @@ Post the specific question as a comment on the Linear Issue and stop.
 - Run every repository command as `mise exec -- pnpm …`, so the versions pinned in `mise.toml` are used (ENG-001).
 - Run `mise exec -- pnpm check` and `mise exec -- pnpm test` before requesting review, and `mise exec -- pnpm test:db` once that script exists (PLT-8). Stop at the first failing command.
 - Run `git fetch`, `pull` and `checkout` only inside your own worktree, never in the main checkout or another worktree. Stop at the first failing command in any sequence (ENG-003 §9).
+- Exception: after a merge, fast-forward the main checkout (`git fetch`, `git pull --ff-only`) only when the founder's merge prompt asks for it (ENG-003 §9).
 - Checkpoint often: after each completed step and at least every ~30 minutes, commit and push to the issue branch and update the Handoff comment on the Linear Issue. If your usage limit is approaching, stop and write the handoff immediately.
 
 ## Never
