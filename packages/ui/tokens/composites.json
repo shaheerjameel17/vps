@@ -1,0 +1,37 @@
+{
+  "layer": "composites",
+  "elevation": {
+    "0": [],
+    "1": [
+      {
+        "y": "{elevation.1.y}",
+        "blur": "{elevation.1.blur}",
+        "color": "{color.shadow.1}"
+      }
+    ],
+    "2": [
+      {
+        "y": "{elevation.2.y}",
+        "blur": "{elevation.2.blur}",
+        "color": "{color.shadow.2}"
+      }
+    ],
+    "3": [
+      {
+        "y": "{elevation.3.primary-y}",
+        "blur": "{elevation.3.primary-blur}",
+        "color": "{color.shadow.3-key}"
+      },
+      {
+        "y": "{elevation.3.secondary-y}",
+        "blur": "{elevation.3.secondary-blur}",
+        "color": "{color.shadow.3-ambient}"
+      }
+    ]
+  },
+  "focusRing": {
+    "width": "{focus.width}",
+    "offset": "{focus.offset}",
+    "color": "{color.focus.ring}"
+  }
+}

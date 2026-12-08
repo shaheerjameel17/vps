@@ -1,0 +1,60 @@
+{
+  "layer": "density",
+  "type": "dimension",
+  "modes": ["compact", "comfortable"],
+  "defaultMode": "comfortable",
+  "tokens": {
+    "size/control/sm": {
+      "compact": 24,
+      "comfortable": 28
+    },
+    "size/control/md": {
+      "compact": 28,
+      "comfortable": 32
+    },
+    "size/control/lg": {
+      "compact": 32,
+      "comfortable": 36
+    },
+    "size/row/default": {
+      "compact": 32,
+      "comfortable": 44
+    },
+    "size/row/dense": {
+      "compact": 28,
+      "comfortable": 32
+    },
+    "size/touch": {
+      "compact": 44,
+      "comfortable": 44
+    },
+    "size/icon/sm": {
+      "compact": 14,
+      "comfortable": 14
+    },
+    "size/icon/md": {
+      "compact": 16,
+      "comfortable": 16
+    },
+    "size/icon/lg": {
+      "compact": 20,
+      "comfortable": 20
+    },
+    "size/cell/week": {
+      "compact": 56,
+      "comfortable": 64
+    },
+    "size/row/group": {
+      "compact": 32,
+      "comfortable": 36
+    },
+    "size/nav/item": {
+      "compact": 28,
+      "comfortable": 30
+    },
+    "size/avatar/row": {
+      "compact": 20,
+      "comfortable": 20
+    }
+  }
+}
