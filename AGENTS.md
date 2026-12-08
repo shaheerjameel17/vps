@@ -20,15 +20,27 @@ Post the specific question as a comment on the Linear Issue and stop.
 - Every command: Zod contract, capability check, idempotency key, audit entry, tests.
 - Business dates are dates, instants are UTC, durations are integer minutes, money is integer minor units (Linear DOM-006, DOM-008).
 - Name tests after the document scenarios they implement (e.g. `DOM-007-S2`).
-- Run `pnpm check && pnpm test && pnpm test:db` before requesting review.
+- Run every repository command as `mise exec -- pnpm …`, so the versions pinned in `mise.toml` are used (ENG-001).
+- Run `mise exec -- pnpm check && mise exec -- pnpm test && mise exec -- pnpm test:db` before requesting review.
+- Run `git fetch`, `pull` and `checkout` only inside your own worktree, never in the main checkout or another worktree. Stop at the first failing command in any sequence (ENG-003 §9).
 - Checkpoint often: after each completed step and at least every ~30 minutes, commit and push to the issue branch and update the Handoff comment on the Linear Issue. If your usage limit is approaching, stop and write the handoff immediately.
 
 ## Never
 - Contradict an Accepted document or ADR silently. Architectural changes need a Linear document update or a new ADR first.
 - Copy specifications into code comments or Markdown files in this repository. Cite the Linear ID instead.
-- Merge unless the founder has explicitly told you "Merge approved" for that PR after both approvals are recorded (ENG-003 §9); push directly to `main`; force-push; deploy; edit Linear documents; or mark Issues Done.
+- Post an approval comment (`Claude review: …` or `Founder: merge approved`). The founder posts both himself (ENG-003 §9).
+- Merge unless the founder has told you `Merge approved: <PR>` and both of his approval comments are on that PR (ENG-003 §9).
+- Rebase or force-push a pushed branch (ENG-003 §9).
+- Push directly to `main`; deploy; edit Linear documents; or mark Issues Done.
+- Read, print or commit the Cloudflare secrets used by the docs preview (ADR-012 §2.6).
 - Keep progress only in your own memory or in uncommitted local files — the next agent must be able to continue from Linear, the branch and the PR alone.
 - Log personal data, rates, secrets or file contents.
+
+## Merging and CI
+- Merge with a squash merge locked to the reviewed head SHA. New commits void the approvals. If `main` moves and the PR is no longer clean, merge `main` into the branch with a normal merge commit and return to review (ENG-003 §9).
+- `ci` is a process rule, because the free GitHub plan does not enforce it: no merge unless `ci` is green on the PR head (ENG-004 §4).
+- Dependabot PRs need no Linear Issue or issue ID in the title and keep their own branch names. They still need both approvals and green `ci`. An agent-authored fix on top of one follows the normal rules (ENG-004 §3).
+- The automated docs preview is permitted: the `docs-preview.yml` workflow and its bot comment. That comment is not an approval (ADR-012 §2.6).
 
 ## When the work is done
 Title the PR with the Linear issue ID first; put `Closes <ID>` in the description; keep the agent attribution block from the PR template (Linear ENG-004). One Issue has exactly one PR and one PR closes exactly one Issue: if the work does not fit in one PR, stop and ask for the Issue to be split.
