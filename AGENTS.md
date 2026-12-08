@@ -21,7 +21,7 @@ Post the specific question as a comment on the Linear Issue and stop.
 - Business dates are dates, instants are UTC, durations are integer minutes, money is integer minor units (Linear DOM-006, DOM-008).
 - Name tests after the document scenarios they implement (e.g. `DOM-007-S2`).
 - Run every repository command as `mise exec -- pnpm …`, so the versions pinned in `mise.toml` are used (ENG-001).
-- Run `mise exec -- pnpm check && mise exec -- pnpm test && mise exec -- pnpm test:db` before requesting review.
+- Run `mise exec -- pnpm check` and `mise exec -- pnpm test` before requesting review, and `mise exec -- pnpm test:db` once that script exists (PLT-8). Stop at the first failing command.
 - Run `git fetch`, `pull` and `checkout` only inside your own worktree, never in the main checkout or another worktree. Stop at the first failing command in any sequence (ENG-003 §9).
 - Checkpoint often: after each completed step and at least every ~30 minutes, commit and push to the issue branch and update the Handoff comment on the Linear Issue. If your usage limit is approaching, stop and write the handoff immediately.
 
