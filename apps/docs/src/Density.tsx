@@ -35,6 +35,7 @@ const local = {
   listRow: {
     ...row,
     height: size.row.default,
+    boxSizing: "border-box",
     background: color.bg.surface,
     border: hairline,
   },
@@ -63,7 +64,7 @@ const local = {
     width: size.icon.md,
     height: size.icon.md,
     borderRadius: radius.mark,
-    border: hairline,
+    background: color.icon.muted,
   },
   controls: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: space["12"] },
   button: {
