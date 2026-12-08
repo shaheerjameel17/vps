@@ -12,3 +12,8 @@ node_modules/
 # Worktree folders
 .worktrees/
 .claude/worktrees/
+
+# Build and tool output
+dist/
+coverage/
+.turbo/
