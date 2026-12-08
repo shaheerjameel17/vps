@@ -1,0 +1,27 @@
+{
+  "name": "@vps/docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "dev": "storybook dev --port 6006 --no-open --disable-telemetry",
+    "build": "storybook build --output-dir dist --disable-telemetry"
+  },
+  "dependencies": {
+    "@vps/ui": "workspace:*",
+    "geist": "1.9.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "11.0.3",
+    "@storybook/addon-docs": "11.0.3",
+    "@storybook/react-vite": "11.0.3",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vps/config": "workspace:*",
+    "storybook": "11.0.3",
+    "vite": "8.4.1"
+  }
+}

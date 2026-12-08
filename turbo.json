@@ -7,6 +7,10 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/{packages,server}/**/*.ts"],
       "outputs": []
     },
+    "build": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/ui/src/**"],
+      "outputs": ["dist/**"]
+    },
     "tokens:check": {
       "inputs": ["tokens/**", "scripts/**", "src/tokens/**", "package.json"],
       "outputs": []
@@ -21,17 +25,23 @@
         ".prettierignore",
         ".editorconfig",
         "!**/node_modules/**",
+        "!**/dist/**",
         "!design-reference/**",
         "!pnpm-lock.yaml"
       ],
       "outputs": []
     },
     "//#boundaries": {
-      "inputs": ["{apps,packages,server}/**", "!**/node_modules/**"],
+      "inputs": ["{apps,packages,server}/**", "!**/node_modules/**", "!**/dist/**"],
       "outputs": []
     },
     "//#test:unit": {
-      "inputs": ["vitest.config.ts", "{apps,packages,server}/**", "!**/node_modules/**"],
+      "inputs": [
+        "vitest.config.ts",
+        "{apps,packages,server}/**",
+        "!**/node_modules/**",
+        "!**/dist/**"
+      ],
       "outputs": []
     }
   }
