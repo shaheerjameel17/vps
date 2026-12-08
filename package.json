@@ -7,7 +7,12 @@
   },
   "scripts": {
     "prepare": "simple-git-hooks",
+    "check": "turbo run typecheck //#typecheck:root //#lint //#boundaries",
     "test": "turbo run //#test:unit",
+    "typecheck:root": "tsc -p tsconfig.json",
+    "lint": "eslint . && prettier --check .",
+    "boundaries": "depcruise --config packages/config/boundaries/dependency-cruiser.mjs --output-type err-long \"{apps,packages,server}\"",
+    "boundaries:fixture": "cd packages/config/boundaries/fixtures/forbidden && depcruise --config ../../dependency-cruiser.mjs --output-type err-long server",
     "test:unit": "vitest run"
   },
   "devDependencies": {
