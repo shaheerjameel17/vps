@@ -30,9 +30,14 @@ body {
   color: var(--color-text-muted);
 }
 
+/* Row height is not set: Storybook's virtualised tree positions rows at 28px. */
 .sidebar-container .sidebar-item {
-  min-height: var(--size-nav-item);
   font-size: var(--type-body-size);
+}
+
+/* Tree icons are neutral; Storybook's defaults use the accent and its own hues. */
+.sidebar-container .sidebar-item svg {
+  color: var(--color-icon-muted);
 }
 
 .sidebar-container .sidebar-item::before {
