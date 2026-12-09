@@ -5,7 +5,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { ToggleButton, type ToggleButtonProps } from "react-aria-components";
-import { Icon } from "../icons";
+import { Check, Icon } from "../icons";
 import "./FilterChip.css";
 
 export interface FilterChipProps extends Pick<
@@ -21,7 +21,7 @@ export interface FilterChipProps extends Pick<
 > {
   /** The name of the filter, in sentence case: "Assignee". It is the accessible name. */
   children: ReactNode;
-  /** An optional 14 px icon before the label. */
+  /** An optional 14 px icon before the label. A check replaces it while pressed. */
   icon?: LucideIcon;
   /** An optional count after the label, such as how many values the filter holds. */
   count?: number;
@@ -30,10 +30,19 @@ export interface FilterChipProps extends Pick<
 export function FilterChip({ children, icon, count, ...behaviour }: FilterChipProps) {
   return (
     <ToggleButton {...behaviour} className="vps-filter-chip" data-shape="pill">
-      {icon ? <Icon icon={icon} size="sm" color="inherit" /> : null}
-      <span className="vps-filter-chip__label">{children}</span>
-      {count === undefined ? null : (
-        <span className="vps-filter-chip__count">{count}</span>
+      {({ isSelected }) => (
+        <>
+          {/* While pressed, a check shows, in place of the chip's own icon (§8). */}
+          {isSelected ? (
+            <Icon icon={Check} size="sm" color="inherit" />
+          ) : icon ? (
+            <Icon icon={icon} size="sm" color="inherit" />
+          ) : null}
+          <span className="vps-filter-chip__label">{children}</span>
+          {count === undefined ? null : (
+            <span className="vps-filter-chip__count">{count}</span>
+          )}
+        </>
       )}
     </ToggleButton>
   );

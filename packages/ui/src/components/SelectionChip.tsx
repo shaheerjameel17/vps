@@ -11,7 +11,7 @@ import {
   type Key,
   type Selection,
 } from "react-aria-components";
-import { Icon, X } from "../icons";
+import { Check, Icon, X } from "../icons";
 import "./SelectionChip.css";
 
 export interface SelectionChipItem {
@@ -19,7 +19,7 @@ export interface SelectionChipItem {
   id: string;
   /** The text of the chip. It is also what type-ahead and the remove button's name use. */
   label: string;
-  /** An optional 14 px icon before the label. */
+  /** An optional 14 px icon before the label. A check replaces it while selected. */
   icon?: LucideIcon;
   isDisabled?: boolean;
 }
@@ -84,9 +84,14 @@ export function SelectionChipGroup({
             className="vps-selection-chip"
             data-shape="pill"
           >
-            {({ allowsRemoving }) => (
+            {({ allowsRemoving, isSelected }) => (
               <>
-                {item.icon ? <Icon icon={item.icon} size="sm" color="inherit" /> : null}
+                {/* While selected, a check shows, in place of the chip's own icon (§8). */}
+                {isSelected ? (
+                  <Icon icon={Check} size="sm" color="inherit" />
+                ) : item.icon ? (
+                  <Icon icon={item.icon} size="sm" color="inherit" />
+                ) : null}
                 <span className="vps-selection-chip__label">{item.label}</span>
                 {allowsRemoving ? (
                   <AriaButton slot="remove" className="vps-selection-chip__remove">

@@ -105,6 +105,29 @@ describe("PLT-61 filter chip", () => {
     expect(spoken(markup(<FilterChip count={0}>Label</FilterChip>))).toBe("Label 0");
   });
 
+  it("shows a check only while pressed, in place of its own icon (§8)", () => {
+    const off = markup(<FilterChip icon={ListFilter}>Assignee</FilterChip>);
+    expect(off).not.toContain("lucide-check");
+    expect(off).toContain("lucide-list-filter");
+    const on = markup(
+      <FilterChip icon={ListFilter} isSelected>
+        Assignee
+      </FilterChip>,
+    );
+    expect(on).toContain("lucide-check");
+    expect(on).not.toContain("lucide-list-filter");
+    expect(on).toContain("width:var(--size-icon-sm)");
+    expect(on).toContain("color:currentColor");
+    expect(on.match(/<svg/g)).toHaveLength(1);
+  });
+
+  it("shows the check when pressed even without an icon, and none when unpressed", () => {
+    expect(markup(<FilterChip defaultSelected>Assignee</FilterChip>)).toContain(
+      "lucide-check",
+    );
+    expect(markup(<FilterChip>Assignee</FilterChip>)).not.toContain("<svg");
+  });
+
   it("disables the control and marks it", () => {
     const html = markup(<FilterChip isDisabled>Assignee</FilterChip>);
     expect(html).toMatch(/\sdisabled=""/);
@@ -236,6 +259,38 @@ describe("PLT-61 selection chip", () => {
     );
     expect(all.match(/aria-disabled="true"/g)).toHaveLength(2);
     expect(all.match(/data-disabled="true"/g)?.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("shows a check only on selected chips, in place of their own icon (§8)", () => {
+    const withIcons = [
+      { id: "a", label: "Design", icon: ListFilter },
+      { id: "b", label: "Legal", icon: ListFilter },
+    ];
+    const html = markup(
+      <SelectionChipGroup
+        label="Teams"
+        items={withIcons}
+        selectionMode="multiple"
+        selectedIds={["a"]}
+      />,
+    );
+    const rows = html.split('role="row"').slice(1);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContain("lucide-check");
+    expect(rows[0]).not.toContain("lucide-list-filter");
+    expect(rows[1]).not.toContain("lucide-check");
+    expect(rows[1]).toContain("lucide-list-filter");
+    const none = markup(
+      <SelectionChipGroup label="Teams" items={items} selectedIds={[]} />,
+    );
+    expect(none).not.toContain("lucide-check");
+  });
+
+  it("shows the check on a selected chip that has no icon of its own", () => {
+    const html = markup(
+      <SelectionChipGroup label="Teams" items={items} defaultSelectedIds={["design"]} />,
+    );
+    expect(html.match(/lucide-check/g)).toHaveLength(1);
   });
 
   it("shows an optional icon before the label", () => {
@@ -528,9 +583,24 @@ describe("PLT-61 date chip markup", () => {
     expect(dateChipName("12 Dec", "default")).toBe("Due 12 Dec");
   });
 
-  it("shows the Calendar icon from the registry, decorative, at size.icon.sm", () => {
+  it.each([
+    ["2026-12-24", "default", "lucide-calendar"],
+    ["2026-12-11", "soon", "lucide-alarm-clock"],
+    ["2026-12-05", "overdue", "lucide-circle-alert"],
+  ])(
+    "%s is %s, with the glyph %s, and only that glyph (§8)",
+    (dateValue, _tone, glyph) => {
+      const html = chip(dateValue);
+      expect(html).toContain(glyph);
+      expect(html.match(/<svg/g)).toHaveLength(1);
+      // The name does not change with the glyph.
+      expect(html).not.toContain("aria-label");
+    },
+  );
+
+  it("shows the glyph decorative, at size.icon.sm, from the registry", () => {
     const html = chip("2026-12-05");
-    expect(html).toContain("lucide-calendar");
+    expect(html).toContain("lucide-circle-alert");
     expect(html).toContain('class="vps-date-chip__icon"');
     expect(html).toContain("width:var(--size-icon-sm)");
   });

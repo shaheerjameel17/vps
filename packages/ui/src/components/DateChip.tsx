@@ -1,5 +1,5 @@
 // Date chip (Linear ENG-006 §6, §16 item 5; PLT-32, PLT-61): a due date as an outlined pill
-// with the calendar glyph. The tone is worked out from the date and today's date: default,
+// with a glyph that follows the tone. The tone is worked out from the date and today's date: default,
 // soon or overdue. It is static, and becomes a React Aria button only when it is given
 // `onPress` (ADR-013). Created and updated dates are plain muted text, not this chip.
 import type { ReactNode } from "react";
@@ -7,7 +7,8 @@ import {
   Button as AriaButton,
   type ButtonProps as AriaButtonProps,
 } from "react-aria-components";
-import { Calendar, Icon } from "../icons";
+import type { LucideIcon } from "lucide-react";
+import { AlarmClock, Calendar, CircleAlert, Icon } from "../icons";
 import "./DateChip.css";
 
 export const dateChipTones = ["default", "soon", "overdue"] as const;
@@ -76,6 +77,13 @@ const toneWords: Record<DateChipTone, string> = {
   overdue: ", overdue",
 };
 
+/** The glyph follows the tone, so the tone is not colour alone (§8): all from the registry. */
+export const toneGlyphs: Record<DateChipTone, LucideIcon> = {
+  default: Calendar,
+  soon: AlarmClock,
+  overdue: CircleAlert,
+};
+
 /** The accessible name: "Due 12 Dec, overdue". One string, so no spacing depends on layout. */
 export function dateChipName(text: string, tone: DateChipTone): string {
   return `Due ${text}${toneWords[tone]}`;
@@ -110,7 +118,7 @@ function Content({
     <>
       <span className="vps-date-chip__visible" aria-hidden="true">
         <span className="vps-date-chip__icon">
-          <Icon icon={Calendar} size="sm" color="inherit" />
+          <Icon icon={toneGlyphs[tone]} size="sm" color="inherit" />
         </span>
         <time dateTime={date}>{text}</time>
       </span>

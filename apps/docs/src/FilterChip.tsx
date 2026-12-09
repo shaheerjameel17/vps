@@ -57,7 +57,10 @@ export function FilterChipPage() {
           "Pill",
           "A button at size.control.sm with the pill radius and a quiet hairline.",
         ],
-        ["Icon", "Optional, 14 px, before the label, in the label colour."],
+        [
+          "Icon",
+          "Optional, 14 px, before the label, in the label colour. A check replaces it while the chip is pressed.",
+        ],
         ["Label", "The name of the filter in sentence case. It is the accessible name."],
         ["Count", "Optional number after the label, muted, in tabular figures."],
       ]}
@@ -89,13 +92,14 @@ export function FilterChipPage() {
       ]}
       accessibility={[
         "A real button with aria-pressed, so assistive technology says pressed and not pressed.",
-        "Pressed differs from unpressed by a fill and a border that step from a hairline to the selection colour, as well as by hue.",
+        "Pressed shows a check before the label, and a fill and border that step to the selection colour, so it is never colour alone.",
         "The label and count hold 4.5:1 and the focus ring 3:1, in both themes, on every surface.",
         "The chip is at least 24 px tall, and 44 px on touch screens.",
         "Colour changes use the fast motion token, and stop under reduced motion.",
       ]}
       doItems={[
         "Name the filter, not the action: Assignee.",
+        "Leave the check to the chip: it replaces your icon while pressed.",
         "Show the count when the filter holds values.",
         "Keep the chips of one bar in one row, wrapped by the bar.",
       ]}

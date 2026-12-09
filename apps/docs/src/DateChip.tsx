@@ -61,7 +61,10 @@ export function DateChipPage() {
       }
       anatomy={[
         ["Pill", "An outlined pill at size.control.sm with the pill radius."],
-        ["Glyph", "The Calendar icon at 14 px, in the tone's icon colour."],
+        [
+          "Glyph",
+          "14 px, in the tone's icon colour, and it follows the tone: Calendar for default, AlarmClock for soon, CircleAlert for overdue.",
+        ],
         [
           "Date",
           "Day and month, such as 12 Dec, and the year when it is not this year. A time element carries the full date.",
@@ -110,6 +113,7 @@ export function DateChipPage() {
       ]}
       accessibility={[
         "The tone is in the accessible name, not only the colour: Due 12 Dec, overdue.",
+        "The glyph changes shape with the tone, so a sighted person who cannot tell the hues apart still sees it.",
         "A time element carries the date, so the value is machine readable.",
         "A static chip is text and takes no focus. With onPress it is a real button.",
         "The date holds 4.5:1 and the glyph 3:1 in every tone, in both themes, on every surface.",
@@ -123,7 +127,8 @@ export function DateChipPage() {
       dontItems={[
         "Use a chip for created or updated dates; use muted text.",
         "Pass a timestamp; a due date is a day.",
-        "Rely on colour to say overdue; the words are there for that.",
+        "Rely on colour to say overdue; the glyph and the accessible name carry it.",
+        "Swap the glyph yourself; it follows the tone.",
       ]}
       stylesheets={[stylesheetOf("DateChip")]}
     />

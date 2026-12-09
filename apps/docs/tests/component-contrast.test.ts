@@ -68,6 +68,9 @@ const chipPairs = [
   text("chip text on hover", "text.primary", "bg.hover"),
   text("chip text on pressed", "text.primary", "bg.pressed"),
   text("selected chip text", "text.primary", "bg.selected"),
+  // The check takes the text colour (currentColor) on the selected fill and while pressed.
+  mark("selected chip check on selected fill", "text.primary", "bg.selected"),
+  mark("selected chip check while pressed", "text.primary", "bg.pressed"),
   text("chip count on surface", "text.muted", "bg.surface"),
   text("chip count on hover", "text.muted", "bg.hover"),
   text("chip count on pressed", "text.muted", "bg.pressed"),

@@ -62,7 +62,10 @@ export function SelectionChipPage() {
       anatomy={[
         ["Group", "A grid of chips that wraps. It is one tab stop, named by its label."],
         ["Chip", "A pill at size.control.sm with the pill radius and a quiet hairline."],
-        ["Icon", "Optional, 14 px, before the label."],
+        [
+          "Icon",
+          "Optional, 14 px, before the label. A check replaces it while the chip is selected.",
+        ],
         [
           "Remove button",
           "Optional circle at the end, the full height of the chip. Its name is Remove and the chip's label.",
@@ -122,7 +125,7 @@ export function SelectionChipPage() {
       ]}
       accessibility={[
         "A grid of rows, so assistive technology says selected and not selected for each chip.",
-        "Selected differs from unselected by a fill and a border that step from a hairline to the selection colour, as well as by hue.",
+        "Selected shows a check before the label, and a fill and border that step to the selection colour, so it is never colour alone.",
         "The remove button is named Remove plus the chip's label, such as Remove Design, and also answers to Backspace and Delete.",
         "The label holds 4.5:1, the remove icon and focus ring 3:1, in both themes, on every surface.",
         "A chip and its remove button are at least 24 px tall, and 44 px on touch screens.",
@@ -135,7 +138,7 @@ export function SelectionChipPage() {
       dontItems={[
         "Offer remove on values a person cannot add back.",
         "Use chips for more than about a dozen options; use a select.",
-        "Rely on the fill alone to show which chip is chosen.",
+        "Rely on the fill alone to show which chip is chosen; the check does that.",
       ]}
       stylesheets={[stylesheetOf("SelectionChip")]}
     />
