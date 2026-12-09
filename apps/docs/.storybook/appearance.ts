@@ -1,5 +1,5 @@
 // The two toolbar switches (PLT-40): theme and density.
-import { defaultDensity, type DensityName, type ThemeName } from "@vps/ui";
+import { defaultDensity, type DensityName, type ThemeName } from "@vps/ui/tokens";
 
 export interface Appearance {
   theme: ThemeName;

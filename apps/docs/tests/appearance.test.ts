@@ -69,4 +69,11 @@ describe("PLT-40 docs chrome uses tokens only", () => {
       );
     }
   });
+
+  // PLT-44. The icon page and its data are scanned like every other page.
+  it("scans the PLT-44 icon page and data", () => {
+    for (const file of ["Icons.tsx", "Icons.stories.tsx", "icon-data.ts"]) {
+      expect(Object.keys(sources), file).toContain(`../src/${file}`);
+    }
+  });
 });
