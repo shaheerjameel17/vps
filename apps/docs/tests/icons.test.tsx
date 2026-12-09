@@ -147,4 +147,10 @@ describe("PLT-44 page", () => {
     expect(render({ densityValues: sizes })).toContain("99px");
     expect(render()).not.toContain("99px");
   });
+
+  it("shows size values but no colour values, which differ by theme", () => {
+    const markup = render();
+    expect(markup).toContain("14px");
+    expect(markup).not.toContain(light["color.icon.default"]);
+  });
 });

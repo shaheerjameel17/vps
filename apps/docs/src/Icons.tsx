@@ -136,12 +136,15 @@ function Choice<Id extends string>({
   group,
   legend,
   options,
+  showValue,
   value,
   onChange,
 }: {
   group: string;
   legend: string;
   options: IconChoice<Id>[];
+  /** Sizes are the same in both themes. Colours are not, so they show no value. */
+  showValue?: boolean;
   value: Id;
   onChange: (id: Id) => void;
 }) {
@@ -158,7 +161,8 @@ function Choice<Id extends string>({
             onChange={() => onChange(option.id)}
           />
           <span>
-            {option.id} <span style={styles.muted}>{option.value}</span>
+            {option.id}
+            {showValue ? <span style={styles.muted}> {option.value}</span> : null}
           </span>
         </label>
       ))}
@@ -215,6 +219,7 @@ export function IconsPage({
             group="icon-size"
             legend="Size"
             options={data.sizes}
+            showValue
             value={iconSize}
             onChange={setIconSize}
           />
