@@ -132,7 +132,8 @@ export const KeyboardWalkthrough: Story = {
     await userEvent.keyboard("{ArrowUp}");
     await expect(within(menu).getByRole("menuitem", { name: "Assign to" })).toHaveFocus();
     await userEvent.keyboard("{Home}{Enter}");
-    await waitFor(() => expect(args.onAction).toHaveBeenCalledWith("edit"));
+    // React Aria passes the key and the item's value; a static item has no value.
+    await waitFor(() => expect(args.onAction).toHaveBeenCalledWith("edit", undefined));
     await waitFor(() => expect(within(document.body).queryByRole("menu")).toBeNull());
     await expect(trigger).toHaveFocus();
     await userEvent.keyboard("{Enter}");

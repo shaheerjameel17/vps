@@ -240,6 +240,8 @@ export const SwitcherMenu: Story = {
     await expect(within(menu).getAllByRole("menuitem").length).toBeGreaterThan(0);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(switcher).toHaveAttribute("aria-expanded", "false"));
+    // Focus comes back once the closing menu has faded out and left the page.
+    await waitFor(() => expect(within(document.body).queryByRole("menu")).toBeNull());
     await expect(switcher).toHaveFocus();
   },
 };
