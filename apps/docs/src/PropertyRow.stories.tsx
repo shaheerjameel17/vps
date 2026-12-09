@@ -184,7 +184,12 @@ export const KeyboardWalkthrough: Story = {
 
 /** A long value is cut with an ellipsis; the whole text stays in the title and the page. */
 export const LongValue: Story = {
-  parameters: { layout: "padded" },
+  tags: ["ci-skip-jsdom"],
+  parameters: {
+    layout: "padded",
+    ciSkipJsdom:
+      "Needs layout: jsdom reports every scroll and client width as 0, so truncation cannot be measured.",
+  },
   render: () => (
     <PanelFrame>
       <PropertyList aria-label="Long value">

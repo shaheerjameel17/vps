@@ -47,7 +47,11 @@ export const StateMatrix: Story = {
 
 /** Wide capitals at every size: the initials are centred, inside the circle, and not clipped. */
 export const WideInitials: Story = {
-  parameters: { layout: "padded" },
+  tags: ["ci-skip-jsdom"],
+  parameters: {
+    layout: "padded",
+    ciSkipJsdom: "Needs layout: jsdom has no geometry for elements or text ranges.",
+  },
   render: () => (
     <div style={{ display: "flex", gap: space["16"], alignItems: "center" }}>
       {avatarSizes.map((size) => (
@@ -110,7 +114,12 @@ export const Colours: Story = {
 
 /** A photo covers the initials once it loads; one that fails leaves the initials. */
 export const ImageAndFallback: Story = {
-  parameters: { layout: "padded" },
+  tags: ["ci-skip-jsdom"],
+  parameters: {
+    layout: "padded",
+    ciSkipJsdom:
+      "Needs image loading: jsdom fetches no images, so neither load nor error fires.",
+  },
   render: () => (
     <div style={{ display: "flex", gap: space["16"], alignItems: "center" }}>
       <Avatar name="Ada Lovelace" size="lg" src={photo} />
@@ -149,7 +158,12 @@ export const Decorative: Story = {
 
 /** The group overlaps its avatars and names the people it hides. */
 export const Group: Story = {
-  parameters: { layout: "padded" },
+  tags: ["ci-skip-jsdom"],
+  parameters: {
+    layout: "padded",
+    ciSkipJsdom:
+      "Needs layout: jsdom gives every element an empty rectangle, so the overlap cannot be measured.",
+  },
   render: () => <AvatarGroup aria-label="Assignees" people={people} max={3} size="md" />,
   play: async ({ canvasElement }) => {
     const view = within(canvasElement);

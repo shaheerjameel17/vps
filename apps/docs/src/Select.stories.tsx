@@ -79,11 +79,12 @@ export const KeyboardWalkthrough: Story = {
     await userEvent.keyboard("{ArrowDown}{Enter}");
     await waitFor(() => expect(args.onChange).toHaveBeenCalledWith("doing"));
     await waitFor(() => expect(within(document.body).queryByRole("listbox")).toBeNull());
-    await expect(trigger).toHaveFocus();
+    // React Aria puts focus back on the frame after the overlay is gone.
+    await waitFor(() => expect(trigger).toHaveFocus());
     await userEvent.keyboard("{Enter}");
     await within(document.body).findByRole("listbox");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(within(document.body).queryByRole("listbox")).toBeNull());
-    await expect(trigger).toHaveFocus();
+    await waitFor(() => expect(trigger).toHaveFocus());
   },
 };

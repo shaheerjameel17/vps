@@ -299,7 +299,11 @@ export const Sorting: Story = {
 
 /** A column is resized from the keyboard: Tab to its resizer, Enter, the arrows, Enter. */
 export const ResizingColumns: Story = {
-  parameters: { layout: "padded" },
+  tags: ["ci-skip-jsdom"],
+  parameters: {
+    layout: "padded",
+    ciSkipJsdom: "Needs layout: jsdom reports every column as 0 wide.",
+  },
   render: () => (
     <TableFrame>
       <VpsCapacityTable defaultSelectedKeys={[]} />
@@ -392,7 +396,12 @@ export const CellKindsStory: Story = {
 
 /** A long name is cut with an ellipsis, and the whole name stays in the title and the row's name. */
 export const LongName: Story = {
-  parameters: { layout: "padded" },
+  tags: ["ci-skip-jsdom"],
+  parameters: {
+    layout: "padded",
+    ciSkipJsdom:
+      "Needs layout: jsdom reports every scroll and client width as 0, so truncation cannot be measured.",
+  },
   render: () => (
     <TableFrame width={size.overlay["dialog-md"]}>
       <Table aria-label="Long name">
@@ -444,7 +453,12 @@ export const DisabledRow: Story = {
 
 /** The header stays at the top while the rows scroll under it. */
 export const StickyHeader: Story = {
-  parameters: { layout: "padded" },
+  tags: ["ci-skip-jsdom"],
+  parameters: {
+    layout: "padded",
+    ciSkipJsdom:
+      "Needs layout and scrolling: jsdom never overflows, so the region does not become scrollable.",
+  },
   render: () => (
     <TableFrame height={size.panel.properties}>
       <VpsCapacityTable isStickyHeader defaultSelectedKeys={[]} />
@@ -473,7 +487,12 @@ export const StickyHeader: Story = {
 
 /** The table scrolls sideways inside a narrow container; the first column can stay in view. */
 export const HorizontalOverflow: Story = {
-  parameters: { layout: "padded" },
+  tags: ["ci-skip-jsdom"],
+  parameters: {
+    layout: "padded",
+    ciSkipJsdom:
+      "Needs layout and scrolling: jsdom never overflows, so the region does not become scrollable.",
+  },
   render: () => (
     <TableFrame width={size.overlay["dialog-sm"]}>
       <VpsCapacityTable isFirstColumnSticky defaultSelectedKeys={["p3"]} />

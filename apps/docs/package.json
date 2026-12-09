@@ -18,6 +18,7 @@
     "@storybook/addon-a11y": "11.0.3",
     "@storybook/addon-docs": "11.0.3",
     "@storybook/react-vite": "11.0.3",
+    "@testing-library/react": "16.3.3",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vps/config": "workspace:*",
