@@ -223,8 +223,15 @@ export interface MenuProps extends Pick<
  * open a menu from a button use MenuTrigger.
  */
 export function Menu({ children, ...behaviour }: MenuProps) {
+  // A trigger, whether a button or a submenu item, lends the list its own name as
+  // aria-labelledby, which wins over aria-label. When this menu is given a name of its own,
+  // null removes the lent one; undefined would leave it in place.
+  const ownName =
+    behaviour["aria-label"] && !behaviour["aria-labelledby"]
+      ? { "aria-labelledby": null as unknown as undefined }
+      : {};
   return (
-    <AriaMenu {...behaviour} className="vps-menu">
+    <AriaMenu {...behaviour} {...ownName} className="vps-menu">
       {children}
     </AriaMenu>
   );
