@@ -1,0 +1,269 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import {
+  FolderKanban,
+  Inbox,
+  ListTodo,
+  MenuItem,
+  Plus,
+  Sidebar,
+  SidebarItem,
+  SidebarSection,
+  SidebarSubItem,
+  SidebarSwitcher,
+} from "@vps/ui";
+import { useState } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+  LiveVpsSidebar,
+  SidebarFrame,
+  SidebarHeaderStateMatrix,
+  SidebarItemStateMatrix,
+  SidebarPage,
+  VpsSidebar,
+} from "./Sidebar";
+
+const meta = {
+  title: "Components/Sidebar",
+  component: Sidebar,
+  args: {
+    "aria-label": "Primary",
+    header: (
+      <SidebarSwitcher label="Vulto Professional Services" mark="VP">
+        <MenuItem id="settings">Workspace settings</MenuItem>
+      </SidebarSwitcher>
+    ),
+    children: (
+      <>
+        <SidebarItem href="#/inbox" label="Inbox" icon={Inbox} count={3} />
+        <SidebarItem href="#/my-tasks" label="My tasks" icon={ListTodo} isCurrent />
+        <SidebarSection title="Delivery">
+          <SidebarItem
+            href="#/projects"
+            label="Projects"
+            icon={FolderKanban}
+            count={17}
+          />
+        </SidebarSection>
+      </>
+    ),
+  },
+  argTypes: {
+    "aria-label": { control: "text" },
+    header: { control: false },
+    children: { control: false },
+  },
+  decorators: [
+    (Story) => (
+      <SidebarFrame>
+        <Story />
+      </SidebarFrame>
+    ),
+  ],
+} satisfies Meta<typeof Sidebar>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const noFrame = { decorators: [(Story: () => React.ReactElement) => <Story />] };
+
+export const Usage: Story = {
+  ...noFrame,
+  parameters: { layout: "fullscreen" },
+  render: () => <SidebarPage />,
+};
+
+export const Playground: Story = {
+  parameters: { layout: "padded" },
+};
+
+export const StateMatrix: Story = {
+  ...noFrame,
+  parameters: { layout: "padded" },
+  render: () => (
+    <>
+      <SidebarItemStateMatrix />
+      <SidebarHeaderStateMatrix />
+    </>
+  ),
+};
+
+/** People & Capacity and Delivery, counts, an active item, and a section that starts closed. */
+export const VpsSidebarStory: Story = {
+  name: "VPS sidebar",
+  ...noFrame,
+  parameters: { layout: "padded" },
+  render: () => (
+    <SidebarFrame>
+      <LiveVpsSidebar />
+    </SidebarFrame>
+  ),
+};
+
+/** The sections' open state held by the page: the label says what a click will do. */
+export const Controlled: Story = {
+  ...noFrame,
+  parameters: { layout: "padded" },
+  render: function Render() {
+    const [open, setOpen] = useState(true);
+    return (
+      <>
+        <SidebarFrame>
+          <Sidebar aria-label="Controlled">
+            <SidebarSection title="Delivery" isExpanded={open} onExpandedChange={setOpen}>
+              <SidebarItem href="#/projects" label="Projects" icon={FolderKanban} />
+            </SidebarSection>
+          </Sidebar>
+        </SidebarFrame>
+        <p data-testid="state">The page holds the section {open ? "open" : "closed"}.</p>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    const toggle = view.getByRole("button", { name: "Delivery" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(view.getByTestId("state")).toHaveTextContent("closed.");
+  },
+};
+
+/** Labels longer than the sidebar end in an ellipsis; the full label stays in the name. */
+export const LongLabels: Story = {
+  parameters: { layout: "padded" },
+  args: {
+    "aria-label": "Long labels",
+    children: (
+      <SidebarItem
+        href="#/long"
+        label="Northwind finance transformation programme, phase two"
+        icon={FolderKanban}
+        count={17}
+        action={{ icon: Plus, label: "New project", onPress: fn() }}
+      >
+        <SidebarSubItem
+          href="#/long-child"
+          label="Harbour audit: regulatory reporting and controls testing"
+          icon={FolderKanban}
+        />
+      </SidebarItem>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    const full = "Northwind finance transformation programme, phase two";
+    const link = view.getByRole("link", { name: `${full} 17` });
+    const label = within(link).getByText(full);
+    await expect(label).toHaveAttribute("title", full);
+    await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+    await expect(getComputedStyle(label).textOverflow).toBe("ellipsis");
+    // The sub item is named by its whole label too.
+    await expect(
+      view.getByRole("link", {
+        name: "Harbour audit: regulatory reporting and controls testing",
+      }),
+    ).toBeInTheDocument();
+  },
+};
+
+/** Tab order, aria-current, section toggling with Enter and Space, and the item action. */
+export const KeyboardWalkthrough: Story = {
+  ...noFrame,
+  parameters: { layout: "padded" },
+  render: () => (
+    <SidebarFrame>
+      <VpsSidebar current="#/planner" onNewProject={fn()} />
+    </SidebarFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    await expect(view.getByRole("navigation", { name: "Primary" })).toBeInTheDocument();
+
+    // aria-current marks one item, and only one.
+    const current = view
+      .getAllByRole("link")
+      .filter((link) => link.hasAttribute("aria-current"));
+    await expect(current).toHaveLength(1);
+    await expect(current[0]).toHaveAttribute("aria-current", "page");
+    await expect(current[0]).toHaveAccessibleName("Planner");
+
+    // Tab order: switcher, then the items and section labels in page order.
+    const switcher = view.getByRole("button", { name: "Vulto Professional Services" });
+    await userEvent.tab();
+    await expect(switcher).toHaveFocus();
+    await userEvent.tab();
+    await expect(view.getByRole("link", { name: "Inbox 3" })).toHaveFocus();
+    await userEvent.tab();
+    await expect(view.getByRole("link", { name: "My tasks 8" })).toHaveFocus();
+    await userEvent.tab();
+    const people = view.getByRole("button", { name: "People & Capacity" });
+    await expect(people).toHaveFocus();
+
+    // Enter and Space toggle the section, and aria-expanded and aria-controls follow.
+    await expect(people).toHaveAttribute("aria-expanded", "true");
+    const panelId = people.getAttribute("aria-controls") ?? "";
+    await expect(canvasElement.querySelector(`[id="${panelId}"]`)).not.toBeNull();
+    await userEvent.keyboard("{Enter}");
+    await expect(people).toHaveAttribute("aria-expanded", "false");
+    await expect(view.queryByRole("link", { name: "Planner" })).not.toBeInTheDocument();
+    await userEvent.keyboard(" ");
+    await expect(people).toHaveAttribute("aria-expanded", "true");
+    await expect(view.getByRole("link", { name: "Planner" })).toBeVisible();
+
+    // The Finance section starts closed.
+    const finance = view.getByRole("button", { name: "Finance" });
+    await expect(finance).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+/** The switcher is a button that has a menu: Enter opens it, Escape closes it and returns focus. */
+export const SwitcherMenu: Story = {
+  ...noFrame,
+  parameters: { layout: "padded" },
+  render: () => (
+    <SidebarFrame>
+      <VpsSidebar />
+    </SidebarFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    const switcher = view.getByRole("button", { name: "Vulto Professional Services" });
+    await expect(switcher).toHaveAttribute("aria-haspopup", "true");
+    await expect(switcher).toHaveAttribute("aria-expanded", "false");
+    switcher.focus();
+    await userEvent.keyboard("{Enter}");
+    const menu = await within(document.body).findByRole("menu", {
+      name: "Vulto Professional Services menu",
+    });
+    await expect(switcher).toHaveAttribute("aria-expanded", "true");
+    await expect(within(menu).getAllByRole("menuitem").length).toBeGreaterThan(0);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(switcher).toHaveAttribute("aria-expanded", "false"));
+    await expect(switcher).toHaveFocus();
+  },
+};
+
+/** The action shows on hover and focus-within; Tab reaches it while it is hidden. */
+export const ItemAction: Story = {
+  ...noFrame,
+  parameters: { layout: "padded" },
+  render: () => (
+    <SidebarFrame>
+      <VpsSidebar onNewProject={fn()} />
+    </SidebarFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    const action = view.getByRole("button", { name: "New project" });
+    const shown = () =>
+      Number(getComputedStyle(action.parentElement as HTMLElement).opacity);
+    await expect(shown()).toBe(0);
+    // Tab reaches it, and focus inside the row shows it.
+    const projects = view.getByRole("link", { name: "Projects 17" });
+    projects.focus();
+    await userEvent.tab();
+    await expect(action).toHaveFocus();
+    await waitFor(() => expect(shown()).toBe(1));
+    await userEvent.keyboard("{Enter}");
+  },
+};

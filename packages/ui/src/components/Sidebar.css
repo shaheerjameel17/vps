@@ -1,0 +1,327 @@
+/*
+ * Sidebar (ENG-006 §5, §13.4, §14.5, §16 item 1; PLT-65). The width is size.nav.sidebar. An
+ * item is size.nav.item tall (30 Comfortable, 28 Compact), with a 16 px icon and 13 px text.
+ * The current item is neutral: bg.pressed with primary text and the border.field stroke
+ * (3:1 on the canvas), so it is not shown by fill alone (§8), and the accent is not used
+ * (§13.3). Every item keeps a transparent border of the same width, so the stroke does not
+ * move anything. React Aria writes the state attributes: data-hovered, data-pressed,
+ * data-focus-visible, data-current, data-expanded, data-pressed.
+ */
+.vps-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  inline-size: var(--size-nav-sidebar);
+  max-inline-size: 100%;
+  align-self: stretch;
+  min-block-size: 0;
+  padding: var(--space-8);
+  color: var(--color-text-primary);
+  background: var(--color-bg-canvas);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+
+.vps-sidebar__header {
+  flex: none;
+}
+
+/* The items scroll on their own; the switcher stays at the top. */
+.vps-sidebar__body {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  gap: var(--space-8);
+}
+
+.vps-sidebar__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vps-sidebar__entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+
+/* One level of nesting, indented by a space token. */
+.vps-sidebar__nested {
+  padding-inline-start: var(--space-20);
+}
+
+/* The switcher row: mark, name, chevron. It is a quiet button, as wide as the sidebar. */
+.vps-sidebar__switcher {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  block-size: var(--size-nav-item);
+  margin: 0;
+  padding: 0 var(--space-8);
+  color: var(--color-text-primary);
+  background: transparent;
+  border: var(--border-width-default) solid transparent;
+  border-radius: var(--radius-control);
+  font-family: var(--type-body-strong-family);
+  font-size: var(--type-body-strong-size);
+  line-height: var(--type-body-strong-line-height);
+  font-weight: var(--type-body-strong-weight);
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  transition: background-color var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-sidebar__switcher[data-hovered],
+.vps-sidebar__switcher[data-pressed],
+.vps-sidebar__switcher[data-open] {
+  background: var(--color-bg-hover);
+}
+.vps-sidebar__switcher[data-pressed] {
+  background: var(--color-bg-pressed);
+}
+.vps-sidebar__switcher[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+.vps-sidebar__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--size-avatar-row);
+  block-size: var(--size-avatar-row);
+  color: var(--color-text-primary);
+  background: var(--color-bg-pressed);
+  border: var(--border-width-default) solid var(--color-border-field);
+  border-radius: var(--radius-pill);
+  font-family: var(--type-caption-family);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--type-caption-weight);
+  text-transform: uppercase;
+}
+.vps-sidebar__switcher-label {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vps-sidebar__switcher-chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-icon-muted);
+}
+
+/* An item sits in a row, so the action can sit beside the link and not inside it. */
+.vps-sidebar__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.vps-sidebar__item {
+  --vps-sidebar-text: var(--color-text-secondary);
+  --vps-sidebar-icon: var(--color-icon-muted);
+  --vps-sidebar-count: var(--color-text-muted);
+  --vps-sidebar-bg: transparent;
+  --vps-sidebar-border: transparent;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  block-size: var(--size-nav-item);
+  padding: 0 var(--space-8);
+  color: var(--vps-sidebar-text);
+  background: var(--vps-sidebar-bg);
+  border: var(--border-width-default) solid var(--vps-sidebar-border);
+  border-radius: var(--radius-control);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  transition: background-color var(--motion-fast) var(--motion-easing-standard);
+}
+
+.vps-sidebar__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--vps-sidebar-icon);
+}
+/* A long label is cut with an ellipsis; the title holds the whole label. */
+.vps-sidebar__label {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vps-sidebar__count {
+  flex: none;
+  color: var(--vps-sidebar-count);
+  font-family: var(--type-numeric-family);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line-height);
+  font-variant-numeric: var(--type-numeric-variant-numeric);
+}
+
+.vps-sidebar__item[data-hovered] {
+  --vps-sidebar-text: var(--color-text-primary);
+  --vps-sidebar-icon: var(--color-icon-default);
+  --vps-sidebar-bg: var(--color-bg-hover);
+}
+.vps-sidebar__item[data-pressed] {
+  --vps-sidebar-text: var(--color-text-primary);
+  --vps-sidebar-icon: var(--color-icon-default);
+  --vps-sidebar-bg: var(--color-bg-pressed);
+}
+
+/* Current: neutral fill, primary text and the field stroke. No accent (§13.3, §16). */
+.vps-sidebar__item[data-current] {
+  --vps-sidebar-text: var(--color-text-primary);
+  --vps-sidebar-icon: var(--color-icon-default);
+  --vps-sidebar-bg: var(--color-bg-pressed);
+  --vps-sidebar-border: var(--color-border-field);
+}
+
+/* Focus: the ring sits inside the item, because the scrolling list clips outside it. */
+.vps-sidebar__item[data-focus-visible],
+.vps-sidebar__section-button[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+/*
+ * The item action replaces the count while the row is hovered or has focus inside it, and
+ * stays in the tab order while it is hidden, so Tab reaches it and shows it. Where there is
+ * no hover (touch), it is always shown.
+ */
+.vps-sidebar__action {
+  position: absolute;
+  inset-inline-end: var(--space-2);
+  display: inline-flex;
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-sidebar__row:hover .vps-sidebar__action,
+.vps-sidebar__row:focus-within .vps-sidebar__action {
+  opacity: 1;
+}
+.vps-sidebar__row[data-has-action]:hover .vps-sidebar__count,
+.vps-sidebar__row[data-has-action]:focus-within .vps-sidebar__count {
+  visibility: hidden;
+}
+@media (hover: none) {
+  .vps-sidebar__action {
+    opacity: 1;
+  }
+  .vps-sidebar__row[data-has-action] .vps-sidebar__count {
+    visibility: hidden;
+  }
+}
+
+/* A section: a muted 12 px label with a chevron, sentence case (§13.4). */
+.vps-sidebar__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.vps-sidebar__heading {
+  display: flex;
+  margin: 0;
+  font-weight: inherit;
+}
+.vps-sidebar__section-button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  min-block-size: var(--space-24);
+  margin: 0;
+  padding: 0 var(--space-8);
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+.vps-sidebar__section-button[data-hovered] {
+  color: var(--color-text-secondary);
+  background: var(--color-bg-hover);
+}
+.vps-sidebar__section-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The chevron points down when open and turns to point right when closed, within
+   motion.fast. It is a mark, so it takes the muted icon colour (3:1). */
+.vps-sidebar__chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-icon-muted);
+}
+.vps-sidebar__chevron-down {
+  display: inline-flex;
+  transform: rotate(-90deg);
+  transition: transform var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-sidebar__chevron-right {
+  display: none;
+}
+.vps-sidebar__section-button[aria-expanded="true"] .vps-sidebar__chevron-down {
+  transform: rotate(0deg);
+}
+
+/* Touch screens get the mobile target (ENG-006 §8). */
+@media (pointer: coarse) {
+  .vps-sidebar__item,
+  .vps-sidebar__switcher,
+  .vps-sidebar__section-button {
+    min-block-size: var(--size-touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-sidebar__switcher,
+  .vps-sidebar__item,
+  .vps-sidebar__action {
+    transition: none;
+  }
+  /* Nothing turns: the chevron is swapped for the one that points the right way. */
+  .vps-sidebar__chevron-down,
+  .vps-sidebar__section-button[aria-expanded="true"] .vps-sidebar__chevron-down {
+    transform: none;
+    transition: none;
+  }
+  .vps-sidebar__section-button:not([aria-expanded="true"]) .vps-sidebar__chevron-down {
+    display: none;
+  }
+  .vps-sidebar__section-button:not([aria-expanded="true"]) .vps-sidebar__chevron-right {
+    display: inline-flex;
+  }
+}

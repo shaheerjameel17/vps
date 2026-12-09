@@ -75,3 +75,17 @@ export type {
 } from "./Menu";
 export { PillTabs } from "./PillTabs";
 export type { PillTabItem, PillTabsProps } from "./PillTabs";
+export {
+  Sidebar,
+  SidebarItem,
+  SidebarSection,
+  SidebarSubItem,
+  SidebarSwitcher,
+} from "./Sidebar";
+export type {
+  SidebarItemAction,
+  SidebarItemProps,
+  SidebarProps,
+  SidebarSectionProps,
+  SidebarSwitcherProps,
+} from "./Sidebar";
