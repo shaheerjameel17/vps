@@ -155,6 +155,10 @@
   --space-40: 40px;
   --space-48: 48px;
   --space-64: 64px;
+  --size-avatar-initials-xs: 8px;
+  --size-avatar-initials-sm: 8px;
+  --size-avatar-initials-md: 9.6px;
+  --size-avatar-initials-lg: 12.8px;
   --radius-mark: 4px;
   --radius-control: 8px;
   --radius-card: 12px;

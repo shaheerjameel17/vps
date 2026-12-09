@@ -53,6 +53,22 @@
       "type": "dimension",
       "value": 64
     },
+    "size/avatar-initials/xs": {
+      "type": "dimension",
+      "value": 8
+    },
+    "size/avatar-initials/sm": {
+      "type": "dimension",
+      "value": 8
+    },
+    "size/avatar-initials/md": {
+      "type": "dimension",
+      "value": 9.6
+    },
+    "size/avatar-initials/lg": {
+      "type": "dimension",
+      "value": 12.8
+    },
     "radius/mark": {
       "type": "dimension",
       "value": 4

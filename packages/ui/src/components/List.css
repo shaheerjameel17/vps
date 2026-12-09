@@ -33,8 +33,6 @@
   --vps-row-meta: var(--color-text-secondary);
   --vps-row-bg: transparent;
   --vps-row-border: transparent;
-  /* The ring of an avatar group is the colour behind it, so it follows the row's fill. */
-  --vps-avatar-ring: var(--vps-list-surface);
   display: flex;
   align-items: center;
   gap: var(--space-8);
@@ -53,25 +51,21 @@
 
 .vps-list-row[data-hovered] {
   --vps-row-bg: var(--color-bg-hover);
-  --vps-avatar-ring: var(--color-bg-hover);
 }
 .vps-list-row[data-pressed] {
   --vps-row-bg: var(--color-bg-pressed);
-  --vps-avatar-ring: var(--color-bg-pressed);
 }
 
 /* Current: the open row, neutral, with the field stroke. No accent (§13.3, §16). */
 .vps-list-row[data-current] {
   --vps-row-bg: var(--color-bg-pressed);
   --vps-row-border: var(--color-border-field);
-  --vps-avatar-ring: var(--color-bg-pressed);
 }
 
 /* Checked: the accent selection. The tick in the box says it too, so it is not colour alone. */
 .vps-list-row[data-selected] {
   --vps-row-bg: var(--color-bg-selected);
   --vps-row-border: var(--color-border-selected);
-  --vps-avatar-ring: var(--color-bg-selected);
 }
 /* Checked and current: the fill says checked and the stroke says current. */
 .vps-list-row[data-selected][data-current] {
@@ -89,12 +83,10 @@
   --vps-row-text: var(--color-text-muted);
   --vps-row-meta: var(--color-text-muted);
   --vps-row-bg: transparent;
-  --vps-avatar-ring: var(--vps-list-surface);
   cursor: default;
 }
 .vps-list-row[data-disabled][data-selected] {
   --vps-row-bg: var(--color-bg-selected);
-  --vps-avatar-ring: var(--color-bg-selected);
 }
 
 .vps-list-row__leading,

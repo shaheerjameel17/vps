@@ -198,8 +198,6 @@
     inset 0 calc(var(--vps-row-bw) * -1) 0 var(--vps-row-stroke);
   --vps-stroke-start: inset var(--vps-row-bw) 0 0 var(--vps-row-stroke);
   --vps-stroke-end: inset calc(var(--vps-row-bw) * -1) 0 0 var(--vps-row-stroke);
-  /* The ring of an avatar group is the colour behind it, so it follows the row's fill. */
-  --vps-avatar-ring: var(--vps-row-fill);
   color: var(--vps-row-text);
   outline: none;
   cursor: pointer;

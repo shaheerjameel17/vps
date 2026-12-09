@@ -148,7 +148,7 @@ export function AvatarPage() {
         ],
         [
           "Avatar group",
-          "A row of avatars, each overlapping the one before by a quarter of its width, with a ring in the colour of the surface behind. A group names itself.",
+          "A row of avatars side by side, 2 px apart (space.2), with no overlap, so every avatar's initials show in full. A group names itself.",
         ],
         [
           "Overflow",
@@ -206,7 +206,8 @@ export function AvatarPage() {
         "A group is a group named by its label, such as Assignees. Each avatar in it is named, and the overflow is named by the hidden count, such as 2 more.",
         "The initials are text.primary on the tint: 4.5:1 on every colour in both themes. The hairline is a decoration; the person is identified by the name, never by the colour.",
         "The colour is never the only signal: the initials and the name say who it is.",
-        "The initials fit at every size, wide capitals such as WM included, and no container clips the circle or the group's ring.",
+        "The initials fit at every size, wide capitals such as WM included, and neither a container nor a neighbour in a group covers them.",
+        "Initials are the one text smaller than 11 px; the full name is always the accessible name, never the initials.",
       ]}
       doItems={[
         "Pass the full name; the initials and the colour come from it.",
