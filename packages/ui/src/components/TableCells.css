@@ -1,0 +1,53 @@
+/*
+ * Table cell renderers (ENG-006 §4, §13.4, §16; PLT-71). Text is cut with an ellipsis and keeps
+ * its whole text in the title; numbers are the numeric type with tabular figures; chips are
+ * cut at the cell's edge. An empty value is a muted mark, and "None" is for assistive
+ * technology only (PLT-70).
+ */
+.vps-table-text {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vps-table-text[data-muted] {
+  color: var(--color-text-secondary);
+  font-family: var(--type-body-family);
+  font-weight: var(--type-body-weight);
+}
+
+.vps-table-number {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  font-variant-numeric: var(--type-numeric-variant-numeric);
+  white-space: nowrap;
+}
+.vps-table-number__unit {
+  color: var(--color-text-secondary);
+}
+
+.vps-table-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.vps-table-empty {
+  display: inline-flex;
+}
+.vps-table-empty__mark {
+  color: var(--color-text-muted);
+}
+.vps-table-empty__none {
+  position: absolute;
+  inline-size: var(--border-width-default);
+  block-size: var(--border-width-default);
+  margin: calc(var(--border-width-default) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
