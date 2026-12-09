@@ -295,6 +295,69 @@ const propertyPairs = [
   ]),
 ] as const;
 
+// PLT-71. The table's header sits on the surface and takes the hover and pressed fills when it
+// can be sorted; the sorted header reads in primary text with a default-coloured glyph, and the
+// unsorted glyph is muted. The resizer's line is border.field, or the accent while it is dragged.
+// A cell takes the row's four fills (surface, hover, pressed for a current row, selected). Text
+// and the dash, glyphs and chips are tested on each; the current and selected strokes are read
+// against the surface outside them, as in the list (PLT-69). Disabled text is exempt (§3.2).
+const tableFills = ["surface", "hover", "pressed", "selected"] as const;
+const headerFills = ["surface", "hover", "pressed"] as const;
+const tablePairs = [
+  text("header text on surface", "text.secondary", "bg.surface"),
+  ...headerFills.flatMap((fill) => [
+    text(`sorted or pressed header text on ${fill}`, "text.primary", `bg.${fill}`),
+    mark(`unsorted sort glyph on ${fill}`, "icon.muted", `bg.${fill}`),
+    mark(`sorted sort glyph on ${fill}`, "icon.default", `bg.${fill}`),
+    mark(`header focus ring on ${fill}`, "focus.ring", `bg.${fill}`),
+    // The line shows on hover, not while a header is pressed: border.field is 2.8:1 on pressed.
+    ...(fill === "pressed"
+      ? []
+      : [mark(`resizer line on ${fill}`, "border.field", `bg.${fill}`)]),
+    mark(`resizer line while dragged on ${fill}`, "accent.default", `bg.${fill}`),
+  ]),
+  ...tableFills.flatMap((fill) => [
+    text(`cell text on ${fill}`, "text.primary", `bg.${fill}`),
+    text(`muted column and unit on ${fill}`, "text.secondary", `bg.${fill}`),
+    text(`empty dash on ${fill}`, "text.muted", `bg.${fill}`),
+    mark(`cell glyph on ${fill}`, "icon.default", `bg.${fill}`),
+    mark(`cell muted glyph on ${fill}`, "icon.muted", `bg.${fill}`),
+    mark(`cell focus ring on ${fill}`, "focus.ring", `bg.${fill}`),
+    // An unchecked box is not drawn on a selected row (selected is checked); on the current
+    // row's pressed fill it takes the muted icon colour, as border.field is 2.8:1 there.
+    ...(fill === "selected"
+      ? []
+      : [
+          mark(
+            `row checkbox border on ${fill}`,
+            fill === "pressed" ? "icon.muted" : "border.field",
+            `bg.${fill}`,
+          ),
+        ]),
+    mark(`checked row checkbox on ${fill}`, "accent.default", `bg.${fill}`),
+    ...(["attention", "info", "success", "warning", "danger", "neutral"] as const).map(
+      (tone) =>
+        mark(`${tone} status glyph on ${fill}`, `status.${tone}.icon`, `bg.${fill}`),
+    ),
+    // The Light categorical colour 9 is the known PLT-61 gap, off the surface (see below).
+    ...categories
+      .filter((key) => !(key === 9 && fill !== "surface"))
+      .map((key) =>
+        mark(`label dot ${key} on ${fill}`, `data.cat.${key}.fg`, `bg.${fill}`),
+      ),
+    text(`label chip text on ${fill}`, "text.secondary", `bg.${fill}`),
+    text(`date chip text on ${fill}`, "text.secondary", `bg.${fill}`),
+    mark(`date chip glyph on ${fill}`, "icon.muted", `bg.${fill}`),
+  ]),
+  // The stroke of the current and the selected row, against the surface outside it.
+  mark("table current row stroke on surface", "border.field", "bg.surface"),
+  mark("table selected row stroke on surface", "border.selected", "bg.surface"),
+  // The empty state is secondary text on the surface.
+  text("table empty state on surface", "text.secondary", "bg.surface"),
+  text("table disabled row on surface (muted)", "text.muted", "bg.surface"),
+  text("table disabled selected row (muted)", "text.muted", "bg.selected"),
+] as const;
+
 const pairs = [
   text("primary", "accent.on", "accent.default"),
   text("primary hover", "accent.on", "accent.hover"),
@@ -321,10 +384,11 @@ const pairs = [
   ...listPairs,
   ...inboxPairs,
   ...propertyPairs,
+  ...tablePairs,
 ] as const;
 
 describe.each(["light", "dark"] as const)(
-  "PLT-59, PLT-60, PLT-61, PLT-64, PLT-65, PLT-66, PLT-69 and PLT-70 contrast, %s",
+  "PLT-59, PLT-60, PLT-61, PLT-64, PLT-65, PLT-66, PLT-69, PLT-70 and PLT-71 contrast, %s",
   (theme) => {
     const values: Record<string, string> = resolvedThemes[theme];
     it.each(pairs)("%s", (_name, foreground, background, minimum) => {

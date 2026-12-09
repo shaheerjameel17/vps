@@ -297,10 +297,24 @@ describe("PLT-59 component files use tokens only", () => {
     }
   });
 
+  // PLT-71. The table, its cell renderers and the docs page are scanned too.
+  it("scans the PLT-71 table and cell renderer files", () => {
+    const names = componentFiles.map(([name]) => name);
+    for (const file of ["Table.css", "Table.tsx", "TableCells.css", "TableCells.tsx"]) {
+      expect(names, file).toContain(file);
+    }
+  });
+
+  it("scans the PLT-71 docs page and stories", () => {
+    for (const file of ["Table.tsx", "Table.stories.tsx"]) {
+      expect(Object.keys(sources), file).toContain(`../src/${file}`);
+    }
+  });
+
   // PLT-60 left a literal `offset={4}` in Select. A number written into a JSX attribute is a
   // size that is not a token, so these components may not have one: a size comes from a
   // token variable, or from a value derived from one. PLT-64 made Select follow the rule.
-  it("has no number written into a JSX attribute in the PLT-61, PLT-64, PLT-65, PLT-66, PLT-69 and PLT-70 components and Select", () => {
+  it("has no number written into a JSX attribute in the PLT-61, PLT-64, PLT-65, PLT-66, PLT-69, PLT-70 and PLT-71 components and Select", () => {
     const names = [
       "FilterChip.tsx",
       "SelectionChip.tsx",
@@ -318,6 +332,8 @@ describe("PLT-59 component files use tokens only", () => {
       "GroupBand.tsx",
       "InboxItem.tsx",
       "PropertyRow.tsx",
+      "Table.tsx",
+      "TableCells.tsx",
     ];
     for (const [name, source] of componentFiles.filter(([file]) =>
       names.includes(file),

@@ -369,6 +369,17 @@
   outline: none;
   cursor: pointer;
 }
+/* An unchecked box on the current row's fill (bg.pressed) draws its border in the muted icon
+   colour: border.field is 2.8:1 on that fill in Light, under the 3:1 of §8. A checked box keeps
+   the accent. */
+.vps-table__row[data-current]
+  .vps-table__check-button:not([data-selected], [data-indeterminate])
+  .vps-checkbox__box,
+.vps-table__row[data-pressed]
+  .vps-table__check-button:not([data-selected], [data-indeterminate])
+  .vps-checkbox__box {
+  border-color: var(--color-icon-muted);
+}
 .vps-table__column--check,
 .vps-table__cell--check {
   padding-inline: var(--space-16) var(--space-8);
