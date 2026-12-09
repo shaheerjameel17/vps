@@ -1,0 +1,458 @@
+/*
+ * Table (ENG-006 §4, §5, §13.1, §13.2, §13.4, §14.4a, §15.1, §16 item 1; PLT-28, PLT-69,
+ * PLT-71). The row is size.row.default tall (44 Comfortable, 32 Compact), the same token as the
+ * list row, edge to edge, with no container border and no row divider: rows are separated by
+ * space and by hover (§13.2). The header is size.row.dense tall, set in label type, with one
+ * bottom hairline. React Aria writes the state attributes (data-hovered, data-pressed,
+ * data-selected, data-disabled, data-focus-visible, data-sort-direction, data-resizing); the
+ * stylesheet reads them.
+ *
+ * A table row cannot take a border, and a sticky cell must be opaque, so each cell paints the
+ * row's fill and draws the row's stroke as an inset shadow. Current is neutral: bg.pressed with
+ * the border.field stroke. Selected is the accent selection: bg.selected, the border.selected
+ * stroke and a ticked box. The accent is never used for current (PLT-28, §16 item 1).
+ */
+.vps-table-container {
+  --vps-table-surface: var(--color-bg-surface);
+  --vps-table-check-width: var(--space-48);
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  max-block-size: 100%;
+  overflow: auto;
+  color: var(--color-text-primary);
+  background: var(--vps-table-surface);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+  outline: none;
+}
+/* The region is a tab stop only while it scrolls (Table.tsx), so its focus ring is drawn
+   inside it, where the scrolling would clip an outer ring. */
+.vps-table-container:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+.vps-table {
+  box-sizing: border-box;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  outline: none;
+}
+
+/* ---------------------------------------------------------------- Header */
+
+.vps-table__column {
+  --vps-column-bg: var(--vps-table-surface);
+  --vps-column-text: var(--color-text-secondary);
+  position: relative;
+  box-sizing: border-box;
+  block-size: var(--size-row-dense);
+  margin: 0;
+  padding: 0 var(--space-12);
+  color: var(--vps-column-text);
+  background: var(--vps-column-bg);
+  border-block-end: var(--border-width-default) solid var(--color-border-subtle);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
+  text-align: start;
+  white-space: nowrap;
+  outline: none;
+  user-select: none;
+}
+.vps-table__column:first-child {
+  padding-inline-start: var(--space-16);
+}
+.vps-table__column:last-child {
+  padding-inline-end: var(--space-16);
+}
+.vps-table__column[data-align="end"] {
+  text-align: end;
+}
+
+/* Sticky header: it stays at the top, opaque, while the rows scroll under it. */
+.vps-table-container[data-sticky-header] .vps-table__column {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+/* A sortable header is a button: hover and press show it. The sorted column reads in the
+   primary text colour, and its glyph says which way, so the order is never colour alone. */
+.vps-table__column[data-allows-sorting] {
+  cursor: pointer;
+}
+.vps-table__column[data-allows-sorting][data-hovered] {
+  --vps-column-bg: var(--color-bg-hover);
+  --vps-column-text: var(--color-text-primary);
+}
+.vps-table__column[data-allows-sorting][data-pressed] {
+  --vps-column-bg: var(--color-bg-pressed);
+  --vps-column-text: var(--color-text-primary);
+}
+.vps-table__column[data-sort-direction] {
+  --vps-column-text: var(--color-text-primary);
+}
+.vps-table__column[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+.vps-table__column-content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+.vps-table__column-content[data-align="end"] {
+  flex-direction: row-reverse;
+}
+.vps-table__column-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The sort glyph: up or down when sorted. A column that can be sorted but is not shows the
+   two-way glyph on hover and focus, and always on touch screens. */
+.vps-table__sort {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--color-icon-muted);
+  transition: opacity var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-table__sort:not([data-direction]) {
+  opacity: 0;
+}
+.vps-table__column[data-hovered] .vps-table__sort,
+.vps-table__column[data-focus-visible] .vps-table__sort {
+  opacity: 1;
+}
+.vps-table__sort[data-direction] {
+  color: var(--color-icon-default);
+}
+@media (hover: none) {
+  .vps-table__sort {
+    opacity: 1;
+  }
+}
+
+/*
+ * The resizer: a strip on the column's end edge, as high as the header. Its line shows on
+ * hover, on focus and while it is dragged. The line is border.field (3:1 on the header), the
+ * focus ring is the focus ring, and a drag is the accent. Its target is the strip, and the
+ * strip is narrower than the column's padding, so it never covers the column's own press.
+ */
+.vps-table__resizer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--space-8);
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.vps-table__resizer-line {
+  inline-size: var(--border-width-default);
+  background: transparent;
+  transition: background-color var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-table__resizer[data-hovered] .vps-table__resizer-line,
+.vps-table__resizer[data-focused] .vps-table__resizer-line {
+  background: var(--color-border-field);
+}
+.vps-table__resizer[data-resizing] .vps-table__resizer-line {
+  background: var(--color-accent-default);
+}
+.vps-table__resizer[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+@media (hover: none) {
+  .vps-table__resizer-line {
+    background: var(--color-border-subtle);
+  }
+}
+
+/* ------------------------------------------------------------------ Rows */
+
+.vps-table__row {
+  --vps-row-text: var(--color-text-primary);
+  --vps-row-fill: var(--vps-table-surface);
+  --vps-row-stroke: transparent;
+  --vps-row-bw: var(--border-width-default);
+  /* The stroke is drawn on the cells: top and bottom on all, the sides on the first and last. */
+  --vps-stroke-y:
+    inset 0 var(--vps-row-bw) 0 var(--vps-row-stroke),
+    inset 0 calc(var(--vps-row-bw) * -1) 0 var(--vps-row-stroke);
+  --vps-stroke-start: inset var(--vps-row-bw) 0 0 var(--vps-row-stroke);
+  --vps-stroke-end: inset calc(var(--vps-row-bw) * -1) 0 0 var(--vps-row-stroke);
+  /* The ring of an avatar group is the colour behind it, so it follows the row's fill. */
+  --vps-avatar-ring: var(--vps-row-fill);
+  color: var(--vps-row-text);
+  outline: none;
+  cursor: pointer;
+}
+
+.vps-table__cell {
+  box-sizing: border-box;
+  block-size: var(--size-row-default);
+  margin: 0;
+  padding: 0 var(--space-12);
+  color: var(--vps-row-text);
+  background: var(--vps-row-fill);
+  box-shadow: var(--vps-stroke-y);
+  vertical-align: middle;
+  overflow: hidden;
+  outline: none;
+  user-select: none;
+  transition: background-color var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-table__cell:first-child {
+  padding-inline-start: var(--space-16);
+  box-shadow: var(--vps-stroke-y), var(--vps-stroke-start);
+}
+.vps-table__cell:last-child {
+  padding-inline-end: var(--space-16);
+  box-shadow: var(--vps-stroke-y), var(--vps-stroke-end);
+}
+.vps-table__cell:first-child:last-child {
+  box-shadow: var(--vps-stroke-y), var(--vps-stroke-start), var(--vps-stroke-end);
+}
+.vps-table__cell[data-align="end"] {
+  text-align: end;
+}
+
+/* The row header: the first column names the row, so it reads a step stronger. */
+.vps-table__cell[role="rowheader"] {
+  font-family: var(--type-body-strong-family);
+  font-size: var(--type-body-strong-size);
+  line-height: var(--type-body-strong-line-height);
+  font-weight: var(--type-body-strong-weight);
+}
+
+/* One line, cut with an ellipsis. The content wrapper takes the cell's width and gives way. */
+.vps-table__cell-content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.vps-table__cell-content[data-align="end"] {
+  justify-content: flex-end;
+}
+
+/* Numbers: type.numeric (13/20, medium) with tabular figures, so digits line up in a column. */
+.vps-table__cell[data-numeric] {
+  font-family: var(--type-numeric-family);
+  font-size: var(--type-numeric-size);
+  line-height: var(--type-numeric-line-height);
+  font-weight: var(--type-numeric-weight);
+  font-variant-numeric: var(--type-numeric-variant-numeric);
+}
+
+.vps-table__row[data-hovered] {
+  --vps-row-fill: var(--color-bg-hover);
+}
+.vps-table__row[data-pressed] {
+  --vps-row-fill: var(--color-bg-pressed);
+}
+
+/* Current: the open row, neutral, with the field stroke. No accent (§13.3, §16). */
+.vps-table__row[data-current] {
+  --vps-row-fill: var(--color-bg-pressed);
+  --vps-row-stroke: var(--color-border-field);
+}
+
+/* Selected: the accent selection. The tick in the box says it too, so it is not colour alone. */
+.vps-table__row[data-selected] {
+  --vps-row-fill: var(--color-bg-selected);
+  --vps-row-stroke: var(--color-border-selected);
+}
+/* Selected and current: the fill says selected and the stroke says current. */
+.vps-table__row[data-selected][data-current] {
+  --vps-row-stroke: var(--color-border-field);
+}
+
+/* Focus: the ring sits inside the cell, because the scrolling container clips outside it. */
+.vps-table__cell[data-focus-visible],
+.vps-table__row[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+/* Disabled: no hover, no press. The text is muted, not the disabled colour, to keep 4.5:1. */
+.vps-table__row[data-disabled] {
+  --vps-row-text: var(--color-text-muted);
+  --vps-row-fill: var(--vps-table-surface);
+  cursor: default;
+}
+.vps-table__row[data-disabled][data-selected] {
+  --vps-row-fill: var(--color-bg-selected);
+}
+
+/* ------------------------------------------------------- Sticky first column */
+
+/* The checkbox column and the first column stay at the start while the table scrolls sideways.
+   Their fills are opaque (the row's fill), so the cells that pass under them are hidden. */
+.vps-table-container[data-sticky-column] .vps-table__column:first-child,
+.vps-table-container[data-sticky-column] .vps-table__cell:first-child,
+.vps-table-container[data-sticky-column][data-selectable] .vps-table__column:nth-child(2),
+.vps-table-container[data-sticky-column][data-selectable] .vps-table__cell:nth-child(2) {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+}
+.vps-table-container[data-sticky-column][data-selectable] .vps-table__column:nth-child(2),
+.vps-table-container[data-sticky-column][data-selectable] .vps-table__cell:nth-child(2) {
+  inset-inline-start: var(--vps-table-check-width);
+}
+/* A sticky header cell that is also a sticky column sits above both. */
+.vps-table-container[data-sticky-header][data-sticky-column]
+  .vps-table__column:first-child,
+.vps-table-container[data-sticky-header][data-sticky-column][data-selectable]
+  .vps-table__column:nth-child(2) {
+  z-index: 3;
+}
+
+/* ------------------------------------------------------------ The checkbox */
+
+/* Its box is the Checkbox's (PLT-60). The target is size.icon.lg plus space, at least 24 px
+   (§8). Row boxes show when the row is hovered, has focus inside it, is selected, or when any
+   row is selected; the select-all box shows with them. Where there is no hover, always. */
+.vps-table__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--space-24);
+  min-block-size: var(--space-24);
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-table__row:hover .vps-table__check,
+.vps-table__row:focus-within .vps-table__check,
+.vps-table__row[data-selected] .vps-table__check,
+.vps-table-container:has([data-selected]) .vps-table__check,
+.vps-table-container:hover .vps-table__column .vps-table__check,
+.vps-table__column:focus-within .vps-table__check {
+  opacity: 1;
+}
+@media (hover: none) {
+  .vps-table__check {
+    opacity: 1;
+  }
+}
+.vps-table__check-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-block-size: var(--space-24);
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  cursor: pointer;
+}
+.vps-table__column--check,
+.vps-table__cell--check {
+  padding-inline: var(--space-16) var(--space-8);
+}
+.vps-table__cell--check .vps-table__cell-content {
+  min-inline-size: 0;
+}
+
+/* ------------------------------------------------- Empty and loading states */
+
+.vps-table__empty {
+  box-sizing: border-box;
+  padding: var(--space-48) var(--space-16);
+  color: var(--color-text-secondary);
+  background: var(--vps-table-surface);
+  text-align: center;
+}
+
+/* Skeleton rows: bars the height of a row's text, in a row as high as a data row. */
+.vps-table__skeleton {
+  display: block;
+  background: var(--vps-table-surface);
+}
+.vps-table__skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  box-sizing: border-box;
+  block-size: var(--size-row-default);
+  padding: 0 var(--space-16);
+}
+.vps-table__skeleton-bar {
+  flex: none;
+  block-size: var(--space-8);
+  inline-size: calc(var(--space-64) * 2);
+  background: var(--color-bg-pressed);
+  border-radius: var(--radius-pill);
+  animation: vps-table-pulse calc(var(--motion-slow) * 4) var(--motion-easing-standard)
+    infinite alternate;
+}
+.vps-table__skeleton-bar:nth-child(1) {
+  inline-size: calc(var(--space-64) * 3);
+}
+.vps-table__skeleton-bar:nth-child(3) {
+  inline-size: var(--space-64);
+}
+.vps-table__skeleton-bar:nth-child(4) {
+  inline-size: var(--space-48);
+}
+.vps-table__skeleton-row:nth-child(even) .vps-table__skeleton-bar:nth-child(1) {
+  inline-size: calc(var(--space-64) * 2);
+}
+
+@keyframes vps-table-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* Touch screens get the mobile target (§8). */
+@media (pointer: coarse) {
+  .vps-table__cell {
+    block-size: var(--size-touch);
+  }
+  .vps-table__check {
+    min-inline-size: var(--size-touch);
+    min-block-size: var(--size-touch);
+  }
+  .vps-table__resizer {
+    inline-size: var(--space-24);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-table__cell,
+  .vps-table__check,
+  .vps-table__sort,
+  .vps-table__resizer-line {
+    transition: none;
+  }
+  .vps-table__skeleton-bar {
+    animation: none;
+  }
+}

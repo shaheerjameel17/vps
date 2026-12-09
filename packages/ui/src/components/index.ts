@@ -136,3 +136,51 @@ export { inboxItemName, InboxItem, InboxList, inboxKeys } from "./InboxItem";
 export type { InboxItemProps, InboxListProps } from "./InboxItem";
 export { formatFullTime, formatRelativeTime, justNowText } from "./relativeTime";
 export type { Instant, RelativeTimeOptions, RelativeTimeStyle } from "./relativeTime";
+export {
+  defaultLoadingRowCount,
+  defaultTableEmptyMessage,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
+  tableCheckColumnWidth,
+  tableColumnMinWidth,
+  tableFirstColumnWidth,
+  tableLoadingText,
+  tableNumberColumnWidth,
+} from "./Table";
+export type {
+  SortDescriptor,
+  TableAlign,
+  TableBodyProps,
+  TableCellProps,
+  TableColumnProps,
+  TableHeaderProps,
+  TableKey,
+  TableProps,
+  TableRowProps,
+  TableSelectionMode,
+} from "./Table";
+export {
+  DateCell,
+  EmptyCellValue,
+  LabelsCell,
+  NumberCell,
+  PersonCell,
+  PriorityCell,
+  StatusCell,
+  TaskStatusCell,
+  TextCell,
+} from "./TableCells";
+export type {
+  DateCellProps,
+  LabelsCellProps,
+  NumberCellProps,
+  PersonCellProps,
+  PriorityCellProps,
+  StatusCellProps,
+  TaskStatusCellProps,
+  TextCellProps,
+} from "./TableCells";
