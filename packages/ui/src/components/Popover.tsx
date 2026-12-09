@@ -39,6 +39,7 @@ export interface PopoverProps extends Pick<
   | "crossOffset"
   | "className"
   | "aria-labelledby"
+  | "isNonModal"
 > {
   /** Overrides the token-derived gap to the trigger. */
   offset?: number;
@@ -105,7 +106,7 @@ export function PopoverTrigger({
       {/* The card has no role of its own: the nested dialog is the labelled thing. React Aria
           would label the card by the trigger, which assistive technology ignores on a
           role-less element and automated checks cannot judge, so the label is cleared. */}
-      <Popover {...popover} aria-labelledby="">
+      <Popover {...popover} isNonModal aria-labelledby="">
         <Dialog aria-label={label} className="vps-popover__dialog">
           {children}
         </Dialog>
