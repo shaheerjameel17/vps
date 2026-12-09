@@ -128,6 +128,42 @@ describe("PLT-59 component files use tokens only", () => {
     }
   });
 
+  // PLT-60. The form controls and their docs pages are scanned too.
+  it("scans the PLT-60 field, input, choice and select files", () => {
+    const names = componentFiles.map(([name]) => name);
+    for (const file of [
+      "Field.css",
+      "Field.tsx",
+      "TextField.css",
+      "TextField.tsx",
+      "Checkbox.css",
+      "Checkbox.tsx",
+      "Radio.css",
+      "Radio.tsx",
+      "Switch.css",
+      "Switch.tsx",
+      "Select.css",
+      "Select.tsx",
+    ]) {
+      expect(names, file).toContain(file);
+    }
+  });
+
+  it("scans the PLT-60 docs pages and stories", () => {
+    for (const page of [
+      "TextField",
+      "TextArea",
+      "Checkbox",
+      "Radio",
+      "Switch",
+      "Select",
+    ]) {
+      for (const file of [`${page}.tsx`, `${page}.stories.tsx`]) {
+        expect(Object.keys(sources), file).toContain(`../src/${file}`);
+      }
+    }
+  });
+
   it("has no hand-written colour, size, time, easing or font", () => {
     for (const [name, source] of componentFiles) {
       expect(source, name).not.toMatch(/#[0-9a-f]{3,8}\b|\b(rgb|hsl|oklch)a?\(/i);

@@ -1,0 +1,144 @@
+/*
+ * Select (single). The trigger is a field: the shared .vps-control box with the selected
+ * value and a chevron. The list is the menu of ENG-006 §14.3: an opaque bg.overlay card
+ * with a hairline, elevation 2, radius card and 4 px padding; items are size.control.md
+ * tall with an inset hover at radius.control, an optional icon, the label, and a check
+ * for the chosen one. The popover is as wide as the trigger.
+ */
+.vps-select__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  block-size: var(--size-control-md);
+  text-align: start;
+  cursor: pointer;
+}
+.vps-select__trigger[aria-expanded="true"] {
+  border-color: var(--color-border-strong);
+}
+.vps-select__trigger[data-disabled] {
+  cursor: not-allowed;
+}
+
+.vps-select__value {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-8);
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vps-select__value[data-placeholder] {
+  color: var(--color-text-muted);
+}
+.vps-select__trigger[data-disabled] .vps-select__value[data-placeholder] {
+  color: var(--color-text-disabled);
+}
+.vps-select__chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-icon-muted);
+}
+.vps-select__trigger[data-disabled] .vps-select__chevron {
+  color: var(--color-text-disabled);
+}
+.vps-select__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-icon-default);
+}
+
+.vps-select__popover {
+  box-sizing: border-box;
+  min-inline-size: var(--trigger-width);
+  padding: var(--space-4);
+  color: var(--color-text-primary);
+  background: var(--color-bg-overlay);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-2);
+  outline: none;
+  overflow: auto;
+}
+.vps-select__popover[data-entering] {
+  animation: vps-select-in var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-select__popover[data-exiting] {
+  animation: vps-select-out var(--motion-fast) var(--motion-easing-exit) forwards;
+}
+
+.vps-select__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  outline: none;
+}
+
+.vps-select__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  min-block-size: var(--size-control-md);
+  padding: 0 var(--space-8);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-control);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+.vps-select__item-label {
+  flex: 1;
+  min-inline-size: 0;
+}
+.vps-select__item-check {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-icon-default);
+}
+.vps-select__item[data-hovered],
+.vps-select__item[data-focused] {
+  background: var(--color-bg-hover);
+}
+.vps-select__item[data-pressed] {
+  background: var(--color-bg-pressed);
+}
+/* Keyboard focus inside the popover: the ring sits inside the item, because the card
+   clips anything outside it. */
+.vps-select__item[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+.vps-select__item[data-disabled] {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+.vps-select__item[data-disabled] .vps-select__icon,
+.vps-select__item[data-disabled] .vps-select__item-check {
+  color: var(--color-text-disabled);
+}
+
+@keyframes vps-select-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vps-select-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-select__popover[data-entering],
+  .vps-select__popover[data-exiting] {
+    animation-duration: var(--motion-fast);
+  }
+}

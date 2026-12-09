@@ -1,0 +1,95 @@
+/*
+ * Switch. A pill track at size.icon.lg tall with a round thumb. On is the accent
+ * selection fill with the thumb at the end; off is a subtle track with a field border and
+ * the thumb at the start, so the position says the state as well as the colour (ENG-006
+ * §8, §13.3). Under reduced motion the thumb jumps instead of sliding (§5).
+ */
+.vps-switch {
+  --vps-switch-height: var(--size-icon-lg);
+  --vps-switch-width: calc(var(--vps-switch-height) * 2);
+  --vps-switch-pad: var(--space-2);
+  --vps-switch-thumb: calc(var(--vps-switch-height) - var(--vps-switch-pad) * 2);
+  --vps-choice-indent: calc(var(--vps-switch-width) + var(--space-8));
+}
+
+.vps-switch__track {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  inline-size: var(--vps-switch-width);
+  block-size: var(--vps-switch-height);
+  padding: var(--vps-switch-pad);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-subtle);
+  border: var(--border-width-default) solid var(--color-border-field);
+  border-radius: var(--radius-pill);
+  transition:
+    background-color var(--motion-fast) var(--motion-easing-standard),
+    border-color var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-switch__thumb {
+  inline-size: var(--vps-switch-thumb);
+  block-size: var(--vps-switch-thumb);
+  background: var(--color-text-secondary);
+  border-radius: var(--radius-pill);
+  transition: transform var(--motion-fast) var(--motion-easing-standard);
+}
+
+.vps-switch__button[data-hovered] .vps-switch__track {
+  border-color: var(--color-border-strong);
+}
+.vps-switch__button[data-pressed] .vps-switch__track {
+  background: var(--color-bg-pressed);
+}
+
+.vps-switch__button[data-selected] .vps-switch__track {
+  background: var(--color-accent-default);
+  border-color: var(--color-accent-default);
+}
+.vps-switch__button[data-selected] .vps-switch__thumb {
+  background: var(--color-accent-on);
+  transform: translateX(calc(var(--vps-switch-width) - var(--vps-switch-height)));
+}
+.vps-switch__button[data-selected][data-hovered] .vps-switch__track {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+.vps-switch__button[data-selected][data-pressed] .vps-switch__track {
+  background: var(--color-accent-pressed);
+  border-color: var(--color-accent-pressed);
+}
+
+.vps-switch__button[data-invalid] .vps-switch__track {
+  border-color: var(--color-status-danger-text);
+}
+.vps-switch__button[data-invalid][data-selected] .vps-switch__track {
+  background: var(--color-status-danger-text);
+}
+.vps-switch__button[data-invalid][data-selected] .vps-switch__thumb {
+  background: var(--color-bg-surface);
+}
+
+.vps-switch__button[data-focus-visible] .vps-switch__track {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.vps-switch__button[data-disabled] .vps-switch__track {
+  background: var(--color-bg-subtle);
+  border-color: var(--color-border-default);
+}
+.vps-switch__button[data-disabled] .vps-switch__thumb {
+  background: var(--color-text-disabled);
+}
+
+.vps-switch__button[data-readonly] {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-switch__track,
+  .vps-switch__thumb {
+    transition: none;
+  }
+}

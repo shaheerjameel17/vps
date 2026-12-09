@@ -1,0 +1,92 @@
+/*
+ * Checkbox and checkbox group. The box is a mark-radius square (ENG-006 §5: checkboxes
+ * are radius.mark) at size.icon.md; the row around it is the target. Checked is the
+ * accent selection fill (§13.3); indeterminate has its own dash, so the three states
+ * differ by shape as well as colour (§8).
+ */
+.vps-checkbox {
+  --vps-choice-indent: calc(var(--size-icon-md) + var(--space-8));
+}
+
+.vps-checkbox__box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--size-icon-md);
+  block-size: var(--size-icon-md);
+  color: var(--color-accent-on);
+  background: var(--color-bg-surface);
+  border: var(--border-width-default) solid var(--color-border-field);
+  border-radius: var(--radius-mark);
+  transition:
+    background-color var(--motion-fast) var(--motion-easing-standard),
+    border-color var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-checkbox__box svg {
+  inline-size: var(--size-icon-sm);
+  block-size: var(--size-icon-sm);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vps-checkbox__button[data-hovered] .vps-checkbox__box {
+  border-color: var(--color-border-strong);
+}
+.vps-checkbox__button[data-pressed] .vps-checkbox__box {
+  background: var(--color-bg-pressed);
+}
+
+.vps-checkbox__button[data-selected] .vps-checkbox__box,
+.vps-checkbox__button[data-indeterminate] .vps-checkbox__box {
+  background: var(--color-accent-default);
+  border-color: var(--color-accent-default);
+}
+.vps-checkbox__button[data-selected][data-hovered] .vps-checkbox__box,
+.vps-checkbox__button[data-indeterminate][data-hovered] .vps-checkbox__box {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+.vps-checkbox__button[data-selected][data-pressed] .vps-checkbox__box,
+.vps-checkbox__button[data-indeterminate][data-pressed] .vps-checkbox__box {
+  background: var(--color-accent-pressed);
+  border-color: var(--color-accent-pressed);
+}
+
+/* Invalid: the border, or the fill once checked, moves to the danger text colour; the
+   message below has an icon and words. */
+.vps-checkbox__button[data-invalid] .vps-checkbox__box {
+  border-color: var(--color-status-danger-text);
+}
+.vps-checkbox__button[data-invalid][data-selected] .vps-checkbox__box,
+.vps-checkbox__button[data-invalid][data-indeterminate] .vps-checkbox__box {
+  color: var(--color-bg-surface);
+  background: var(--color-status-danger-text);
+}
+
+.vps-checkbox__button[data-focus-visible] .vps-checkbox__box {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Disabled keeps the shapes: the dash and the tick stay, in the disabled colour. */
+.vps-checkbox__button[data-disabled] .vps-checkbox__box {
+  color: var(--color-text-disabled);
+  background: var(--color-bg-subtle);
+  border-color: var(--color-border-default);
+}
+
+/* Read-only keeps the value and looks settled; it can still be focused. */
+.vps-checkbox__button[data-readonly] {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-checkbox__box {
+    transition: none;
+  }
+}

@@ -1,0 +1,34 @@
+/*
+ * Text field and text area. The box is the shared .vps-control of Field.css; these rules
+ * add the field's height, the optional leading icon and the area's rows (ENG-006 §5,
+ * §13.1: the control height follows the density).
+ */
+.vps-text-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.vps-text-input > .vps-control {
+  block-size: var(--size-control-md);
+}
+.vps-text-input[data-has-icon] > .vps-control {
+  padding-inline-start: calc(var(--space-8) + var(--size-icon-md) + var(--space-6));
+}
+.vps-text-input__icon {
+  position: absolute;
+  inset-inline-start: var(--space-8);
+  display: inline-flex;
+  color: var(--color-icon-muted);
+  pointer-events: none;
+}
+.vps-text-input__icon[data-disabled] {
+  color: var(--color-text-disabled);
+}
+
+/* The area grows from a few lines, and can be resized down the page only. */
+.vps-text-area {
+  display: block;
+  padding-block: var(--space-6);
+  min-block-size: calc(var(--size-control-md) * 3);
+  resize: vertical;
+}
