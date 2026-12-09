@@ -152,6 +152,43 @@ const menuPairs = [
   mark("selected pill tab border on canvas", "border.field", "bg.canvas"),
 ] as const;
 
+// PLT-65. The sidebar sits on the canvas. An item's icon has its own colour (muted at rest,
+// default on hover, pressed and current); counts are muted text. The current item is bg.pressed
+// with the border.field stroke, which must pass 3:1 against the canvas it sits on, because
+// the fill alone does not (§8). The item action is a ghost icon button over the row's fill.
+const sidebarPairs = [
+  text("sidebar item on canvas", "text.secondary", "bg.canvas"),
+  text("sidebar item count on canvas", "text.muted", "bg.canvas"),
+  mark("sidebar item icon on canvas", "icon.muted", "bg.canvas"),
+  text("sidebar item on hover", "text.primary", "bg.hover"),
+  text("sidebar item count on hover", "text.muted", "bg.hover"),
+  mark("sidebar item icon on hover", "icon.default", "bg.hover"),
+  text("sidebar item on pressed", "text.primary", "bg.pressed"),
+  text("sidebar item count on pressed", "text.muted", "bg.pressed"),
+  mark("sidebar item icon on pressed", "icon.default", "bg.pressed"),
+  text("current sidebar item", "text.primary", "bg.pressed"),
+  text("current sidebar item count", "text.muted", "bg.pressed"),
+  mark("current sidebar item icon", "icon.default", "bg.pressed"),
+  mark("current sidebar item stroke on canvas", "border.field", "bg.canvas"),
+  text("sidebar section label on canvas", "text.muted", "bg.canvas"),
+  text("sidebar section label on hover", "text.secondary", "bg.hover"),
+  mark("sidebar section chevron on canvas", "icon.muted", "bg.canvas"),
+  mark("sidebar section chevron on hover", "icon.muted", "bg.hover"),
+  text("sidebar switcher on canvas", "text.primary", "bg.canvas"),
+  text("sidebar switcher on hover", "text.primary", "bg.hover"),
+  text("sidebar switcher on pressed", "text.primary", "bg.pressed"),
+  mark("sidebar switcher chevron on canvas", "icon.muted", "bg.canvas"),
+  mark("sidebar switcher chevron on hover", "icon.muted", "bg.hover"),
+  mark("sidebar switcher chevron on pressed", "icon.muted", "bg.pressed"),
+  text("sidebar switcher mark", "text.primary", "bg.pressed"),
+  mark("sidebar switcher mark border on canvas", "border.field", "bg.canvas"),
+  text("sidebar item action on hover row", "text.secondary", "bg.hover"),
+  text("sidebar item action on current row", "text.secondary", "bg.pressed"),
+  mark("focus ring on sidebar canvas", "focus.ring", "bg.canvas"),
+  mark("focus ring on sidebar hover", "focus.ring", "bg.hover"),
+  mark("focus ring on sidebar pressed", "focus.ring", "bg.pressed"),
+] as const;
+
 const pairs = [
   text("primary", "accent.on", "accent.default"),
   text("primary hover", "accent.on", "accent.hover"),
@@ -173,10 +210,11 @@ const pairs = [
   ...fieldPairs,
   ...chipPairs,
   ...menuPairs,
+  ...sidebarPairs,
 ] as const;
 
 describe.each(["light", "dark"] as const)(
-  "PLT-59, PLT-60, PLT-61 and PLT-64 contrast, %s",
+  "PLT-59, PLT-60, PLT-61, PLT-64 and PLT-65 contrast, %s",
   (theme) => {
     const values: Record<string, string> = resolvedThemes[theme];
     it.each(pairs)("%s", (_name, foreground, background, minimum) => {
