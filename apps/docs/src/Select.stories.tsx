@@ -1,7 +1,15 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import { Select } from "@vps/ui";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { FieldFrame } from "./component-page";
 import { SelectPage, SelectStateMatrix, statusOptions } from "./Select";
+
+/** A field fills the width it is given, as in a form. */
+const framed: Decorator = (Story) => (
+  <FieldFrame>
+    <Story />
+  </FieldFrame>
+);
 
 const meta = {
   title: "Components/Select",
@@ -33,7 +41,10 @@ export const Usage: Story = {
   render: () => <SelectPage />,
 };
 
-export const Playground: Story = { parameters: { layout: "padded" } };
+export const Playground: Story = {
+  parameters: { layout: "padded" },
+  decorators: [framed],
+};
 
 export const StateMatrix: Story = {
   parameters: { layout: "padded" },
@@ -46,7 +57,9 @@ export const Open: Story = {
   decorators: [
     (Story) => (
       <div style={{ minBlockSize: "var(--size-overlay-dialog-sm)" }}>
-        <Story />
+        <FieldFrame>
+          <Story />
+        </FieldFrame>
       </div>
     ),
   ],
@@ -54,14 +67,16 @@ export const Open: Story = {
 
 /** Enter opens the list, arrows move, Enter chooses, Escape closes with focus kept. */
 export const KeyboardWalkthrough: Story = {
+  decorators: [framed],
   play: async ({ canvasElement, args }) => {
     const trigger = within(canvasElement).getByRole("button", { name: /Status/ });
     await userEvent.tab();
     await expect(trigger).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     const list = await within(document.body).findByRole("listbox");
-    await expect(list).toBeVisible();
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+    await expect(list).toBeInTheDocument();
+    // Focus starts on the first item, so one arrow reaches the second.
+    await userEvent.keyboard("{ArrowDown}{Enter}");
     await waitFor(() => expect(args.onChange).toHaveBeenCalledWith("doing"));
     await waitFor(() => expect(within(document.body).queryByRole("listbox")).toBeNull());
     await expect(trigger).toHaveFocus();

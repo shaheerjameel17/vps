@@ -1,9 +1,17 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import { Search, TextField } from "@vps/ui";
 import { expect, fn, userEvent, within } from "storybook/test";
+import { FieldFrame } from "./component-page";
 import { TextFieldPage, TextFieldStateMatrix } from "./TextField";
 
 const icons = { none: undefined, Search };
+
+/** A field fills the width it is given, as in a form. */
+const framed: Decorator = (Story) => (
+  <FieldFrame>
+    <Story />
+  </FieldFrame>
+);
 
 const meta = {
   title: "Components/Text field",
@@ -42,7 +50,10 @@ export const Usage: Story = {
 };
 
 /** Live controls for every property. */
-export const Playground: Story = { parameters: { layout: "padded" } };
+export const Playground: Story = {
+  parameters: { layout: "padded" },
+  decorators: [framed],
+};
 
 /** Every state, empty and filled. */
 export const StateMatrix: Story = {
@@ -52,6 +63,7 @@ export const StateMatrix: Story = {
 
 /** Tab reaches the field, typing edits it, and the label names it. */
 export const KeyboardWalkthrough: Story = {
+  decorators: [framed],
   play: async ({ canvasElement, args }) => {
     const input = within(canvasElement).getByRole("textbox", { name: "Task title" });
     await userEvent.tab();
@@ -64,6 +76,7 @@ export const KeyboardWalkthrough: Story = {
 
 /** An invalid field announces its error as the description. */
 export const InvalidIsDescribed: Story = {
+  decorators: [framed],
   args: { isInvalid: true },
   play: async ({ canvasElement }) => {
     const input = within(canvasElement).getByRole("textbox", { name: "Task title" });

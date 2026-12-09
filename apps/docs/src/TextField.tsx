@@ -3,6 +3,7 @@
 import { Search, TextField } from "@vps/ui";
 import { stylesheetOf } from "./component-data";
 import {
+  FieldFrame,
   fieldStates,
   SpecimenRow,
   StateMatrix,
@@ -15,16 +16,18 @@ const rows = ["empty", "filled"] as const;
 /** One text field in a row and state of the matrix. */
 function cell(row: string, state: MatrixState) {
   return (
-    <TextField
-      label="Task title"
-      description="Shown in lists and in the inbox."
-      errorMessage="Enter a title."
-      placeholder="Write a title"
-      defaultValue={row === "filled" ? "Review the contract" : ""}
-      isInvalid={state === "invalid"}
-      isReadOnly={state === "read-only"}
-      isDisabled={state === "disabled"}
-    />
+    <FieldFrame>
+      <TextField
+        label="Task title"
+        description="Shown in lists and in the inbox."
+        errorMessage="Enter a title."
+        placeholder="Write a title"
+        defaultValue={row === "filled" ? "Review the contract" : ""}
+        isInvalid={state === "invalid"}
+        isReadOnly={state === "read-only"}
+        isDisabled={state === "disabled"}
+      />
+    </FieldFrame>
   );
 }
 
@@ -49,11 +52,13 @@ export function TextFieldPage() {
       links="Linear ENG-006 §5, §6, §8, §13.1, §14.1 · ADR-013"
       purposeNote="Use a text field for a short answer: a name, a title, an email. Use a text area for several lines, and a select when the answers are a fixed list."
       purpose={
-        <TextField
-          label="Task title"
-          description="Shown in lists and in the inbox."
-          placeholder="Write a title"
-        />
+        <FieldFrame>
+          <TextField
+            label="Task title"
+            description="Shown in lists and in the inbox."
+            placeholder="Write a title"
+          />
+        </FieldFrame>
       }
       anatomy={[
         ["Label", "Above the field, label type. A star after it marks a required field."],
@@ -72,18 +77,24 @@ export function TextFieldPage() {
       variants={
         <>
           <SpecimenRow label="plain">
-            <TextField label="Task title" placeholder="Write a title" />
+            <FieldFrame>
+              <TextField label="Task title" placeholder="Write a title" />
+            </FieldFrame>
           </SpecimenRow>
           <SpecimenRow label="leading icon">
-            <TextField label="Search" placeholder="Search tasks" icon={Search} />
+            <FieldFrame>
+              <TextField label="Search" placeholder="Search tasks" icon={Search} />
+            </FieldFrame>
           </SpecimenRow>
           <SpecimenRow label="required">
-            <TextField
-              label="Email"
-              type="email"
-              isRequired
-              placeholder="name@example.com"
-            />
+            <FieldFrame>
+              <TextField
+                label="Email"
+                type="email"
+                isRequired
+                placeholder="name@example.com"
+              />
+            </FieldFrame>
           </SpecimenRow>
         </>
       }

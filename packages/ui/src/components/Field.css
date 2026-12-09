@@ -120,9 +120,11 @@
 .vps-control:disabled::placeholder {
   color: var(--color-text-disabled);
 }
+/* A label or hint is text that people still read, so it drops to text.muted, which holds
+   4.5:1; only the control and its own label take text.disabled. */
 .vps-field[data-disabled] > .vps-label,
 .vps-field[data-disabled] > .vps-description {
-  color: var(--color-text-disabled);
+  color: var(--color-text-muted);
 }
 
 @media (pointer: coarse) {
@@ -163,7 +165,7 @@
   margin-inline-start: var(--vps-choice-indent);
 }
 .vps-choice[data-disabled] > .vps-description {
-  color: var(--color-text-disabled);
+  color: var(--color-text-muted);
 }
 
 /* A group of choices: a label, a description, the rows, then the error. */
@@ -185,7 +187,7 @@
 }
 .vps-choice-group[data-disabled] > .vps-label,
 .vps-choice-group[data-disabled] > .vps-description {
-  color: var(--color-text-disabled);
+  color: var(--color-text-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

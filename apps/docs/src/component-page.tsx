@@ -112,6 +112,15 @@ export function SpecimenRow({ label, children }: PropsWithChildren<{ label: stri
   );
 }
 
+/** Gives a field a width, as a form would; a field fills the width it is given. */
+export function FieldFrame({ children }: PropsWithChildren) {
+  return (
+    <div style={{ inlineSize: size.overlay["dialog-sm"], maxInlineSize: "100%" }}>
+      {children}
+    </div>
+  );
+}
+
 export function Stage({ children }: PropsWithChildren) {
   return <div style={local.stage}>{children}</div>;
 }

@@ -2,6 +2,7 @@
 import { TextArea } from "@vps/ui";
 import { stylesheetOf } from "./component-data";
 import {
+  FieldFrame,
   fieldStates,
   SpecimenRow,
   StateMatrix,
@@ -13,18 +14,20 @@ const rows = ["empty", "filled"] as const;
 
 function cell(row: string, state: MatrixState) {
   return (
-    <TextArea
-      label="Description"
-      description="Plain text. Up to 500 characters."
-      errorMessage="Write a description."
-      placeholder="What needs to happen?"
-      defaultValue={
-        row === "filled" ? "Check the renewal terms against the signed order form." : ""
-      }
-      isInvalid={state === "invalid"}
-      isReadOnly={state === "read-only"}
-      isDisabled={state === "disabled"}
-    />
+    <FieldFrame>
+      <TextArea
+        label="Description"
+        description="Plain text. Up to 500 characters."
+        errorMessage="Write a description."
+        placeholder="What needs to happen?"
+        defaultValue={
+          row === "filled" ? "Check the renewal terms against the signed order form." : ""
+        }
+        isInvalid={state === "invalid"}
+        isReadOnly={state === "read-only"}
+        isDisabled={state === "disabled"}
+      />
+    </FieldFrame>
   );
 }
 
@@ -49,11 +52,13 @@ export function TextAreaPage() {
       links="Linear ENG-006 §5, §6, §8, §14.1 · ADR-013"
       purposeNote="Use a text area for a description or a note. For reading long text after it is written, use the reading text style, not a field (ENG-006 §15.2)."
       purpose={
-        <TextArea
-          label="Description"
-          description="Plain text. Up to 500 characters."
-          placeholder="What needs to happen?"
-        />
+        <FieldFrame>
+          <TextArea
+            label="Description"
+            description="Plain text. Up to 500 characters."
+            placeholder="What needs to happen?"
+          />
+        </FieldFrame>
       }
       anatomy={[
         ["Label", "Above the area, label type."],
@@ -68,10 +73,14 @@ export function TextAreaPage() {
       variants={
         <>
           <SpecimenRow label="default">
-            <TextArea label="Description" placeholder="What needs to happen?" />
+            <FieldFrame>
+              <TextArea label="Description" placeholder="What needs to happen?" />
+            </FieldFrame>
           </SpecimenRow>
           <SpecimenRow label="six rows">
-            <TextArea label="Notes" rows={6} placeholder="Add a note" />
+            <FieldFrame>
+              <TextArea label="Notes" rows={6} placeholder="Add a note" />
+            </FieldFrame>
           </SpecimenRow>
         </>
       }

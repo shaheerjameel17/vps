@@ -1,7 +1,15 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import { TextArea } from "@vps/ui";
 import { expect, userEvent, within } from "storybook/test";
+import { FieldFrame } from "./component-page";
 import { TextAreaPage, TextAreaStateMatrix } from "./TextArea";
+
+/** A field fills the width it is given, as in a form. */
+const framed: Decorator = (Story) => (
+  <FieldFrame>
+    <Story />
+  </FieldFrame>
+);
 
 const meta = {
   title: "Components/Text area",
@@ -33,7 +41,10 @@ export const Usage: Story = {
   render: () => <TextAreaPage />,
 };
 
-export const Playground: Story = { parameters: { layout: "padded" } };
+export const Playground: Story = {
+  parameters: { layout: "padded" },
+  decorators: [framed],
+};
 
 export const StateMatrix: Story = {
   parameters: { layout: "padded" },
@@ -42,6 +53,7 @@ export const StateMatrix: Story = {
 
 /** Enter starts a new line; Tab leaves the area. */
 export const KeyboardWalkthrough: Story = {
+  decorators: [framed],
   play: async ({ canvasElement }) => {
     const area = within(canvasElement).getByRole("textbox", { name: "Description" });
     await userEvent.tab();

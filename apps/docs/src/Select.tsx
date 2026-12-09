@@ -2,6 +2,7 @@
 import { CircleCheck, CircleDot, Circle, Select, type SelectOption } from "@vps/ui";
 import { stylesheetOf } from "./component-data";
 import {
+  FieldFrame,
   fieldStates,
   SpecimenRow,
   StateMatrix,
@@ -26,16 +27,18 @@ const rows = ["empty", "chosen"] as const;
 
 function cell(row: string, state: MatrixState) {
   return (
-    <Select
-      label="Status"
-      description="Where the task is now."
-      errorMessage="Choose a status."
-      placeholder="Select a status"
-      options={statusOptions}
-      defaultValue={row === "chosen" ? "doing" : null}
-      isInvalid={state === "invalid"}
-      isDisabled={state === "disabled"}
-    />
+    <FieldFrame>
+      <Select
+        label="Status"
+        description="Where the task is now."
+        errorMessage="Choose a status."
+        placeholder="Select a status"
+        options={statusOptions}
+        defaultValue={row === "chosen" ? "doing" : null}
+        isInvalid={state === "invalid"}
+        isDisabled={state === "disabled"}
+      />
+    </FieldFrame>
   );
 }
 
@@ -60,12 +63,14 @@ export function SelectPage() {
       links="Linear ENG-006 §5, §6, §8, §14.1, §14.3 · ADR-013"
       purposeNote="Use a select for one answer from five or more options. Use radios for fewer, and a combobox when people need to search."
       purpose={
-        <Select
-          label="Status"
-          placeholder="Select a status"
-          options={statusOptions}
-          defaultValue="doing"
-        />
+        <FieldFrame>
+          <Select
+            label="Status"
+            placeholder="Select a status"
+            options={statusOptions}
+            defaultValue="doing"
+          />
+        </FieldFrame>
       }
       anatomy={[
         ["Label and hint", "As the text field."],
@@ -87,18 +92,24 @@ export function SelectPage() {
       variants={
         <>
           <SpecimenRow label="text only">
-            <Select label="Day" options={plainOptions} placeholder="Select a day" />
+            <FieldFrame>
+              <Select label="Day" options={plainOptions} placeholder="Select a day" />
+            </FieldFrame>
           </SpecimenRow>
           <SpecimenRow label="with icons">
-            <Select label="Status" options={statusOptions} defaultValue="done" />
+            <FieldFrame>
+              <Select label="Status" options={statusOptions} defaultValue="done" />
+            </FieldFrame>
           </SpecimenRow>
           <SpecimenRow label="required">
-            <Select
-              label="Day"
-              isRequired
-              options={plainOptions}
-              placeholder="Select a day"
-            />
+            <FieldFrame>
+              <Select
+                label="Day"
+                isRequired
+                options={plainOptions}
+                placeholder="Select a day"
+              />
+            </FieldFrame>
           </SpecimenRow>
         </>
       }
