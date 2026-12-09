@@ -1,0 +1,106 @@
+// Popover (Linear ENG-006 §5, §6, §14.3; PLT-64). One shared surface for every overlay
+// that floats beside its trigger: the Select list, the Menu and its submenus, and a
+// general popover that holds anything else. Built on React Aria Components (ADR-013):
+// positioning, outside press, Escape and focus return are React Aria's; the look is ours.
+import type { PropsWithChildren, ReactElement, ReactNode } from "react";
+import {
+  Dialog,
+  DialogTrigger,
+  Popover as AriaPopover,
+  type PopoverProps as AriaPopoverProps,
+} from "react-aria-components";
+import { resolvedThemes } from "../tokens/generated/tokens";
+import "./Popover.css";
+
+/**
+ * The gap between a trigger and its popover, in pixels. React Aria wants a number, so it
+ * is read from the `space.4` token, which does not change with theme or density. It is
+ * the gap PLT-60 first wrote as a literal in Select.
+ */
+export const popoverOffset = Number.parseFloat(resolvedThemes.light["space.4"]);
+
+/**
+ * How far a submenu moves up so that its first item lines up with the item that opened it:
+ * the menu's padding plus its hairline, both from tokens.
+ */
+export const submenuAlignment = -(
+  Number.parseFloat(resolvedThemes.light["space.4"]) +
+  Number.parseFloat(resolvedThemes.light["border.width.default"])
+);
+
+export type PopoverPlacement = NonNullable<AriaPopoverProps["placement"]>;
+
+export interface PopoverProps extends Pick<
+  AriaPopoverProps,
+  "placement" | "isOpen" | "defaultOpen" | "onOpenChange" | "crossOffset" | "className"
+> {
+  /** Overrides the token-derived gap to the trigger. */
+  offset?: number;
+  children: ReactNode;
+}
+
+/**
+ * The surface a trigger opens: an opaque `bg.overlay` card with a hairline, elevation 2,
+ * radius card and 4 px padding. It fades with `motion.fast` and does not move. It has no
+ * content of its own: Select puts a list in it, Menu a menu, PopoverTrigger a dialog.
+ */
+export function Popover({
+  offset = popoverOffset,
+  placement = "bottom start",
+  className,
+  ...rest
+}: PopoverProps) {
+  return (
+    <AriaPopover
+      {...rest}
+      offset={offset}
+      placement={placement}
+      className={
+        typeof className === "string" ? `vps-popover ${className}` : "vps-popover"
+      }
+    />
+  );
+}
+
+/**
+ * The same surface, in the page instead of floating, so that docs and tests can show a
+ * menu or a panel without opening anything.
+ */
+export function PopoverSurface({ children }: PropsWithChildren) {
+  return (
+    <div className="vps-popover" data-static="">
+      {children}
+    </div>
+  );
+}
+
+export interface PopoverTriggerProps extends Omit<PopoverProps, "children"> {
+  /** One Vulto button or icon button, which opens the popover. */
+  trigger: ReactElement;
+  /** The popover's accessible name. The popover is a dialog and needs one. */
+  label: string;
+  children: ReactNode;
+}
+
+/**
+ * A popover that holds anything: text, a form, a few buttons. It is a non-modal dialog
+ * opened from `trigger`. For a list of actions use MenuTrigger, and for a single choice
+ * use Select.
+ */
+export function PopoverTrigger({
+  trigger,
+  label,
+  children,
+  ...popover
+}: PopoverTriggerProps) {
+  return (
+    <DialogTrigger>
+      {trigger}
+      <Popover {...popover}>
+        <Dialog aria-label={label} className="vps-popover__dialog">
+          {children}
+        </Dialog>
+      </Popover>
+    </DialogTrigger>
+  );
+}

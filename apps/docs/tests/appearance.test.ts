@@ -197,16 +197,43 @@ describe("PLT-59 component files use tokens only", () => {
     }
   });
 
+  // PLT-64. The popover, menu and tabs and their docs pages are scanned too.
+  it("scans the PLT-64 popover, menu and pill tab files", () => {
+    const names = componentFiles.map(([name]) => name);
+    for (const file of [
+      "Popover.css",
+      "Popover.tsx",
+      "Menu.css",
+      "Menu.tsx",
+      "PillTabs.css",
+      "PillTabs.tsx",
+    ]) {
+      expect(names, file).toContain(file);
+    }
+  });
+
+  it("scans the PLT-64 docs pages and stories", () => {
+    for (const page of ["Popover", "Menu", "Submenu", "PillTabs"]) {
+      for (const file of [`${page}.tsx`, `${page}.stories.tsx`]) {
+        expect(Object.keys(sources), file).toContain(`../src/${file}`);
+      }
+    }
+  });
+
   // PLT-60 left a literal `offset={4}` in Select. A number written into a JSX attribute is a
-  // size that is not a token, so the PLT-61 components may not have one: a size comes from
-  // a token variable, or from a value derived from one.
-  it("has no number written into a JSX attribute in the PLT-61 components", () => {
+  // size that is not a token, so these components may not have one: a size comes from a
+  // token variable, or from a value derived from one. PLT-64 made Select follow the rule.
+  it("has no number written into a JSX attribute in the PLT-61 and PLT-64 components and Select", () => {
     const names = [
       "FilterChip.tsx",
       "SelectionChip.tsx",
       "LabelChip.tsx",
       "StatusLabel.tsx",
       "DateChip.tsx",
+      "Select.tsx",
+      "Popover.tsx",
+      "Menu.tsx",
+      "PillTabs.tsx",
     ];
     for (const [name, source] of componentFiles.filter(([file]) =>
       names.includes(file),

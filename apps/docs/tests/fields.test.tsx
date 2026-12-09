@@ -56,6 +56,7 @@ const checkbox = sheet("Checkbox");
 const radio = sheet("Radio");
 const toggle = sheet("Switch");
 const select = sheet("Select");
+const popoverSheet = sheet("Popover");
 
 const markup = (element: React.ReactElement) => renderToStaticMarkup(element);
 const attr = (html: string, name: string) =>
@@ -537,16 +538,21 @@ describe("PLT-60 select", () => {
     );
   });
 
-  it("styles the list as a menu (§14.3): overlay card, hairline, elevation 2, radius card, 4 px padding", () => {
-    const popover = rule(select, ".vps-select__popover");
-    expect(popover.get("background")).toBe("var(--color-bg-overlay)");
-    expect(popover.get("border")).toBe(
+  it("styles the list as a menu (§14.3): the shared popover surface, as wide as the trigger", () => {
+    // The card is the Popover of PLT-64: overlay fill, hairline, elevation 2, radius card, 4 px.
+    const surface = rule(popoverSheet, ".vps-popover");
+    expect(surface.get("background")).toBe("var(--color-bg-overlay)");
+    expect(surface.get("border")).toBe(
       "var(--border-width-default) solid var(--color-border-default)",
     );
-    expect(popover.get("box-shadow")).toBe("var(--elevation-2)");
-    expect(popover.get("border-radius")).toBe("var(--radius-card)");
-    expect(popover.get("padding")).toBe("var(--space-4)");
-    expect(popover.get("min-inline-size")).toBe("var(--trigger-width)");
+    expect(surface.get("box-shadow")).toBe("var(--elevation-2)");
+    expect(surface.get("border-radius")).toBe("var(--radius-card)");
+    expect(surface.get("padding")).toBe("var(--space-4)");
+    expect(rule(select, ".vps-select__popover").get("min-inline-size")).toBe(
+      "var(--trigger-width)",
+    );
+    // Select no longer draws its own card.
+    expect(select).not.toMatch(/box-shadow|--elevation|--color-bg-overlay|--radius-card/);
   });
 
   it("styles items as 32 px rows with an inset hover at radius.control (§14.3)", () => {
@@ -564,14 +570,16 @@ describe("PLT-60 select", () => {
     expect(focus.get("outline-offset")).toBe("calc(var(--focus-ring-offset) * -1)");
   });
 
-  it("fades in and out within the fast token", () => {
-    expect(rule(select, ".vps-select__popover[data-entering]").get("animation")).toBe(
-      "vps-select-in var(--motion-fast) var(--motion-easing-standard)",
+  it("fades in and out within the fast token, in the shared popover", () => {
+    expect(rule(popoverSheet, ".vps-popover[data-entering]").get("animation")).toBe(
+      "vps-popover-in var(--motion-fast) var(--motion-easing-standard)",
     );
-    expect(rule(select, ".vps-select__popover[data-exiting]").get("animation")).toBe(
-      "vps-select-out var(--motion-fast) var(--motion-easing-exit) forwards",
+    expect(rule(popoverSheet, ".vps-popover[data-exiting]").get("animation")).toBe(
+      "vps-popover-out var(--motion-fast) var(--motion-easing-exit) forwards",
     );
-    expect(select).toMatch(/@keyframes vps-select-in\s*\{\s*from\s*\{\s*opacity: 0/);
-    expect(select).not.toMatch(/translate|scale\(/);
+    expect(popoverSheet).toMatch(
+      /@keyframes vps-popover-in\s*\{\s*from\s*\{\s*opacity: 0/,
+    );
+    expect(popoverSheet).not.toMatch(/translate|scale\(/);
   });
 });

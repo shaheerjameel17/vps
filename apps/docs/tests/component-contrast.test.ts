@@ -114,6 +114,44 @@ const chipPairs = [
   ]),
 ] as const;
 
+// PLT-64. The menu, submenu and pill tabs. An icon takes its text colour except in a danger
+// item, where it has its own; a check and a chevron take the icon colour. Disabled text and
+// icons are exempt (§3.2). The popover card is bg.overlay in both themes.
+const menuPairs = [
+  text("menu section header on overlay", "text.muted", "bg.overlay"),
+  text("menu item on overlay", "text.primary", "bg.overlay"),
+  text("menu item on hover", "text.primary", "bg.hover"),
+  text("menu item on pressed", "text.primary", "bg.pressed"),
+  text("menu danger item on overlay", "status.danger.text", "bg.overlay"),
+  text("menu danger item on hover", "status.danger.text", "bg.hover"),
+  text("menu danger item on pressed", "status.danger.text", "bg.pressed"),
+  text("menu keycap", "text.secondary", "bg.subtle"),
+  mark("menu icon, check and chevron on overlay", "icon.default", "bg.overlay"),
+  mark("menu icon, check and chevron on hover", "icon.default", "bg.hover"),
+  mark("menu icon, check and chevron on pressed", "icon.default", "bg.pressed"),
+  mark("menu danger icon on overlay", "status.danger.icon", "bg.overlay"),
+  mark("menu danger icon on hover", "status.danger.icon", "bg.hover"),
+  mark("menu danger icon on pressed", "status.danger.icon", "bg.pressed"),
+  mark("focus ring on menu pressed", "focus.ring", "bg.pressed"),
+  text("popover text on overlay", "text.primary", "bg.overlay"),
+  ...["surface", "canvas", "subtle"].flatMap((surface) => [
+    text(`pill tab on ${surface}`, "text.secondary", `bg.${surface}`),
+    text(`pill tab count on ${surface}`, "text.muted", `bg.${surface}`),
+    mark(`focus ring on ${surface}`, "focus.ring", `bg.${surface}`),
+  ]),
+  text("pill tab on hover", "text.primary", "bg.hover"),
+  text("pill tab count on hover", "text.muted", "bg.hover"),
+  text("pill tab on pressed", "text.primary", "bg.pressed"),
+  text("selected pill tab", "text.primary", "bg.pressed"),
+  text("selected pill tab count", "text.muted", "bg.pressed"),
+  mark("focus ring on pill tab hover", "focus.ring", "bg.hover"),
+  mark("focus ring on pill tab pressed", "focus.ring", "bg.pressed"),
+  // The selected tab's border is border.field, the stroke that passes 3:1 on the page and
+  // card surfaces, so a selected tab differs from the others by more than its fill.
+  mark("selected pill tab border on surface", "border.field", "bg.surface"),
+  mark("selected pill tab border on canvas", "border.field", "bg.canvas"),
+] as const;
+
 const pairs = [
   text("primary", "accent.on", "accent.default"),
   text("primary hover", "accent.on", "accent.hover"),
@@ -134,10 +172,11 @@ const pairs = [
   ["focus ring on canvas", "focus.ring", "bg.canvas", markContrastMinimum],
   ...fieldPairs,
   ...chipPairs,
+  ...menuPairs,
 ] as const;
 
 describe.each(["light", "dark"] as const)(
-  "PLT-59, PLT-60 and PLT-61 contrast, %s",
+  "PLT-59, PLT-60, PLT-61 and PLT-64 contrast, %s",
   (theme) => {
     const values: Record<string, string> = resolvedThemes[theme];
     it.each(pairs)("%s", (_name, foreground, background, minimum) => {
