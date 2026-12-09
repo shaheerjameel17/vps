@@ -70,7 +70,9 @@ export const RemoveWithKeyboard: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.tab();
-    await expect(canvas.getByRole("row", { name: "Design Remove" })).toHaveFocus();
+    // The chip is named by its label; the remove button inside it has its own name.
+    await expect(canvas.getByRole("row", { name: "Design" })).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: "Remove Design" })).toBeVisible();
     await userEvent.keyboard("{Backspace}");
     await expect(canvas.queryByRole("row", { name: /Design/ })).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: /Remove Finance/ }));

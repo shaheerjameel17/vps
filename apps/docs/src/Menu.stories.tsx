@@ -125,13 +125,15 @@ export const KeyboardWalkthrough: Story = {
     await expect(items.length).toBeGreaterThan(3);
     // Home and End reach the first and last item; the disabled item is skipped.
     await userEvent.keyboard("{End}");
+    // An item with a shortcut is named by its label and then its keys (WCAG 2.5.3).
     await expect(
-      within(menu).getByRole("menuitem", { name: "Delete task" }),
+      within(menu).getByRole("menuitem", { name: "Delete task Ctrl D" }),
     ).toHaveFocus();
     await userEvent.keyboard("{ArrowUp}");
     await expect(within(menu).getByRole("menuitem", { name: "Assign to" })).toHaveFocus();
     await userEvent.keyboard("{Home}{Enter}");
-    await waitFor(() => expect(args.onAction).toHaveBeenCalledWith("edit"));
+    // React Aria passes the key and the item's value; a static item has no value.
+    await waitFor(() => expect(args.onAction).toHaveBeenCalledWith("edit", undefined));
     await waitFor(() => expect(within(document.body).queryByRole("menu")).toBeNull());
     await expect(trigger).toHaveFocus();
     await userEvent.keyboard("{Enter}");

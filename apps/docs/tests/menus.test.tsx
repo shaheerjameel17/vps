@@ -277,6 +277,23 @@ describe("PLT-64 Menu", () => {
     expect(html).not.toContain('role="menu"');
   });
 
+  // A server render cannot open a popover, so this reads what Menu hands to React Aria. The
+  // Sidebar "switcher menu" play function checks the resulting name in a browser.
+  it("is named by its own aria-label, not by the button that opens it (PLT-78)", () => {
+    const handed = (props: Partial<Parameters<typeof Menu>[0]>) =>
+      (Menu({ children: null, ...props }) as React.ReactElement<Record<string, unknown>>)
+        .props;
+    expect(handed({ "aria-label": "Workspace menu" })["aria-labelledby"]).toBeNull();
+    // Without a name of its own, the trigger's name stays in place.
+    expect(handed({})).not.toHaveProperty("aria-labelledby");
+    // A caller's own aria-labelledby is passed through.
+    expect(
+      handed({ "aria-label": "Workspace menu", "aria-labelledby": "heading" })[
+        "aria-labelledby"
+      ],
+    ).toBe("heading");
+  });
+
   it("opens a submenu after a hover delay, and at once by keyboard", () => {
     expect(submenuOpenDelay).toBeGreaterThan(0);
     expect(read("Menu", "tsx")).toMatch(/<SubmenuTrigger delay=\{delay\}/);

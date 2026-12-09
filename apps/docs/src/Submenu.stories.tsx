@@ -89,7 +89,10 @@ export const KeyboardWalkthrough: Story = {
     const parent = within(menu).getByRole("menuitem", { name: "Assign to" });
     await expect(parent).toHaveAttribute("aria-haspopup", "menu");
     await expect(parent).toHaveAttribute("aria-expanded", "false");
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowRight}");
+    // Enter focuses the first item, so the fourth item is three arrows away.
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
+    await expect(parent).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
     const submenu = await within(document.body).findByRole("menu", { name: "Assign to" });
     await expect(within(submenu).getAllByRole("menuitem")).toHaveLength(3);
     await userEvent.keyboard("{ArrowDown}");
