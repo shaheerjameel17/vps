@@ -13,13 +13,18 @@ lasts while you browse and reload.
 `styles/manager.css` relies on Storybook's markup: check the sidebar and header after
 every Storybook upgrade.
 
-## Previews
+## Production and previews
+
+Every push to `main` that changes `apps/docs`, `packages/ui`, `pnpm-lock.yaml` or the two
+docs workflows is built and deployed by
+`.github/workflows/docs-production.yml` to https://vulto-docs.pages.dev, which always
+shows what is on `main`.
 
 A pull request that changes `apps/docs`, `packages/ui`, `pnpm-lock.yaml` or
 `.github/workflows/docs-preview.yml` is built and uploaded to the Cloudflare Pages
 project `vulto-docs` on the branch `pr-<number>`. One bot comment on the pull request
 carries the link and is updated by later pushes. A preview is not an approval, and the
-job is not a required check. There is no production deploy.
+job is not a required check.
 The first link of a new Pages project can fail the TLS handshake for a few minutes while
 Cloudflare issues its certificate.
 
