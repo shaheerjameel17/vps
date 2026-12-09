@@ -1,0 +1,214 @@
+/*
+ * Button and Icon button. Every value is a token (ENG-006 §5, §14.1): pill buttons,
+ * circle icon buttons, flat fills, a quiet hairline on outlined ones, the 2 px focus
+ * ring. React Aria writes the state attributes: data-hovered, data-pressed,
+ * data-focus-visible, data-disabled and data-pending.
+ */
+.vps-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 var(--space-12);
+  color: var(--vps-button-text);
+  background: var(--vps-button-bg);
+  border: var(--border-width-default) solid var(--vps-button-border);
+  border-radius: var(--radius-pill);
+  font-family: var(--type-body-strong-family);
+  font-size: var(--type-body-strong-size);
+  line-height: var(--type-body-strong-line-height);
+  font-weight: var(--type-body-strong-weight);
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  /* Colour moves with the fast token; movement is not used. */
+  transition:
+    background-color var(--motion-fast) var(--motion-easing-standard),
+    border-color var(--motion-fast) var(--motion-easing-standard);
+}
+
+/* Sizes: the control tokens, which follow the density attribute. */
+.vps-button[data-size="sm"] {
+  block-size: var(--size-control-sm);
+  padding-inline: var(--space-8);
+}
+.vps-button[data-size="md"] {
+  block-size: var(--size-control-md);
+}
+.vps-button[data-size="lg"] {
+  block-size: var(--size-control-lg);
+  padding-inline: var(--space-16);
+}
+
+/* An icon button is a circle at the control size. */
+.vps-button[data-shape="circle"] {
+  padding: 0;
+  aspect-ratio: 1;
+}
+.vps-button[data-shape="circle"][data-size="sm"] {
+  inline-size: var(--size-control-sm);
+}
+.vps-button[data-shape="circle"][data-size="md"] {
+  inline-size: var(--size-control-md);
+}
+.vps-button[data-shape="circle"][data-size="lg"] {
+  inline-size: var(--size-control-lg);
+}
+
+/* Touch screens get the mobile target (ENG-006 §8). */
+@media (pointer: coarse) {
+  .vps-button {
+    min-block-size: var(--size-touch);
+  }
+  .vps-button[data-shape="circle"] {
+    min-inline-size: var(--size-touch);
+  }
+}
+
+.vps-button__content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.vps-button[data-size="sm"] .vps-button__content {
+  gap: var(--space-4);
+}
+
+/* Variants. The fills are flat; the accent is only the primary action (ENG-006 §13.3). */
+.vps-button[data-variant="primary"] {
+  --vps-button-text: var(--color-accent-on);
+  --vps-button-bg: var(--color-accent-default);
+  --vps-button-border: var(--color-accent-default);
+}
+.vps-button[data-variant="primary"][data-hovered] {
+  --vps-button-bg: var(--color-accent-hover);
+  --vps-button-border: var(--color-accent-hover);
+}
+.vps-button[data-variant="primary"][data-pressed] {
+  --vps-button-bg: var(--color-accent-pressed);
+  --vps-button-border: var(--color-accent-pressed);
+}
+
+.vps-button[data-variant="secondary"] {
+  --vps-button-text: var(--color-text-primary);
+  --vps-button-bg: var(--color-bg-surface);
+  --vps-button-border: var(--color-border-default);
+}
+.vps-button[data-variant="secondary"][data-hovered] {
+  --vps-button-bg: var(--color-bg-hover);
+}
+.vps-button[data-variant="secondary"][data-pressed] {
+  --vps-button-bg: var(--color-bg-pressed);
+}
+
+.vps-button[data-variant="ghost"] {
+  --vps-button-text: var(--color-text-secondary);
+  --vps-button-bg: transparent;
+  --vps-button-border: transparent;
+}
+.vps-button[data-variant="ghost"][data-hovered] {
+  --vps-button-text: var(--color-text-primary);
+  --vps-button-bg: var(--color-bg-hover);
+}
+.vps-button[data-variant="ghost"][data-pressed] {
+  --vps-button-text: var(--color-text-primary);
+  --vps-button-bg: var(--color-bg-pressed);
+}
+
+.vps-button[data-variant="danger"] {
+  --vps-button-text: var(--color-status-danger-text);
+  --vps-button-bg: var(--color-status-danger-bg);
+  --vps-button-border: var(--color-status-danger-border);
+}
+.vps-button[data-variant="danger"][data-hovered],
+.vps-button[data-variant="danger"][data-pressed] {
+  --vps-button-border: var(--color-status-danger-text);
+}
+.vps-button[data-variant="danger"][data-pressed] {
+  box-shadow: inset 0 0 0 var(--border-width-default) var(--color-status-danger-text);
+}
+
+/* Focus: the 2 px ring with its offset, never colour alone (ENG-006 §5). */
+.vps-button[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Disabled: text.disabled is for inactive controls only (ENG-006 §3.2). */
+.vps-button[data-disabled] {
+  --vps-button-text: var(--color-text-disabled);
+  --vps-button-border: var(--color-border-default);
+  cursor: not-allowed;
+}
+.vps-button[data-disabled][data-variant="primary"],
+.vps-button[data-disabled][data-variant="danger"] {
+  --vps-button-bg: var(--color-bg-subtle);
+}
+.vps-button[data-disabled][data-variant="secondary"] {
+  --vps-button-bg: var(--color-bg-surface);
+}
+.vps-button[data-disabled][data-variant="ghost"] {
+  --vps-button-bg: transparent;
+  --vps-button-border: transparent;
+}
+
+/* Loading: the label stays in the layout, so the width holds, and in the accessibility
+   tree, so the name holds; the spinner sits over it. Presses are ignored by React Aria. */
+.vps-button[data-pending] {
+  cursor: progress;
+}
+.vps-button[data-pending] .vps-button__content {
+  opacity: 0;
+}
+.vps-button__spinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.vps-button__spinner svg {
+  inline-size: var(--size-icon-md);
+  block-size: var(--size-icon-md);
+  fill: none;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  overflow: visible;
+}
+.vps-button__spinner[data-size="sm"] svg {
+  inline-size: var(--size-icon-sm);
+  block-size: var(--size-icon-sm);
+}
+.vps-button__spinner-track {
+  stroke: currentColor;
+  opacity: 0.25;
+}
+.vps-button__spinner-arc {
+  stroke: currentColor;
+  stroke-dasharray: 10 40;
+  transform-origin: center;
+  animation: vps-button-spin calc(var(--motion-slow) * 4) linear infinite;
+}
+@keyframes vps-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Reduced motion: the arc stops turning and pulses in opacity within the fast token. */
+@media (prefers-reduced-motion: reduce) {
+  .vps-button__spinner-arc {
+    animation: vps-button-pulse var(--motion-fast) var(--motion-easing-standard) infinite
+      alternate;
+  }
+  .vps-button {
+    transition: none;
+  }
+}
+@keyframes vps-button-pulse {
+  from {
+    opacity: 0.4;
+  }
+}

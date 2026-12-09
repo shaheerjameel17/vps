@@ -7,6 +7,8 @@ import {
 
 export type IconSize = keyof typeof sizeTokens.icon;
 export type IconColor = keyof typeof color.icon;
+/** `inherit` takes the colour of the surrounding text, as buttons need (ENG-006 §14.1). */
+export type IconTone = IconColor | "inherit";
 
 export const defaultIconSize: IconSize = "md";
 export const defaultIconColor: IconColor = "default";
@@ -15,8 +17,8 @@ export interface IconProps {
   icon: LucideIcon;
   /** A size token: size.icon.sm, md or lg. */
   size?: IconSize;
-  /** A colour token: color.icon.default, muted or inverse. */
-  color?: IconColor;
+  /** A colour token: color.icon.default, muted or inverse, or `inherit` for the text colour. */
+  color?: IconTone;
   /** Names the icon for assistive technology. Leave it out when text sits beside it. */
   label?: string;
 }
@@ -35,7 +37,7 @@ export function Icon({
       style={{
         width: dimension,
         height: dimension,
-        color: color.icon[tone],
+        color: tone === "inherit" ? "currentColor" : color.icon[tone],
         strokeWidth: iconTokens.stroke,
         flexShrink: 0,
       }}
