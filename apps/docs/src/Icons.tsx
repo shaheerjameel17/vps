@@ -8,11 +8,13 @@ import {
   defaultIconSize,
   Icon,
   icons,
+  PriorityIcon,
   radius,
   resolvedDensities,
   resolvedThemes,
   size,
   space,
+  TaskStatusIcon,
   type,
   color,
   type IconColor,
@@ -26,6 +28,12 @@ import {
   type CopyKind,
   type IconChoice,
 } from "./icon-data";
+import {
+  buildPriorityRows,
+  buildStatusRows,
+  glyphSizes,
+  type GlyphRow,
+} from "./glyph-data";
 import type { Values } from "./foundation-data";
 
 const control: CSSProperties = {
@@ -93,6 +101,11 @@ const local = {
     cursor: "pointer",
     ...textStyle(type.meta),
   },
+  glyphs: { display: "grid", gap: space["24"] },
+  glyphTable: { ...styles.table, tableLayout: "auto" },
+  glyphCell: { ...styles.cell, verticalAlign: "middle" },
+  glyphSample: { display: "flex", alignItems: "center", gap: space["24"] },
+  glyphTokens: { ...textStyle(type.meta), color: color.text.muted },
   empty: {
     ...styles.note,
     padding: space["24"],
@@ -170,6 +183,77 @@ function Choice<Id extends string>({
   );
 }
 
+const glyphSection = {
+  status: {
+    title: "Task status icon",
+    column: "Status",
+    render: (id: string, size: (typeof glyphSizes)[number]) => (
+      <TaskStatusIcon
+        status={id as Parameters<typeof TaskStatusIcon>[0]["status"]}
+        size={size}
+      />
+    ),
+  },
+  priority: {
+    title: "Priority icon",
+    column: "Priority",
+    render: (id: string, size: (typeof glyphSizes)[number]) => (
+      <PriorityIcon
+        priority={id as Parameters<typeof PriorityIcon>[0]["priority"]}
+        size={size}
+      />
+    ),
+  },
+} as const;
+
+function GlyphTable({
+  kind,
+  rows,
+}: {
+  kind: keyof typeof glyphSection;
+  rows: GlyphRow<string>[];
+}) {
+  const { title, column, render } = glyphSection[kind];
+  return (
+    <table style={local.glyphTable} aria-label={title}>
+      <thead>
+        <tr>
+          <th scope="col" style={styles.headCell}>
+            {column}
+          </th>
+          <th scope="col" style={styles.headCell}>
+            Sizes (sm · md · lg)
+          </th>
+          <th scope="col" style={styles.headCell}>
+            Tokens
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.id} data-glyph={`${kind}:${row.id}`}>
+            <th scope="row" style={local.glyphCell}>
+              {row.label}
+              <br />
+              <code style={styles.muted}>{row.id}</code>
+            </th>
+            <td style={local.glyphCell}>
+              <div style={local.glyphSample}>
+                {glyphSizes.map((size) => (
+                  <span key={size}>{render(row.id, size)}</span>
+                ))}
+              </div>
+            </td>
+            <td style={{ ...local.glyphCell, ...local.glyphTokens }}>
+              {row.tokens.join(" · ")}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function IconsPage({
   values = resolvedThemes.light,
   densityValues = resolvedDensities.comfortable,
@@ -197,7 +281,7 @@ export function IconsPage({
       <Section
         id="icon-gallery"
         title="Gallery"
-        note="Lucide outline icons, drawn with the icon size, stroke and colour tokens. Import them from @vps/ui. The Priority and Task status glyphs arrive with PLT-58."
+        note="Lucide outline icons, drawn with the icon size, stroke and colour tokens. Import them from @vps/ui."
       >
         <div style={local.controls}>
           <div style={local.field}>
@@ -286,6 +370,17 @@ export function IconsPage({
             ))}
           </ul>
         )}
+      </Section>
+
+      <Section
+        id="custom-glyphs"
+        title="Custom glyphs"
+        note="The Task status icon and the Priority icon, drawn by hand on a 16 unit grid with the size, stroke and colour tokens. Each state has its own shape, so colour is never the only signal. Import TaskStatusIcon and PriorityIcon from @vps/ui. Rules: ENG-006 §18."
+      >
+        <div style={local.glyphs}>
+          <GlyphTable kind="status" rows={buildStatusRows()} />
+          <GlyphTable kind="priority" rows={buildPriorityRows()} />
+        </div>
       </Section>
     </Page>
   );

@@ -136,10 +136,10 @@ describe("PLT-44 page", () => {
     expect(markup).not.toContain("data-icon=");
   });
 
-  it("labels the search field and says where the glyphs went", () => {
+  it("labels the search field", () => {
     const markup = render();
     expect(markup).toMatch(/<label[^>]*for="icon-search"[^>]*>Search icons<\/label>/);
-    expect(markup).toContain("arrive with PLT-58");
+    expect(markup).not.toContain("arrive with PLT-58");
   });
 
   it("follows changed token values on the page", () => {
