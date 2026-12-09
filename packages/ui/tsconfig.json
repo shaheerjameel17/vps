@@ -1,9 +1,11 @@
 {
   "extends": "@vps/config/tsconfig.base.json",
   "compilerOptions": {
+    "lib": ["es2024", "dom"],
+    "jsx": "react-jsx",
     // The scripts run under Node's own type stripping, which needs both of these.
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts", "**/*.tsx"]
 }

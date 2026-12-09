@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./tokens": "./src/tokens/generated/tokens.ts",
     "./tokens.css": "./src/tokens/generated/tokens.css"
   },
   "scripts": {
@@ -13,6 +14,14 @@
     "tokens:check": "node scripts/build-tokens.ts --check"
   },
   "devDependencies": {
-    "@vps/config": "workspace:*"
+    "@types/react": "19.3.3",
+    "@vps/config": "workspace:*",
+    "react": "19.3.1"
+  },
+  "dependencies": {
+    "lucide-react": "1.88.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
   }
 }
