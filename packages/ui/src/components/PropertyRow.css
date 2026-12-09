@@ -1,0 +1,169 @@
+/*
+ * Property list and property row (ENG-006 §6, §13.4, §14, §8; PLT-70). A <dl> of rows. Each row
+ * is a muted label in a fixed column and a value. No chevron: an editable value shows a hover
+ * fill, and the focus ring (§13.4). A read-only row takes no focus. Every size is a token or a
+ * sum of tokens; state attributes are React Aria's: data-hovered, data-pressed,
+ * data-focus-visible, data-focused, data-disabled, data-pressed.
+ */
+.vps-property-list {
+  /* The label column is about 120 px (§13.4), and no token holds that. It is derived from the
+     spacing scale, 64 + 48 + 8, until ENG-006 names a token for it (reported in the PR). */
+  --vps-property-label-width: calc(var(--space-64) + var(--space-48) + var(--space-8));
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-primary);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+
+.vps-property-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  min-block-size: var(--size-control-md);
+  margin: 0;
+  padding: 0;
+}
+
+.vps-property-row__label {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--vps-property-label-width);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+/* The value takes the rest of the row and gives way: it truncates, never wraps. */
+.vps-property-row__value {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.vps-property-row__content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  color: var(--color-text-primary);
+}
+.vps-property-row__leading {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+.vps-property-row__text {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vps-property-row__content[data-empty] .vps-property-row__text {
+  color: var(--color-text-muted);
+}
+
+/* "None" is for assistive technology: it takes no room and is not drawn. One hairline wide
+   and high is the smallest box a screen reader still reads. */
+.vps-property-row__none {
+  position: absolute;
+  inline-size: var(--border-width-default);
+  block-size: var(--border-width-default);
+  margin: calc(var(--border-width-default) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * The editable value. The button has no content: it is laid over the whole area, as high as a
+ * control, and draws the hover, pressed and focus states. What the eye sees sits above it and
+ * lets presses through. The button is named by the label and the value (aria-label); the
+ * drawn content is hidden from assistive technology, so nothing is read twice.
+ */
+.vps-property-row__editable {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--size-control-md);
+  margin: 0 calc(var(--space-8) * -1);
+  padding: 0 var(--space-8);
+}
+.vps-property-row__shown {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  pointer-events: none;
+}
+.vps-property-row__button {
+  --vps-property-bg: transparent;
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-primary);
+  background: var(--vps-property-bg);
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-property-row__button[data-hovered] {
+  --vps-property-bg: var(--color-bg-hover);
+}
+.vps-property-row__button[data-pressed],
+.vps-property-row__button[data-pressed][data-hovered] {
+  --vps-property-bg: var(--color-bg-pressed);
+}
+/* An open menu keeps the pressed fill, so the value shows what the menu is for. */
+.vps-property-row__button[aria-expanded="true"] {
+  --vps-property-bg: var(--color-bg-pressed);
+}
+.vps-property-row__button[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+.vps-property-row__button[data-disabled] {
+  cursor: default;
+}
+/* A disabled value is muted text, not the disabled colour, to keep 4.5:1. */
+.vps-property-row__editable:has(.vps-property-row__button[data-disabled])
+  .vps-property-row__content {
+  color: var(--color-text-muted);
+}
+
+/* Touch screens get the mobile target (§8). */
+@media (pointer: coarse) {
+  .vps-property-row {
+    min-block-size: var(--size-touch);
+  }
+  .vps-property-row__editable {
+    min-block-size: var(--size-touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-property-row__button {
+    transition: none;
+  }
+}

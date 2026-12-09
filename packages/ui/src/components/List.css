@@ -39,7 +39,7 @@
   align-items: center;
   gap: var(--space-8);
   box-sizing: border-box;
-  block-size: var(--size-row-default);
+  block-size: var(--vps-row-block, var(--size-row-default));
   margin: 0;
   padding: 0 var(--space-16);
   color: var(--vps-row-text);
@@ -171,6 +171,17 @@
   border: 0;
   outline: none;
   cursor: pointer;
+}
+
+/* A row with its own content (the Inbox item, PLT-70) grows with it: the height is a floor,
+   not a fixed value, and the content starts at the top beside the checkbox. */
+.vps-list-row[data-layout="custom"] {
+  --vps-row-block: auto;
+  align-items: flex-start;
+  min-block-size: var(--size-row-default);
+}
+.vps-list-row[data-layout="custom"] .vps-list-row__check {
+  align-self: flex-start;
 }
 
 /* Touch screens get the mobile target (§8). */

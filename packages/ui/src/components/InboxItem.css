@@ -1,0 +1,148 @@
+/*
+ * Inbox item (ENG-006 §6, §13.4, §14, §16 items 1 and 10; PRD-008 §5; PLT-37, PLT-70). The
+ * item is the content of a List row (PLT-69), so hover, pressed, current and focus come from
+ * List.css. This file lays out the content in three columns: the unread dot, the lead (an
+ * avatar or an icon) and one body. The title, the meta line, the description and the
+ * actions are children of the body and none of them has a start margin or padding, so they
+ * all start at the body's left edge (PLT-37). A test reads this file to check it.
+ */
+/* The wrapper that listens for the inbox keys adds no box of its own. */
+.vps-inbox-list {
+  display: contents;
+}
+
+.vps-inbox-item {
+  --vps-inbox-dot: var(--color-icon-default);
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-start;
+  gap: var(--space-8);
+  min-inline-size: 0;
+  padding-block: var(--space-8);
+}
+
+/* The dot column is always there, so a read item's text does not move. The dot is centred on
+   the title's first line: half the difference between the line and the dot. */
+.vps-inbox-item__dot {
+  flex: none;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  margin-block-start: calc((var(--type-body-strong-line-height) - var(--space-8)) / 2);
+  border-radius: var(--radius-pill);
+  background: transparent;
+}
+.vps-inbox-item[data-unread] .vps-inbox-item__dot {
+  background: var(--vps-inbox-dot);
+}
+
+/* The lead is as tall as the title's line, so the avatar or icon sits on the first line. */
+.vps-inbox-item__lead {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  block-size: var(--type-body-strong-line-height);
+  min-inline-size: var(--size-avatar-row);
+}
+
+.vps-inbox-item__body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+/* Everything in the body starts at the body's left edge: no margin or padding at the start. */
+.vps-inbox-item__title,
+.vps-inbox-item__meta,
+.vps-inbox-item__description,
+.vps-inbox-item__actions {
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+  min-inline-size: 0;
+}
+
+/* Read: regular weight. Unread: body-strong, so unread is more than a dot of colour. */
+.vps-inbox-item__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+.vps-inbox-item[data-unread] .vps-inbox-item__title {
+  font-family: var(--type-body-strong-family);
+  font-size: var(--type-body-strong-size);
+  line-height: var(--type-body-strong-line-height);
+  font-weight: var(--type-body-strong-weight);
+}
+
+.vps-inbox-item__meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--vps-row-meta);
+  font-family: var(--type-meta-family);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line-height);
+}
+.vps-inbox-item__actor {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-inline-size: 0;
+}
+.vps-inbox-item__action,
+.vps-inbox-item__time {
+  flex: none;
+}
+.vps-inbox-item__time {
+  font-variant-numeric: var(--type-numeric-variant-numeric);
+}
+
+.vps-inbox-item__description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--vps-row-meta);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+}
+
+/*
+ * The actions row. It holds its height at all times, so the row does not grow when the
+ * pointer arrives (PRD-008 §2 principle 3: stability). It is shown, not inserted: on hover,
+ * on focus inside the row, and always where there is no hover. Hidden by opacity only, so the
+ * buttons stay reachable by keyboard and by a screen reader.
+ */
+.vps-inbox-item__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-block-size: var(--size-control-sm);
+  margin-block-start: var(--space-4);
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-list-row:hover .vps-inbox-item__actions,
+.vps-list-row:focus-within .vps-inbox-item__actions,
+.vps-list-row[data-focus-visible] .vps-inbox-item__actions {
+  opacity: 1;
+}
+@media (hover: none) {
+  .vps-inbox-item__actions {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-inbox-item__actions {
+    transition: none;
+  }
+}

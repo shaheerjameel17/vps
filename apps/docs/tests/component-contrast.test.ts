@@ -248,6 +248,53 @@ const listPairs = [
   mark("band focus ring on pressed", "focus.ring", "bg.pressed"),
 ] as const;
 
+// PLT-70. The inbox item sits on the row fills (surface, hover and pressed for the current row);
+// its title, meta line and description are text, its dot, lead icon and actions are marks. The
+// actions are ghost icon buttons over the row's fill, so their icons take text.secondary there.
+// The property row's label is muted text on each surface the panel can be, its value is primary
+// text and takes the hover and pressed fills when editable, and its glyphs sit on the same fills.
+const inboxFills = ["surface", "hover", "pressed"] as const;
+const panelSurfaces = ["surface", "canvas", "subtle"] as const;
+const propertyFills = ["surface", "hover", "pressed"] as const;
+const glyphTones = ["attention", "info", "success", "warning"] as const;
+const inboxPairs = [
+  ...inboxFills.flatMap((fill) => [
+    text(`inbox title on ${fill}`, "text.primary", `bg.${fill}`),
+    text(`inbox meta and description on ${fill}`, "text.secondary", `bg.${fill}`),
+    mark(`inbox unread dot on ${fill}`, "icon.default", `bg.${fill}`),
+    mark(`inbox lead icon on ${fill}`, "icon.default", `bg.${fill}`),
+    text(`inbox action icon on ${fill}`, "text.secondary", `bg.${fill}`),
+    mark(`inbox action focus ring on ${fill}`, "focus.ring", `bg.${fill}`),
+  ]),
+  text("inbox action hover icon", "text.primary", "bg.hover"),
+  text("inbox action pressed icon", "text.primary", "bg.pressed"),
+  // The current item's stroke is read against the surface outside it, as in the list (PLT-69).
+  mark("inbox current stroke on surface", "border.field", "bg.surface"),
+  mark("inbox row focus ring on surface", "focus.ring", "bg.surface"),
+] as const;
+const propertyPairs = [
+  ...panelSurfaces.flatMap((surface) => [
+    text(`property label on ${surface}`, "text.muted", `bg.${surface}`),
+    text(`property value on ${surface}`, "text.primary", `bg.${surface}`),
+    text(`property empty dash on ${surface}`, "text.muted", `bg.${surface}`),
+    mark(`property focus ring on ${surface}`, "focus.ring", `bg.${surface}`),
+  ]),
+  ...propertyFills.flatMap((fill) => [
+    text(`property editable value on ${fill}`, "text.primary", `bg.${fill}`),
+    text(`property empty dash on ${fill}`, "text.muted", `bg.${fill}`),
+    mark(`property muted glyph on ${fill}`, "icon.muted", `bg.${fill}`),
+    mark(`property default glyph on ${fill}`, "icon.default", `bg.${fill}`),
+    mark(`property focus ring on ${fill}`, "focus.ring", `bg.${fill}`),
+    ...glyphTones.map((tone) =>
+      mark(
+        `property ${tone} status glyph on ${fill}`,
+        `status.${tone}.icon`,
+        `bg.${fill}`,
+      ),
+    ),
+  ]),
+] as const;
+
 const pairs = [
   text("primary", "accent.on", "accent.default"),
   text("primary hover", "accent.on", "accent.hover"),
@@ -272,10 +319,12 @@ const pairs = [
   ...sidebarPairs,
   ...palettePairs,
   ...listPairs,
+  ...inboxPairs,
+  ...propertyPairs,
 ] as const;
 
 describe.each(["light", "dark"] as const)(
-  "PLT-59, PLT-60, PLT-61, PLT-64, PLT-65, PLT-66 and PLT-69 contrast, %s",
+  "PLT-59, PLT-60, PLT-61, PLT-64, PLT-65, PLT-66, PLT-69 and PLT-70 contrast, %s",
   (theme) => {
     const values: Record<string, string> = resolvedThemes[theme];
     it.each(pairs)("%s", (_name, foreground, background, minimum) => {

@@ -90,6 +90,12 @@ export interface ListRowProps {
   isDisabled?: boolean;
   /** Runs on Enter and on a press of the row. */
   onAction?: () => void;
+  /**
+   * Your own content in place of the one-line leading, title, meta and trailing layout. The
+   * row is then as tall as the content (never less than a one-line row), and keeps its
+   * states, focus ring, current marker and checkbox. The Inbox item uses it (PLT-70).
+   */
+  children?: ReactNode;
 }
 
 export function ListRow({
@@ -102,6 +108,7 @@ export function ListRow({
   isCurrent,
   isDisabled,
   onAction,
+  children,
 }: ListRowProps) {
   return (
     <GridListItem
@@ -111,6 +118,7 @@ export function ListRow({
       isDisabled={isDisabled}
       onAction={onAction}
       data-current={isCurrent ? "" : undefined}
+      data-layout={children ? "custom" : undefined}
       // GridListItem does not pass aria-current on, so it is set on the row element itself.
       ref={(row) => {
         if (!row) return;
@@ -133,14 +141,22 @@ export function ListRow({
               </CheckboxButton>
             </CheckboxField>
           )}
-          {leading ? <span className="vps-list-row__leading">{leading}</span> : null}
-          {/* A long title is cut with an ellipsis; the whole title is in the title
+          {children ? (
+            children
+          ) : (
+            <>
+              {leading ? <span className="vps-list-row__leading">{leading}</span> : null}
+              {/* A long title is cut with an ellipsis; the whole title is in the title
               attribute and in the row's name, so nothing is lost to a screen reader. */}
-          <span className="vps-list-row__title" title={title}>
-            {title}
-          </span>
-          {meta ? <span className="vps-list-row__meta">{meta}</span> : null}
-          {trailing ? <span className="vps-list-row__trailing">{trailing}</span> : null}
+              <span className="vps-list-row__title" title={title}>
+                {title}
+              </span>
+              {meta ? <span className="vps-list-row__meta">{meta}</span> : null}
+              {trailing ? (
+                <span className="vps-list-row__trailing">{trailing}</span>
+              ) : null}
+            </>
+          )}
         </>
       )}
     </GridListItem>
