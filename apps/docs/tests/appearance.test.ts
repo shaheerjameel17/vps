@@ -7,6 +7,12 @@ import {
 } from "../.storybook/appearance";
 import { themes } from "../.storybook/theme";
 
+const glyphSources = import.meta.glob("../../../packages/ui/src/glyphs/*.{ts,tsx}", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+
 const sources = import.meta.glob(
   ["../.storybook/*.{ts,tsx,css}", "../src/**/*.{ts,tsx,css}", "../styles/*.css"],
   { query: "?raw", import: "default", eager: true },
@@ -74,6 +80,21 @@ describe("PLT-40 docs chrome uses tokens only", () => {
   it("scans the PLT-44 icon page and data", () => {
     for (const file of ["Icons.tsx", "Icons.stories.tsx", "icon-data.ts"]) {
       expect(Object.keys(sources), file).toContain(`../src/${file}`);
+    }
+  });
+
+  // PLT-58. The glyph page data and the glyph components are scanned too.
+  it("scans the PLT-58 glyph data and components", () => {
+    expect(Object.keys(sources)).toContain("../src/glyph-data.ts");
+    expect(Object.keys(glyphSources).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("has no hand-written colour, unit or stroke width in the glyph components", () => {
+    for (const [path, source] of Object.entries(glyphSources)) {
+      expect(source, path).not.toMatch(/#[0-9a-f]{3,8}\b|\b(rgb|hsl|oklch)a?\(/i);
+      expect(source, path).not.toMatch(/\d(px|ms|rem|em)\b/);
+      expect(source, path).not.toMatch(/stroke-?width\s*[=:]\s*["'{]?\s*[\d.]/i);
+      expect(source, path).not.toMatch(/accent/);
     }
   });
 });
