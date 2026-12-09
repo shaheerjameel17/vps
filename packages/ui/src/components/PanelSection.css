@@ -1,0 +1,135 @@
+/*
+ * Panel section and Panel stack (ENG-006 §5, §14.2, §16 item 6; PLT-33, PLT-76). A section is
+ * a card: bg.surface, a border.default hairline, radius panel and elevation 1 (§14.2; the
+ * shadow is transparent in Dark, so the hairline and the surface step carry the edge). The
+ * stack has one gap between cards. The chevron follows the sidebar's choice (PLT-65): it
+ * turns within motion.fast, and with reduced motion it is swapped, not turned.
+ */
+.vps-panel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}
+
+.vps-panel-section {
+  box-sizing: border-box;
+  flex: none;
+  min-inline-size: 0;
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--elevation-1);
+}
+
+.vps-panel-section__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-8);
+}
+.vps-panel-section__heading {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  font-size: var(--type-subtitle-size);
+  font-weight: inherit;
+}
+
+.vps-panel-section__toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: var(--size-control-md);
+  margin: 0;
+  padding: 0 var(--space-8);
+  color: var(--color-text-primary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  font-family: var(--type-subtitle-family);
+  font-size: var(--type-subtitle-size);
+  line-height: var(--type-subtitle-line-height);
+  font-weight: var(--type-subtitle-weight);
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  transition: background-color var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-panel-section__toggle[data-hovered] {
+  background: var(--color-bg-hover);
+}
+.vps-panel-section__toggle[data-pressed] {
+  background: var(--color-bg-pressed);
+}
+.vps-panel-section__toggle[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+.vps-panel-section__title {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The chevron points down when open and turns to point right when closed. It is a mark, so
+   it takes the muted icon colour (3:1). */
+.vps-panel-section__chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-icon-muted);
+}
+.vps-panel-section__chevron-down {
+  display: inline-flex;
+  transform: rotate(-90deg);
+  transition: transform var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-panel-section__chevron-right {
+  display: none;
+}
+.vps-panel-section__toggle[aria-expanded="true"] .vps-panel-section__chevron-down {
+  transform: rotate(0deg);
+}
+
+.vps-panel-section__body {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: 0 var(--space-16) var(--space-12);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+
+@media (pointer: coarse) {
+  .vps-panel-section__toggle {
+    min-block-size: var(--size-touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-panel-section__toggle {
+    transition: none;
+  }
+  /* Nothing turns: the chevron is swapped for the one that points the right way. */
+  .vps-panel-section__chevron-down,
+  .vps-panel-section__toggle[aria-expanded="true"] .vps-panel-section__chevron-down {
+    transform: none;
+    transition: none;
+  }
+  .vps-panel-section__toggle:not([aria-expanded="true"])
+    .vps-panel-section__chevron-down {
+    display: none;
+  }
+  .vps-panel-section__toggle:not([aria-expanded="true"])
+    .vps-panel-section__chevron-right {
+    display: inline-flex;
+  }
+}

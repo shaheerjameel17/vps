@@ -14,6 +14,8 @@ import {
 const meta = {
   title: "Components/List row",
   component: ListRow,
+  // Helpers other stories import, not stories.
+  excludeStories: ["focused", "dataRows"],
   args: {
     id: "row",
     title: "Reconcile Q3 timesheets against the Northwind statement of work",

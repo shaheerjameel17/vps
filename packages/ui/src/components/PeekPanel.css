@@ -1,0 +1,141 @@
+/*
+ * Peek panel (ENG-006 §5, §7, §13.2, §14.2, §15.2; PLT-76). A card docked to the inline end of
+ * the content area, which must be positioned. It is opaque bg.overlay (§7) with a
+ * border.default hairline, radius panel and elevation 1 (§14.2, which replaces the older
+ * elevation 3 of §5 and §7). No scrim, and no blur. It fades in with motion.fast and does not
+ * move. It sits above the list's sticky band (z-index 1); ENG-006 has no z-index scale.
+ */
+.vps-peek {
+  position: absolute;
+  inset-block: var(--space-8);
+  inset-inline-end: var(--space-8);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: var(--size-panel-peek);
+  max-inline-size: calc(100% - var(--space-16));
+  overflow: hidden;
+  color: var(--color-text-primary);
+  background: var(--color-bg-overlay);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--elevation-1);
+  outline: none;
+  animation: vps-peek-in var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-peek:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+.vps-peek__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  border-block-end: var(--border-width-default) solid var(--color-border-subtle);
+}
+.vps-peek__breadcrumb {
+  flex: 1;
+  min-inline-size: 0;
+}
+.vps-peek__crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+.vps-peek__crumb {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+/* The current item is the last, and keeps its room before the ancestors give theirs. */
+.vps-peek__crumb:last-child {
+  flex-shrink: 0;
+  max-inline-size: 60%;
+}
+.vps-peek__link {
+  display: inline-flex;
+  min-inline-size: 0;
+  min-block-size: var(--space-24);
+  align-items: center;
+  color: var(--color-text-muted);
+  border-radius: var(--radius-mark);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+.vps-peek__link[data-hovered] {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+}
+.vps-peek__link[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+.vps-peek__link[data-current] {
+  color: var(--color-text-primary);
+  font-family: var(--type-body-strong-family);
+  font-weight: var(--type-body-strong-weight);
+  text-decoration: none;
+  cursor: default;
+}
+.vps-peek__crumb-text {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vps-peek__separator {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-icon-muted);
+}
+
+.vps-peek__controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.vps-peek__body {
+  flex: 1;
+  box-sizing: border-box;
+  min-block-size: 0;
+  padding: var(--space-16);
+  overflow-y: auto;
+  font-family: var(--type-reading-family);
+  font-size: var(--type-reading-size);
+  line-height: var(--type-reading-line-height);
+  font-weight: var(--type-reading-weight);
+  outline: none;
+}
+.vps-peek__body:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+@media (pointer: coarse) {
+  .vps-peek__link {
+    min-block-size: var(--size-touch);
+  }
+}
+
+@keyframes vps-peek-in {
+  from {
+    opacity: 0;
+  }
+}
