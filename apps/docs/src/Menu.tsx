@@ -42,13 +42,7 @@ export function taskItems() {
         </MenuItem>
       </MenuSection>
       <MenuSeparator />
-      <MenuItem
-        id="delete"
-        icon={Trash2}
-        isDanger
-        shortcut="Mod+Backspace"
-        platform="other"
-      >
+      <MenuItem id="delete" icon={Trash2} isDanger shortcut="Mod+D" platform="other">
         Delete task
       </MenuItem>
     </>

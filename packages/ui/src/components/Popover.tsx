@@ -32,7 +32,13 @@ export type PopoverPlacement = NonNullable<AriaPopoverProps["placement"]>;
 
 export interface PopoverProps extends Pick<
   AriaPopoverProps,
-  "placement" | "isOpen" | "defaultOpen" | "onOpenChange" | "crossOffset" | "className"
+  | "placement"
+  | "isOpen"
+  | "defaultOpen"
+  | "onOpenChange"
+  | "crossOffset"
+  | "className"
+  | "aria-labelledby"
 > {
   /** Overrides the token-derived gap to the trigger. */
   offset?: number;
@@ -96,7 +102,10 @@ export function PopoverTrigger({
   return (
     <DialogTrigger>
       {trigger}
-      <Popover {...popover}>
+      {/* The card has no role of its own: the nested dialog is the labelled thing. React Aria
+          would label the card by the trigger, which assistive technology ignores on a
+          role-less element and automated checks cannot judge, so the label is cleared. */}
+      <Popover {...popover} aria-labelledby="">
         <Dialog aria-label={label} className="vps-popover__dialog">
           {children}
         </Dialog>
