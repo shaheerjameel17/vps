@@ -358,6 +358,25 @@ const tablePairs = [
   text("table disabled selected row (muted)", "text.muted", "bg.selected"),
 ] as const;
 
+// PLT-77. A board card's title is primary text and its key and created day muted text, on the
+// card's surface and its hover and pressed (current) fills; its chips keep the surface fill. The
+// column's name and count sit on the page, and the ghost "+" is a mark on the body.
+const cardFills = ["surface", "hover", "pressed"] as const;
+const boardPairs = [
+  ...cardFills.flatMap((fill) => [
+    text(`card title on ${fill}`, "text.primary", `bg.${fill}`),
+    text(`card key on ${fill}`, "text.muted", `bg.${fill}`),
+  ]),
+  text("card chip text", "text.secondary", "bg.surface"),
+  text("blocked chip text", "status.warning.text", "bg.surface"),
+  text("column count on canvas", "text.muted", "bg.canvas"),
+  mark("current card stroke on subtle", "border.field", "bg.subtle"),
+  mark("card focus ring on subtle", "focus.ring", "bg.subtle"),
+  mark("ghost plus on subtle", "icon.muted", "bg.subtle"),
+  mark("ghost plus on hover", "icon.default", "bg.hover"),
+  mark("ghost plus on pressed", "icon.default", "bg.pressed"),
+] as const;
+
 const pairs = [
   text("primary", "accent.on", "accent.default"),
   text("primary hover", "accent.on", "accent.hover"),
@@ -385,10 +404,11 @@ const pairs = [
   ...inboxPairs,
   ...propertyPairs,
   ...tablePairs,
+  ...boardPairs,
 ] as const;
 
 describe.each(["light", "dark"] as const)(
-  "PLT-59, PLT-60, PLT-61, PLT-64, PLT-65, PLT-66, PLT-69, PLT-70 and PLT-71 contrast, %s",
+  "PLT-59, PLT-60, PLT-61, PLT-64, PLT-65, PLT-66, PLT-69, PLT-70, PLT-71 and PLT-77 contrast, %s",
   (theme) => {
     const values: Record<string, string> = resolvedThemes[theme];
     it.each(pairs)("%s", (_name, foreground, background, minimum) => {

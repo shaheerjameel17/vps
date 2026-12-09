@@ -1,0 +1,269 @@
+/*
+ * Board, board column and board card (ENG-006 §6, §8, §14.2, §16 items 1, 5 and 9; PLT-36,
+ * PLT-77). A column is a header and a bg.subtle body at radius.card; a card is a bg.surface
+ * card at radius.card with a hairline. React Aria writes the state attributes on a card:
+ * data-hovered, data-pressed, data-focus-visible, data-disabled.
+ *
+ * Current is neutral, as on a list row: bg.pressed with the border.field stroke (§16 item 1).
+ * A card is opened, never selected, so it has no checked state and no checkbox.
+ */
+.vps-board {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  overflow-x: auto;
+  /* Room for a focus ring at the scroll edges. */
+  padding: var(--space-4);
+  color: var(--color-text-primary);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+
+.vps-board-column {
+  display: flex;
+  flex: 0 0 var(--size-column-board);
+  flex-direction: column;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  min-inline-size: var(--size-column-board);
+}
+
+.vps-board-column__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-block-size: var(--size-control-sm);
+  padding-inline-start: var(--space-8);
+}
+.vps-board-column__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-inline-size: 0;
+  font-family: var(--type-body-strong-family);
+  font-size: var(--type-body-strong-size);
+  line-height: var(--type-body-strong-line-height);
+  font-weight: var(--type-body-strong-weight);
+}
+.vps-board-column__count {
+  color: var(--color-text-muted);
+  font-variant-numeric: var(--type-numeric-variant-numeric);
+}
+.vps-board-column__actions {
+  display: inline-flex;
+  align-items: center;
+  flex: 1 0 auto;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+
+.vps-board-column__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-block-size: var(--size-row-default);
+  padding: var(--space-8);
+  background: var(--color-bg-subtle);
+  border-radius: var(--radius-card);
+}
+.vps-board-column__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  outline: none;
+}
+
+/* The empty column's ghost "+": a card that is only an outline. */
+.vps-board-column__ghost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-block-size: var(--size-row-default);
+  margin: 0;
+  padding: 0;
+  color: var(--color-icon-muted);
+  background: transparent;
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  outline: none;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-board-column__ghost[data-hovered] {
+  color: var(--color-icon-default);
+  background: var(--color-bg-hover);
+}
+.vps-board-column__ghost[data-pressed] {
+  color: var(--color-icon-default);
+  background: var(--color-bg-pressed);
+}
+.vps-board-column__ghost[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.vps-board-card {
+  --vps-card-title: var(--color-text-primary);
+  --vps-card-bg: var(--color-bg-surface);
+  --vps-card-border: var(--color-border-default);
+  position: relative;
+  box-sizing: border-box;
+  padding: var(--space-12);
+  background: var(--vps-card-bg);
+  border: var(--border-width-default) solid var(--vps-card-border);
+  border-radius: var(--radius-card);
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-board-card[data-hovered] {
+  --vps-card-bg: var(--color-bg-hover);
+}
+.vps-board-card[data-pressed] {
+  --vps-card-bg: var(--color-bg-pressed);
+}
+.vps-board-card[data-current] {
+  --vps-card-bg: var(--color-bg-pressed);
+  --vps-card-border: var(--color-border-field);
+}
+.vps-board-card[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+/* Disabled: no hover, no press. Muted, not the disabled colour, to keep 4.5:1. */
+.vps-board-card[data-disabled] {
+  --vps-card-title: var(--color-text-muted);
+  --vps-card-bg: var(--color-bg-surface);
+  cursor: default;
+}
+
+.vps-board-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}
+.vps-board-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-block-size: var(--size-avatar-row);
+}
+.vps-board-card__key,
+.vps-board-card__created {
+  color: var(--color-text-muted);
+  font-family: var(--type-meta-family);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line-height);
+}
+
+.vps-board-card__heading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+/* As tall as one line of the title, so the glyph sits on the first line. */
+.vps-board-card__status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  block-size: var(--type-body-strong-line-height);
+}
+/* Two lines, then an ellipsis. The whole title is in the title attribute and the name. */
+.vps-board-card__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+  color: var(--vps-card-title);
+  font-family: var(--type-body-strong-family);
+  font-size: var(--type-body-strong-size);
+  line-height: var(--type-body-strong-line-height);
+  font-weight: var(--type-body-strong-weight);
+}
+
+/* Chips wrap and never leave the card: each may shrink to the card and cut its own text. */
+.vps-board-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.vps-board-card__chips > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* The small outlined pill of §16 item 9, the height of a label chip. The date chip and the
+   label chip are drawn at the same height and on the same fill, so the row is even and text
+   keeps its contrast on a hovered or pressed card. */
+.vps-board-chip,
+.vps-board-card__chips .vps-date-chip,
+.vps-board-card__chips .vps-label-chip {
+  box-sizing: border-box;
+  block-size: calc(var(--type-label-line-height) + var(--space-6));
+  background: var(--color-bg-surface);
+}
+.vps-board-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-8);
+  color: var(--color-text-secondary);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-pill);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
+  font-variant-numeric: var(--type-numeric-variant-numeric);
+  white-space: nowrap;
+}
+.vps-board-chip[data-icon-only] {
+  padding: 0 var(--space-6);
+}
+.vps-board-chip[data-tone="blocked"] {
+  color: var(--color-status-warning-text);
+  border-color: var(--color-status-warning-border);
+}
+.vps-board-chip__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-inline-size: 0;
+}
+.vps-board-card__chips .vps-label-chip__text {
+  min-inline-size: 0;
+}
+
+/* For assistive technology only: one pixel, clipped, out of the flow. */
+.vps-board-card__description {
+  position: absolute;
+  overflow: hidden;
+  inline-size: var(--border-width-default);
+  block-size: var(--border-width-default);
+  margin: calc(var(--border-width-default) * -1);
+  padding: 0;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Touch screens get the mobile target (§8). */
+@media (pointer: coarse) {
+  .vps-board-column__ghost {
+    min-block-size: var(--size-touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-board-card,
+  .vps-board-column__ghost {
+    transition: none;
+  }
+}

@@ -312,6 +312,10 @@
     "size/column/label": {
       "type": "dimension",
       "value": 220
+    },
+    "size/column/board": {
+      "type": "dimension",
+      "value": 280
     }
   }
 }
