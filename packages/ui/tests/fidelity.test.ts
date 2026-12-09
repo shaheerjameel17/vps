@@ -60,6 +60,8 @@ const differences = {
     "elevation/3",
     "focus/ring",
     "focus/ring-offset",
+    // PLT-79: avatar initials sizes, to be recorded in ENG-006 r20.
+    ...["xs", "sm", "md", "lg"].map((size) => `size/avatar-initials/${size}`),
   ]),
 };
 

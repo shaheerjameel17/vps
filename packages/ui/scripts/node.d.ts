@@ -2,6 +2,7 @@
 // type package, and PLT-39 adds no dependency.
 declare module "node:fs" {
   export function readFileSync(path: string, encoding: "utf8"): string;
+  export function readdirSync(path: string): string[];
   export function writeFileSync(path: string, data: string): void;
   export function mkdirSync(path: string, options: { recursive: true }): void;
   export function mkdtempSync(prefix: string): string;

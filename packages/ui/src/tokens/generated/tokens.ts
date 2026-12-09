@@ -19,6 +19,56 @@ export const space = {
 } as const;
 
 // prettier-ignore
+export const size = {
+  "avatar-initials": {
+    "xs": "var(--size-avatar-initials-xs)",
+    "sm": "var(--size-avatar-initials-sm)",
+    "md": "var(--size-avatar-initials-md)",
+    "lg": "var(--size-avatar-initials-lg)"
+  },
+  "overlay": {
+    "palette": "var(--size-overlay-palette)",
+    "dialog-sm": "var(--size-overlay-dialog-sm)",
+    "dialog-md": "var(--size-overlay-dialog-md)",
+    "dialog-lg": "var(--size-overlay-dialog-lg)"
+  },
+  "panel": {
+    "peek": "var(--size-panel-peek)",
+    "properties": "var(--size-panel-properties)"
+  },
+  "nav": {
+    "sidebar": "var(--size-nav-sidebar)",
+    "rail": "var(--size-nav-rail)",
+    "item": "var(--size-nav-item)"
+  },
+  "column": {
+    "label": "var(--size-column-label)"
+  },
+  "control": {
+    "sm": "var(--size-control-sm)",
+    "md": "var(--size-control-md)",
+    "lg": "var(--size-control-lg)"
+  },
+  "row": {
+    "default": "var(--size-row-default)",
+    "dense": "var(--size-row-dense)",
+    "group": "var(--size-row-group)"
+  },
+  "touch": "var(--size-touch)",
+  "icon": {
+    "sm": "var(--size-icon-sm)",
+    "md": "var(--size-icon-md)",
+    "lg": "var(--size-icon-lg)"
+  },
+  "cell": {
+    "week": "var(--size-cell-week)"
+  },
+  "avatar": {
+    "row": "var(--size-avatar-row)"
+  }
+} as const;
+
+// prettier-ignore
 export const radius = {
   "mark": "var(--radius-mark)",
   "control": "var(--radius-control)",
@@ -155,50 +205,6 @@ export const motion = {
   "easing": {
     "standard": "var(--motion-easing-standard)",
     "exit": "var(--motion-easing-exit)"
-  }
-} as const;
-
-// prettier-ignore
-export const size = {
-  "overlay": {
-    "palette": "var(--size-overlay-palette)",
-    "dialog-sm": "var(--size-overlay-dialog-sm)",
-    "dialog-md": "var(--size-overlay-dialog-md)",
-    "dialog-lg": "var(--size-overlay-dialog-lg)"
-  },
-  "panel": {
-    "peek": "var(--size-panel-peek)",
-    "properties": "var(--size-panel-properties)"
-  },
-  "nav": {
-    "sidebar": "var(--size-nav-sidebar)",
-    "rail": "var(--size-nav-rail)",
-    "item": "var(--size-nav-item)"
-  },
-  "column": {
-    "label": "var(--size-column-label)"
-  },
-  "control": {
-    "sm": "var(--size-control-sm)",
-    "md": "var(--size-control-md)",
-    "lg": "var(--size-control-lg)"
-  },
-  "row": {
-    "default": "var(--size-row-default)",
-    "dense": "var(--size-row-dense)",
-    "group": "var(--size-row-group)"
-  },
-  "touch": "var(--size-touch)",
-  "icon": {
-    "sm": "var(--size-icon-sm)",
-    "md": "var(--size-icon-md)",
-    "lg": "var(--size-icon-lg)"
-  },
-  "cell": {
-    "week": "var(--size-cell-week)"
-  },
-  "avatar": {
-    "row": "var(--size-avatar-row)"
   }
 } as const;
 
@@ -387,6 +393,10 @@ export const tokenNames = [
   "space.40",
   "space.48",
   "space.64",
+  "size.avatar-initials.xs",
+  "size.avatar-initials.sm",
+  "size.avatar-initials.md",
+  "size.avatar-initials.lg",
   "radius.mark",
   "radius.control",
   "radius.card",
@@ -601,13 +611,13 @@ export const tokenNames = [
 
 export type TokenName = (typeof tokenNames)[number];
 export type SpaceTokenName = Extract<TokenName, `space.${string}`>;
+export type SizeTokenName = Extract<TokenName, `size.${string}`>;
 export type RadiusTokenName = Extract<TokenName, `radius.${string}`>;
 export type BorderTokenName = Extract<TokenName, `border.${string}`>;
 export type FocusTokenName = Extract<TokenName, `focus.${string}`>;
 export type IconTokenName = Extract<TokenName, `icon.${string}`>;
 export type TypeTokenName = Extract<TokenName, `type.${string}`>;
 export type MotionTokenName = Extract<TokenName, `motion.${string}`>;
-export type SizeTokenName = Extract<TokenName, `size.${string}`>;
 export type ColorTokenName = Extract<TokenName, `color.${string}`>;
 export type ElevationTokenName = Extract<TokenName, `elevation.${string}`>;
 export type ThemeName = "light" | "dark";
@@ -778,6 +788,10 @@ export const resolvedThemes = {
     "space.40": "40px",
     "space.48": "48px",
     "space.64": "64px",
+    "size.avatar-initials.xs": "8px",
+    "size.avatar-initials.sm": "8px",
+    "size.avatar-initials.md": "9.6px",
+    "size.avatar-initials.lg": "12.8px",
     "radius.mark": "4px",
     "radius.control": "8px",
     "radius.card": "12px",
@@ -1160,6 +1174,10 @@ export const resolvedThemes = {
     "space.40": "40px",
     "space.48": "48px",
     "space.64": "64px",
+    "size.avatar-initials.xs": "8px",
+    "size.avatar-initials.sm": "8px",
+    "size.avatar-initials.md": "9.6px",
+    "size.avatar-initials.lg": "12.8px",
     "radius.mark": "4px",
     "radius.control": "8px",
     "radius.card": "12px",

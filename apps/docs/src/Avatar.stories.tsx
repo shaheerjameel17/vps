@@ -10,7 +10,6 @@ import {
   colourPeople,
   people,
   photo,
-  wideName,
 } from "./Avatar";
 
 const meta = {
@@ -45,56 +44,102 @@ export const StateMatrix: Story = {
   ),
 };
 
-/** Wide capitals at every size: the initials are centred, inside the circle, and not clipped. */
+/** The widest pairs of initials: WM, GH and MW. */
+const widePeople = [
+  { name: "William Morris" },
+  { name: "Grace Hopper" },
+  { name: "Maya Walker" },
+];
+
+/**
+ * Wide capitals at every size, alone and in a group: each initials box is centred inside the
+ * inscribed area of its own circle, and no avatar in a group overlaps its neighbour.
+ */
 export const WideInitials: Story = {
   tags: ["ci-skip-jsdom"],
   parameters: {
     layout: "padded",
-    ciSkipJsdom: "Needs layout: jsdom has no geometry for elements or text ranges.",
+    ciSkipJsdom: "Needs layout: jsdom has no geometry for elements.",
   },
   render: () => (
-    <div style={{ display: "flex", gap: space["16"], alignItems: "center" }}>
+    <div style={{ display: "grid", gap: space["16"], justifyItems: "start" }}>
       {avatarSizes.map((size) => (
-        <Avatar key={size} name={wideName} size={size} />
-      ))}
-      {avatarSizes.map((size) => (
-        <Avatar key={`wm-${size}`} name="Wei Ming" size={size} />
+        <div
+          key={size}
+          style={{ display: "flex", gap: space["16"], alignItems: "center" }}
+        >
+          {widePeople.map((person) => (
+            <Avatar key={person.name} name={person.name} size={size} />
+          ))}
+          <AvatarGroup
+            aria-label={`Wide initials, ${size}`}
+            people={widePeople}
+            max={widePeople.length}
+            size={size}
+          />
+          <AvatarGroup
+            aria-label={`Wide initials with overflow, ${size}`}
+            people={[...widePeople, ...people]}
+            max={2}
+            size={size}
+          />
+        </div>
       ))}
     </div>
   ),
   play: async ({ canvasElement }) => {
+    await document.fonts.ready;
     const view = within(canvasElement);
-    const avatars = [
-      ...view.getAllByRole("img", { name: wideName }),
-      ...view.getAllByRole("img", { name: "Wei Ming" }),
-    ];
-    await expect(avatars).toHaveLength(avatarSizes.length * 2);
-    for (const avatar of avatars) {
+    // Every avatar keeps the full name: three alone, three in a group and two before a +N.
+    for (const [index, { name }] of widePeople.entries()) {
+      await expect(view.getAllByRole("img", { name })).toHaveLength(
+        avatarSizes.length * (index < 2 ? 3 : 2),
+      );
+    }
+
+    for (const avatar of view.getAllByRole("img")) {
       const circle = avatar.getBoundingClientRect();
       const initials = avatar.querySelector(".vps-avatar__initials") as HTMLElement;
-      const letters = document.createRange();
-      letters.selectNodeContents(initials);
-      const box = letters.getBoundingClientRect();
-      const size = avatar.dataset.size;
-      // The letters sit inside the circle's inscribed box: nothing is cut off.
-      await expect(initials.scrollWidth, `${size} width`).toBeLessThanOrEqual(
-        initials.clientWidth + 1,
+      const box = initials.getBoundingClientRect();
+      const label = `${avatar.dataset.size} ${initials.textContent}`;
+      const radius =
+        circle.width / 2 - Number.parseFloat(getComputedStyle(avatar).borderLeftWidth);
+      const centreX = circle.left + circle.width / 2;
+      const centreY = circle.top + circle.height / 2;
+      // The corner of the text box furthest from the centre is still inside the circle.
+      const corner = Math.hypot(
+        Math.max(centreX - box.left, box.right - centreX),
+        Math.max(centreY - box.top, box.bottom - centreY),
       );
-      await expect(box.left, `${size} left`).toBeGreaterThanOrEqual(circle.left);
-      await expect(box.right, `${size} right`).toBeLessThanOrEqual(circle.right);
-      await expect(box.top, `${size} top`).toBeGreaterThanOrEqual(circle.top);
-      await expect(box.bottom, `${size} bottom`).toBeLessThanOrEqual(circle.bottom);
+      await expect(box.width, `${label} has a box`).toBeGreaterThan(0);
+      await expect(corner, `${label} inside the circle`).toBeLessThanOrEqual(radius);
       // Centred on both axes, to within half a pixel.
       await expect(
-        Math.abs(box.left + box.width / 2 - (circle.left + circle.width / 2)),
-        `${size} horizontal centre`,
+        Math.abs(box.left + box.width / 2 - centreX),
+        `${label} horizontal centre`,
       ).toBeLessThanOrEqual(0.5);
       await expect(
-        Math.abs(box.top + box.height / 2 - (circle.top + circle.height / 2)),
-        `${size} vertical centre`,
+        Math.abs(box.top + box.height / 2 - centreY),
+        `${label} vertical centre`,
       ).toBeLessThanOrEqual(0.5);
-      // The circle is as big as the size token says, and nothing clips its ring.
       await expect(circle.width).toBeCloseTo(circle.height, 1);
+    }
+
+    for (const group of view.getAllByRole("group")) {
+      const rects = within(group)
+        .getAllByRole("img")
+        .map((avatar) => avatar.getBoundingClientRect());
+      await expect(rects).toHaveLength(3);
+      for (const [index, rect] of rects.entries()) {
+        for (const other of rects.slice(index + 1)) {
+          const intersect =
+            rect.left < other.right &&
+            other.left < rect.right &&
+            rect.top < other.bottom &&
+            other.top < rect.bottom;
+          await expect(intersect, `${group.ariaLabel} overlaps`).toBe(false);
+        }
+      }
     }
   },
 };
@@ -156,13 +201,13 @@ export const Decorative: Story = {
   },
 };
 
-/** The group overlaps its avatars and names the people it hides. */
+/** The group spaces its avatars apart and names the people it hides. */
 export const Group: Story = {
   tags: ["ci-skip-jsdom"],
   parameters: {
     layout: "padded",
     ciSkipJsdom:
-      "Needs layout: jsdom gives every element an empty rectangle, so the overlap cannot be measured.",
+      "Needs layout: jsdom gives every element an empty rectangle, so the spacing cannot be measured.",
   },
   render: () => <AvatarGroup aria-label="Assignees" people={people} max={3} size="md" />,
   play: async ({ canvasElement }) => {
@@ -175,10 +220,14 @@ export const Group: Story = {
       "title",
       "Marie Curie, Priya Raman, Tomás Silva",
     );
-    // Each avatar after the first overlaps the one before it.
-    const [first, second] = within(group).getAllByRole("img");
-    await expect(second?.getBoundingClientRect().left ?? 0).toBeLessThan(
-      first?.getBoundingClientRect().right ?? 0,
-    );
+    // Each avatar, the +N included, starts space.2 after the one before it.
+    const gap = Number.parseFloat(getComputedStyle(group).columnGap);
+    await expect(gap).toBe(2);
+    const rects = within(group)
+      .getAllByRole("img")
+      .map((avatar) => avatar.getBoundingClientRect());
+    for (const [index, rect] of rects.slice(1).entries()) {
+      await expect(rect.left - (rects[index]?.right ?? 0)).toBeCloseTo(gap, 1);
+    }
   },
 };

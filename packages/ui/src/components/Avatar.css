@@ -6,14 +6,17 @@
  *
  * The initials are centred on both axes: the circle is a grid with the text in its centre,
  * the line is one em tall, and where the browser can trim a line to the height of a capital
- * (text-box), the letters are centred by their glyphs, not by the line. The font size is a
- * fraction of the size token, because two wide capitals such as "WM" need less than the
- * caption size in a 20 px circle. No container clips the circle: the group and the row leave
- * room for the ring.
+ * (text-box), the letters are centred by their glyphs, not by the line.
+ *
+ * The font size is a token per avatar size, `size.avatar-initials.*` (PLT-79). These are the
+ * one exemption from the 11 px minimum text size of ENG-006 §4: initials are a mark sized
+ * with their circle, and two wide capitals such as "WM" do not fit a 20 px circle at 11 px.
+ * Nothing else may use these tokens, and the person's full name is always the accessible
+ * name. The "+N" shares the initials' size, and is smaller where it has more characters.
  */
 .vps-avatar {
   --vps-avatar-size: var(--size-avatar-row);
-  --vps-avatar-ratio: 0.4;
+  --vps-avatar-initials-size: var(--size-avatar-initials-sm);
   --vps-avatar-fill: var(--color-bg-pressed);
   --vps-avatar-stroke: var(--color-border-field);
   position: relative;
@@ -32,7 +35,7 @@
   border-radius: var(--radius-pill);
   font-family: var(--type-caption-family);
   font-weight: var(--type-caption-weight);
-  font-size: calc(var(--vps-avatar-size) * var(--vps-avatar-ratio));
+  font-size: var(--vps-avatar-initials-size);
   line-height: 1;
   vertical-align: middle;
   user-select: none;
@@ -40,17 +43,19 @@
 
 .vps-avatar[data-size="xs"] {
   --vps-avatar-size: var(--size-icon-md);
-  /* One letter at this size, so it can be larger. */
-  --vps-avatar-ratio: 0.5;
+  /* One letter at this size. */
+  --vps-avatar-initials-size: var(--size-avatar-initials-xs);
 }
 .vps-avatar[data-size="sm"] {
   --vps-avatar-size: var(--size-avatar-row);
 }
 .vps-avatar[data-size="md"] {
   --vps-avatar-size: var(--space-24);
+  --vps-avatar-initials-size: var(--size-avatar-initials-md);
 }
 .vps-avatar[data-size="lg"] {
   --vps-avatar-size: var(--space-32);
+  --vps-avatar-initials-size: var(--size-avatar-initials-lg);
 }
 
 .vps-avatar__initials {
@@ -129,42 +134,22 @@
   --vps-avatar-stroke: var(--color-border-field);
 }
 .vps-avatar--overflow[data-chars="3"] {
-  --vps-avatar-ratio: 0.3;
+  font-size: calc(var(--vps-avatar-initials-size) * 0.75);
 }
 .vps-avatar--overflow[data-size="xs"] {
-  --vps-avatar-ratio: 0.4;
+  font-size: calc(var(--vps-avatar-initials-size) * 0.8);
 }
 .vps-avatar--overflow[data-size="xs"][data-chars="3"] {
-  --vps-avatar-ratio: 0.3;
+  font-size: calc(var(--vps-avatar-initials-size) * 0.6);
 }
 
 /*
- * The group: each avatar after the first overlaps the one before it by a quarter of its
- * width, and a ring in the colour of the surface behind separates them. A row sets the
- * ring colour to its own fill, so the ring never shows as a different colour.
+ * The group: the avatars sit side by side, `space.2` apart, with no overlap and no ring, so
+ * no avatar covers the initials of another (PLT-79). The "+N" is spaced the same way.
  */
 .vps-avatar-group {
   display: inline-flex;
   flex: none;
   align-items: center;
-  /* Room for the ring, so a parent that clips does not cut it. */
-  padding: var(--space-2);
-}
-.vps-avatar-group > .vps-avatar {
-  box-shadow: 0 0 0 var(--space-2) var(--vps-avatar-ring, var(--color-bg-surface));
-}
-.vps-avatar-group > .vps-avatar + .vps-avatar {
-  margin-inline-start: calc(var(--vps-avatar-size) * -0.25);
-}
-.vps-avatar-group[data-size="xs"] {
-  --vps-avatar-size: var(--size-icon-md);
-}
-.vps-avatar-group[data-size="sm"] {
-  --vps-avatar-size: var(--size-avatar-row);
-}
-.vps-avatar-group[data-size="md"] {
-  --vps-avatar-size: var(--space-24);
-}
-.vps-avatar-group[data-size="lg"] {
-  --vps-avatar-size: var(--space-32);
+  gap: var(--space-2);
 }
