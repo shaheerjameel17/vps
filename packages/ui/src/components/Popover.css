@@ -1,0 +1,58 @@
+/*
+ * Popover surface, shared by Select, Menu, submenus and PopoverTrigger (ENG-006 §5,
+ * §14.3): an opaque bg.overlay card with a hairline, elevation 2, radius card and 4 px
+ * padding. There is no blur or translucency on a content surface (§5). In Dark the
+ * elevation shadow resolves to transparent, so the hairline and the lighter surface carry
+ * the edge. The popover only fades, with motion.fast (PLT-60).
+ */
+.vps-popover {
+  box-sizing: border-box;
+  padding: var(--space-4);
+  color: var(--color-text-primary);
+  background: var(--color-bg-overlay);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-2);
+  outline: none;
+  overflow: auto;
+}
+.vps-popover[data-entering] {
+  animation: vps-popover-in var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-popover[data-exiting] {
+  animation: vps-popover-out var(--motion-fast) var(--motion-easing-exit) forwards;
+}
+
+/* In the page, not floating: it is the same card, sized by its content. */
+.vps-popover[data-static] {
+  display: inline-block;
+  overflow: visible;
+}
+
+/* A general popover's content: body text, in a column that does not shrink to nothing. */
+.vps-popover__dialog {
+  padding: var(--space-8);
+  outline: none;
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+
+@keyframes vps-popover-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vps-popover-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-popover[data-entering],
+  .vps-popover[data-exiting] {
+    animation-duration: var(--motion-fast);
+  }
+}

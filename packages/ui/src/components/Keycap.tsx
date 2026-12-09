@@ -37,14 +37,22 @@ export function Keycap({ keys, platform }: KeycapProps) {
       {chords.map((chord, step) => (
         <Fragment key={chord.map((key) => key.source).join("+") + String(step)}>
           {step > 0 ? (
-            <span className="vps-keycaps__then" aria-hidden="true">
-              {sequenceSeparator.trim()}
-            </span>
+            <>
+              {" "}
+              <span className="vps-keycaps__then" aria-hidden="true">
+                {sequenceSeparator.trim()}
+              </span>{" "}
+            </>
           ) : null}
-          {chord.map((key) => (
-            <kbd key={key.source} className="vps-keycap" aria-hidden="true">
-              {key.glyph}
-            </kbd>
+          {chord.map((key, position) => (
+            <Fragment key={key.source}>
+              {/* A space between keys keeps the visible text readable as words ("Ctrl Shift C"),
+                  which accessible-name checks compare with; flex layout ignores it. */}
+              {position > 0 ? " " : null}
+              <kbd className="vps-keycap" aria-hidden="true">
+                {key.glyph}
+              </kbd>
+            </Fragment>
           ))}
         </Fragment>
       ))}

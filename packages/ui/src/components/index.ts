@@ -48,3 +48,30 @@ export {
   formatChipDate,
 } from "./DateChip";
 export type { BusinessDate, DateChipProps, DateChipTone } from "./DateChip";
+export {
+  Popover,
+  PopoverSurface,
+  PopoverTrigger,
+  popoverOffset,
+  submenuAlignment,
+} from "./Popover";
+export type { PopoverPlacement, PopoverProps, PopoverTriggerProps } from "./Popover";
+export {
+  Menu,
+  MenuItem,
+  MenuSection,
+  MenuSeparator,
+  MenuTrigger,
+  SubmenuItem,
+  submenuOpenDelay,
+} from "./Menu";
+export type {
+  MenuItemProps,
+  MenuProps,
+  MenuSectionProps,
+  MenuSelectionMode,
+  MenuTriggerProps,
+  SubmenuItemProps,
+} from "./Menu";
+export { PillTabs } from "./PillTabs";
+export type { PillTabItem, PillTabsProps } from "./PillTabs";

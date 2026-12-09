@@ -1,8 +1,8 @@
 /*
  * Select (single). The trigger is a field: the shared .vps-control box with the selected
- * value and a chevron. The list is the menu of ENG-006 §14.3: an opaque bg.overlay card
- * with a hairline, elevation 2, radius card and 4 px padding; items are size.control.md
- * tall with an inset hover at radius.control, an optional icon, the label, and a check
+ * value and a chevron. The list is the menu of ENG-006 §14.3 inside the shared Popover
+ * (Popover.css: an opaque bg.overlay card with a hairline, elevation 2, radius card and
+ * 4 px padding); items are size.control.md tall with an inset hover at radius.control, an optional icon, the label, and a check
  * for the chosen one. The popover is as wide as the trigger.
  */
 .vps-select__trigger {
@@ -51,23 +51,9 @@
   color: var(--color-icon-default);
 }
 
+/* The card itself is the shared Popover surface; the list is as wide as the trigger. */
 .vps-select__popover {
-  box-sizing: border-box;
   min-inline-size: var(--trigger-width);
-  padding: var(--space-4);
-  color: var(--color-text-primary);
-  background: var(--color-bg-overlay);
-  border: var(--border-width-default) solid var(--color-border-default);
-  border-radius: var(--radius-card);
-  box-shadow: var(--elevation-2);
-  outline: none;
-  overflow: auto;
-}
-.vps-select__popover[data-entering] {
-  animation: vps-select-in var(--motion-fast) var(--motion-easing-standard);
-}
-.vps-select__popover[data-exiting] {
-  animation: vps-select-out var(--motion-fast) var(--motion-easing-exit) forwards;
 }
 
 .vps-select__list {
@@ -123,22 +109,4 @@
 .vps-select__item[data-disabled] .vps-select__icon,
 .vps-select__item[data-disabled] .vps-select__item-check {
   color: var(--color-text-disabled);
-}
-
-@keyframes vps-select-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes vps-select-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vps-select__popover[data-entering],
-  .vps-select__popover[data-exiting] {
-    animation-duration: var(--motion-fast);
-  }
 }

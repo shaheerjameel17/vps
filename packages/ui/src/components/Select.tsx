@@ -8,7 +8,6 @@ import {
   Button as AriaButton,
   ListBox,
   ListBoxItem,
-  Popover,
   Select as AriaSelect,
   SelectValue,
   type Key,
@@ -17,6 +16,7 @@ import {
 import { Check, ChevronDown, Icon } from "../icons";
 import { Description, FieldError, Label } from "./Field";
 import "./Field.css";
+import { Popover } from "./Popover";
 import "./Select.css";
 
 export interface SelectOption {
@@ -103,7 +103,7 @@ export function Select({
       </AriaButton>
       {description ? <Description>{description}</Description> : null}
       <FieldError>{errorMessage}</FieldError>
-      <Popover className="vps-select__popover" placement="bottom start" offset={4}>
+      <Popover className="vps-select__popover" placement="bottom start">
         <ListBox className="vps-select__list" items={options}>
           {(option) => (
             <ListBoxItem
