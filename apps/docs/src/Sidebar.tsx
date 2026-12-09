@@ -90,6 +90,10 @@ export interface VpsSidebarProps {
   financeOpen?: boolean;
   onFinanceOpenChange?: (open: boolean) => void;
   onNewProject?: () => void;
+  /** Adds the switcher's search button: the page opens the command palette. */
+  onSearch?: () => void;
+  /** Adds the switcher's "new" button. */
+  onNew?: () => void;
 }
 
 /**
@@ -101,13 +105,21 @@ export function VpsSidebar({
   financeOpen,
   onFinanceOpenChange,
   onNewProject,
+  onSearch,
+  onNew,
 }: VpsSidebarProps) {
   const here = (href: string) => current === href;
   return (
     <Sidebar
       aria-label="Primary"
       header={
-        <SidebarSwitcher label="Vulto Professional Services" mark="VP">
+        <SidebarSwitcher
+          label="Vulto Professional Services"
+          mark="VP"
+          onSearch={onSearch}
+          onNew={onNew}
+          platform="other"
+        >
           {switcherMenu}
         </SidebarSwitcher>
       }
@@ -272,16 +284,28 @@ export function SidebarItemStateMatrix() {
   );
 }
 
-const headerRows = ["section open", "section closed", "switcher"] as const;
+const headerRows = [
+  "section open",
+  "section closed",
+  "switcher",
+  "switcher with search and new",
+] as const;
 
 function headerCell(name: string, state: MatrixState) {
-  if (name === "switcher") {
+  if (name.startsWith("switcher")) {
+    const buttons = name.endsWith("new");
     return (
       <SidebarFrame height="auto">
         <Sidebar
-          aria-label={`States: switcher, ${state}`}
+          aria-label={`States: ${name}, ${state}`}
           header={
-            <SidebarSwitcher label="Vulto Professional Services" mark="VP">
+            <SidebarSwitcher
+              label="Vulto Professional Services"
+              mark="VP"
+              onSearch={buttons ? () => undefined : undefined}
+              onNew={buttons ? () => undefined : undefined}
+              platform="other"
+            >
               {switcherMenu}
             </SidebarSwitcher>
           }
@@ -335,6 +359,10 @@ export function SidebarPage() {
         [
           "Switcher",
           "A row at the top: a mark, the workspace or product name and a chevron. It opens a menu.",
+        ],
+        [
+          "Search and new buttons",
+          "Optional, after the switcher's name (§14.5): a ghost circle search button that opens the command palette, and an outlined circle new button. Each has a name and a tooltip with keycaps, Mod+K and C.",
         ],
         [
           "Item",
@@ -400,12 +428,17 @@ export function SidebarPage() {
           "On a section label, collapses or expands it. On the switcher, opens the menu.",
         ],
         [
+          "Command K, Control K",
+          "Opens the command palette, which the search button opens too. The shell wires the shortcut with useCommandPaletteShortcut.",
+        ],
+        [
           "Arrow Down, Arrow Up",
           "In the switcher's menu, move between items. Escape closes the menu and returns focus to the switcher.",
         ],
       ]}
       accessibility={[
         "The sidebar is a nav landmark with a name, such as Primary. Items are links in lists, and the current one has aria-current page.",
+        "The search and new buttons are icon buttons: each has an accessible name, and its tooltip adds the keycaps. They are reached by Tab after the switcher, and a press runs the same action as the shortcut.",
         "The current item is shown by a fill and a stroke, never by colour alone (§8).",
         "A section label is a button in a heading, with aria-expanded and aria-controls that point at its items.",
         "The chevron turns within motion.fast. With reduced motion nothing turns: the chevron is swapped for the one that points the right way.",

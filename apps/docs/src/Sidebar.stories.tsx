@@ -13,6 +13,7 @@ import {
 } from "@vps/ui";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { SidebarWithPalette } from "./CommandPalette";
 import {
   LiveVpsSidebar,
   SidebarFrame,
@@ -265,5 +266,57 @@ export const ItemAction: Story = {
     await expect(action).toHaveFocus();
     await waitFor(() => expect(shown()).toBe(1));
     await userEvent.keyboard("{Enter}");
+  },
+};
+
+/** The switcher row with the search and new buttons (§14.5): names, and Tab order. */
+export const SwitcherButtons: Story = {
+  ...noFrame,
+  parameters: { layout: "padded" },
+  render: () => (
+    <SidebarFrame>
+      <VpsSidebar onSearch={fn()} onNew={fn()} />
+    </SidebarFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    const search = view.getByRole("button", { name: "Search" });
+    const create = view.getByRole("button", { name: "New" });
+    // Tab order: the switcher, then search, then new.
+    await userEvent.tab();
+    await expect(
+      view.getByRole("button", { name: "Vulto Professional Services" }),
+    ).toHaveFocus();
+    await userEvent.tab();
+    await expect(search).toHaveFocus();
+    await userEvent.tab();
+    await expect(create).toHaveFocus();
+  },
+};
+
+/** Search opens the palette; so does the shortcut; the new button does not. */
+export const SearchOpensPalette: Story = {
+  ...noFrame,
+  parameters: { layout: "padded" },
+  render: () => <SidebarWithPalette />,
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    const search = view.getByRole("button", { name: "Search" });
+    // A click on a button focuses it, which is where focus returns to; the simulated click
+    // does not move focus here, so the play does what the browser does.
+    search.focus();
+    await userEvent.click(search);
+    const dialog = await within(document.body).findByRole("dialog", {
+      name: "Command palette",
+    });
+    await expect(view.getByTestId("open-state")).toHaveTextContent("Open.");
+    await waitFor(() => expect(within(dialog).getByRole("searchbox")).toHaveFocus());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    // React Aria puts focus back on the next frame after the palette is gone.
+    await waitFor(() => expect(search).toHaveFocus());
+    await userEvent.click(view.getByRole("button", { name: "New" }));
+    await expect(view.getByTestId("created")).toHaveTextContent("pressed 1 times");
+    await expect(view.getByTestId("open-state")).toHaveTextContent("Closed.");
   },
 };

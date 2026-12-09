@@ -1,0 +1,166 @@
+/*
+ * Command palette (ENG-006 §5, §7, §8, §14.3; PLT-66). An opaque bg.overlay panel over the
+ * bg.scrim, with radius.panel, a hairline and elevation 3 (in Dark the shadow is
+ * transparent, §5, so the hairline and the surface step carry the edge). The width is
+ * size.overlay.palette, and on a narrow screen the viewport minus the overlay's side
+ * padding (§5: viewport - 16). The panel sits near the top of the window: ENG-006 gives no
+ * offset, so it is space.64 down, and space.16 on touch screens, where the keyboard takes
+ * the rest. The results scroll inside a height of size.overlay.dialog-sm. Items are the
+ * Menu's own 32 px rows. The scrim and the panel only fade, within motion.fast, and that is
+ * also what they do with reduced motion. React Aria writes the state attributes:
+ * data-entering, data-exiting, data-focus-visible, data-empty.
+ */
+.vps-palette__overlay {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: var(--space-64) var(--space-8) var(--space-16);
+  background: var(--color-bg-scrim);
+}
+.vps-palette__overlay[data-entering] {
+  animation: vps-palette-in var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-palette__overlay[data-exiting] {
+  animation: vps-palette-out var(--motion-fast) var(--motion-easing-exit) forwards;
+}
+
+@media (pointer: coarse) {
+  .vps-palette__overlay {
+    padding-block-start: var(--space-16);
+  }
+}
+
+.vps-palette {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: var(--size-overlay-palette);
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  color: var(--color-text-primary);
+  background: var(--color-bg-overlay);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--elevation-3);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+  outline: none;
+  overflow: hidden;
+}
+.vps-palette[data-entering] {
+  animation: vps-palette-in var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-palette[data-exiting] {
+  animation: vps-palette-out var(--motion-fast) var(--motion-easing-exit) forwards;
+}
+
+.vps-palette__dialog {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+  outline: none;
+}
+
+/* The bar: icon, optional context chip, then the field, on one line. */
+.vps-palette__bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  padding: var(--space-12) var(--space-16);
+  border-block-end: var(--border-width-default) solid var(--color-border-subtle);
+}
+.vps-palette__search-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-icon-muted);
+}
+
+/* The chip is the PLT-61 pill (SelectionChip.css); it is not a control, so it does not
+   look like one under the pointer. Its remove button is the control. */
+.vps-palette__chip {
+  flex: none;
+  cursor: default;
+}
+
+.vps-palette__field {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+}
+.vps-palette__input {
+  flex: 1;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--color-text-primary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+  outline: none;
+}
+.vps-palette__input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+/* Keyboard focus draws the ring, as everywhere (§5); the field has no border to change. */
+.vps-palette__input[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+/* The search type's own clear control is a second, unnamed button: Escape clears instead. */
+.vps-palette__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* The results scroll; the bar stays. */
+.vps-palette__results {
+  box-sizing: border-box;
+  flex: 1;
+  min-block-size: 0;
+  max-block-size: var(--size-overlay-dialog-sm);
+  padding: var(--space-8);
+  overflow-y: auto;
+}
+
+.vps-palette__results:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+.vps-palette__empty {
+  box-sizing: border-box;
+  padding: var(--space-16) var(--space-8);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+@keyframes vps-palette-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vps-palette-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-palette__overlay[data-entering],
+  .vps-palette__overlay[data-exiting],
+  .vps-palette[data-entering],
+  .vps-palette[data-exiting] {
+    animation-duration: var(--motion-fast);
+  }
+}
