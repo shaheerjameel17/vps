@@ -1,0 +1,131 @@
+/*
+ * Group band (ENG-006 §5, §13.4, §14.2, §15.3; PLT-69): a rounded band at radius.control on
+ * bg.subtle, size.row.group tall (36 Comfortable, 32 Compact), inset 8 px from the list's
+ * edges. It sits in a header that is the colour of the list's surface, so a sticky band hides
+ * the rows that scroll under it, rounded corners included. There is no gap between groups:
+ * the band itself separates them (§15.3).
+ *
+ * Hover and pressed use bg.pressed, because bg.hover is the same colour as bg.subtle in
+ * Light, which would show nothing. The chevron follows the sidebar's choice (PLT-65): it
+ * turns within motion.fast, and with reduced motion it is swapped, not turned.
+ */
+.vps-group-band__group {
+  display: block;
+}
+
+.vps-group-band__header {
+  box-sizing: border-box;
+  padding: var(--space-4) var(--space-8);
+  background: var(--vps-list-surface);
+}
+/* Sticky: the band stays at the top of the scrolling list while its own rows are in view. */
+.vps-group-band__group[data-sticky] > .vps-group-band__header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+.vps-group-band__heading {
+  display: flex;
+  margin: 0;
+  font-weight: inherit;
+}
+
+.vps-group-band {
+  --vps-band-bg: var(--color-bg-subtle);
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  block-size: var(--size-row-group);
+  margin: 0;
+  padding: 0 var(--space-8);
+  color: var(--color-text-primary);
+  background: var(--vps-band-bg);
+  border: 0;
+  border-radius: var(--radius-control);
+  font-family: var(--type-body-strong-family);
+  font-size: var(--type-body-strong-size);
+  line-height: var(--type-body-strong-line-height);
+  font-weight: var(--type-body-strong-weight);
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  transition: background-color var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-group-band[data-hovered],
+.vps-group-band[data-pressed] {
+  --vps-band-bg: var(--color-bg-pressed);
+}
+/* The ring sits inside the band, because the scrolling list clips outside it. */
+.vps-group-band[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+.vps-group-band__glyph {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+.vps-group-band__label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vps-group-band__count {
+  flex: none;
+  color: var(--color-text-muted);
+  font-family: var(--type-numeric-family);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line-height);
+  font-weight: var(--type-body-weight);
+  font-variant-numeric: var(--type-numeric-variant-numeric);
+}
+
+/* The chevron points down when open and turns to point right when closed. It is a mark, so
+   it takes the muted icon colour (3:1). */
+.vps-group-band__chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-icon-muted);
+}
+.vps-group-band__chevron-down {
+  display: inline-flex;
+  transform: rotate(-90deg);
+  transition: transform var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-group-band__chevron-right {
+  display: none;
+}
+.vps-group-band[aria-expanded="true"] .vps-group-band__chevron-down {
+  transform: rotate(0deg);
+}
+
+@media (pointer: coarse) {
+  .vps-group-band {
+    min-block-size: var(--size-touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-group-band {
+    transition: none;
+  }
+  /* Nothing turns: the chevron is swapped for the one that points the right way. */
+  .vps-group-band__chevron-down,
+  .vps-group-band[aria-expanded="true"] .vps-group-band__chevron-down {
+    transform: none;
+    transition: none;
+  }
+  .vps-group-band:not([aria-expanded="true"]) .vps-group-band__chevron-down {
+    display: none;
+  }
+  .vps-group-band:not([aria-expanded="true"]) .vps-group-band__chevron-right {
+    display: inline-flex;
+  }
+}

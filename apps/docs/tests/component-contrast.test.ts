@@ -217,6 +217,37 @@ const palettePairs = [
   text("sidebar new button on canvas", "text.primary", "bg.canvas"),
 ] as const;
 
+// PLT-69. Avatar initials take text.primary on each categorical tint; a row's text, meta and
+// glyphs sit on the surface and each of its states; the current row and the checked row keep
+// a stroke at 3:1; the band's label, count and chevron sit on the band fills. Disabled text is
+// exempt (§3.2). The hairline round an avatar is not required to be visible (§14.1).
+const rowFills = ["surface", "hover", "pressed", "selected"] as const;
+const listPairs = [
+  ...categories.map((n) =>
+    text(`avatar initials on category ${n} tint`, "text.primary", `data.cat.${n}.tint`),
+  ),
+  text("overflow count on pressed", "text.primary", "bg.pressed"),
+  ...rowFills.flatMap((fill) => [
+    text(`row title on ${fill}`, "text.primary", `bg.${fill}`),
+    text(`row meta on ${fill}`, "text.secondary", `bg.${fill}`),
+    mark(`row glyph on ${fill}`, "icon.default", `bg.${fill}`),
+  ]),
+  // A stroke is read against the surface outside it, as in the sidebar (PLT-65).
+  mark("current row stroke on surface", "border.field", "bg.surface"),
+  mark("checked row stroke on surface", "border.selected", "bg.surface"),
+  mark("row focus ring on surface", "focus.ring", "bg.surface"),
+  mark("row focus ring on hover", "focus.ring", "bg.hover"),
+  mark("row focus ring on selected", "focus.ring", "bg.selected"),
+  text("band label on surface", "text.primary", "bg.surface"),
+  text("band label on pressed", "text.primary", "bg.pressed"),
+  text("band count on surface", "text.secondary", "bg.surface"),
+  text("band count on pressed", "text.secondary", "bg.pressed"),
+  mark("band chevron on surface", "icon.muted", "bg.surface"),
+  mark("band chevron on pressed", "icon.muted", "bg.pressed"),
+  mark("band focus ring on surface", "focus.ring", "bg.surface"),
+  mark("band focus ring on pressed", "focus.ring", "bg.pressed"),
+] as const;
+
 const pairs = [
   text("primary", "accent.on", "accent.default"),
   text("primary hover", "accent.on", "accent.hover"),
@@ -240,10 +271,11 @@ const pairs = [
   ...menuPairs,
   ...sidebarPairs,
   ...palettePairs,
+  ...listPairs,
 ] as const;
 
 describe.each(["light", "dark"] as const)(
-  "PLT-59, PLT-60, PLT-61, PLT-64, PLT-65 and PLT-66 contrast, %s",
+  "PLT-59, PLT-60, PLT-61, PLT-64, PLT-65, PLT-66 and PLT-69 contrast, %s",
   (theme) => {
     const values: Record<string, string> = resolvedThemes[theme];
     it.each(pairs)("%s", (_name, foreground, background, minimum) => {

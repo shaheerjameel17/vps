@@ -101,3 +101,26 @@ export type {
   CommandPaletteShortcutOptions,
   ShortcutEventLike,
 } from "./commandPaletteShortcut";
+export {
+  Avatar,
+  AvatarGroup,
+  avatarColor,
+  avatarColorCount,
+  avatarInitials,
+  avatarLetters,
+  avatarSizes,
+  defaultAvatarGroupMax,
+  defaultAvatarSize,
+  defaultOverflowLabel,
+  overflowText,
+} from "./Avatar";
+export type {
+  AvatarGroupPerson,
+  AvatarGroupProps,
+  AvatarProps,
+  AvatarSize,
+} from "./Avatar";
+export { List, ListRow } from "./List";
+export type { ListKey, ListProps, ListRowProps, ListSelectionMode } from "./List";
+export { GroupBand } from "./GroupBand";
+export type { GroupBandProps } from "./GroupBand";
