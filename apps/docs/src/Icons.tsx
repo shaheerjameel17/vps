@@ -101,7 +101,28 @@ const local = {
   },
 } satisfies Record<string, CSSProperties>;
 
-const copyToClipboard = (text: string) => navigator.clipboard.writeText(text);
+// The Clipboard API can be refused (a frame without permission, an insecure origin), so
+// a hidden field and the older copy command stand in for it.
+async function copyToClipboard(text: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch {
+    const previous = document.activeElement;
+    const field = document.createElement("textarea");
+    field.value = text;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.append(field);
+    field.select();
+    const copied = document.execCommand("copy");
+    field.remove();
+    // The field took focus; give it back so a keyboard user stays where they were.
+    if (previous instanceof HTMLElement) previous.focus();
+    if (!copied) throw new Error("Copy was refused");
+  }
+}
 
 interface IconsPageProps {
   values?: Values;
