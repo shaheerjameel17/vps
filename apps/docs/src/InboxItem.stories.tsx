@@ -141,32 +141,58 @@ export const VpsInboxStory: Story = {
   },
 };
 
-/** The title, the meta line, the description and the actions start at one left edge (PLT-37). */
+/**
+ * The title, the meta line and the description start at one left edge (PLT-37). The actions
+ * float over the row's inline-end, on the title line, and add no height (PLT-70).
+ */
 export const SharedLeftEdge: Story = {
   parameters: { layout: "padded" },
   render: () => (
-    <InboxFrame>
-      <InboxList aria-label="Inbox" onDone={fn()} onSnooze={fn()} onToggleRead={fn()}>
-        <InboxEntryItem entry={entry(0)} />
-        <InboxEntryItem entry={entry(2)} />
-      </InboxList>
-    </InboxFrame>
+    <div>
+      <InboxFrame>
+        <InboxList aria-label="Inbox" onDone={fn()} onSnooze={fn()} onToggleRead={fn()}>
+          <InboxEntryItem entry={entry(0)} />
+          <InboxEntryItem entry={entry(2)} />
+        </InboxList>
+      </InboxFrame>
+      <InboxFrame>
+        <InboxList aria-label="Inbox without actions">
+          <InboxEntryItem entry={entry(0)} />
+          <InboxEntryItem entry={entry(2)} />
+        </InboxList>
+      </InboxFrame>
+    </div>
   ),
   play: async ({ canvasElement }) => {
-    for (const row of rowsOf(canvasElement)) {
-      const left = (selector: string) =>
-        (row.querySelector(selector) as HTMLElement).getBoundingClientRect().left;
-      const title = left(".vps-inbox-item__title");
-      for (const part of [
-        ".vps-inbox-item__meta",
-        ".vps-inbox-item__description",
-        ".vps-inbox-item__actions",
-      ]) {
-        await expect(left(part)).toBeCloseTo(title, 1);
+    const view = within(canvasElement);
+    const withActions = rowsOf(view.getByRole("grid", { name: "Inbox" }));
+    const without = rowsOf(view.getByRole("grid", { name: "Inbox without actions" }));
+    for (const [index, row] of withActions.entries()) {
+      const box = (selector: string) =>
+        (row.querySelector(selector) as HTMLElement).getBoundingClientRect();
+      const title = box(".vps-inbox-item__title").left;
+      for (const part of [".vps-inbox-item__meta", ".vps-inbox-item__description"]) {
+        if (row.querySelector(part)) await expect(box(part).left).toBeCloseTo(title, 1);
       }
-      // The first action button starts there too: the group has no inset of its own.
-      const button = row.querySelector(".vps-inbox-item__actions button") as HTMLElement;
-      await expect(button.getBoundingClientRect().left).toBeCloseTo(title, 1);
+      // The actions add no block size: the row is as tall as the same row with no actions.
+      await expect(row.getBoundingClientRect().height).toBeCloseTo(
+        (without[index] as HTMLElement).getBoundingClientRect().height,
+        1,
+      );
+      // They sit inside the row, at its inline-end, on the title line.
+      const actions = box(".vps-inbox-item__actions");
+      const rowBox = row.getBoundingClientRect();
+      await expect(actions.right).toBeLessThanOrEqual(rowBox.right);
+      await expect(actions.top).toBeGreaterThanOrEqual(rowBox.top);
+      await expect(actions.bottom).toBeLessThanOrEqual(rowBox.bottom);
+      // The title and the meta line stop before them: padding keeps room at the end.
+      for (const part of [".vps-inbox-item__title", ".vps-inbox-item__meta"]) {
+        const element = row.querySelector(part) as HTMLElement;
+        const padding = Number.parseFloat(getComputedStyle(element).paddingRight);
+        await expect(element.getBoundingClientRect().right - padding).toBeLessThanOrEqual(
+          actions.left + 0.5,
+        );
+      }
     }
   },
 };
@@ -241,7 +267,11 @@ export const Actions: Story = {
       .map((button) => button.getAttribute("aria-label"));
     await expect(names).toEqual(["Mark as done", "Snooze", "Mark as read"]);
     // Mark as read flips the dot and the name, and does not open the item.
-    await userEvent.click(within(first).getByRole("button", { name: "Mark as read" }));
+    // Hidden actions take no pointer, so focus the button first, as a keyboard user does: that
+    // shows the group.
+    const markRead = within(first).getByRole("button", { name: "Mark as read" });
+    markRead.focus();
+    await userEvent.click(markRead);
     await waitFor(() =>
       expect((rowsOf(list)[0] as HTMLElement).getAttribute("aria-label")).not.toMatch(
         /^Unread/,
@@ -258,11 +288,11 @@ export const Actions: Story = {
       ).toBeInTheDocument(),
     );
     // Done removes the item without opening it.
-    await userEvent.click(
-      within(rowsOf(list)[0] as HTMLElement).getByRole("button", {
-        name: "Mark as done",
-      }),
-    );
+    const markDone = within(rowsOf(list)[0] as HTMLElement).getByRole("button", {
+      name: "Mark as done",
+    });
+    markDone.focus();
+    await userEvent.click(markDone);
     await waitFor(() => expect(onDone).toHaveBeenCalledWith("n1"));
     await expect(onOpen).not.toHaveBeenCalled();
     await waitFor(() => expect(rowsOf(list)).toHaveLength(5));

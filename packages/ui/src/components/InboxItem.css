@@ -2,9 +2,10 @@
  * Inbox item (ENG-006 §6, §13.4, §14, §16 items 1 and 10; PRD-008 §5; PLT-37, PLT-70). The
  * item is the content of a List row (PLT-69), so hover, pressed, current and focus come from
  * List.css. This file lays out the content in three columns: the unread dot, the lead (an
- * avatar or an icon) and one body. The title, the meta line, the description and the
- * actions are children of the body and none of them has a start margin or padding, so they
- * all start at the body's left edge (PLT-37). A test reads this file to check it.
+ * avatar or an icon) and one body. The title, the meta line and the description are children
+ * of the body and none of them has a start margin or padding, so they all start at the body's
+ * left edge (PLT-37). The actions are not in the body: they float over the row's inline-end
+ * on the title line and add no height (PLT-70). A test reads this file to check both.
  */
 /* The wrapper that listens for the inbox keys adds no box of its own. */
 .vps-inbox-list {
@@ -13,6 +14,8 @@
 
 .vps-inbox-item {
   --vps-inbox-dot: var(--color-icon-default);
+  /* The actions are placed against this box. */
+  position: relative;
   display: flex;
   flex: 1 1 0;
   align-items: flex-start;
@@ -56,8 +59,7 @@
 /* Everything in the body starts at the body's left edge: no margin or padding at the start. */
 .vps-inbox-item__title,
 .vps-inbox-item__meta,
-.vps-inbox-item__description,
-.vps-inbox-item__actions {
+.vps-inbox-item__description {
   margin-inline-start: 0;
   padding-inline-start: 0;
   min-inline-size: 0;
@@ -116,28 +118,81 @@
 }
 
 /*
- * The actions row. It holds its height at all times, so the row does not grow when the
- * pointer arrives (PRD-008 §2 principle 3: stability). It is shown, not inserted: on hover,
- * on focus inside the row, and always where there is no hover. Hidden by opacity only, so the
- * buttons stay reachable by keyboard and by a screen reader.
+ * The actions float over the row's inline-end, on the title line, and take no block size, so
+ * the row is as tall as its text and nothing moves when the pointer arrives (PRD-008 §2
+ * principle 3). They are shown on hover and on focus inside the row, and always where there
+ * is no hover. Hidden by opacity, so they stay reachable by keyboard and screen reader; while
+ * hidden they take no pointer, so a click on the row's end still opens the item.
+ *
+ * The group paints the row's own fill behind the buttons, so text under it never shows
+ * through. The title and the meta line keep room for the group with padding at the end only,
+ * set from the number of actions, so the left edge is untouched and the text never sits under
+ * a button. The room is held at all times, so a title is cut at the same place whether or not
+ * the actions are shown.
  */
+.vps-inbox-item {
+  --vps-inbox-actions-count: 0;
+  --vps-inbox-actions-room: calc(
+    var(--vps-inbox-actions-count) * var(--size-control-sm) + var(--space-4) *
+      (var(--vps-inbox-actions-count) - 1) + var(--space-8)
+  );
+}
+.vps-inbox-item[data-actions="none"] {
+  --vps-inbox-actions-room: 0;
+}
+.vps-inbox-item[data-actions="one"] {
+  --vps-inbox-actions-count: 1;
+}
+.vps-inbox-item[data-actions="two"] {
+  --vps-inbox-actions-count: 2;
+}
+.vps-inbox-item[data-actions="three"] {
+  --vps-inbox-actions-count: 3;
+}
+.vps-inbox-item__title,
+.vps-inbox-item__meta {
+  padding-inline-end: var(--vps-inbox-actions-room);
+}
+
 .vps-inbox-item__actions {
+  --vps-inbox-actions-bg: var(--vps-list-surface);
+  position: absolute;
+  inset-inline-end: 0;
+  /* Centred on the title's first line: the item's top padding plus half the difference. */
+  inset-block-start: calc(
+    var(--space-8) + (var(--type-body-strong-line-height) - var(--size-control-sm)) / 2
+  );
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  min-block-size: var(--size-control-sm);
-  margin-block-start: var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--vps-inbox-actions-bg);
   opacity: 0;
+  pointer-events: none;
   transition: opacity var(--motion-fast) var(--motion-easing-standard);
 }
+/* The fill behind the buttons is the row's fill in each state, in the order List.css sets it:
+   hover, pressed, then current. */
+.vps-list-row[data-hovered] .vps-inbox-item__actions {
+  --vps-inbox-actions-bg: var(--color-bg-hover);
+}
+.vps-list-row[data-pressed] .vps-inbox-item__actions {
+  --vps-inbox-actions-bg: var(--color-bg-pressed);
+}
+.vps-list-row[data-current] .vps-inbox-item__actions {
+  --vps-inbox-actions-bg: var(--color-bg-pressed);
+}
 .vps-list-row:hover .vps-inbox-item__actions,
+.vps-list-row[data-hovered] .vps-inbox-item__actions,
 .vps-list-row:focus-within .vps-inbox-item__actions,
 .vps-list-row[data-focus-visible] .vps-inbox-item__actions {
   opacity: 1;
+  pointer-events: auto;
 }
 @media (hover: none) {
   .vps-inbox-item__actions {
     opacity: 1;
+    pointer-events: auto;
   }
 }
 

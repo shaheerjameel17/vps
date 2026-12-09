@@ -43,6 +43,8 @@ function rule(css: string, selector: string): Map<string, string> {
   return merged;
 }
 
+const noop = () => undefined;
+
 // Local time, so the calendar days are the viewer's, as the component reads them.
 const now = new Date(2026, 11, 9, 14, 0, 0);
 const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000);
@@ -160,15 +162,17 @@ describe("Inbox markup", () => {
     expect(html).toMatch(
       /aria-label="Unread, NWH-131 Reconcile Q3 timesheets, Ada Lovelace commented, 2 minutes ago, The totals match\."/,
     );
-    expect(html).toContain('<span class="vps-inbox-item" data-unread="">');
+    expect(html).toMatch(
+      /<span class="vps-inbox-item" data-unread="" data-actions="\w+">/,
+    );
     expect(html).toMatch(/aria-label="Second, Ada Lovelace commented, 2 minutes ago/);
   });
 
   it("keeps the read item's dot column, empty, so the text does not move", () => {
     expect(html.match(/vps-inbox-item__dot/g)).toHaveLength(2);
-    expect(html.match(/<span class="vps-inbox-item"( data-unread="")?>/g)).toHaveLength(
-      2,
-    );
+    expect(
+      html.match(/<span class="vps-inbox-item"( data-unread="")? data-actions="\w+">/g),
+    ).toHaveLength(2);
   });
 
   it("marks the current item with aria-current, not selected", () => {
@@ -244,14 +248,14 @@ describe("Inbox item name", () => {
 
 describe("PLT-37: one left edge", () => {
   const css = sheet("InboxItem.css");
-  const parts = ["title", "meta", "description", "actions"] as const;
+  const parts = ["title", "meta", "description"] as const;
 
   /**
    * The start inset of a part: the sum, in declaration order, of every start margin and
    * start padding it sets itself, and of its ancestors' inside the body column. The shared
    * rule below is the only place any of them is set, and it sets 0.
    */
-  it("gives the title, meta line, description and actions no start margin or padding", () => {
+  it("gives the title, meta line and description no start margin or padding", () => {
     for (const part of parts) {
       const own = rule(css, `.vps-inbox-item__${part}`);
       expect(own.get("margin-inline-start"), part).toBe("0");
@@ -278,18 +282,18 @@ describe("PLT-37: one left edge", () => {
     }
   });
 
-  it("makes all four direct children of the one body column", () => {
+  it("makes the three text lines direct children of the one body column, and the actions a sibling of it", () => {
     const html = renderToStaticMarkup(list(item({ description: "D" })));
-    const body = html.match(
-      /<span class="vps-inbox-item__body">([\s\S]*?)<\/span><\/span><\/span>/,
-    );
-    expect(body).not.toBeNull();
     // Every part opens at the body's top level: its opening tag follows the body's open
     // tag or the close of a sibling, never another part's content.
     const order = [
       ...html.matchAll(/class="vps-inbox-item__(title|meta|description|actions)"/g),
     ].map(([, part]) => part);
     expect(order).toEqual(["title", "meta", "description", "actions"]);
+    // The actions are not inside the body: the body closes before they open.
+    expect(html).toMatch(
+      /<\/span><\/span><span class="vps-inbox-item__actions" role="group"/,
+    );
     expect(html).toMatch(
       /<span class="vps-inbox-item__body"><span class="vps-inbox-item__title"/,
     );
@@ -345,12 +349,83 @@ describe("Inbox item styles", () => {
     }
   });
 
-  it("hides the actions by opacity only, holds their height, and shows them on hover and focus", () => {
+  it("floats the actions over the row's inline-end, on the title line", () => {
+    const actions = rule(css, ".vps-inbox-item__actions");
+    expect(actions.get("position")).toBe("absolute");
+    expect(actions.get("inset-inline-end")).toBe("0");
+    expect(actions.get("inset-block-start")).toMatch(
+      /var\(--type-body-strong-line-height\).*var\(--size-control-sm\)/,
+    );
+    // The row's own fill sits behind them, so text under them does not show through.
+    expect(actions.get("background")).toBe("var(--vps-inbox-actions-bg)");
+    expect(actions.get("--vps-inbox-actions-bg")).toBe("var(--vps-list-surface)");
+    expect(css).toMatch(
+      /\.vps-list-row\[data-hovered\] \.vps-inbox-item__actions\s*\{\s*--vps-inbox-actions-bg: var\(--color-bg-hover\)/,
+    );
+    expect(css).toMatch(
+      /\.vps-list-row\[data-current\] \.vps-inbox-item__actions\s*\{\s*--vps-inbox-actions-bg: var\(--color-bg-pressed\)/,
+    );
+    // The item is the box they are placed against.
+    expect(rule(css, ".vps-inbox-item").get("position")).toBe("relative");
+  });
+
+  it("adds no block size: the actions take no height, margin or padding of their own", () => {
+    const actions = rule(css, ".vps-inbox-item__actions");
+    expect(actions.get("position")).toBe("absolute");
+    for (const name of [
+      "min-block-size",
+      "block-size",
+      "margin-block-start",
+      "margin-block-end",
+      "margin-block",
+      "margin",
+      "padding-block",
+      "padding",
+    ]) {
+      expect(actions.has(name), name).toBe(false);
+    }
+    // And no row, item or body rule fixes a height for them: the row height is List's, grown
+    // by content (the description line is the only extra).
+    expect(css).not.toMatch(/(?:min-)?block-size:\s*var\(--size-control/);
+    expect(rule(css, ".vps-inbox-item").has("block-size")).toBe(false);
+    expect(rule(css, ".vps-inbox-item").has("min-block-size")).toBe(false);
+  });
+
+  it("reserves room at the end of the title and meta line by padding only", () => {
+    for (const part of ["title", "meta"]) {
+      const own = rule(css, `.vps-inbox-item__${part}`);
+      expect(own.get("padding-inline-end"), part).toBe("var(--vps-inbox-actions-room)");
+    }
+    expect(rule(css, ".vps-inbox-item__description").has("padding-inline-end")).toBe(
+      false,
+    );
+    expect(css).toMatch(
+      /\.vps-inbox-item\[data-actions="none"\]\s*\{\s*--vps-inbox-actions-room: 0/,
+    );
+  });
+
+  it("sets the room from the number of actions", () => {
+    const row = (count: number) =>
+      renderToStaticMarkup(
+        <InboxList
+          aria-label="Inbox"
+          onDone={count > 0 ? noop : undefined}
+          onSnooze={count > 1 ? noop : undefined}
+          onToggleRead={count > 2 ? noop : undefined}
+        >
+          {item()}
+        </InboxList>,
+      );
+    expect(row(0)).toContain('data-actions="none"');
+    expect(row(1)).toContain('data-actions="one"');
+    expect(row(2)).toContain('data-actions="two"');
+    expect(row(3)).toContain('data-actions="three"');
+  });
+
+  it("hides the actions by opacity, takes no pointer while hidden, and shows them on hover and focus", () => {
     const actions = rule(css, ".vps-inbox-item__actions");
     expect(actions.get("opacity")).toBe("0");
-    expect(actions.get("min-block-size")).toBe("var(--size-control-sm)");
-    expect(actions.has("display")).toBe(true);
-    expect(actions.get("display")).toBe("flex");
+    expect(actions.get("pointer-events")).toBe("none");
     expect(css).not.toMatch(/visibility:\s*hidden|display:\s*none/);
     expect(css).toContain(".vps-list-row:hover .vps-inbox-item__actions");
     expect(css).toContain(".vps-list-row:focus-within .vps-inbox-item__actions");

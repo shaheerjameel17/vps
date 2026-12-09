@@ -6,8 +6,9 @@
 //
 // Anatomy, left to right: a dot column (the unread marker, kept for read items too so the
 // text does not move), the actor's avatar or an icon, and one body column that holds the
-// title, the meta line, the description and the actions. Those four share the body's left
-// edge and nothing else indents them (PLT-37).
+// title, the meta line and the description. Those three share the body's left edge and
+// nothing else indents them (PLT-37). The actions are not in the column: they float over the
+// row's inline-end, on the title line, and add no height (PLT-70).
 import type { LucideIcon } from "lucide-react";
 import { createContext, useContext, type KeyboardEvent, type ReactNode } from "react";
 import { Check, CheckCheck, CircleDot, Clock, Icon } from "../icons";
@@ -175,6 +176,9 @@ export function InboxItem({
 }: InboxItemProps) {
   const { onDone, onSnooze, onToggleRead } = useContext(ActionsContext);
   const hasActions = Boolean(onDone ?? onSnooze ?? onToggleRead);
+  const actionCount = ["none", "one", "two", "three"][
+    [onDone, onSnooze, onToggleRead].filter(Boolean).length
+  ];
   const options: RelativeTimeOptions = { now, locale };
   return (
     <ListRow
@@ -192,7 +196,11 @@ export function InboxItem({
       })}
       isCurrent={isCurrent}
     >
-      <span className="vps-inbox-item" data-unread={isUnread ? "" : undefined}>
+      <span
+        className="vps-inbox-item"
+        data-unread={isUnread ? "" : undefined}
+        data-actions={actionCount}
+      >
         {/* The dot is a shape and the title is heavier, so unread is not colour alone; the
             row's name says "Unread" too. The column is there for read items as well. */}
         <span className="vps-inbox-item__dot" aria-hidden="true" />
@@ -229,34 +237,34 @@ export function InboxItem({
               {description}
             </span>
           ) : null}
-          {hasActions ? (
-            <span className="vps-inbox-item__actions" role="group" aria-label="Actions">
-              {onDone ? (
-                <Action
-                  icon={Check}
-                  label="Mark as done"
-                  shortcut={inboxKeys.done}
-                  onPress={() => onDone(id)}
-                />
-              ) : null}
-              {onSnooze ? (
-                <Action
-                  icon={Clock}
-                  label="Snooze"
-                  shortcut={inboxKeys.snooze}
-                  onPress={() => onSnooze(id)}
-                />
-              ) : null}
-              {onToggleRead ? (
-                <Action
-                  icon={isUnread ? CheckCheck : CircleDot}
-                  label={isUnread ? "Mark as read" : "Mark as unread"}
-                  onPress={() => onToggleRead(id)}
-                />
-              ) : null}
-            </span>
-          ) : null}
         </span>
+        {hasActions ? (
+          <span className="vps-inbox-item__actions" role="group" aria-label="Actions">
+            {onDone ? (
+              <Action
+                icon={Check}
+                label="Mark as done"
+                shortcut={inboxKeys.done}
+                onPress={() => onDone(id)}
+              />
+            ) : null}
+            {onSnooze ? (
+              <Action
+                icon={Clock}
+                label="Snooze"
+                shortcut={inboxKeys.snooze}
+                onPress={() => onSnooze(id)}
+              />
+            ) : null}
+            {onToggleRead ? (
+              <Action
+                icon={isUnread ? CheckCheck : CircleDot}
+                label={isUnread ? "Mark as read" : "Mark as unread"}
+                onPress={() => onToggleRead(id)}
+              />
+            ) : null}
+          </span>
+        ) : null}
       </span>
     </ListRow>
   );

@@ -245,7 +245,7 @@ export function InboxItemPage() {
   return (
     <UsagePage
       title="Inbox item"
-      summary="One notification in the Inbox: who did what, to which object, and how long ago. The title, the meta line, the description and the actions all start at one left edge. Unread is a dot and a heavier title, never colour alone."
+      summary="One notification in the Inbox: who did what, to which object, and how long ago. The title, the meta line and the description start at one left edge, and the actions float at the end of the row without adding height. Unread is a dot and a heavier title, never colour alone."
       links="Linear ENG-006 §6, §8, §13.4, §14.4a, §16 items 1 and 10 · PRD-008 §5 · PLT-37 · PLT-72 · ADR-013 · PLT-70"
       purposeNote="Use an inbox item for the notifications a person triages: mentions, assignments, status changes and reminders. Open the VPS inbox story for the full composition, in either theme and either density."
       purpose={
@@ -280,11 +280,11 @@ export function InboxItemPage() {
         ],
         [
           "Actions",
-          "Done, snooze and mark as read or unread: ghost icon buttons with tooltips. Done shows Backspace and snooze shows H. The row keeps the height for them, so nothing moves when they appear on hover or focus.",
+          "Done, snooze and mark as read or unread: ghost icon buttons with tooltips. Done shows Backspace and snooze shows H. They float over the row's inline-end on the title line, on the row's own fill, and take no height. They appear on hover and on focus inside the row, and the title and meta line keep room for them with end padding.",
         ],
         [
           "Shared left edge",
-          "The title, the meta line, the description and the actions are children of one body column and none has a start margin or padding, so they all start at the body's left edge (PLT-37).",
+          "The title, the meta line and the description are children of one body column and none has a start margin or padding, so they all start at the body's left edge (PLT-37). The actions are outside that column, so they do not push it.",
         ],
         [
           "Current item",
@@ -304,7 +304,7 @@ export function InboxItemPage() {
           </InboxFrame>
         </SpecimenRow>
       }
-      statesNote="Default, hover, pressed and focus-visible for a read, unread, current, unread-and-current, described, icon and long-title item. The actions are shown on hover and focus. Hover, pressed and focus-visible are held here for the picture. Focus is a ring drawn inside the row."
+      statesNote="Default, hover, pressed and focus-visible for a read, unread, current, unread-and-current, described, icon and long-title item. The actions are shown on hover and focus, over the row's end. Hover, pressed and focus-visible are held here for the picture. Focus is a ring drawn inside the row."
       states={<InboxItemStateMatrix />}
       keyboard={[
         [
@@ -328,18 +328,21 @@ export function InboxItemPage() {
         "The list is a grid with an accessible name; each item is a row named by one string: Unread when it is unread, then the title, the actor and the action, how long ago in words, and the description.",
         "Unread is a dot, a heavier title and the word Unread in the name, so it is not colour alone.",
         "The current item is aria-current=true, not selected: it is the item that is open, which is not the same as chosen.",
-        "The actions are real buttons with names and tooltips. They are hidden by opacity only, so they stay reachable by keyboard and screen reader, and focus inside the row shows them.",
+        "The actions are real buttons with names and tooltips. They are hidden by opacity, so they stay reachable by keyboard and screen reader, and focus inside the row shows them. While hidden they take no pointer, so a click at the row's end opens the item.",
         "Text holds 4.5:1 and the dot, icons and focus rings 3:1 on every fill an item takes, in both themes.",
         "Touch screens get a 44 px minimum row, and the actions are always shown.",
       ]}
       doItems={[
         "Put what the item is about in the title and what happened in the meta line.",
         "Keep every item the same shape: the dot column stays for read items.",
+        "Let the actions float at the end of the title line; the row is as tall as its text.",
         "Wire Backspace and H on the list, and reselect the next item yourself after done.",
         "Pass `now` in tests and docs so times do not change.",
       ]}
       dontItems={[
         "Use colour alone for unread; the dot and the weight are the signal.",
+        "Give the actions a row of their own or reserve height for them: that makes every row taller.",
+        "Let text run under the buttons: the title and meta line keep end padding for them.",
         "Put a long comment in the description; it is one line.",
         "Add a checkbox or selection: opening is the item's job (PLT-72).",
         "Use the accent for the current item; it is neutral.",
