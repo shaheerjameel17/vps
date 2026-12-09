@@ -1,0 +1,197 @@
+/*
+ * The pieces every field shares (ENG-006 §6, §8): the label, the description, the error
+ * message and the box that a text field, a text area and a select trigger all draw. The
+ * checkbox, radio and switch rows share the choice layout at the end. Every value is a
+ * token; React Aria writes the state attributes (data-hovered, data-focus-visible,
+ * data-disabled, data-invalid, data-required) and the stylesheet reads them.
+ */
+.vps-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  color: var(--color-text-primary);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+
+.vps-label {
+  color: var(--color-text-primary);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
+}
+
+/* Required is a mark in the text, not a colour. The empty alternative keeps it out of
+   the accessible name, because the input already says it is required. */
+.vps-field[data-required] > .vps-label::after,
+.vps-choice-group[data-required] > .vps-label::after {
+  content: "*" / "";
+  margin-inline-start: var(--space-2);
+}
+
+.vps-description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-family: var(--type-meta-family);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line-height);
+  font-weight: var(--type-meta-weight);
+}
+
+/* An error is an icon and words, in the danger text colour, never colour alone (§8). */
+.vps-field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  color: var(--color-status-danger-text);
+  font-family: var(--type-meta-family);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line-height);
+  font-weight: var(--type-meta-weight);
+}
+.vps-field-error svg {
+  margin-block-start: var(--space-2);
+}
+
+/* The box of a text field, a text area and a select trigger: a field, not a pill.
+   Fields keep border.field and the control radius (§14.1). */
+.vps-control {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 var(--space-8);
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+  border: var(--border-width-default) solid var(--color-border-field);
+  border-radius: var(--radius-control);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+  outline: none;
+  transition:
+    background-color var(--motion-fast) var(--motion-easing-standard),
+    border-color var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-control::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+.vps-control[data-hovered] {
+  border-color: var(--color-border-strong);
+}
+
+/* Focus: the 2 px ring with its offset, plus the halo on fields (§5). */
+.vps-control[data-focus-visible],
+.vps-control[data-focused] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: 0 0 0 var(--space-4) var(--color-focus-halo);
+}
+
+/* Invalid: the border moves to the danger text colour, and the message below has an
+   icon and words. */
+.vps-field[data-invalid] .vps-control {
+  border-color: var(--color-status-danger-text);
+}
+
+/* Read-only: a quiet surface that can still be focused, selected and copied. */
+.vps-control[readonly],
+.vps-field[data-readonly] .vps-control {
+  background: var(--color-bg-subtle);
+  border-color: var(--color-border-default);
+}
+
+/* Disabled: text.disabled is for inactive controls only (§3.2). */
+.vps-control[data-disabled],
+.vps-control:disabled {
+  color: var(--color-text-disabled);
+  background: var(--color-bg-subtle);
+  border-color: var(--color-border-default);
+  cursor: not-allowed;
+}
+.vps-control[data-disabled]::placeholder,
+.vps-control:disabled::placeholder {
+  color: var(--color-text-disabled);
+}
+/* A label or hint is text that people still read, so it drops to text.muted, which holds
+   4.5:1; only the control and its own label take text.disabled. */
+.vps-field[data-disabled] > .vps-label,
+.vps-field[data-disabled] > .vps-description {
+  color: var(--color-text-muted);
+}
+
+@media (pointer: coarse) {
+  .vps-control {
+    min-block-size: var(--size-touch);
+  }
+}
+
+/*
+ * The choice row of the checkbox, radio and switch: a mark, then the label, with the
+ * description and the error under the label. The row is the target, so it is at least
+ * size.control.sm tall (§8: 24 px on desktop).
+ */
+.vps-choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--color-text-primary);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+.vps-choice__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-block-size: var(--size-control-sm);
+  cursor: pointer;
+  user-select: none;
+}
+.vps-choice__button[data-disabled] {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+.vps-choice > .vps-description,
+.vps-choice > .vps-field-error {
+  margin-inline-start: var(--vps-choice-indent);
+}
+.vps-choice[data-disabled] > .vps-description {
+  color: var(--color-text-muted);
+}
+
+/* A group of choices: a label, a description, the rows, then the error. */
+.vps-choice-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  color: var(--color-text-primary);
+}
+.vps-choice-group__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.vps-choice-group[data-orientation="horizontal"] .vps-choice-group__items {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+}
+.vps-choice-group[data-disabled] > .vps-label,
+.vps-choice-group[data-disabled] > .vps-description {
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-control {
+    transition: none;
+  }
+}

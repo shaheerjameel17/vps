@@ -9,7 +9,7 @@ import {
   useEffect,
   useRef,
 } from "react";
-import { groupTokens, type TokenUse } from "./component-data";
+import { groupTokens, tokensUsedIn, type TokenUse } from "./component-data";
 import { hairline, Section, styles as base, textStyle } from "./foundation-page";
 
 export { Section };
@@ -112,6 +112,15 @@ export function SpecimenRow({ label, children }: PropsWithChildren<{ label: stri
   );
 }
 
+/** Gives a field a width, as a form would; a field fills the width it is given. */
+export function FieldFrame({ children }: PropsWithChildren) {
+  return (
+    <div style={{ inlineSize: size.overlay["dialog-sm"], maxInlineSize: "100%" }}>
+      {children}
+    </div>
+  );
+}
+
 export function Stage({ children }: PropsWithChildren) {
   return <div style={local.stage}>{children}</div>;
 }
@@ -202,7 +211,28 @@ export const matrixStates = [
   "disabled",
   "loading",
 ] as const;
-export type MatrixState = (typeof matrixStates)[number];
+
+/** The states of the form controls (PLT-60): the button's, minus loading, plus these. */
+export const fieldStates = [
+  "default",
+  "hover",
+  "focus-visible",
+  "invalid",
+  "read-only",
+  "disabled",
+] as const;
+export const choiceStates = [
+  "default",
+  "hover",
+  "pressed",
+  "focus-visible",
+  "invalid",
+  "disabled",
+] as const;
+export type MatrixState =
+  | (typeof matrixStates)[number]
+  | (typeof fieldStates)[number]
+  | (typeof choiceStates)[number];
 
 /** The data attribute React Aria writes for a state, which the stylesheet reads. */
 const stateAttribute: Partial<Record<MatrixState, string>> = {
@@ -216,15 +246,19 @@ const stateAttribute: Partial<Record<MatrixState, string>> = {
  * pressed and focus-visible side by side. It sets the same attribute React Aria sets,
  * so the stylesheet that is shown is the stylesheet that ships.
  */
-export function Forced({ state, children }: PropsWithChildren<{ state: MatrixState }>) {
+export function Forced({
+  state,
+  target = "button",
+  children,
+}: PropsWithChildren<{ state: MatrixState; target?: string }>) {
   const holder = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const attribute = stateAttribute[state];
-    const button = holder.current?.querySelector("button");
-    if (!attribute || !button) return;
-    button.setAttribute(attribute, "true");
-    return () => button.removeAttribute(attribute);
-  }, [state]);
+    const element = holder.current?.querySelector(target);
+    if (!attribute || !element) return;
+    element.setAttribute(attribute, "true");
+    return () => element.removeAttribute(attribute);
+  }, [state, target]);
   return (
     <span ref={holder} data-forced={state} style={{ display: "inline-flex" }}>
       {children}
@@ -237,11 +271,17 @@ export function StateMatrix({
   label,
   rows,
   states = matrixStates,
+  rowHeading = "Variant",
+  target,
   render,
 }: {
   label: string;
   rows: readonly string[];
   states?: readonly MatrixState[];
+  /** The heading of the first column. */
+  rowHeading?: string;
+  /** The element that carries React Aria's state attributes; a button unless given. */
+  target?: string;
   render: (row: string, state: MatrixState) => ReactNode;
 }) {
   return (
@@ -249,7 +289,7 @@ export function StateMatrix({
       <thead>
         <tr>
           <th scope="col" style={base.headCell}>
-            Variant
+            {rowHeading}
           </th>
           {states.map((state) => (
             <th key={state} scope="col" style={{ ...base.headCell, textAlign: "center" }}>
@@ -266,12 +306,87 @@ export function StateMatrix({
             </th>
             {states.map((state) => (
               <td key={state} data-state={state} style={local.cell}>
-                <Forced state={state}>{render(row, state)}</Forced>
+                <Forced state={state} target={target}>
+                  {render(row, state)}
+                </Forced>
               </td>
             ))}
           </tr>
         ))}
       </tbody>
     </table>
+  );
+}
+
+/**
+ * The usage page of a form control (PLT-60), in the PLT-59 format: purpose, anatomy,
+ * variants, states, keyboard, accessibility, do and don't, tokens used. The live controls
+ * are the Playground story of the same component.
+ */
+export function UsagePage({
+  title,
+  summary,
+  links,
+  purpose,
+  purposeNote,
+  anatomy,
+  variantsNote,
+  variants,
+  statesNote,
+  states,
+  keyboard,
+  accessibility,
+  doItems,
+  dontItems,
+  stylesheets,
+}: {
+  title: string;
+  summary: string;
+  links: string;
+  purposeNote: string;
+  purpose: ReactNode;
+  anatomy: [string, string][];
+  variantsNote: string;
+  variants: ReactNode;
+  statesNote: string;
+  states: ReactNode;
+  keyboard: [string, string][];
+  accessibility: ReactNode[];
+  doItems: ReactNode[];
+  dontItems: ReactNode[];
+  stylesheets: string[];
+}) {
+  return (
+    <ComponentPage title={title} summary={summary} links={links}>
+      <Section id="purpose" title="Purpose" note={purposeNote}>
+        <Stage>{purpose}</Stage>
+      </Section>
+      <Section id="anatomy" title="Anatomy">
+        <SimpleTable label="Anatomy" columns={["Part", "What it is"]} rows={anatomy} />
+      </Section>
+      <Section id="variants" title="Variants" note={variantsNote}>
+        {variants}
+      </Section>
+      <Section id="states" title="States" note={statesNote}>
+        {states}
+      </Section>
+      <Section
+        id="controls"
+        title="Live controls"
+        note="Open the Playground story of this component and change every property in the Controls panel."
+      />
+      <Section id="keyboard" title="Keyboard">
+        <SimpleTable label="Keyboard" columns={["Key", "Does"]} rows={keyboard} />
+      </Section>
+      <Section id="accessibility" title="Accessibility">
+        <BulletList items={accessibility} />
+      </Section>
+      <Section id="do-dont" title="Do and don't">
+        <DoDont doItems={doItems} dontItems={dontItems} />
+      </Section>
+      <Section id="tokens" title="Tokens used">
+        <TokensUsed uses={tokensUsedIn(...stylesheets)} />
+      </Section>
+    </ComponentPage>
   );
 }

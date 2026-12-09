@@ -1,0 +1,88 @@
+/*
+ * Radio group and radio. The mark is a circle at size.icon.md; a selected radio fills
+ * with the accent selection colour and shows a dot, so selected differs from unselected
+ * by shape as well as colour (ENG-006 §8, §13.3). Arrow keys move the choice (React Aria).
+ */
+.vps-radio {
+  --vps-choice-indent: calc(var(--size-icon-md) + var(--space-8));
+}
+
+.vps-radio__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--size-icon-md);
+  block-size: var(--size-icon-md);
+  background: var(--color-bg-surface);
+  border: var(--border-width-default) solid var(--color-border-field);
+  border-radius: var(--radius-pill);
+  transition:
+    background-color var(--motion-fast) var(--motion-easing-standard),
+    border-color var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-radio__mark::after {
+  content: "";
+  inline-size: calc(var(--size-icon-md) / 2 - var(--space-2));
+  block-size: calc(var(--size-icon-md) / 2 - var(--space-2));
+  background: var(--color-accent-on);
+  border-radius: var(--radius-pill);
+  opacity: 0;
+}
+
+.vps-radio__button[data-hovered] .vps-radio__mark {
+  border-color: var(--color-border-strong);
+}
+.vps-radio__button[data-pressed] .vps-radio__mark {
+  background: var(--color-bg-pressed);
+}
+
+.vps-radio__button[data-selected] .vps-radio__mark {
+  background: var(--color-accent-default);
+  border-color: var(--color-accent-default);
+}
+.vps-radio__button[data-selected] .vps-radio__mark::after {
+  opacity: 1;
+}
+.vps-radio__button[data-selected][data-hovered] .vps-radio__mark {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+.vps-radio__button[data-selected][data-pressed] .vps-radio__mark {
+  background: var(--color-accent-pressed);
+  border-color: var(--color-accent-pressed);
+}
+
+.vps-radio__button[data-invalid] .vps-radio__mark {
+  border-color: var(--color-status-danger-text);
+}
+.vps-radio__button[data-invalid][data-selected] .vps-radio__mark {
+  background: var(--color-status-danger-text);
+}
+.vps-radio__button[data-invalid][data-selected] .vps-radio__mark::after {
+  background: var(--color-bg-surface);
+}
+
+.vps-radio__button[data-focus-visible] .vps-radio__mark {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.vps-radio__button[data-disabled] .vps-radio__mark {
+  background: var(--color-bg-subtle);
+  border-color: var(--color-border-default);
+}
+.vps-radio__button[data-disabled][data-selected] .vps-radio__mark::after {
+  background: var(--color-text-disabled);
+}
+
+.vps-radio__button[data-readonly] {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-radio__mark {
+    transition: none;
+  }
+}
