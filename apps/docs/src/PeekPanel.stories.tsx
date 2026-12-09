@@ -57,7 +57,7 @@ const onAction = fn();
 /** A list of tasks with the peek of the current one: breadcrumb, previous and next, actions. */
 export const TaskPeekStory: Story = {
   name: "Task peek",
-  parameters: { layout: "padded" },
+  parameters: { layout: "fullscreen" },
   render: () => <TaskPeek onAction={onAction} />,
   play: async ({ canvasElement }) => {
     onAction.mockClear();
@@ -94,7 +94,7 @@ export const TaskPeekStory: Story = {
  * and previous and next are disabled at the ends.
  */
 export const KeyboardWalkthrough: Story = {
-  parameters: { layout: "padded" },
+  parameters: { layout: "fullscreen" },
   render: () => <TaskPeek />,
   play: async ({ canvasElement }) => {
     const view = within(canvasElement);
