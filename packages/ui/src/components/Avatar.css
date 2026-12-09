@@ -1,0 +1,170 @@
+/*
+ * Avatar and avatar group (ENG-006 §5, §13.4, §14.1, §16 item 3; PLT-30, PLT-69). A circle at
+ * radius.pill on a soft fill: the tint of one of the ten categorical colours, with a hairline
+ * of the same colour. The initials are text.primary, so every colour passes 4.5:1 on its tint
+ * in both themes (the fg colours do not: eight of them fail on their own tint in Light).
+ *
+ * The initials are centred on both axes: the circle is a grid with the text in its centre,
+ * the line is one em tall, and where the browser can trim a line to the height of a capital
+ * (text-box), the letters are centred by their glyphs, not by the line. The font size is a
+ * fraction of the size token, because two wide capitals such as "WM" need less than the
+ * caption size in a 20 px circle. No container clips the circle: the group and the row leave
+ * room for the ring.
+ */
+.vps-avatar {
+  --vps-avatar-size: var(--size-avatar-row);
+  --vps-avatar-ratio: 0.4;
+  --vps-avatar-fill: var(--color-bg-pressed);
+  --vps-avatar-stroke: var(--color-border-field);
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--vps-avatar-size);
+  block-size: var(--vps-avatar-size);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  background: var(--vps-avatar-fill);
+  border: var(--border-width-default) solid var(--vps-avatar-stroke);
+  border-radius: var(--radius-pill);
+  font-family: var(--type-caption-family);
+  font-weight: var(--type-caption-weight);
+  font-size: calc(var(--vps-avatar-size) * var(--vps-avatar-ratio));
+  line-height: 1;
+  vertical-align: middle;
+  user-select: none;
+}
+
+.vps-avatar[data-size="xs"] {
+  --vps-avatar-size: var(--size-icon-md);
+  /* One letter at this size, so it can be larger. */
+  --vps-avatar-ratio: 0.5;
+}
+.vps-avatar[data-size="sm"] {
+  --vps-avatar-size: var(--size-avatar-row);
+}
+.vps-avatar[data-size="md"] {
+  --vps-avatar-size: var(--space-24);
+}
+.vps-avatar[data-size="lg"] {
+  --vps-avatar-size: var(--space-32);
+}
+
+.vps-avatar__initials {
+  display: block;
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  text-align: center;
+  letter-spacing: 0;
+  line-height: 1;
+}
+@supports (text-box: trim-both cap alphabetic) {
+  .vps-avatar__initials {
+    text-box: trim-both cap alphabetic;
+  }
+}
+
+/* A photo covers the initials once it has loaded; until then it takes no space. */
+.vps-avatar__image {
+  grid-area: 1 / 1;
+  inline-size: var(--vps-avatar-size);
+  block-size: var(--vps-avatar-size);
+  object-fit: cover;
+  opacity: 0;
+}
+.vps-avatar[data-image="loaded"] .vps-avatar__image {
+  opacity: 1;
+}
+.vps-avatar[data-image="loaded"] .vps-avatar__initials {
+  visibility: hidden;
+}
+
+.vps-avatar[data-color="1"] {
+  --vps-avatar-fill: var(--color-data-cat-1-tint);
+  --vps-avatar-stroke: var(--color-data-cat-1-border);
+}
+.vps-avatar[data-color="2"] {
+  --vps-avatar-fill: var(--color-data-cat-2-tint);
+  --vps-avatar-stroke: var(--color-data-cat-2-border);
+}
+.vps-avatar[data-color="3"] {
+  --vps-avatar-fill: var(--color-data-cat-3-tint);
+  --vps-avatar-stroke: var(--color-data-cat-3-border);
+}
+.vps-avatar[data-color="4"] {
+  --vps-avatar-fill: var(--color-data-cat-4-tint);
+  --vps-avatar-stroke: var(--color-data-cat-4-border);
+}
+.vps-avatar[data-color="5"] {
+  --vps-avatar-fill: var(--color-data-cat-5-tint);
+  --vps-avatar-stroke: var(--color-data-cat-5-border);
+}
+.vps-avatar[data-color="6"] {
+  --vps-avatar-fill: var(--color-data-cat-6-tint);
+  --vps-avatar-stroke: var(--color-data-cat-6-border);
+}
+.vps-avatar[data-color="7"] {
+  --vps-avatar-fill: var(--color-data-cat-7-tint);
+  --vps-avatar-stroke: var(--color-data-cat-7-border);
+}
+.vps-avatar[data-color="8"] {
+  --vps-avatar-fill: var(--color-data-cat-8-tint);
+  --vps-avatar-stroke: var(--color-data-cat-8-border);
+}
+.vps-avatar[data-color="9"] {
+  --vps-avatar-fill: var(--color-data-cat-9-tint);
+  --vps-avatar-stroke: var(--color-data-cat-9-border);
+}
+.vps-avatar[data-color="10"] {
+  --vps-avatar-fill: var(--color-data-cat-10-tint);
+  --vps-avatar-stroke: var(--color-data-cat-10-border);
+}
+
+/* The "+N": neutral, with the field stroke so it reads as a circle on every row fill. */
+.vps-avatar--overflow {
+  --vps-avatar-fill: var(--color-bg-pressed);
+  --vps-avatar-stroke: var(--color-border-field);
+}
+.vps-avatar--overflow[data-chars="3"] {
+  --vps-avatar-ratio: 0.3;
+}
+.vps-avatar--overflow[data-size="xs"] {
+  --vps-avatar-ratio: 0.4;
+}
+.vps-avatar--overflow[data-size="xs"][data-chars="3"] {
+  --vps-avatar-ratio: 0.3;
+}
+
+/*
+ * The group: each avatar after the first overlaps the one before it by a quarter of its
+ * width, and a ring in the colour of the surface behind separates them. A row sets the
+ * ring colour to its own fill, so the ring never shows as a different colour.
+ */
+.vps-avatar-group {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  /* Room for the ring, so a parent that clips does not cut it. */
+  padding: var(--space-2);
+}
+.vps-avatar-group > .vps-avatar {
+  box-shadow: 0 0 0 var(--space-2) var(--vps-avatar-ring, var(--color-bg-surface));
+}
+.vps-avatar-group > .vps-avatar + .vps-avatar {
+  margin-inline-start: calc(var(--vps-avatar-size) * -0.25);
+}
+.vps-avatar-group[data-size="xs"] {
+  --vps-avatar-size: var(--size-icon-md);
+}
+.vps-avatar-group[data-size="sm"] {
+  --vps-avatar-size: var(--size-avatar-row);
+}
+.vps-avatar-group[data-size="md"] {
+  --vps-avatar-size: var(--space-24);
+}
+.vps-avatar-group[data-size="lg"] {
+  --vps-avatar-size: var(--space-32);
+}
