@@ -184,3 +184,13 @@ export type {
   TaskStatusCellProps,
   TextCellProps,
 } from "./TableCells";
+export { PanelSection, PanelStack } from "./PanelSection";
+export type { PanelSectionAdd, PanelSectionProps, PanelStackProps } from "./PanelSection";
+export { PanelToggle, SidePanel, SidePanelProvider } from "./SidePanel";
+export type {
+  PanelToggleProps,
+  SidePanelProps,
+  SidePanelProviderProps,
+} from "./SidePanel";
+export { PeekPanel, peekKeys } from "./PeekPanel";
+export type { PeekBreadcrumbItem, PeekPanelProps } from "./PeekPanel";

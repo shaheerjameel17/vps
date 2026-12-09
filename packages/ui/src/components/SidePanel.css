@@ -1,0 +1,56 @@
+/*
+ * Side panel (ENG-006 §5, §14.2; PLT-76). The panel itself draws no card: each Panel section
+ * is one (PLT-33). It is size.panel.properties wide and scrolls on its own. Closed, it takes
+ * no width, is transparent and is hidden, so it leaves the tab order and the accessibility
+ * tree. The content keeps its width inside the clipped panel, so nothing reflows while the
+ * width changes. With reduced motion the width changes at once, with no movement, and only
+ * the opacity changes.
+ */
+.vps-side-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  min-block-size: 0;
+  inline-size: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    inline-size var(--motion-fast) var(--motion-easing-exit),
+    opacity var(--motion-fast) var(--motion-easing-exit),
+    visibility var(--motion-instant) linear var(--motion-fast);
+}
+.vps-side-panel[data-open] {
+  inline-size: var(--size-panel-properties);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    inline-size var(--motion-fast) var(--motion-easing-standard),
+    opacity var(--motion-fast) var(--motion-easing-standard),
+    visibility var(--motion-instant);
+}
+
+/* The padding keeps the cards' shadows and focus rings inside the scrolling area. */
+.vps-side-panel__scroll {
+  box-sizing: border-box;
+  flex: none;
+  inline-size: var(--size-panel-properties);
+  min-block-size: 0;
+  padding: var(--space-8);
+  overflow-y: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-side-panel {
+    transition:
+      inline-size var(--motion-instant) linear var(--motion-fast),
+      opacity var(--motion-fast) var(--motion-easing-exit),
+      visibility var(--motion-instant) linear var(--motion-fast);
+  }
+  .vps-side-panel[data-open] {
+    transition:
+      inline-size var(--motion-instant),
+      opacity var(--motion-fast) var(--motion-easing-standard),
+      visibility var(--motion-instant);
+  }
+}
