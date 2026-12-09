@@ -30,3 +30,21 @@ export { Switch } from "./Switch";
 export type { SwitchProps } from "./Switch";
 export { TextArea, TextField } from "./TextField";
 export type { TextAreaProps, TextFieldProps } from "./TextField";
+export { FilterChip } from "./FilterChip";
+export type { FilterChipProps } from "./FilterChip";
+export { SelectionChipGroup } from "./SelectionChip";
+export type { SelectionChipGroupProps, SelectionChipItem } from "./SelectionChip";
+export { defaultLabelChipColor, LabelChip, labelChipColors } from "./LabelChip";
+export type { LabelChipColor, LabelChipProps } from "./LabelChip";
+export { defaultStatusLabelTone, StatusLabel, statusLabelTones } from "./StatusLabel";
+export type { StatusLabelProps, StatusLabelTone } from "./StatusLabel";
+export {
+  currentDate,
+  DateChip,
+  dateChipName,
+  dateChipSoonDays,
+  dateChipTone,
+  dateChipTones,
+  formatChipDate,
+} from "./DateChip";
+export type { BusinessDate, DateChipProps, DateChipTone } from "./DateChip";

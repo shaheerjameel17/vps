@@ -229,6 +229,14 @@ export const choiceStates = [
   "invalid",
   "disabled",
 ] as const;
+/** The states of a chip (PLT-61): the button's, without loading. */
+export const chipStates = [
+  "default",
+  "hover",
+  "pressed",
+  "focus-visible",
+  "disabled",
+] as const;
 export type MatrixState =
   | (typeof matrixStates)[number]
   | (typeof fieldStates)[number]
@@ -254,10 +262,18 @@ export function Forced({
   const holder = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const attribute = stateAttribute[state];
-    const element = holder.current?.querySelector(target);
+    const element = holder.current;
     if (!attribute || !element) return;
-    element.setAttribute(attribute, "true");
-    return () => element.removeAttribute(attribute);
+    const apply = () => element.querySelector(target)?.setAttribute(attribute, "true");
+    apply();
+    // A collection component such as a tag group draws its items after the first pass, so
+    // the target may not exist yet: set the attribute again whenever the markup changes.
+    const observer = new MutationObserver(apply);
+    observer.observe(element, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      element.querySelector(target)?.removeAttribute(attribute);
+    };
   }, [state, target]);
   return (
     <span ref={holder} data-forced={state} style={{ display: "inline-flex" }}>
@@ -388,5 +404,69 @@ export function UsagePage({
         <TokensUsed uses={tokensUsedIn(...stylesheets)} />
       </Section>
     </ComponentPage>
+  );
+}
+
+/** The surfaces a static label sits on in lists, rows, panels and boards (ENG-006 §3.2). */
+export const labelSurfaces = [
+  "surface",
+  "canvas",
+  "subtle",
+  "hover",
+  "selected",
+] as const;
+
+/**
+ * Rows of specimens on each surface, for the static components (PLT-61) that have no
+ * hover, press or focus state: what changes is the surface behind them.
+ */
+export function SurfaceMatrix({
+  label,
+  rows,
+  rowHeading = "Variant",
+  render,
+}: {
+  label: string;
+  rows: readonly string[];
+  rowHeading?: string;
+  render: (row: string) => ReactNode;
+}) {
+  return (
+    <table aria-label={label} style={base.table}>
+      <thead>
+        <tr>
+          <th scope="col" style={base.headCell}>
+            {rowHeading}
+          </th>
+          {labelSurfaces.map((surface) => (
+            <th
+              key={surface}
+              scope="col"
+              style={{ ...base.headCell, textAlign: "center" }}
+            >
+              on {surface}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row} data-row={row}>
+            <th scope="row" style={{ ...base.cell, ...textStyle(type.label) }}>
+              {row}
+            </th>
+            {labelSurfaces.map((surface) => (
+              <td
+                key={surface}
+                data-surface={surface}
+                style={{ ...local.cell, background: color.bg[surface] }}
+              >
+                {render(row)}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

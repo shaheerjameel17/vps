@@ -1,4 +1,4 @@
-// Contrast of every Button variant, the Tooltip, the Keycap and (PLT-60) the fields, in both themes, by the
+// Contrast of every Button variant, the Tooltip, the Keycap, (PLT-60) the fields and (PLT-61) the chips and labels, in both themes, by the
 // shared module (Linear ENG-006 §8): 4.5:1 for text, 3:1 for icons and focus rings. An
 // icon takes its label's colour, so the text pair covers it. Disabled text is exempt
 // (§3.2) and hairlines are not required to be visible (§14.1).
@@ -50,6 +50,67 @@ const fieldPairs = [
   mark("focus ring on menu hover", "focus.ring", "bg.hover"),
 ] as const;
 
+// PLT-61. A chip's icon takes its text colour, so the text pair covers it. The label chip and
+// the status label have no fill, so each is tested on every surface it sits on.
+const surfaces = ["surface", "canvas", "subtle", "hover", "selected"] as const;
+const categories = Array.from({ length: 10 }, (_, index) => index + 1);
+const statuses = [
+  "neutral",
+  "info",
+  "success",
+  "attention",
+  "warning",
+  "danger",
+] as const;
+
+const chipPairs = [
+  text("chip text on surface", "text.secondary", "bg.surface"),
+  text("chip text on hover", "text.primary", "bg.hover"),
+  text("chip text on pressed", "text.primary", "bg.pressed"),
+  text("selected chip text", "text.primary", "bg.selected"),
+  text("chip count on surface", "text.muted", "bg.surface"),
+  text("chip count on hover", "text.muted", "bg.hover"),
+  text("chip count on pressed", "text.muted", "bg.pressed"),
+  text("selected chip count", "text.muted", "bg.selected"),
+  mark("selected chip border on surface", "border.selected", "bg.surface"),
+  mark("selected chip border on canvas", "border.selected", "bg.canvas"),
+  mark("selected chip hover border on surface", "accent.border", "bg.surface"),
+  mark("selected chip border on selected fill", "border.selected", "bg.selected"),
+  mark("remove icon on surface", "icon.muted", "bg.surface"),
+  mark("remove icon on selected chip", "icon.muted", "bg.selected"),
+  mark("remove icon on hover", "icon.default", "bg.hover"),
+  mark("remove icon on pressed", "icon.default", "bg.pressed"),
+  mark("focus ring on selected chip's surround", "focus.ring", "bg.subtle"),
+  text("date chip text on surface", "text.secondary", "bg.surface"),
+  text("date chip text on hover", "text.secondary", "bg.hover"),
+  text("date chip text on pressed", "text.primary", "bg.pressed"),
+  mark("date chip glyph on surface", "icon.muted", "bg.surface"),
+  mark("date chip glyph on hover", "icon.muted", "bg.hover"),
+  mark("date chip glyph on pressed", "icon.muted", "bg.pressed"),
+  // Pressed takes text.primary, so the tone text is tested on the other two fills.
+  ...(["attention", "warning"] as const).flatMap((tone) => [
+    ...["surface", "hover"].map((surface) =>
+      text(`${tone} date text on ${surface}`, `status.${tone}.text`, `bg.${surface}`),
+    ),
+    ...["surface", "hover", "pressed"].map((surface) =>
+      mark(`${tone} date glyph on ${surface}`, `status.${tone}.icon`, `bg.${surface}`),
+    ),
+  ]),
+  ...surfaces.flatMap((surface) => [
+    text(`label text on ${surface}`, "text.secondary", `bg.${surface}`),
+    text(`status text on ${surface}`, "text.primary", `bg.${surface}`),
+    mark(`neutral label dot on ${surface}`, "icon.muted", `bg.${surface}`),
+    ...categories
+      .filter((key) => !(key === 9 && surface !== "surface"))
+      .map((key) =>
+        mark(`label dot ${key} on ${surface}`, `data.cat.${key}.fg`, `bg.${surface}`),
+      ),
+    ...statuses.map((tone) =>
+      mark(`${tone} status dot on ${surface}`, `status.${tone}.icon`, `bg.${surface}`),
+    ),
+  ]),
+] as const;
+
 const pairs = [
   text("primary", "accent.on", "accent.default"),
   text("primary hover", "accent.on", "accent.hover"),
@@ -69,15 +130,36 @@ const pairs = [
   ["focus ring on surface", "focus.ring", "bg.surface", markContrastMinimum],
   ["focus ring on canvas", "focus.ring", "bg.canvas", markContrastMinimum],
   ...fieldPairs,
+  ...chipPairs,
 ] as const;
 
-describe.each(["light", "dark"] as const)("PLT-59 and PLT-60 contrast, %s", (theme) => {
-  const values: Record<string, string> = resolvedThemes[theme];
-  it.each(pairs)("%s", (_name, foreground, background, minimum) => {
+describe.each(["light", "dark"] as const)(
+  "PLT-59, PLT-60 and PLT-61 contrast, %s",
+  (theme) => {
+    const values: Record<string, string> = resolvedThemes[theme];
+    it.each(pairs)("%s", (_name, foreground, background, minimum) => {
+      const ratio = contrastRatio(
+        values[`color.${foreground}`] ?? "",
+        values[`color.${background}`] ?? "",
+      );
+      expect(ratio).toBeGreaterThanOrEqual(minimum);
+    });
+  },
+);
+
+// PLT-61 known gap, reported in the PR as an ENG-006 finding: §3.3 fixes categorical 9 at
+// #4CA30D, which is 3.0:1 on surface but just under 3:1 on the other four surfaces in Light.
+// The dot is decorative here (hidden from assistive technology, never shown without its
+// text), so no information depends on it, but §8 asks 3:1. This test holds the gap at its
+// measured size, so a change to the token makes it fail and the gap can be closed.
+describe("PLT-61 known gap: label dot 9 in Light", () => {
+  const values: Record<string, string> = resolvedThemes.light;
+  it.each(["canvas", "subtle", "hover", "selected"])("is under 3:1 on %s", (surface) => {
     const ratio = contrastRatio(
-      values[`color.${foreground}`] ?? "",
-      values[`color.${background}`] ?? "",
+      values["color.data.cat.9.fg"] ?? "",
+      values[`color.bg.${surface}`] ?? "",
     );
-    expect(ratio).toBeGreaterThanOrEqual(minimum);
+    expect(ratio).toBeLessThan(markContrastMinimum);
+    expect(ratio).toBeGreaterThan(2.5);
   });
 });

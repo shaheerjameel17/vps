@@ -1,0 +1,125 @@
+/*
+ * Selection chip. The same pill as the filter chip (ENG-006 §14.1): size.control.sm, a
+ * quiet hairline, the selection fill and border when chosen (§13.3). A removable chip
+ * ends in a circle button that fills the chip's height, so it meets the 24 px target
+ * (§8). React Aria writes the state attributes: data-hovered, data-pressed, data-selected,
+ * data-focus-visible, data-disabled and data-allows-removing.
+ */
+.vps-selection-chips__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.vps-selection-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  block-size: var(--size-control-sm);
+  margin: 0;
+  padding: 0 var(--space-8);
+  color: var(--vps-chip-text);
+  background: var(--vps-chip-bg);
+  border: var(--border-width-default) solid var(--vps-chip-border);
+  border-radius: var(--radius-pill);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  --vps-chip-text: var(--color-text-secondary);
+  --vps-chip-bg: var(--color-bg-surface);
+  --vps-chip-border: var(--color-border-default);
+  transition:
+    background-color var(--motion-fast) var(--motion-easing-standard),
+    border-color var(--motion-fast) var(--motion-easing-standard);
+}
+
+/* Touch screens get the mobile target (ENG-006 §8). */
+@media (pointer: coarse) {
+  .vps-selection-chip {
+    min-block-size: var(--size-touch);
+  }
+}
+
+.vps-selection-chip[data-hovered] {
+  --vps-chip-text: var(--color-text-primary);
+  --vps-chip-bg: var(--color-bg-hover);
+}
+.vps-selection-chip[data-pressed] {
+  --vps-chip-text: var(--color-text-primary);
+  --vps-chip-bg: var(--color-bg-pressed);
+}
+
+.vps-selection-chip[data-selected] {
+  --vps-chip-text: var(--color-text-primary);
+  --vps-chip-bg: var(--color-bg-selected);
+  --vps-chip-border: var(--color-border-selected);
+}
+.vps-selection-chip[data-selected][data-hovered] {
+  --vps-chip-border: var(--color-accent-border);
+}
+.vps-selection-chip[data-selected][data-pressed] {
+  --vps-chip-bg: var(--color-bg-pressed);
+  --vps-chip-border: var(--color-accent-border);
+}
+
+.vps-selection-chip[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.vps-selection-chip[data-disabled] {
+  --vps-chip-text: var(--color-text-disabled);
+  --vps-chip-bg: var(--color-bg-surface);
+  --vps-chip-border: var(--color-border-default);
+  cursor: not-allowed;
+}
+
+/* The remove button reaches the chip's outer edge: the negative margins take back the
+   hairline and the padding, so the target is the full chip height. */
+.vps-selection-chip__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex: none;
+  block-size: var(--size-control-sm);
+  inline-size: var(--size-control-sm);
+  margin-block: calc(var(--border-width-default) * -1);
+  margin-inline: calc(var(--space-4) * -1) calc(var(--space-4) * -1);
+  padding: 0;
+  color: var(--color-icon-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  outline: none;
+}
+.vps-selection-chip__remove[data-hovered] {
+  color: var(--color-icon-default);
+  background: var(--color-bg-hover);
+}
+.vps-selection-chip__remove[data-pressed] {
+  color: var(--color-icon-default);
+  background: var(--color-bg-pressed);
+}
+.vps-selection-chip__remove[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+.vps-selection-chip[data-disabled] .vps-selection-chip__remove {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-selection-chip {
+    transition: none;
+  }
+}

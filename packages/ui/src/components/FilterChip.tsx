@@ -1,0 +1,40 @@
+// Filter chip (Linear ENG-006 §6, §14.1; PLT-61). A pill that turns one filter on or off.
+// Built on React Aria Components' ToggleButton, so it is a real button with
+// aria-pressed, Space and Enter toggle it, and the stylesheet reads React Aria's data
+// attributes (ADR-013).
+import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { ToggleButton, type ToggleButtonProps } from "react-aria-components";
+import { Icon } from "../icons";
+import "./FilterChip.css";
+
+export interface FilterChipProps extends Pick<
+  ToggleButtonProps,
+  | "isSelected"
+  | "defaultSelected"
+  | "onChange"
+  | "isDisabled"
+  | "id"
+  | "autoFocus"
+  | "aria-describedby"
+  | "aria-controls"
+> {
+  /** The name of the filter, in sentence case: "Assignee". It is the accessible name. */
+  children: ReactNode;
+  /** An optional 14 px icon before the label. */
+  icon?: LucideIcon;
+  /** An optional count after the label, such as how many values the filter holds. */
+  count?: number;
+}
+
+export function FilterChip({ children, icon, count, ...behaviour }: FilterChipProps) {
+  return (
+    <ToggleButton {...behaviour} className="vps-filter-chip" data-shape="pill">
+      {icon ? <Icon icon={icon} size="sm" color="inherit" /> : null}
+      <span className="vps-filter-chip__label">{children}</span>
+      {count === undefined ? null : (
+        <span className="vps-filter-chip__count">{count}</span>
+      )}
+    </ToggleButton>
+  );
+}
