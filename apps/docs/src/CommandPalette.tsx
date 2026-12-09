@@ -404,8 +404,10 @@ export function SidebarWithPalette({ defaultOpen = false }: { defaultOpen?: bool
   const [open, setOpen] = useState(defaultOpen);
   const [created, setCreated] = useState(0);
   useCommandPaletteShortcut({ onOpen: () => setOpen(true), platform: "other" });
+  // The stories' decorator already frames the sidebar in a row, so the status lines go in a
+  // column with it and take no width from the sidebar.
   return (
-    <>
+    <div style={{ display: "flex", flexDirection: "column", flex: 1, minInlineSize: 0 }}>
       <SidebarFrame>
         <VpsSidebar
           onSearch={() => setOpen(true)}
@@ -417,6 +419,6 @@ export function SidebarWithPalette({ defaultOpen = false }: { defaultOpen?: bool
       </CommandPalette>
       <p data-testid="open-state">{open ? "Open." : "Closed."}</p>
       <p data-testid="created">{`New pressed ${String(created)} times.`}</p>
-    </>
+    </div>
   );
 }

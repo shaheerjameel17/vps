@@ -312,7 +312,7 @@ export const SearchOpensPalette: Story = {
     await expect(view.getByTestId("open-state")).toHaveTextContent("Open.");
     await waitFor(() => expect(within(dialog).getByRole("searchbox")).toHaveFocus());
     await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    await waitFor(() => expect(dialog).not.toBeInTheDocument(), { timeout: 5000 });
     // React Aria puts focus back on the next frame after the palette is gone.
     await waitFor(() => expect(search).toHaveFocus());
     await userEvent.click(view.getByRole("button", { name: "New" }));

@@ -8,6 +8,7 @@ import {
   useCallback,
   useEffect,
   useRef,
+  useLayoutEffect,
   useState,
   type ReactNode,
   type RefObject,
@@ -98,11 +99,16 @@ function EmptyResults({
  */
 function useIsScrollable(ref: RefObject<HTMLElement | null>): boolean {
   const [scrolls, setScrolls] = useState(false);
+  // After every render, so a list that grows or shrinks is measured even where the browser
+  // pauses resize observers (a page in the background).
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (element) setScrolls(element.scrollHeight > element.clientHeight);
+  });
   useEffect(() => {
     const element = ref.current;
     if (!element) return undefined;
     const measure = () => setScrolls(element.scrollHeight > element.clientHeight);
-    measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     for (const child of element.children) observer.observe(child);

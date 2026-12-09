@@ -43,6 +43,9 @@ type Story = StoryObj<typeof meta>;
 const page = (name: string) => within(document.body).findByRole("dialog", { name });
 const dialogOf = async () => page("Command palette");
 const options = (dialog: HTMLElement) => within(dialog).queryAllByRole("menuitem");
+/** How long a play waits for a fade to finish: the fade is motion.fast, but a busy or background page runs it late. */
+const exitTimeout = { timeout: 5000 };
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 /**
  * Sets what the field holds, and tells it, as the browser does for a person who types. The
@@ -112,7 +115,10 @@ export const VpsPalette: Story = {
     ).toBeInTheDocument();
     await expect(view.getByRole("menuitem", { name: "New task C" })).toBeInTheDocument();
     // The panel fades in within motion.fast, so wait until the chip is opaque.
-    await waitFor(() => expect(view.getByText("in this task")).toBeVisible());
+    await waitFor(
+      () => expect(view.getByText("in this task")).toBeVisible(),
+      exitTimeout,
+    );
   },
 };
 
@@ -159,8 +165,9 @@ export const Filtering: Story = {
     enter(field, "");
     enter(field, "ESTIM");
     await waitFor(() => expect(options(dialog)).toHaveLength(1));
-    await waitFor(() =>
-      expect(view.getByRole("menuitem", { name: "Set estimate E" })).toBeVisible(),
+    await waitFor(
+      () => expect(view.getByRole("menuitem", { name: "Set estimate E" })).toBeVisible(),
+      exitTimeout,
     );
     enter(field, "");
     enter(field, "xyz");
@@ -197,8 +204,9 @@ export const KeyboardWalkthrough: Story = {
     // Typing focuses the first match, so Enter has something to run.
     await waitFor(() => expect(label()).toContain("New task"));
     await userEvent.keyboard("{Enter}");
-    await waitFor(() =>
-      expect(within(document.body).queryByRole("dialog")).not.toBeInTheDocument(),
+    await waitFor(
+      () => expect(within(document.body).queryByRole("dialog")).not.toBeInTheDocument(),
+      exitTimeout,
     );
     await expect(within(canvasElement).getByTestId("last-action")).toHaveTextContent(
       "Ran: new-task.",
@@ -226,8 +234,9 @@ export const FocusTrapAndReturn: Story = {
     await userEvent.tab({ shift: true });
     await expect(dialog.contains(document.activeElement)).toBe(true);
     await userEvent.keyboard("{Escape}");
-    await waitFor(() =>
-      expect(within(document.body).queryByRole("dialog")).not.toBeInTheDocument(),
+    await waitFor(
+      () => expect(within(document.body).queryByRole("dialog")).not.toBeInTheDocument(),
+      exitTimeout,
     );
     // React Aria puts focus back on the next frame after the palette is gone.
     await waitFor(() => expect(opener).toHaveFocus());
@@ -246,8 +255,9 @@ export const EscapeCloses: Story = {
     await expect(field).toHaveValue("");
     await expect(within(document.body).getByRole("dialog")).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
-    await waitFor(() =>
-      expect(within(document.body).queryByRole("dialog")).not.toBeInTheDocument(),
+    await waitFor(
+      () => expect(within(document.body).queryByRole("dialog")).not.toBeInTheDocument(),
+      exitTimeout,
     );
   },
 };
@@ -276,8 +286,9 @@ export const ContextChipRemoval: Story = {
 
     // The button removes it too: close, open again (the chip is back), press it.
     await userEvent.keyboard("{Escape}");
-    await waitFor(() =>
-      expect(within(document.body).queryByRole("dialog")).not.toBeInTheDocument(),
+    await waitFor(
+      () => expect(within(document.body).queryByRole("dialog")).not.toBeInTheDocument(),
+      exitTimeout,
     );
     await userEvent.click(
       within(canvasElement).getByRole("button", { name: "Open command palette" }),
