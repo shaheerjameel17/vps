@@ -58,6 +58,18 @@
   padding-inline-start: var(--space-20);
 }
 
+/* With search and new buttons the row holds the switcher and the buttons side by side:
+   the switcher takes the width that is left, and its name is cut with an ellipsis. */
+.vps-sidebar__switcher-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.vps-sidebar__switcher-row > .vps-sidebar__switcher {
+  flex: 1;
+  min-inline-size: 0;
+}
+
 /* The switcher row: mark, name, chevron. It is a quiet button, as wide as the sidebar. */
 .vps-sidebar__switcher {
   display: flex;

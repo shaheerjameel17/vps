@@ -13,9 +13,11 @@ import {
   Heading,
   Link,
 } from "react-aria-components";
-import { ChevronDown, ChevronRight, Icon } from "../icons";
+import { ChevronDown, ChevronRight, Icon, Plus, Search } from "../icons";
 import { IconButton, type IconButtonProps } from "./Button";
+import { commandPaletteShortcut } from "./commandPaletteShortcut";
 import { MenuTrigger, type MenuTriggerProps } from "./Menu";
+import type { Platform } from "./shortcut";
 import "./Sidebar.css";
 
 export interface SidebarProps {
@@ -52,21 +54,46 @@ export interface SidebarSwitcherProps extends Pick<
   menuLabel?: string;
   /** The items of the menu: `MenuItem`, `MenuSection`, `SubmenuItem` and `MenuSeparator`. */
   children: ReactNode;
+  /**
+   * Adds a ghost search icon button after the name (ENG-006 §14.5). It opens the command
+   * palette: the page owns that, so it hears the press here.
+   */
+  onSearch?: () => void;
+  /** The search button's name and tooltip. */
+  searchLabel?: string;
+  /** The search button's tooltip keycaps. It is the palette's own shortcut, Mod+K. */
+  searchShortcut?: string;
+  /** Adds an outlined circle "new" button after the search button (ENG-006 §14.5). */
+  onNew?: () => void;
+  /** The "new" button's name and tooltip. */
+  newLabel?: string;
+  /** The "new" button's tooltip keycaps. It is PRD-008's create key, C. */
+  newShortcut?: string;
+  /** Overrides the detected platform for Mod in the tooltips, for docs and tests. */
+  platform?: Platform;
 }
 
 /**
  * The switcher row at the top: a mark, the name and a chevron. It is a button with
  * aria-haspopup="menu" that opens a Menu, so Enter, Space and Arrow Down open it and
- * Escape closes it and returns focus here.
+ * Escape closes it and returns focus here. With `onSearch` and `onNew` the row also holds
+ * a search and a "new" icon button, each with a tooltip and keycaps.
  */
 export function SidebarSwitcher({
   label,
   mark,
   menuLabel,
   children,
+  onSearch,
+  searchLabel = "Search",
+  searchShortcut = commandPaletteShortcut,
+  onNew,
+  newLabel = "New",
+  newShortcut = "C",
+  platform,
   ...menu
 }: SidebarSwitcherProps) {
-  return (
+  const switcher = (
     <MenuTrigger
       {...menu}
       aria-label={menuLabel ?? `${label} menu`}
@@ -86,6 +113,34 @@ export function SidebarSwitcher({
     >
       {children}
     </MenuTrigger>
+  );
+  if (!onSearch && !onNew) return switcher;
+  return (
+    <div className="vps-sidebar__switcher-row">
+      {switcher}
+      {onSearch ? (
+        <IconButton
+          icon={Search}
+          label={searchLabel}
+          shortcut={searchShortcut}
+          platform={platform}
+          onPress={onSearch}
+          variant="ghost"
+          size="sm"
+        />
+      ) : null}
+      {onNew ? (
+        <IconButton
+          icon={Plus}
+          label={newLabel}
+          shortcut={newShortcut}
+          platform={platform}
+          onPress={onNew}
+          variant="secondary"
+          size="sm"
+        />
+      ) : null}
+    </div>
   );
 }
 

@@ -89,3 +89,15 @@ export type {
   SidebarSectionProps,
   SidebarSwitcherProps,
 } from "./Sidebar";
+export { CommandPalette, defaultEmptyMessage } from "./CommandPalette";
+export type { CommandPaletteKey, CommandPaletteProps } from "./CommandPalette";
+export {
+  commandPaletteShortcut,
+  isAnotherModalOpen,
+  isCommandPaletteShortcut,
+  useCommandPaletteShortcut,
+} from "./commandPaletteShortcut";
+export type {
+  CommandPaletteShortcutOptions,
+  ShortcutEventLike,
+} from "./commandPaletteShortcut";

@@ -189,6 +189,34 @@ const sidebarPairs = [
   mark("focus ring on sidebar pressed", "focus.ring", "bg.pressed"),
 ] as const;
 
+// PLT-66. The palette panel is bg.overlay, so every text, icon and state pair is read against
+// bg.overlay and the fills of the result rows. The placeholder and the empty state are muted
+// text; the chip is the PLT-61 chip (surface fill, secondary text) on the panel; its remove
+// button takes the icon colours over the hover and pressed fills. The field has no border.
+const palettePairs = [
+  text("palette field text on overlay", "text.primary", "bg.overlay"),
+  text("palette placeholder on overlay", "text.muted", "bg.overlay"),
+  text("palette empty state on overlay", "text.muted", "bg.overlay"),
+  mark("palette search icon on overlay", "icon.muted", "bg.overlay"),
+  text("palette section header on overlay", "text.muted", "bg.overlay"),
+  text("palette result on overlay", "text.primary", "bg.overlay"),
+  text("palette result on hover", "text.primary", "bg.hover"),
+  text("palette result on pressed", "text.primary", "bg.pressed"),
+  mark("palette result icon on overlay", "icon.default", "bg.overlay"),
+  mark("palette result icon on hover", "icon.default", "bg.hover"),
+  mark("palette result icon on pressed", "icon.default", "bg.pressed"),
+  text("palette result keycap on overlay", "text.secondary", "bg.subtle"),
+  text("palette context chip on overlay", "text.secondary", "bg.surface"),
+  mark("palette chip remove icon on surface", "icon.muted", "bg.surface"),
+  mark("palette chip remove icon on hover", "icon.default", "bg.hover"),
+  mark("palette chip remove icon on pressed", "icon.default", "bg.pressed"),
+  mark("focus ring on palette overlay", "focus.ring", "bg.overlay"),
+  mark("focus ring on palette result hover", "focus.ring", "bg.hover"),
+  mark("focus ring on palette chip remove", "focus.ring", "bg.surface"),
+  text("sidebar search button on canvas", "text.secondary", "bg.canvas"),
+  text("sidebar new button on canvas", "text.primary", "bg.canvas"),
+] as const;
+
 const pairs = [
   text("primary", "accent.on", "accent.default"),
   text("primary hover", "accent.on", "accent.hover"),
@@ -211,10 +239,11 @@ const pairs = [
   ...chipPairs,
   ...menuPairs,
   ...sidebarPairs,
+  ...palettePairs,
 ] as const;
 
 describe.each(["light", "dark"] as const)(
-  "PLT-59, PLT-60, PLT-61, PLT-64 and PLT-65 contrast, %s",
+  "PLT-59, PLT-60, PLT-61, PLT-64, PLT-65 and PLT-66 contrast, %s",
   (theme) => {
     const values: Record<string, string> = resolvedThemes[theme];
     it.each(pairs)("%s", (_name, foreground, background, minimum) => {
@@ -241,5 +270,16 @@ describe("PLT-61 known gap: label dot 9 in Light", () => {
     );
     expect(ratio).toBeLessThan(markContrastMinimum);
     expect(ratio).toBeGreaterThan(2.5);
+  });
+});
+
+// PLT-66. The scrim carries no text, so it has no text pair. It must stay a translucent
+// colour (a solid one would hide the page it dims); the panel edge is the hairline border
+// and elevation 3, not a fill difference, which the tests in palette.test.tsx check.
+describe.each(["light", "dark"] as const)("PLT-66 scrim, %s", (theme) => {
+  const values: Record<string, string> = resolvedThemes[theme];
+
+  it("is a translucent colour, the only one behind a modal (§5)", () => {
+    expect(values["color.bg.scrim"]).toMatch(/^rgb\(\d+ \d+ \d+ \/ \d+%\)$/);
   });
 });

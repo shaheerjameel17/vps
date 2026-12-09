@@ -213,6 +213,7 @@ export interface MenuProps extends Pick<
   | "autoFocus"
   | "aria-label"
   | "aria-labelledby"
+  | "renderEmptyState"
 > {
   children: ReactNode;
 }
