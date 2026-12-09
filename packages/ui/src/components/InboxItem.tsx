@@ -1,0 +1,271 @@
+// Inbox list and Inbox item (Linear ENG-006 §6, §8, §13.4, §14, §16 items 1 and 10; PRD-008 §5;
+// ADR-013; PLT-37, PLT-70). The list is the PLT-69 List and the item is a ListRow with its own
+// content, so it is one row of a GridList: role="grid" and "row", roving focus, arrow keys,
+// Home and End. Selection is off (`selectionMode="none"`): a press or Enter always opens the
+// item, which PLT-72 explains.
+//
+// Anatomy, left to right: a dot column (the unread marker, kept for read items too so the
+// text does not move), the actor's avatar or an icon, and one body column that holds the
+// title, the meta line and the description. Those three share the body's left edge and
+// nothing else indents them (PLT-37). The actions are not in the column: they float over the
+// row's inline-end, on the title line, and add no height (PLT-70).
+import type { LucideIcon } from "lucide-react";
+import { createContext, useContext, type KeyboardEvent, type ReactNode } from "react";
+import { Check, CheckCheck, CircleDot, Clock, Icon } from "../icons";
+import { Avatar } from "./Avatar";
+import { IconButton } from "./Button";
+import "./InboxItem.css";
+import { List, ListRow, type ListKey } from "./List";
+import {
+  formatFullTime,
+  formatRelativeTime,
+  type Instant,
+  type RelativeTimeOptions,
+} from "./relativeTime";
+
+/**
+ * The inbox keys of PRD-008 §5. Backspace marks an item done and H snoozes it; U is
+ * unsubscribe, which is not an action of this component. Marking read or unread has no key.
+ */
+export const inboxKeys = { done: "Backspace", snooze: "H" } as const;
+
+interface InboxActions {
+  onDone?: (id: ListKey) => void;
+  onSnooze?: (id: ListKey) => void;
+  onToggleRead?: (id: ListKey) => void;
+}
+
+const ActionsContext = createContext<InboxActions>({});
+
+export interface InboxListProps extends InboxActions {
+  /** Names the list for assistive technology: "Inbox". Required. */
+  "aria-label": string;
+  /** Opens an item: runs on a press and on Enter, whether or not it is unread. */
+  onAction?: (id: ListKey) => void;
+  /** `InboxItem`s. */
+  children: ReactNode;
+}
+
+/** The row an event came from, when the row itself (not a button inside it) has focus. */
+function focusedRowKey(event: KeyboardEvent): string | undefined {
+  const target = event.target;
+  if (!(target instanceof HTMLElement) || target.getAttribute("role") !== "row") {
+    return undefined;
+  }
+  return target.dataset["key"];
+}
+
+/**
+ * The list of items. Arrow keys, Home and End, type-ahead and Enter are the List's. On top
+ * of them, with a row focused: Backspace runs `onDone` and H runs `onSnooze` (PRD-008 §5).
+ * A key with a modifier is left alone, and a key does nothing when its handler is not set.
+ */
+export function InboxList({
+  children,
+  onAction,
+  onDone,
+  onSnooze,
+  onToggleRead,
+  ...props
+}: InboxListProps) {
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const key = focusedRowKey(event);
+    if (key === undefined) return;
+    if (event.key === inboxKeys.done && onDone) {
+      event.preventDefault();
+      onDone(key);
+    } else if (event.key.toLowerCase() === inboxKeys.snooze.toLowerCase() && onSnooze) {
+      event.preventDefault();
+      onSnooze(key);
+    }
+  };
+  return (
+    <ActionsContext value={{ onDone, onSnooze, onToggleRead }}>
+      {/* The wrapper only listens: key events bubble up to it from the rows. It adds no box. */}
+      <div className="vps-inbox-list" onKeyDown={onKeyDown}>
+        <List {...props} selectionMode="none" onAction={onAction}>
+          {children}
+        </List>
+      </div>
+    </ActionsContext>
+  );
+}
+
+export interface InboxItemProps {
+  /** The item's key: what `onAction` and the list's handlers receive. */
+  id: ListKey;
+  /** What the item is about: "NWH-131 Reconcile Q3 timesheets". One line, cut with an ellipsis. */
+  title: string;
+  /** Who did it: "Ada Lovelace". Shown in the meta line and as the avatar. */
+  actor: string;
+  /** What they did: "commented", "assigned you". */
+  action: string;
+  /** When it happened. The meta line shows how long ago, relative to `now`. */
+  time: Instant;
+  /** The moment to measure from. Defaults to the current time; tests and docs pass it. */
+  now?: Instant;
+  locale?: string;
+  /** An optional line of detail, one line, cut with an ellipsis: the comment's first words. */
+  description?: string;
+  isUnread?: boolean;
+  /** The item's object is open next to the list. Neutral fill and stroke, aria-current. */
+  isCurrent?: boolean;
+  /** An icon instead of the actor's avatar, for an event with no person: a reminder. */
+  icon?: LucideIcon;
+  /** The actor's photo. */
+  avatarSrc?: string;
+}
+
+/** The row's accessible name: what the dot, the glyphs and the time say, in words. */
+export function inboxItemName({
+  title,
+  actor,
+  action,
+  time,
+  now,
+  locale,
+  description,
+  isUnread,
+}: Pick<
+  InboxItemProps,
+  "title" | "actor" | "action" | "time" | "now" | "locale" | "description" | "isUnread"
+>): string {
+  const when = formatRelativeTime(time, { now, locale, style: "long" });
+  return [isUnread ? "Unread" : undefined, title, `${actor} ${action}`, when, description]
+    .filter(Boolean)
+    .join(", ");
+}
+
+function Action({
+  icon,
+  label,
+  shortcut,
+  onPress,
+}: {
+  icon: LucideIcon;
+  label: string;
+  shortcut?: string;
+  onPress: () => void;
+}) {
+  return (
+    <IconButton
+      icon={icon}
+      label={label}
+      shortcut={shortcut}
+      variant="ghost"
+      size="sm"
+      onPress={onPress}
+    />
+  );
+}
+
+export function InboxItem({
+  id,
+  title,
+  actor,
+  action,
+  time,
+  now,
+  locale,
+  description,
+  isUnread = false,
+  isCurrent,
+  icon,
+  avatarSrc,
+}: InboxItemProps) {
+  const { onDone, onSnooze, onToggleRead } = useContext(ActionsContext);
+  const hasActions = Boolean(onDone ?? onSnooze ?? onToggleRead);
+  const actionCount = ["none", "one", "two", "three"][
+    [onDone, onSnooze, onToggleRead].filter(Boolean).length
+  ];
+  const options: RelativeTimeOptions = { now, locale };
+  return (
+    <ListRow
+      id={id}
+      title={title}
+      textValue={inboxItemName({
+        title,
+        actor,
+        action,
+        time,
+        now,
+        locale,
+        description,
+        isUnread,
+      })}
+      isCurrent={isCurrent}
+    >
+      <span
+        className="vps-inbox-item"
+        data-unread={isUnread ? "" : undefined}
+        data-actions={actionCount}
+      >
+        {/* The dot is a shape and the title is heavier, so unread is not colour alone; the
+            row's name says "Unread" too. The column is there for read items as well. */}
+        <span className="vps-inbox-item__dot" aria-hidden="true" />
+        <span className="vps-inbox-item__lead">
+          {icon ? (
+            <Icon icon={icon} size="md" color="default" />
+          ) : (
+            <Avatar name={actor} src={avatarSrc} decorative />
+          )}
+        </span>
+        <span className="vps-inbox-item__body">
+          <span className="vps-inbox-item__title" title={title}>
+            {title}
+          </span>
+          <span className="vps-inbox-item__meta">
+            <span className="vps-inbox-item__actor">{actor}</span>
+            <span className="vps-inbox-item__separator" aria-hidden="true">
+              ·
+            </span>
+            <span className="vps-inbox-item__action">{action}</span>
+            <span className="vps-inbox-item__separator" aria-hidden="true">
+              ·
+            </span>
+            <time
+              className="vps-inbox-item__time"
+              dateTime={new Date(time).toISOString()}
+              title={formatFullTime(time, locale)}
+            >
+              {formatRelativeTime(time, { ...options, style: "narrow" })}
+            </time>
+          </span>
+          {description ? (
+            <span className="vps-inbox-item__description" title={description}>
+              {description}
+            </span>
+          ) : null}
+        </span>
+        {hasActions ? (
+          <span className="vps-inbox-item__actions" role="group" aria-label="Actions">
+            {onDone ? (
+              <Action
+                icon={Check}
+                label="Mark as done"
+                shortcut={inboxKeys.done}
+                onPress={() => onDone(id)}
+              />
+            ) : null}
+            {onSnooze ? (
+              <Action
+                icon={Clock}
+                label="Snooze"
+                shortcut={inboxKeys.snooze}
+                onPress={() => onSnooze(id)}
+              />
+            ) : null}
+            {onToggleRead ? (
+              <Action
+                icon={isUnread ? CheckCheck : CircleDot}
+                label={isUnread ? "Mark as read" : "Mark as unread"}
+                onPress={() => onToggleRead(id)}
+              />
+            ) : null}
+          </span>
+        ) : null}
+      </span>
+    </ListRow>
+  );
+}
