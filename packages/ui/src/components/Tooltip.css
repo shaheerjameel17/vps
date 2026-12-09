@@ -1,0 +1,81 @@
+/*
+ * Tooltip: a light bubble, bg.overlay with a hairline, elevation 2 and radius control.
+ * Never a dark tooltip (ENG-006 §14.3). React Aria sets data-entering, data-exiting and
+ * data-placement; the gap to the trigger is a margin from the space tokens.
+ */
+.vps-tooltip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  padding: var(--space-4) var(--space-8);
+  color: var(--color-text-primary);
+  background: var(--color-bg-overlay);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-control);
+  box-shadow: var(--elevation-2);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
+  outline: none;
+  --vps-tooltip-shift: var(--space-2);
+}
+
+.vps-tooltip[data-placement="top"] {
+  margin-block-end: var(--space-6);
+}
+.vps-tooltip[data-placement="bottom"] {
+  margin-block-start: var(--space-6);
+}
+.vps-tooltip[data-placement="left"] {
+  margin-inline-end: var(--space-6);
+}
+.vps-tooltip[data-placement="right"] {
+  margin-inline-start: var(--space-6);
+}
+
+.vps-tooltip__label {
+  white-space: nowrap;
+}
+
+/* In and out: opacity and a small move away from the trigger. */
+.vps-tooltip[data-entering] {
+  animation: vps-tooltip-in var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-tooltip[data-exiting] {
+  animation: vps-tooltip-out var(--motion-fast) var(--motion-easing-exit) forwards;
+}
+
+@keyframes vps-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--vps-tooltip-x, 0), var(--vps-tooltip-y, 0));
+  }
+}
+@keyframes vps-tooltip-out {
+  to {
+    opacity: 0;
+    transform: translate(var(--vps-tooltip-x, 0), var(--vps-tooltip-y, 0));
+  }
+}
+
+.vps-tooltip[data-placement="top"] {
+  --vps-tooltip-y: var(--vps-tooltip-shift);
+}
+.vps-tooltip[data-placement="bottom"] {
+  --vps-tooltip-y: calc(var(--vps-tooltip-shift) * -1);
+}
+.vps-tooltip[data-placement="left"] {
+  --vps-tooltip-x: var(--vps-tooltip-shift);
+}
+.vps-tooltip[data-placement="right"] {
+  --vps-tooltip-x: calc(var(--vps-tooltip-shift) * -1);
+}
+
+/* Reduced motion: no movement, opacity only, within the fast token (ENG-006 §5). */
+@media (prefers-reduced-motion: reduce) {
+  .vps-tooltip {
+    --vps-tooltip-shift: var(--space-0);
+  }
+}

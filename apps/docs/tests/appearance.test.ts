@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { resolvedThemes } from "@vps/ui";
 import { describe, expect, it } from "vitest";
 import {
@@ -95,6 +98,94 @@ describe("PLT-40 docs chrome uses tokens only", () => {
       expect(source, path).not.toMatch(/\d(px|ms|rem|em)\b/);
       expect(source, path).not.toMatch(/stroke-?width\s*[=:]\s*["'{]?\s*[\d.]/i);
       expect(source, path).not.toMatch(/accent/);
+    }
+  });
+});
+
+// PLT-59. The component files are scanned like the pages: every colour, size, radius,
+// duration, easing and font in them is a token. Stylesheets are read from disk because
+// Vitest returns an empty string for a stylesheet imported as text.
+const componentsDirectory = fileURLToPath(
+  new URL("../../../packages/ui/src/components", import.meta.url),
+);
+const componentFiles = readdirSync(componentsDirectory)
+  .filter((name) => /\.(css|ts|tsx)$/.test(name) && !name.endsWith(".d.ts"))
+  .map((name) => [name, readFileSync(join(componentsDirectory, name), "utf8")] as const);
+
+describe("PLT-59 component files use tokens only", () => {
+  it("scans the Button, Tooltip and Keycap files", () => {
+    const names = componentFiles.map(([name]) => name);
+    for (const file of [
+      "Button.css",
+      "Button.tsx",
+      "Tooltip.css",
+      "Tooltip.tsx",
+      "Keycap.css",
+      "Keycap.tsx",
+      "shortcut.ts",
+    ]) {
+      expect(names, file).toContain(file);
+    }
+  });
+
+  it("has no hand-written colour, size, time, easing or font", () => {
+    for (const [name, source] of componentFiles) {
+      expect(source, name).not.toMatch(/#[0-9a-f]{3,8}\b|\b(rgb|hsl|oklch)a?\(/i);
+      expect(source, name).not.toMatch(/\d(px|ms|rem|em|s)\b/);
+      expect(source, name).not.toMatch(/cubic-bezier\(|["']Geist|font-family:\s*[^v\s]/);
+    }
+  });
+
+  it("gives every colour property a token, or a keyword that is not a colour value", () => {
+    const colourProperty =
+      /^\s*(--vps-button-(?:text|bg|border)|color|background(?:-color)?|border(?:-[\w]+)?-color|outline-color|fill|stroke):\s*([^;]+);/gim;
+    for (const [name, source] of componentFiles.filter(([file]) =>
+      file.endsWith(".css"),
+    )) {
+      for (const [, property, value] of source.matchAll(colourProperty)) {
+        expect(value, `${name} ${property}`).toMatch(
+          /^(var\(--[\w-]+\)|transparent|currentColor|inherit|none)$/,
+        );
+      }
+    }
+  });
+
+  it("sets radius, spacing and sizes from the token variables", () => {
+    for (const [name, source] of componentFiles.filter(([file]) =>
+      file.endsWith(".css"),
+    )) {
+      for (const [, property, value] of source.matchAll(
+        /^\s*(border-radius|padding[\w-]*|margin[\w-]*|gap|block-size|inline-size|min-[\w-]+size):\s*([^;]+);/gim,
+      )) {
+        expect(value, `${name} ${property}`).toMatch(/var\(--|^0$|^0 /);
+      }
+    }
+  });
+});
+
+describe("PLT-59 React Aria stays behind @vps/ui (ADR-013 §3)", () => {
+  const importsAria = /from\s+["']react-aria-components["']|from\s+["']react-aria["']/;
+
+  it("is imported only inside packages/ui", () => {
+    expect(Object.keys(sources).length).toBeGreaterThan(5);
+    for (const [path, source] of Object.entries(sources)) {
+      expect(source, path).not.toMatch(importsAria);
+    }
+  });
+
+  it("is a dependency of packages/ui only, pinned to an exact version", () => {
+    const manifest = (path: string) =>
+      JSON.parse(readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8")) as {
+        dependencies?: Record<string, string>;
+        devDependencies?: Record<string, string>;
+      };
+    const ui = manifest("../../../packages/ui/package.json");
+    expect(ui.dependencies?.["react-aria-components"]).toMatch(/^\d+\.\d+\.\d+$/);
+    for (const other of ["../package.json", "../../../package.json"]) {
+      const { dependencies = {}, devDependencies = {} } = manifest(other);
+      expect(Object.keys({ ...dependencies, ...devDependencies })).not.toContain(
+        "react-aria-components",
+      );
     }
   });
 });
