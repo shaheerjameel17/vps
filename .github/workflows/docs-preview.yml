@@ -1,5 +1,6 @@
 # Shared preview of the docs site for each pull request (Linear PLT-41, ADR-012).
-# Previews only: there is no production deploy. No job here is a required check.
+# Previews only. The production deploy from main is docs-production.yml (PLT-67).
+# No job here is a required check.
 name: Docs preview
 
 on:
