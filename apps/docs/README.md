@@ -13,6 +13,18 @@ lasts while you browse and reload.
 `styles/manager.css` relies on Storybook's markup: check the sidebar and header after
 every Storybook upgrade.
 
+## Story tests
+
+`pnpm test:stories` renders every story in jsdom in all four theme and density
+combinations, runs its play function and checks it with axe; `ci` runs it on every pull
+request. The runner is in `story-tests/`, and the axe rules that are off are listed once, in
+`.storybook/a11y.ts`.
+
+A play function that needs something jsdom does not have (layout, scroll sizes, image
+loading) carries the tag `ci-skip-jsdom` and gives the reason in
+`parameters.ciSkipJsdom`. The story is still rendered and checked by axe; its play function
+runs only in the browser, so check it there. Do not use the tag to get past a real failure.
+
 ## Production and previews
 
 Every push to `main` that changes `apps/docs`, `packages/ui`, `pnpm-lock.yaml` or the two

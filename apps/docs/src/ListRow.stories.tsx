@@ -217,7 +217,12 @@ export const CheckingRows: Story = {
 
 /** A long title is cut with an ellipsis, and the full text stays in the name and the title. */
 export const LongTitle: Story = {
-  parameters: { layout: "padded" },
+  tags: ["ci-skip-jsdom"],
+  parameters: {
+    layout: "padded",
+    ciSkipJsdom:
+      "Needs layout: jsdom reports every scroll and client width as 0, so truncation cannot be measured.",
+  },
   render: () => (
     <ListFrame width={size.overlay["dialog-sm"]}>
       <List aria-label="Long title">

@@ -50,5 +50,10 @@ jobs:
       - name: Test
         run: pnpm test
 
+      # Every story rendered in jsdom, with its play function and axe, in all four theme
+      # and density combinations (Linear PLT-68).
+      - name: Test stories
+        run: pnpm test:stories
+
       - name: Build docs site
         run: pnpm docs:build

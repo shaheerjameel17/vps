@@ -137,7 +137,12 @@ export const Controlled: Story = {
 
 /** A sticky band stays at the top of the list while its rows scroll under it. */
 export const Sticky: Story = {
-  parameters: { layout: "padded" },
+  tags: ["ci-skip-jsdom"],
+  parameters: {
+    layout: "padded",
+    ciSkipJsdom:
+      "Needs layout and scrolling: jsdom has no scroll sizes or sticky positioning.",
+  },
   render: () => <ScrollingTaskList />,
   play: async ({ canvasElement }) => {
     const view = within(canvasElement);
@@ -160,7 +165,12 @@ export const Sticky: Story = {
 
 /** Without isSticky the band scrolls away with its rows. */
 export const NotSticky: Story = {
-  parameters: { layout: "padded" },
+  tags: ["ci-skip-jsdom"],
+  parameters: {
+    layout: "padded",
+    ciSkipJsdom:
+      "Needs layout and scrolling: jsdom has no scroll sizes or element positions.",
+  },
   render: () => <ScrollingTaskList isSticky={false} />,
   play: async ({ canvasElement }) => {
     const view = within(canvasElement);

@@ -66,6 +66,7 @@ export const KeyboardWalkthrough: Story = {
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(within(document.body).queryByRole("dialog")).toBeNull());
-    await expect(trigger).toHaveFocus();
+    // React Aria puts focus back on the frame after the overlay is gone.
+    await waitFor(() => expect(trigger).toHaveFocus());
   },
 };

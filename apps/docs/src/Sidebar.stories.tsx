@@ -131,7 +131,12 @@ export const Controlled: Story = {
 
 /** Labels longer than the sidebar end in an ellipsis; the full label stays in the name. */
 export const LongLabels: Story = {
-  parameters: { layout: "padded" },
+  tags: ["ci-skip-jsdom"],
+  parameters: {
+    layout: "padded",
+    ciSkipJsdom:
+      "Needs layout: jsdom reports every scroll and client width as 0, so truncation cannot be measured.",
+  },
   args: {
     "aria-label": "Long labels",
     children: (
@@ -240,9 +245,9 @@ export const SwitcherMenu: Story = {
     await expect(within(menu).getAllByRole("menuitem").length).toBeGreaterThan(0);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(switcher).toHaveAttribute("aria-expanded", "false"));
-    // Focus comes back once the closing menu has faded out and left the page.
     await waitFor(() => expect(within(document.body).queryByRole("menu")).toBeNull());
-    await expect(switcher).toHaveFocus();
+    // React Aria puts focus back on the frame after the overlay is gone.
+    await waitFor(() => expect(switcher).toHaveFocus());
   },
 };
 

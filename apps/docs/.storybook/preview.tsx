@@ -4,6 +4,7 @@ import "@vps/ui/tokens.css";
 import { type PropsWithChildren, useSyncExternalStore } from "react";
 import { GLOBALS_UPDATED, SET_GLOBALS } from "storybook/internal/core-events";
 import { addons } from "storybook/preview-api";
+import { pageLevelRules } from "./a11y";
 import { applyAppearance, initialAppearance, readAppearance } from "./appearance";
 import "./preview.css";
 import { themes } from "./theme";
@@ -61,6 +62,7 @@ const preview: Preview = {
   parameters: {
     layout: "fullscreen",
     docs: { container: ThemedDocsContainer },
+    a11y: { config: { rules: pageLevelRules } },
   },
 };
 
