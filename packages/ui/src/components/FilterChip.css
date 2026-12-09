@@ -1,0 +1,92 @@
+/*
+ * Filter chip. A pill at size.control.sm with a quiet hairline (ENG-006 §14.1). Applied
+ * is a selection, so it takes the selection fill and border (§13.3); the border steps from a
+ * hairline to the selected colour, so the state is not carried by hue alone (§8).
+ * React Aria writes the state attributes: data-hovered, data-pressed, data-selected,
+ * data-focus-visible and data-disabled.
+ */
+.vps-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  block-size: var(--size-control-sm);
+  margin: 0;
+  padding: 0 var(--space-8);
+  color: var(--vps-chip-text);
+  background: var(--vps-chip-bg);
+  border: var(--border-width-default) solid var(--vps-chip-border);
+  border-radius: var(--radius-pill);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  --vps-chip-text: var(--color-text-secondary);
+  --vps-chip-bg: var(--color-bg-surface);
+  --vps-chip-border: var(--color-border-default);
+  transition:
+    background-color var(--motion-fast) var(--motion-easing-standard),
+    border-color var(--motion-fast) var(--motion-easing-standard);
+}
+
+/* Touch screens get the mobile target (ENG-006 §8). */
+@media (pointer: coarse) {
+  .vps-filter-chip {
+    min-block-size: var(--size-touch);
+  }
+}
+
+.vps-filter-chip__count {
+  color: var(--color-text-muted);
+  font-variant-numeric: var(--type-numeric-variant-numeric);
+}
+
+.vps-filter-chip[data-hovered] {
+  --vps-chip-text: var(--color-text-primary);
+  --vps-chip-bg: var(--color-bg-hover);
+}
+.vps-filter-chip[data-pressed] {
+  --vps-chip-text: var(--color-text-primary);
+  --vps-chip-bg: var(--color-bg-pressed);
+}
+
+/* Applied. */
+.vps-filter-chip[data-selected] {
+  --vps-chip-text: var(--color-text-primary);
+  --vps-chip-bg: var(--color-bg-selected);
+  --vps-chip-border: var(--color-border-selected);
+}
+.vps-filter-chip[data-selected][data-hovered] {
+  --vps-chip-border: var(--color-accent-border);
+}
+.vps-filter-chip[data-selected][data-pressed] {
+  --vps-chip-bg: var(--color-bg-pressed);
+  --vps-chip-border: var(--color-accent-border);
+}
+
+/* Focus: the 2 px ring with its offset, never colour alone (ENG-006 §5). */
+.vps-filter-chip[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Disabled: text.disabled is for inactive controls only (ENG-006 §3.2). */
+.vps-filter-chip[data-disabled] {
+  --vps-chip-text: var(--color-text-disabled);
+  --vps-chip-bg: var(--color-bg-surface);
+  --vps-chip-border: var(--color-border-default);
+  cursor: not-allowed;
+}
+.vps-filter-chip[data-disabled] .vps-filter-chip__count {
+  color: var(--color-text-disabled);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-filter-chip {
+    transition: none;
+  }
+}

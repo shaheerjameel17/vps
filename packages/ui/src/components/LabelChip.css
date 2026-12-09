@@ -1,0 +1,67 @@
+/*
+ * Label chip: a dot and text with a hairline and no fill (ENG-006 §13.3, §13.4, §14.1).
+ * The height is a label line plus one space.6 above and below, which is the 22 px of
+ * §13.4 without a separate size.
+ */
+.vps-label-chip {
+  --vps-label-dot: var(--color-icon-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  box-sizing: border-box;
+  block-size: calc(var(--type-label-line-height) + var(--space-6));
+  padding: 0 var(--space-8);
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-pill);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
+  white-space: nowrap;
+}
+
+.vps-label-chip__dot {
+  flex: none;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  background: var(--vps-label-dot);
+  border-radius: var(--radius-pill);
+}
+
+.vps-label-chip__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vps-label-chip[data-color="1"] {
+  --vps-label-dot: var(--color-data-cat-1-fg);
+}
+.vps-label-chip[data-color="2"] {
+  --vps-label-dot: var(--color-data-cat-2-fg);
+}
+.vps-label-chip[data-color="3"] {
+  --vps-label-dot: var(--color-data-cat-3-fg);
+}
+.vps-label-chip[data-color="4"] {
+  --vps-label-dot: var(--color-data-cat-4-fg);
+}
+.vps-label-chip[data-color="5"] {
+  --vps-label-dot: var(--color-data-cat-5-fg);
+}
+.vps-label-chip[data-color="6"] {
+  --vps-label-dot: var(--color-data-cat-6-fg);
+}
+.vps-label-chip[data-color="7"] {
+  --vps-label-dot: var(--color-data-cat-7-fg);
+}
+.vps-label-chip[data-color="8"] {
+  --vps-label-dot: var(--color-data-cat-8-fg);
+}
+.vps-label-chip[data-color="9"] {
+  --vps-label-dot: var(--color-data-cat-9-fg);
+}
+.vps-label-chip[data-color="10"] {
+  --vps-label-dot: var(--color-data-cat-10-fg);
+}

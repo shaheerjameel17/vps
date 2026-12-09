@@ -1,0 +1,38 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { StatusLabel, statusLabelTones } from "@vps/ui";
+import { expect, within } from "storybook/test";
+import { StatusLabelPage, StatusLabelSurfaceMatrix } from "./StatusLabel";
+
+const meta = {
+  title: "Components/Status label",
+  component: StatusLabel,
+  args: { children: "Client review", tone: "attention" },
+  argTypes: {
+    children: { control: "text", name: "text" },
+    tone: { control: "select", options: statusLabelTones },
+  },
+} satisfies Meta<typeof StatusLabel>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Usage: Story = {
+  parameters: { layout: "fullscreen" },
+  render: () => <StatusLabelPage />,
+};
+
+export const Playground: Story = { parameters: { layout: "padded" } };
+
+export const SurfaceMatrix: Story = {
+  parameters: { layout: "padded" },
+  render: () => <StatusLabelSurfaceMatrix />,
+};
+
+/** The status is text, not a control: it has no role and takes no focus. */
+export const StaticText: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Client review")).toBeVisible();
+    await expect(canvas.queryByRole("button")).toBeNull();
+  },
+};

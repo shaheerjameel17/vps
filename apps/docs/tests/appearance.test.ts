@@ -164,6 +164,58 @@ describe("PLT-59 component files use tokens only", () => {
     }
   });
 
+  // PLT-61. The chips and labels and their docs pages are scanned too.
+  it("scans the PLT-61 chip and label files", () => {
+    const names = componentFiles.map(([name]) => name);
+    for (const file of [
+      "FilterChip.css",
+      "FilterChip.tsx",
+      "SelectionChip.css",
+      "SelectionChip.tsx",
+      "LabelChip.css",
+      "LabelChip.tsx",
+      "StatusLabel.css",
+      "StatusLabel.tsx",
+      "DateChip.css",
+      "DateChip.tsx",
+    ]) {
+      expect(names, file).toContain(file);
+    }
+  });
+
+  it("scans the PLT-61 docs pages and stories", () => {
+    for (const page of [
+      "FilterChip",
+      "SelectionChip",
+      "LabelChip",
+      "StatusLabel",
+      "DateChip",
+    ]) {
+      for (const file of [`${page}.tsx`, `${page}.stories.tsx`]) {
+        expect(Object.keys(sources), file).toContain(`../src/${file}`);
+      }
+    }
+  });
+
+  // PLT-60 left a literal `offset={4}` in Select. A number written into a JSX attribute is a
+  // size that is not a token, so the PLT-61 components may not have one: a size comes from
+  // a token variable, or from a value derived from one.
+  it("has no number written into a JSX attribute in the PLT-61 components", () => {
+    const names = [
+      "FilterChip.tsx",
+      "SelectionChip.tsx",
+      "LabelChip.tsx",
+      "StatusLabel.tsx",
+      "DateChip.tsx",
+    ];
+    for (const [name, source] of componentFiles.filter(([file]) =>
+      names.includes(file),
+    )) {
+      expect(source, name).not.toMatch(/\b[\w-]+=\{\s*-?\d/);
+      expect(source, name).not.toMatch(/\b[\w-]+="-?\d/);
+    }
+  });
+
   it("has no hand-written colour, size, time, easing or font", () => {
     for (const [name, source] of componentFiles) {
       expect(source, name).not.toMatch(/#[0-9a-f]{3,8}\b|\b(rgb|hsl|oklch)a?\(/i);

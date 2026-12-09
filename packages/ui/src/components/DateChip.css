@@ -1,0 +1,111 @@
+/*
+ * Date chip: an outlined pill at size.control.sm with the calendar glyph (ENG-006 §14.1,
+ * §16 item 5). The tone sets the text, the glyph and the border: default is quiet, soon
+ * uses the attention status and overdue the warning status (§3.2). The words "Due",
+ * "soon" and "overdue" are in the accessible name, so the tone is not colour alone (§8).
+ * An interactive chip is a React Aria button and reads its data attributes.
+ */
+.vps-date-chip {
+  --vps-date-text: var(--color-text-secondary);
+  --vps-date-icon: var(--color-icon-muted);
+  --vps-date-border: var(--color-border-default);
+  --vps-date-bg: var(--color-bg-surface);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  block-size: var(--size-control-sm);
+  margin: 0;
+  padding: 0 var(--space-8);
+  color: var(--vps-date-text);
+  background: var(--vps-date-bg);
+  border: var(--border-width-default) solid var(--vps-date-border);
+  border-radius: var(--radius-pill);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
+  font-variant-numeric: var(--type-numeric-variant-numeric);
+  white-space: nowrap;
+  outline: none;
+}
+
+.vps-date-chip[data-tone="soon"] {
+  --vps-date-text: var(--color-status-attention-text);
+  --vps-date-icon: var(--color-status-attention-icon);
+  --vps-date-border: var(--color-status-attention-border);
+}
+.vps-date-chip[data-tone="overdue"] {
+  --vps-date-text: var(--color-status-warning-text);
+  --vps-date-icon: var(--color-status-warning-icon);
+  --vps-date-border: var(--color-status-warning-border);
+}
+
+.vps-date-chip__visible {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.vps-date-chip__icon {
+  display: inline-flex;
+  color: var(--vps-date-icon);
+}
+
+/* The accessible name, for assistive technology only: one pixel, clipped, out of the flow. */
+.vps-date-chip__hidden {
+  position: absolute;
+  overflow: hidden;
+  inline-size: var(--border-width-default);
+  block-size: var(--border-width-default);
+  margin: calc(var(--border-width-default) * -1);
+  padding: 0;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Only an interactive chip has hover, pressed, focus and disabled states. */
+.vps-date-chip[data-interactive] {
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--motion-fast) var(--motion-easing-standard),
+    border-color var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-date-chip[data-interactive][data-hovered] {
+  --vps-date-bg: var(--color-bg-hover);
+}
+/* Pressed: the fill is bg.pressed, where the attention text falls just short of 4.5:1, so
+   the text steps to text.primary for the press. The glyph and border keep the tone. */
+.vps-date-chip[data-interactive][data-pressed] {
+  --vps-date-text: var(--color-text-primary);
+  --vps-date-bg: var(--color-bg-pressed);
+}
+.vps-date-chip[data-interactive][data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Disabled: text.disabled is for inactive controls only (ENG-006 §3.2). */
+.vps-date-chip[data-interactive][data-disabled] {
+  --vps-date-text: var(--color-text-disabled);
+  --vps-date-icon: var(--color-text-disabled);
+  --vps-date-border: var(--color-border-default);
+  --vps-date-bg: var(--color-bg-surface);
+  cursor: not-allowed;
+}
+
+/* Touch screens get the mobile target (ENG-006 §8), for the interactive chip. */
+@media (pointer: coarse) {
+  .vps-date-chip[data-interactive] {
+    min-block-size: var(--size-touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-date-chip[data-interactive] {
+    transition: none;
+  }
+}
