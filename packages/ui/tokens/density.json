@@ -24,6 +24,18 @@
       "compact": 28,
       "comfortable": 32
     },
+    "size/table/header": {
+      "compact": 28,
+      "comfortable": 32
+    },
+    "size/menu-item": {
+      "compact": 32,
+      "comfortable": 32
+    },
+    "size/tabbar": {
+      "compact": 32,
+      "comfortable": 44
+    },
     "size/touch": {
       "compact": 44,
       "comfortable": 44

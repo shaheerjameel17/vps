@@ -325,10 +325,9 @@ describe("PLT-64 Menu", () => {
     expect(read("Menu", "tsx")).toMatch(/<SubmenuTrigger delay=\{delay\}/);
   });
 
-  it("has 32 px items, an inset hover at radius.control, 8 px side padding (§14.3)", () => {
+  it("has 32 px items, an inset hover at radius.control, 8 px side padding (§14.3, §19.2)", () => {
     const item = rule(menu, ".vps-menu__item");
-    // 32 px is space.32: there is no menu-item size token (an ENG-006 gap, in the PR).
-    expect(item.get("min-block-size")).toBe("var(--space-32)");
+    expect(item.get("min-block-size")).toBe("var(--size-menu-item)");
     expect(resolvedThemes.light["space.32"]).toBe("32px");
     expect(item.get("border-radius")).toBe("var(--radius-control)");
     expect(item.get("padding")).toBe("0 var(--space-8)");

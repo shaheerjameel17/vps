@@ -16,6 +16,7 @@ import {
   SubmenuTrigger,
 } from "react-aria-components";
 import { Check, ChevronRight, Icon } from "../icons";
+import { resolvedThemes } from "../tokens/generated/tokens";
 import type { Key, Placement, Selection } from "../types";
 import { Keycap } from "./Keycap";
 import { useCoverableOpenState } from "./modalLayer";
@@ -27,10 +28,11 @@ import { usePlatform } from "./VultoProvider";
 /**
  * Milliseconds the pointer rests on an item before its submenu opens, so that crossing
  * items on the way to a submenu does not open each in turn (hover intent). The keyboard
- * opens a submenu at once with Right. ENG-006 gives no number; this is React Aria's own
- * default, set here once. PLT-54 asks for a motion token for it.
+ * opens a submenu at once with Right. Read from `motion.hover-intent` (ENG-006 §19.2).
  */
-export const submenuOpenDelay = 200;
+export const submenuOpenDelay = Number.parseFloat(
+  resolvedThemes.light["motion.hover-intent"],
+);
 
 export type MenuSelectionMode = "none" | "single" | "multiple";
 

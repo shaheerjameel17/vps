@@ -79,6 +79,32 @@ const differences = {
     // PLT-82: the toast's width and auto-dismiss time, to be recorded in ENG-006.
     "size/overlay/toast",
     "toast/timeout",
+    // PLT-92 (ENG-006@r20 §19.2, §19.3): new tokens and Light bg/hover primitive.
+    "color/neutral/150",
+    "space/popover-gap",
+    ...["xs", "sm", "md", "lg"].map((size) => `size/avatar/${size}`),
+    "size/label",
+    "size/switch",
+    "size/keycap",
+    "size/property-label",
+    "size/state-text",
+    "size/column/min",
+    "size/column/number",
+    "size/table/header",
+    "size/menu-item",
+    "size/tabbar",
+    "motion/tooltip-delay",
+    "motion/hover-intent",
+    "motion/spin",
+    "color/status/danger/hover",
+    "color/status/danger/pressed",
+  ]),
+  // ENG-006@r20 §19.3 value changes in Light.
+  primitives: new Map([["categorical/9/fg", "#428F0B"]]),
+  semanticLight: new Map([
+    ["color/bg/hover", "#EDEFF2"],
+    ["color/data/cat/9/fg", "#428F0B"],
+    ["color/data/cat/9/border", "#428F0B"],
   ]),
 };
 
@@ -132,14 +158,14 @@ describe("ENG-006 §17 fidelity to the frozen Figma v2.1 export", () => {
   it("has all 140 primitives with identical values", () => {
     for (const theme of themes) {
       for (const [name, value] of primitives) {
-        expectBoth(theme, `color/${name}`, value);
+        expectBoth(theme, `color/${name}`, differences.primitives.get(name) ?? value);
       }
     }
   });
 
   it("has all 100 semantic variables with identical values in light and dark", () => {
     for (const [name = "", light = "", dark = ""] of rows("Semantic")) {
-      expectBoth("light", name, follow(light));
+      expectBoth("light", name, differences.semanticLight.get(name) ?? follow(light));
       expectBoth("dark", name, follow(dark === "=" ? light : dark));
     }
   });

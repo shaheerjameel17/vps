@@ -123,11 +123,13 @@
   --vps-button-bg: var(--color-status-danger-bg);
   --vps-button-border: var(--color-status-danger-border);
 }
-.vps-button[data-variant="danger"][data-hovered],
-.vps-button[data-variant="danger"][data-pressed] {
+.vps-button[data-variant="danger"][data-hovered] {
+  --vps-button-bg: var(--color-status-danger-hover);
   --vps-button-border: var(--color-status-danger-text);
 }
 .vps-button[data-variant="danger"][data-pressed] {
+  --vps-button-bg: var(--color-status-danger-pressed);
+  --vps-button-border: var(--color-status-danger-text);
   box-shadow: inset 0 0 0 var(--border-width-default) var(--color-status-danger-text);
 }
 

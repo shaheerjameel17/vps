@@ -94,9 +94,9 @@ describe("ENG-006 §4, §14.4 and §15.2 type", () => {
 
 // §13 to §15 do not restate these, so §5 binds.
 describe("ENG-006 §5 spacing, elevation and motion", () => {
-  it("spacing is 0 2 4 6 8 12 16 20 24 32 40 48 64", () => {
+  it("spacing is 0 2 4 6 8 12 16 20 24 32 40 48 64 plus space.popover-gap (4)", () => {
     expect(buildSpacingData().map((t) => t.value)).toEqual(
-      [0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64].map(px),
+      [0, 2, 4, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64].map(px),
     );
   });
 

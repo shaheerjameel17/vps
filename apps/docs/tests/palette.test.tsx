@@ -187,9 +187,9 @@ describe("PLT-66 CommandPalette styles", () => {
     expect(css).not.toMatch(/transform|translate|scale/);
   });
 
-  it("keeps result rows at 32 high in both densities (PLT-54, 9 Dec)", () => {
+  it("keeps result rows at 32 high in both densities (PLT-54, 9 Dec; ENG-006 §19.2)", () => {
     const item = rule(menu, ".vps-menu__item");
-    expect(item.get("min-block-size")).toBe("var(--space-32)");
+    expect(item.get("min-block-size")).toBe("var(--size-menu-item)");
   });
 });
 

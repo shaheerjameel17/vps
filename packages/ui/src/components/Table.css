@@ -50,7 +50,7 @@
   --vps-column-text: var(--color-text-secondary);
   position: relative;
   box-sizing: border-box;
-  block-size: var(--size-row-dense);
+  block-size: var(--size-table-header);
   margin: 0;
   padding: 0 var(--space-12);
   color: var(--vps-column-text);

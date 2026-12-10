@@ -555,9 +555,9 @@ describe("PLT-60 select", () => {
     expect(select).not.toMatch(/box-shadow|--elevation|--color-bg-overlay|--radius-card/);
   });
 
-  it("styles items as 32 px rows with an inset hover at radius.control (§14.3)", () => {
+  it("styles items as 32 px rows with an inset hover at radius.control (§14.3, §19.2)", () => {
     const item = rule(select, ".vps-select__item");
-    expect(item.get("min-block-size")).toBe("var(--size-control-md)");
+    expect(item.get("min-block-size")).toBe("var(--size-menu-item)");
     expect(item.get("border-radius")).toBe("var(--radius-control)");
     expect(rule(select, ".vps-select__item[data-hovered]").get("background")).toBe(
       "var(--color-bg-hover)",

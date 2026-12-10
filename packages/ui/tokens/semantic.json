@@ -16,7 +16,7 @@
       "dark": "{ink.2}"
     },
     "color/bg/hover": {
-      "light": "{neutral.50}",
+      "light": "{neutral.150}",
       "dark": "{ink.4}"
     },
     "color/bg/pressed": {
@@ -214,6 +214,14 @@
     "color/status/danger/icon": {
       "light": "{red.800}",
       "dark": "{red.200}"
+    },
+    "color/status/danger/hover": {
+      "light": "{red.100}",
+      "dark": "{red.900}"
+    },
+    "color/status/danger/pressed": {
+      "light": "{red.200}",
+      "dark": "{red.800}"
     },
     "color/data/util/low": {
       "light": "{blue.100}",

@@ -6,7 +6,7 @@
  */
 .vps-switch {
   --vps-switch-height: var(--size-icon-lg);
-  --vps-switch-width: calc(var(--vps-switch-height) * 2);
+  --vps-switch-width: var(--size-switch);
   --vps-switch-pad: var(--space-2);
   --vps-switch-thumb: calc(var(--vps-switch-height) - var(--vps-switch-pad) * 2);
   --vps-choice-indent: calc(var(--vps-switch-width) + var(--space-8));

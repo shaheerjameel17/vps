@@ -13,7 +13,7 @@ import { useCoverableOpenState } from "./modalLayer";
  * is read from the `space.4` token, which does not change with theme or density. It is
  * the gap PLT-60 first wrote as a literal in Select.
  */
-export const popoverOffset = Number.parseFloat(resolvedThemes.light["space.4"]);
+export const popoverOffset = Number.parseFloat(resolvedThemes.light["space.popover-gap"]);
 
 /**
  * How far a submenu moves up so that its first item lines up with the item that opened it:

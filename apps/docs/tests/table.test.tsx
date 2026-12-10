@@ -80,10 +80,10 @@ describe("Table column widths are read from the tokens", () => {
   it("derives the minimum, the first column, the checkbox column and the number column", () => {
     const px = (name: keyof (typeof resolvedThemes)["light"]) =>
       Number.parseFloat(resolvedThemes.light[name]);
-    expect(tableColumnMinWidth).toBe(px("space.64") + px("space.32"));
+    expect(tableColumnMinWidth).toBe(px("size.column.min"));
     expect(tableFirstColumnWidth).toBe(px("size.column.label"));
     expect(tableCheckColumnWidth).toBe(px("space.48"));
-    expect(tableNumberColumnWidth).toBe(px("space.64") + px("space.40"));
+    expect(tableNumberColumnWidth).toBe(px("size.column.number"));
     // ENG-006 §5: the first column of a grid is 220 wide.
     expect(tableFirstColumnWidth).toBe(220);
   });
@@ -104,9 +104,9 @@ describe("Table rows and header follow density (§13.1, §14.4a)", () => {
     expect(resolvedDensities.compact["size.row.default"]).toBe("32px");
   });
 
-  it("makes the header size.row.dense tall, in label type, with a bottom hairline", () => {
+  it("makes the header size.table.header tall, in label type, with a bottom hairline", () => {
     const column = tableRule(".vps-table__column");
-    expect(column.get("block-size")).toBe("var(--size-row-dense)");
+    expect(column.get("block-size")).toBe("var(--size-table-header)");
     expect(column.get("font-size")).toBe("var(--type-label-size)");
     expect(column.get("font-weight")).toBe("var(--type-label-weight)");
     expect(column.get("border-block-end")).toBe(

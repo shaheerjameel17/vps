@@ -68,7 +68,7 @@
   align-items: center;
   gap: var(--space-8);
   box-sizing: border-box;
-  min-block-size: var(--size-control-md);
+  min-block-size: var(--size-menu-item);
   padding: 0 var(--space-8);
   color: var(--color-text-primary);
   border-radius: var(--radius-control);

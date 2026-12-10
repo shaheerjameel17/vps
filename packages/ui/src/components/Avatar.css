@@ -42,19 +42,19 @@
 }
 
 .vps-avatar[data-size="xs"] {
-  --vps-avatar-size: var(--size-icon-md);
+  --vps-avatar-size: var(--size-avatar-xs);
   /* One letter at this size. */
   --vps-avatar-initials-size: var(--size-avatar-initials-xs);
 }
 .vps-avatar[data-size="sm"] {
-  --vps-avatar-size: var(--size-avatar-row);
+  --vps-avatar-size: var(--size-avatar-sm);
 }
 .vps-avatar[data-size="md"] {
-  --vps-avatar-size: var(--space-24);
+  --vps-avatar-size: var(--size-avatar-md);
   --vps-avatar-initials-size: var(--size-avatar-initials-md);
 }
 .vps-avatar[data-size="lg"] {
-  --vps-avatar-size: var(--space-32);
+  --vps-avatar-size: var(--size-avatar-lg);
   --vps-avatar-initials-size: var(--size-avatar-initials-lg);
 }
 

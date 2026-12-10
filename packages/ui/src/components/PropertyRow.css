@@ -8,7 +8,7 @@
 .vps-property-list {
   /* The label column is about 120 px (§13.4), and no token holds that. It is derived from the
      spacing scale, 64 + 48 + 8, until ENG-006 names a token for it (reported in the PR). */
-  --vps-property-label-width: calc(var(--space-64) + var(--space-48) + var(--space-8));
+  --vps-property-label-width: var(--size-property-label);
   display: block;
   box-sizing: border-box;
   margin: 0;
