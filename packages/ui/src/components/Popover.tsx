@@ -4,25 +4,22 @@
 // positioning, outside press, Escape and focus return are React Aria's; the look is ours.
 import type { PropsWithChildren, ReactElement, ReactNode } from "react";
 import { Dialog, DialogTrigger, Popover as AriaPopover } from "react-aria-components";
-import { resolvedThemes } from "../tokens/generated/tokens";
+import { borderWidthDefault, space4, spacePopoverGap } from "../tokens/generated/numbers";
 import type { Placement } from "../types";
 import { useCoverableOpenState } from "./modalLayer";
 
 /**
  * The gap between a trigger and its popover, in pixels. React Aria wants a number, so it
- * is read from the `space.4` token, which does not change with theme or density. It is
- * the gap PLT-60 first wrote as a literal in Select.
+ * comes from the generated `space.popover-gap` numeric constant, which does not change with
+ * theme or density.
  */
-export const popoverOffset = Number.parseFloat(resolvedThemes.light["space.popover-gap"]);
+export const popoverOffset = spacePopoverGap;
 
 /**
  * How far a submenu moves up so that its first item lines up with the item that opened it:
- * the menu's padding plus its hairline, both from tokens.
+ * the menu's padding plus its hairline, both from generated numeric token constants.
  */
-export const submenuAlignment = -(
-  Number.parseFloat(resolvedThemes.light["space.4"]) +
-  Number.parseFloat(resolvedThemes.light["border.width.default"])
-);
+export const submenuAlignment = -(space4 + borderWidthDefault);
 
 export interface PopoverProps {
   /** Where the popover sits beside its trigger. Below it, aligned to its start, unless set. */

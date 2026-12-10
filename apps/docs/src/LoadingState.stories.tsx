@@ -30,10 +30,10 @@ export const Playground: Story = { parameters: { layout: "padded" } };
 export const Announced: Story = {
   parameters: { layout: "padded" },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(await canvas.findByText("Loading tasks")).toBeInTheDocument();
-    await expect(canvas.getAllByRole("status")).toHaveLength(1);
-    await expect(canvas.queryByRole("alert")).toBeNull();
+    const body = within(document.body);
+    await expect(await body.findByText("Loading tasks")).toBeInTheDocument();
+    await expect(body.getAllByRole("status")).toHaveLength(1);
+    await expect(within(canvasElement).queryByRole("alert")).toBeNull();
     await expect(canvasElement.querySelectorAll('[aria-busy="true"]')).toHaveLength(1);
     const rows = canvasElement.querySelectorAll(".vps-skeleton-row");
     await expect(rows).toHaveLength(6);
@@ -46,8 +46,9 @@ export const SmallArea: Story = {
   parameters: { layout: "padded" },
   args: { label: "comments", shape: "spinner" },
   play: async ({ canvasElement }) => {
+    const body = within(document.body);
     const canvas = within(canvasElement);
-    await expect(await canvas.findByText("Loading comments")).toBeInTheDocument();
+    await expect(await body.findByText("Loading comments")).toBeInTheDocument();
     await expect(canvas.queryByRole("progressbar")).toBeNull();
     await expect(canvasElement.querySelector(".vps-spinner")).toHaveAttribute(
       "aria-hidden",

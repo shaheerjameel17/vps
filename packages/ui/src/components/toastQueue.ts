@@ -2,7 +2,7 @@
 // Aria's queue is still marked UNSTABLE, so no caller sees it: callers get `add`, `close` and
 // `clear`. The queue itself is made in Toast.tsx, which keeps React Aria's part to itself, so
 // no declaration of the package names it.
-import { resolvedThemes } from "../tokens/generated/tokens";
+import { toastTimeout as toastTimeoutToken } from "../tokens/generated/numbers";
 import { calloutToneWords, type CalloutTone } from "./calloutTone";
 import type { CalloutAction } from "./InlineAlert";
 
@@ -10,7 +10,7 @@ import type { CalloutAction } from "./InlineAlert";
 export const defaultToastMaxVisible = 3;
 
 /** Milliseconds before a toast leaves by itself: the toast.timeout token. */
-export const toastTimeout = Number.parseFloat(resolvedThemes.light["toast.timeout"]);
+export const toastTimeout = toastTimeoutToken;
 
 export interface ToastOptions {
   tone?: CalloutTone;

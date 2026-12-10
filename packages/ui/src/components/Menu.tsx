@@ -16,7 +16,7 @@ import {
   SubmenuTrigger,
 } from "react-aria-components";
 import { Check, ChevronRight, Icon } from "../icons";
-import { resolvedThemes } from "../tokens/generated/tokens";
+import { motionHoverIntent } from "../tokens/generated/numbers";
 import type { Key, Placement, Selection } from "../types";
 import { Keycap } from "./Keycap";
 import { useCoverableOpenState } from "./modalLayer";
@@ -30,9 +30,7 @@ import { usePlatform } from "./VultoProvider";
  * items on the way to a submenu does not open each in turn (hover intent). The keyboard
  * opens a submenu at once with Right. Read from `motion.hover-intent` (ENG-006 §19.2).
  */
-export const submenuOpenDelay = Number.parseFloat(
-  resolvedThemes.light["motion.hover-intent"],
-);
+export const submenuOpenDelay = motionHoverIntent;
 
 export type MenuSelectionMode = "none" | "single" | "multiple";
 

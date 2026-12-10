@@ -3,6 +3,51 @@
 All notable changes to `@shaheerjameel17/vps-ui` (`@vps/ui`) are documented here, newest first.
 Breaking changes are marked **BREAKING**.
 
+## Unreleased
+
+### Added
+
+- **`useIsModalOpen` (`PLT-88`):** new hook backed by a global modal store
+  (`Symbol.for("@vps/ui/modal-store")`) so controlled overlays and multiple React roots share one
+  source of truth for open modals.
+- **`ConfirmDialog` `onError` (`PLT-88`):** optional `onError?: (error: unknown) => void` callback
+  to handle rejected `onAction` promises, thenables, or synchronous throws directly instead of the
+  built-in error alert.
+- **Generated numeric token constants (`PLT-91`):** the token build now emits internal numeric
+  TypeScript constants (`px`, `ms`, and unitless numbers) alongside the CSS and string token files
+  so `Popover`, `Tooltip`, `Menu`, `Table`, and `toastQueue` no longer parse `resolvedThemes` at
+  runtime. Consumer bundles importing those components individually no longer pull `resolvedThemes`
+  (~39 kB minified). The public `@vps/ui` API is unchanged.
+
+### Changed (behaviour)
+
+- **`ConfirmDialog` error handling (`PLT-88`, behaviour change):** rejected or thrown `onAction`
+  calls no longer raise an unhandled rejection. The dialog stays open, clears `isPending` (re-enabling
+  Cancel and Escape), and renders a danger `InlineAlert` with `raisedBy="action"` (`role="alert"`)
+  unless `onError` is provided.
+- **Overlay coordination and `Tooltip` exit (`PLT-88`, behaviour change):** `Dialog`,
+  `CommandPalette`, `PeekPanel`, `useCommandPaletteShortcut`, and uncontrolled overlays coordinate
+  through the shared global modal store (removing hardcoded `data-ismodal` attributes and deriving
+  `document.documentElement[data-modal-open]` from the store). `Tooltip` now guards against stalled
+  exit animations under heavy CPU load.
+- **Toast announcements and pause (`PLT-88`, behaviour change):** `ToastRegion` now announces
+  toasts only as they become visible (never while queued behind `maxVisible`), in append-only order
+  inside its polite `role="log"` region, and pauses newly mounted toasts when the region is already
+  hovered or focused via the queue's `pauseAll()`.
+- **Persistent polite announcer (`PLT-91`, behaviour change):** `LoadingState`'s `Announcement`
+  now reuses one persistent polite live region (`role="status"`, `aria-live="polite"`,
+  `aria-atomic="true"`, `data-live-announcer="true"`) mounted once on `document.body` by
+  `VultoProvider` (or ref-counted on demand when rendered without `VultoProvider`), instead of
+  mounting a new live region per message. Repeated identical messages clear and insert a fresh
+  child node so screen readers announce them again.
+
+### Internal
+
+- **Bundle size budgets (`PLT-89`, `PLT-91`):** added `packages/ui/size-limit.json` and `pnpm size`
+  budget enforcement; updated recorded baselines for `PLT-91`.
+- **Token build docs (`PLT-90`):** prefixed commands in `packages/ui/tokens/README.md` with
+  `mise exec --`.
+
 ## 0.1.0
 
 First versioned release of the Vulto Design System (`packages/ui`) for the prototype to consume.
