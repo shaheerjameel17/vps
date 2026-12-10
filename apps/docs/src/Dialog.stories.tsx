@@ -343,6 +343,9 @@ export const LongBodyScrolls: Story = {
       expect(box.top).toBeGreaterThanOrEqual(0);
       expect(box.bottom).toBeLessThanOrEqual(window.innerHeight);
     });
-    await expect(within(dialog).getByRole("button", { name: "Done" })).toBeVisible();
+    // The panel fades in, so wait until it is opaque.
+    await waitFor(() =>
+      expect(within(dialog).getByRole("button", { name: "Done" })).toBeVisible(),
+    );
   },
 };

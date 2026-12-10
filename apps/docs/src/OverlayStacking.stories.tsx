@@ -194,7 +194,7 @@ export const PaletteCoversThePage: Story = {
     within(canvasElement).getByRole("button", { name: "New task" });
     await userEvent.keyboard("m");
     const dialog = await body().findByRole("dialog");
-    const scrim = dialog.closest("[data-rac]")?.parentElement;
+    const scrim = dialog.closest(".vps-palette__overlay");
     await waitFor(() => {
       const corners = [
         [1, 1],

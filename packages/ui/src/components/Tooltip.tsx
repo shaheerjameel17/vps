@@ -71,7 +71,13 @@ export function Tooltip({
       onOpenChange={setOpen}
     >
       {children}
-      <AriaTooltip className="vps-tooltip" placement={placement}>
+      {/* Top layer: React Aria makes everything outside an open modal inert, and a tooltip
+          is drawn outside the dialog its trigger is in. */}
+      <AriaTooltip
+        className="vps-tooltip"
+        placement={placement}
+        data-react-aria-top-layer="true"
+      >
         <TooltipContent label={label} shortcut={shortcut} platform={platform} />
       </AriaTooltip>
     </TooltipTrigger>
