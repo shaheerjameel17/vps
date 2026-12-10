@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   buildModel,
+  camelName,
   cssName,
   dottedName,
   formatColor,
   renderCss,
+  renderNumbersTs,
   renderTs,
   type Source,
 } from "../scripts/tokens-lib.ts";
@@ -68,6 +70,34 @@ describe("ENG-006 §2 naming", () => {
     const ts = renderTs(buildModel(fixture()));
     expect(ts).toContain('"md": "var(--size-control-md)"');
     expect(ts).toContain("export function cssVar(name: TokenName)");
+  });
+
+  it("emits numeric TS constants for public numeric scale tokens and omits hidden ingredients (PLT-91 A-17)", () => {
+    const source = fixture();
+    source.scale.tokens["motion/hover-intent"] = { type: "duration", value: 200 };
+    source.scale.tokens["z/popover"] = { type: "number", value: 200 };
+    source.scale.tokens["motion/easing/standard"] = {
+      type: "easing",
+      value: "cubic-bezier(0.2, 0, 0, 1)",
+    };
+
+    expect(camelName("space/popover-gap")).toBe("spacePopoverGap");
+    expect(camelName("motion/hover-intent")).toBe("motionHoverIntent");
+
+    const numbersTs = renderNumbersTs(buildModel(source));
+    expect(numbersTs).toContain("export const space4 = 4;");
+    expect(numbersTs).toContain("export const motionHoverIntent = 200;");
+    expect(numbersTs).toContain("export const zPopover = 200;");
+    expect(numbersTs).not.toContain("motionEasingStandard");
+    expect(numbersTs).not.toContain("elevation1Y");
+    expect(numbersTs).not.toContain("elevation1Blur");
+  });
+
+  it("rejects two numeric tokens that collapse to one TS identifier", () => {
+    const source = fixture();
+    source.scale.tokens["space/popover-gap"] = { type: "dimension", value: 4 };
+    source.scale.tokens["space/popoverGap"] = { type: "dimension", value: 8 };
+    expect(() => renderNumbersTs(buildModel(source))).toThrow(/spacePopoverGap/);
   });
 });
 

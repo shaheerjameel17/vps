@@ -4,6 +4,7 @@ import { join } from "node:path";
 import {
   buildModel,
   renderCss,
+  renderNumbersTs,
   renderTs,
   sourceFiles,
   type Source,
@@ -20,5 +21,9 @@ export function readSource(directory: string): Source {
 
 export function generate(source: Source): Record<string, string> {
   const model = buildModel(source);
-  return { "tokens.css": renderCss(model), "tokens.ts": renderTs(model) };
+  return {
+    "tokens.css": renderCss(model),
+    "tokens.ts": renderTs(model),
+    "numbers.ts": renderNumbersTs(model),
+  };
 }

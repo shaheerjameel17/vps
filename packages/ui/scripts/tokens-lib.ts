@@ -60,6 +60,16 @@ export function dottedName(name: string): string {
   return name.replaceAll("/", ".");
 }
 
+/** `spacePopoverGap` for `space/popover-gap`. */
+export function camelName(name: string): string {
+  return name
+    .split(/[/-]/)
+    .map((part, index) =>
+      index === 0 ? part : `${part.charAt(0).toUpperCase()}${part.slice(1)}`,
+    )
+    .join("");
+}
+
 /** Primitives are all colours, so their output names sit under `color/`. */
 export function primitiveName(name: string): string {
   return `color/${name}`;
@@ -190,6 +200,15 @@ export interface Declaration {
   css: string;
   /** The value with every reference followed. */
   resolved: string;
+  /** Numeric value for dimension (px), duration (ms) and unitless number tokens. */
+  numeric?: number;
+}
+
+export interface NumericToken {
+  /** Output name, slash-separated. */
+  name: string;
+  /** Numeric value in its token unit (px, ms, or unitless). */
+  value: number;
 }
 
 export interface Model {
@@ -202,6 +221,8 @@ export interface Model {
   product: Record<Theme, Declaration[]>;
   /** Names components may use (ENG-006 §2: no primitives, no ingredients). */
   publicNames: string[];
+  /** Theme- and density-invariant numeric public tokens (px, ms, unitless). */
+  numbers: NumericToken[];
 }
 
 /** A `var()` pointing at the referenced token, with its value. */
@@ -232,11 +253,22 @@ function typeDeclarations(registry: Registry, source: Source): Declaration[] {
       const target = referenceTarget(value);
       // The Scale layer already declares this one under the same name.
       if (target === name) continue;
-      declarations.push(
-        target === undefined
-          ? { name, css: `${value}${unit}`, resolved: `${value}${unit}` }
-          : { name, ...variable(registry, target, "light") },
-      );
+      if (target === undefined) {
+        const numeric = typeof value === "number" ? value : undefined;
+        declarations.push(
+          numeric === undefined
+            ? { name, css: `${value}${unit}`, resolved: `${value}${unit}` }
+            : { name, css: `${value}${unit}`, resolved: `${value}${unit}`, numeric },
+        );
+      } else {
+        const scaleValue = source.scale.tokens[target]?.value;
+        const numeric = typeof scaleValue === "number" ? scaleValue : undefined;
+        declarations.push(
+          numeric === undefined
+            ? { name, ...variable(registry, target, "light") }
+            : { name, ...variable(registry, target, "light"), numeric },
+        );
+      }
     }
     const figures = definition.tabularFigures ? "tabular-nums" : "normal";
     declarations.push({
@@ -295,9 +327,12 @@ export function buildModel(source: Source): Model {
     const { value } = resolve(registry, key, "light");
     return { name: primitiveName(key), css: value, resolved: value };
   });
-  const scale = Object.keys(source.scale.tokens).map((key): Declaration => {
+  const scale = Object.entries(source.scale.tokens).map(([key, token]): Declaration => {
     const { value } = resolve(registry, key, "light");
-    return { name: key, css: value, resolved: value };
+    const numeric = typeof token.value === "number" ? token.value : undefined;
+    return numeric === undefined
+      ? { name: key, css: value, resolved: value }
+      : { name: key, css: value, resolved: value, numeric };
   });
   const type = typeDeclarations(registry, source);
   const semantic = (theme: Theme) =>
@@ -326,6 +361,7 @@ export function buildModel(source: Source): Model {
     defaultDensity: source.density.defaultMode,
     product: { light: product("light"), dark: product("dark") },
     publicNames: [],
+    numbers: [],
   };
 
   const emitted = [
@@ -351,6 +387,12 @@ export function buildModel(source: Source): Model {
     }
   }
   model.publicNames = emitted.filter((name) => !hidden.has(name));
+  model.numbers = model.constant
+    .filter(
+      (declaration): declaration is Declaration & { numeric: number } =>
+        !hidden.has(declaration.name) && declaration.numeric !== undefined,
+    )
+    .map((declaration) => ({ name: declaration.name, value: declaration.numeric }));
   return model;
 }
 
@@ -448,4 +490,23 @@ ${constant("resolvedDensities", {
   comfortable: map(model.density.comfortable),
 })}
 `;
+}
+
+export function renderNumbersTs(model: Model): string {
+  const seen = new Set<string>();
+  const lines = model.numbers.map(({ name, value }) => {
+    const identifier = camelName(name);
+    if (seen.has(identifier)) {
+      throw new Error(`Two numeric tokens would be named ${identifier}`);
+    }
+    seen.add(identifier);
+    return `export const ${identifier} = ${value};`;
+  });
+  return `${[
+    `// ${header}`,
+    "// Numeric values (px, ms and unitless) for components that pass numbers to JS APIs.",
+    "// Import individual constants so bundlers inline them without pulling resolvedThemes.",
+    "",
+    ...lines,
+  ].join("\n")}\n`;
 }

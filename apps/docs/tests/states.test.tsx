@@ -3,7 +3,7 @@
 // the announcement and what a retry does with focus. Keyboard walks
 // are the stories' play functions.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { EmptyState, ErrorState, Inbox, LoadingState } from "@vps/ui";
+import { EmptyState, ErrorState, Inbox, LoadingState, VultoProvider } from "@vps/ui";
 import { defaultLoadingRowCount } from "@vps/ui/internal";
 import { type RefObject, useRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -57,6 +57,90 @@ describe("PLT-83 loading state", () => {
     expect(rows).toHaveLength(defaultLoadingRowCount);
     for (const row of rows) expect(row.getAttribute("aria-hidden")).toBe("true");
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1);
+  });
+});
+
+describe("PLT-91 A-18 persistent polite announcer", () => {
+  it("mounts one persistent polite live region before the first message", () => {
+    render(
+      <VultoProvider>
+        <div>Ready</div>
+      </VultoProvider>,
+    );
+    const regions = screen.getAllByRole("status");
+    expect(regions).toHaveLength(1);
+    const region = regions[0] as HTMLElement;
+    expect(region.getAttribute("aria-live")).toBe("polite");
+    expect(region.getAttribute("aria-atomic")).toBe("true");
+    expect(region.getAttribute("data-live-announcer")).toBe("true");
+    expect(region.textContent).toBe("");
+  });
+
+  it("reuses the same region across messages and never creates a region per message", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(
+      <VultoProvider>
+        <div>Idle</div>
+      </VultoProvider>,
+    );
+    const region = screen.getByRole("status");
+
+    rerender(
+      <VultoProvider>
+        <LoadingState label="tasks" />
+      </VultoProvider>,
+    );
+    expect(screen.getAllByRole("status")).toEqual([region]);
+    act(() => vi.runAllTimers());
+    expect(region.textContent).toBe("Loading tasks");
+
+    rerender(
+      <VultoProvider>
+        <LoadingState label="people" />
+        <LoadingState label="projects" />
+      </VultoProvider>,
+    );
+    expect(screen.getAllByRole("status")).toEqual([region]);
+    act(() => vi.runAllTimers());
+    expect(region.textContent).toBe("Loading projects");
+  });
+
+  it("announces repeated identical messages again by clearing and inserting a fresh child", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(
+      <VultoProvider>
+        <LoadingState key="first" label="tasks" />
+      </VultoProvider>,
+    );
+    const region = screen.getByRole("status");
+    act(() => vi.runAllTimers());
+    expect(region.textContent).toBe("Loading tasks");
+    const firstChild = region.firstChild;
+    expect(firstChild).not.toBeNull();
+
+    // Unmount and remount with the exact same message: the region clears synchronously and
+    // inserts a brand-new child node on the next tick so screen readers re-announce it.
+    rerender(
+      <VultoProvider>
+        <LoadingState key="second" label="tasks" />
+      </VultoProvider>,
+    );
+    expect(screen.getAllByRole("status")).toEqual([region]);
+    expect(region.textContent).toBe("");
+    act(() => vi.runAllTimers());
+    expect(region.textContent).toBe("Loading tasks");
+    expect(region.firstChild).not.toBe(firstChild);
+  });
+
+  it("mounts only one persistent region even with nested VultoProviders", () => {
+    render(
+      <VultoProvider platform="mac">
+        <VultoProvider locale="en-GB">
+          <div>Nested</div>
+        </VultoProvider>
+      </VultoProvider>,
+    );
+    expect(screen.getAllByRole("status")).toHaveLength(1);
   });
 });
 

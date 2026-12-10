@@ -31,7 +31,12 @@ import {
   useTableOptions,
 } from "react-aria-components";
 import { ArrowDown, ArrowUp, ArrowUpDown, Icon } from "../icons";
-import { resolvedThemes } from "../tokens/generated/tokens";
+import {
+  sizeColumnLabel,
+  sizeColumnMin,
+  sizeColumnNumber,
+  space48,
+} from "../tokens/generated/numbers";
 import type { ColumnSize, Key, Selection, SortDescriptor } from "../types";
 import { CheckboxMark } from "./Checkbox";
 import { ariaSelection, enabledKeysIn, keyOf, selectedSet } from "./selection";
@@ -41,22 +46,19 @@ export type TableSelectionMode = "none" | "multiple";
 export type TableAlign = "start" | "end";
 
 // A column's width is a number of pixels to React Aria, which cannot take a CSS variable. The
-// widths below are read from the scale tokens, so they follow the tokens and are never typed
-// here (PLT-71; see "ENG-006 gaps" in the PR).
-const pixels = (token: keyof (typeof resolvedThemes)["light"]): number =>
-  Number.parseFloat(resolvedThemes.light[token]);
+// widths below come from the generated numeric token constants (PLT-91, audit A-17).
 
 /**
- * The narrowest a column can be dragged to: `space.64` plus `space.32`. ENG-006 gives no
- * minimum, so this is derived once, here. It keeps a short word and the sort glyph on screen.
+ * The narrowest a column can be dragged to: `size.column.min` (`space.64` plus `space.32`).
+ * It keeps a short word and the sort glyph on screen.
  */
-export const tableColumnMinWidth = pixels("size.column.min");
+export const tableColumnMinWidth = sizeColumnMin;
 /** The default width of the first column: `size.column.label`, which §5 sets for grids. */
-export const tableFirstColumnWidth = pixels("size.column.label");
-/** A column of numbers: `space.64` plus `space.40`, which fits a short header and its sort glyph. */
-export const tableNumberColumnWidth = pixels("size.column.number");
+export const tableFirstColumnWidth = sizeColumnLabel;
+/** A column of numbers: `size.column.number`, which fits a short header and its sort glyph. */
+export const tableNumberColumnWidth = sizeColumnNumber;
 /** The checkbox column: `space.48` is the row's start padding, the target and a gap. */
-export const tableCheckColumnWidth = pixels("space.48");
+export const tableCheckColumnWidth = space48;
 
 /** What a screen reader hears when the table is loading. */
 export const tableLoadingText = "Loading";

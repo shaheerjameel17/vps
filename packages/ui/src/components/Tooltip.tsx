@@ -3,7 +3,11 @@
 // closes it. React Aria Components gives the behaviour (ADR-013); the look is ours.
 import { useEffect, useState, type ReactElement } from "react";
 import { Tooltip as AriaTooltip, TooltipTrigger } from "react-aria-components";
-import { resolvedThemes } from "../tokens/generated/tokens";
+import {
+  motionFast,
+  motionInstant,
+  motionTooltipDelay,
+} from "../tokens/generated/numbers";
 import type { Placement } from "../types";
 import { Keycap } from "./Keycap";
 import { useCoverableOpenState } from "./modalLayer";
@@ -13,19 +17,15 @@ import { useCoverableOpenState } from "./modalLayer";
  * does hovering a second trigger soon after the first. Read from `motion.tooltip-delay`
  * and `motion.instant` (ENG-006 §19.2).
  */
-export const tooltipOpenDelay = Number.parseFloat(
-  resolvedThemes.light["motion.tooltip-delay"],
-);
+export const tooltipOpenDelay = motionTooltipDelay;
 /** The bubble closes as soon as the pointer or focus leaves its trigger. */
-export const tooltipCloseDelay = Number.parseFloat(
-  resolvedThemes.light["motion.instant"],
-);
+export const tooltipCloseDelay = motionInstant;
 /**
  * Upper bound on the exit animation (`motion.fast` + 100 ms) before a closed tooltip is
  * forcibly unmounted. Guards against React Aria's `useExitAnimation` swallowing an
  * `AbortError` when an exit animation is cancelled or interrupted under load (PLT-88).
  */
-const tooltipExitGuardMs = Number.parseFloat(resolvedThemes.light["motion.fast"]) + 100;
+const tooltipExitGuardMs = motionFast + 100;
 
 export interface TooltipProps {
   /** What the control does, in sentence case: "Create task". */

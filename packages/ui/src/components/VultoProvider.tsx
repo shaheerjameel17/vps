@@ -11,6 +11,7 @@ import {
 } from "react";
 import { I18nProvider, useLocale } from "react-aria-components";
 import type { BusinessDate, Instant } from "../types";
+import { PersistentAnnouncerHost } from "./Announcement";
 import { currentDate, parseBusinessDate } from "./businessDate";
 import { readInstant } from "./relativeTime";
 import { detectPlatform, type Platform } from "./shortcut";
@@ -55,7 +56,9 @@ export function VultoProvider({
   );
   return (
     <I18nProvider locale={locale ?? inherited}>
-      <EnvironmentContext value={environment}>{children}</EnvironmentContext>
+      <EnvironmentContext value={environment}>
+        <PersistentAnnouncerHost>{children}</PersistentAnnouncerHost>
+      </EnvironmentContext>
     </I18nProvider>
   );
 }

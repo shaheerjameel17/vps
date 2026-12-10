@@ -9,3 +9,17 @@
   justify-content: center;
   padding: var(--space-16);
 }
+
+/* The one persistent polite live region (PLT-91, audit A-18): hidden visually, audible to
+   assistive technology. One hairline wide and high is the smallest box a screen reader reads. */
+.vps-announcer {
+  position: absolute;
+  inline-size: var(--border-width-default);
+  block-size: var(--border-width-default);
+  margin: calc(var(--border-width-default) * -1);
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
