@@ -5,6 +5,13 @@ const anyModule = "^server/(vps|platform)/[^/]+/";
 const publicFolder = "^server/(vps|platform)/[^/]+/public/";
 const throughPublic =
   "Import another module only through its public/ folder (ENG-001 §2).";
+const reactAriaPackages = [
+  "node_modules/(react-aria-components|react-aria|react-stately)(/|$)",
+  "node_modules/@react-aria/",
+  "^(react-aria-components|react-aria|react-stately)(/|$)",
+  "^@react-aria/",
+];
+const lucidePackage = ["node_modules/lucide-react(/|$)", "^lucide-react(/|$)"];
 
 /** @type {import("dependency-cruiser").IConfiguration} */
 export default {
@@ -63,6 +70,34 @@ export default {
       from: { pathNot: "^apps/docs/" },
       // The source, and the built declarations that "@vps/ui/internal" resolves to.
       to: { path: "^packages/ui/(src/internal\\.ts|dist/internal\\.(d\\.ts|js))$" },
+    },
+    {
+      name: "react-aria-ui-only",
+      severity: "error",
+      comment:
+        "React Aria and React Stately may be imported only by packages/ui (ADR-013 §3.3).",
+      from: { pathNot: "^packages/ui/" },
+      to: { path: reactAriaPackages },
+    },
+    {
+      name: "lucide-ui-only",
+      severity: "error",
+      comment:
+        "lucide-react may be imported only by packages/ui via the icon registry (ENG-006 §18.4).",
+      from: { pathNot: "^packages/ui/" },
+      to: { path: lucidePackage },
+    },
+    {
+      name: "lucide-icon-registry-only",
+      severity: "error",
+      comment:
+        "Direct lucide-react imports inside packages/ui are allowed only in the icon registry files (src/icons/lucide.ts, src/icons/registry.ts, src/icons/Icon.tsx) and tests/icons.test.tsx (ENG-006 §18.4).",
+      from: {
+        path: "^packages/ui/",
+        pathNot:
+          "^packages/ui/(src/icons/(lucide\\.ts|registry\\.ts|Icon\\.tsx)|tests/icons\\.test\\.tsx)$",
+      },
+      to: { path: lucidePackage },
     },
     {
       name: "api-client-contracts-only",

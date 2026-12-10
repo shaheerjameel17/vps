@@ -2,7 +2,7 @@
 // Components: the trigger is a button with aria-haspopup="listbox", the list is a
 // listbox in a popover, and type-ahead, arrow keys, Home, End, Enter, Space and Escape
 // are React Aria's (ADR-013).
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "../icons/Icon";
 import type { ReactNode } from "react";
 import {
   Button as AriaButton,

@@ -3,7 +3,7 @@
 // underline style, so the component is plain Tabs. Built on React Aria Components (ADR-013):
 // role="tablist", tab and tabpanel wired by id, a roving tab stop, Arrow keys, Home and End
 // are React Aria's.
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "../icons/Icon";
 import type { ReactNode } from "react";
 import { Tab, TabList, TabPanel, Tabs as AriaTabs } from "react-aria-components";
 import { Icon } from "../icons";

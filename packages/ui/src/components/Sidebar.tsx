@@ -4,7 +4,7 @@
 // `href`, so React Aria's RouterProvider makes them client-side navigation), a section is a
 // Disclosure with aria-expanded and aria-controls, and the switcher opens the PLT-64 Menu.
 // The look and the anatomy are ours.
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "../icons/Icon";
 import type { ReactNode } from "react";
 import {
   Button as AriaButton,

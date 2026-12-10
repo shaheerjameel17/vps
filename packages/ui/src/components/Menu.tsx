@@ -4,7 +4,7 @@
 // role="menu" with menuitem, menuitemradio or menuitemcheckbox items, and the arrow keys,
 // Home, End, type-ahead, Enter, Space, Escape, and Right and Left for submenus are React
 // Aria's. The look and the item anatomy are ours.
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "../icons/Icon";
 import { useRef, type ReactElement, type ReactNode, type RefObject } from "react";
 import {
   Header,

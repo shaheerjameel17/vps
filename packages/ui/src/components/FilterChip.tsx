@@ -2,7 +2,7 @@
 // Built on React Aria Components' ToggleButton, so it is a real button with
 // aria-pressed, Space and Enter toggle it, and the stylesheet reads React Aria's data
 // attributes (ADR-013).
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "../icons/Icon";
 import type { ReactNode } from "react";
 import { ToggleButton } from "react-aria-components";
 import { Check, Icon } from "../icons";

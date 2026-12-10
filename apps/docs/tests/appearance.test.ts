@@ -1,7 +1,8 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolvedThemes } from "@vps/ui";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import {
   applyAppearance,
@@ -101,6 +102,171 @@ describe("PLT-40 docs chrome uses tokens only", () => {
     }
   });
 });
+
+const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
+const uiSrcDirectory = join(repoRoot, "packages/ui/src");
+
+function walkFiles(
+  dir: string,
+  predicate: (relPath: string, name: string) => boolean,
+  baseDir = dir,
+): string[] {
+  if (!existsSync(dir)) return [];
+  const results: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (
+      entry.name === "node_modules" ||
+      entry.name === "dist" ||
+      entry.name === "coverage" ||
+      entry.name === ".turbo"
+    ) {
+      continue;
+    }
+    const full = join(dir, entry.name);
+    const rel = relative(baseDir, full).replaceAll("\\", "/");
+    if (entry.isDirectory()) {
+      results.push(...walkFiles(full, predicate, baseDir));
+    } else if (predicate(rel, entry.name)) {
+      results.push(rel);
+    }
+  }
+  return results.sort();
+}
+
+const uiSourceFiles = walkFiles(
+  uiSrcDirectory,
+  (rel, name) =>
+    /\.(ts|tsx)$/.test(name) &&
+    !name.endsWith(".d.ts") &&
+    !rel.startsWith("tokens/generated/"),
+).map((rel) => [rel, readFileSync(join(uiSrcDirectory, rel), "utf8")] as const);
+
+/**
+ * Named exemptions for the "no numbers in JSX attributes" guard (PLT-89 A1).
+ * Every other source file under `packages/ui/src` is checked automatically.
+ */
+const jsxNumberExemptions: Readonly<Record<string, string>> = {
+  "components/Checkbox.tsx": "inline SVG viewBox coordinates for the checkbox tick",
+  "components/Spinner.tsx":
+    "inline SVG viewBox and circle geometry (cx, cy, r) for the spinner",
+  "glyphs/PriorityIcon.tsx":
+    "inline SVG glyph geometry (rect/circle coordinates in the 16x16 viewBox)",
+  "glyphs/TaskStatusIcon.tsx":
+    "inline SVG glyph geometry (circle coordinates in the 16x16 viewBox)",
+};
+
+/** Strips JS/TS comments while preserving line count so prose comments do not false-positive. */
+function stripComments(source: string): string {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, (match) => match.replace(/[^\n]/g, " "))
+    .replace(/(^|[^:])\/\/.*$/gm, "$1");
+}
+
+/** Finds JSX attributes with raw numeric literals (e.g. `offset={4}` or `width="12"`). */
+function findJsxNumberViolations(source: string): string[] {
+  const cleaned = stripComments(source);
+  const patterns = [/\b[\w-]+=\{\s*-?\d[^}]*\}/g, /\b[\w-]+="-?\d[^"]*"/g];
+  return patterns.flatMap((pattern) => [...cleaned.matchAll(pattern)].map((m) => m[0]));
+}
+
+/**
+ * Named exemptions for bare millisecond literals in TS/TSX (PLT-89 A5).
+ * Keep empty unless a non-token timer literal has an explicit, documented reason.
+ */
+const bareMillisecondExemptions: Readonly<Record<string, string>> = {};
+
+const timerIdentifierPattern = /(delay|duration|timeout)$/i;
+
+/**
+ * Finds bare millisecond numeric literals passed to `setTimeout` / `setInterval` or
+ * assigned to delay/duration/timeout-like JSX props, object properties, or defaults (PLT-89 A5).
+ */
+function findBareMillisecondLiterals(filePath: string, source: string): string[] {
+  const sf = ts.createSourceFile(
+    filePath,
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    filePath.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
+  const violations: string[] = [];
+
+  function visit(node: ts.Node): void {
+    if (ts.isCallExpression(node)) {
+      const expr = node.expression;
+      const callee = ts.isIdentifier(expr)
+        ? expr.text
+        : ts.isPropertyAccessExpression(expr)
+          ? expr.name.text
+          : "";
+      if (
+        (callee === "setTimeout" || callee === "setInterval") &&
+        node.arguments.length >= 2
+      ) {
+        const delayArg = node.arguments[1];
+        if (delayArg && ts.isNumericLiteral(delayArg)) {
+          violations.push(`${callee}(..., ${delayArg.text})`);
+        }
+      }
+    }
+    if (
+      ts.isJsxAttribute(node) &&
+      ts.isIdentifier(node.name) &&
+      timerIdentifierPattern.test(node.name.text) &&
+      node.initializer &&
+      ts.isJsxExpression(node.initializer) &&
+      node.initializer.expression &&
+      ts.isNumericLiteral(node.initializer.expression)
+    ) {
+      violations.push(`${node.name.text}={${node.initializer.expression.text}}`);
+    }
+    if (
+      ts.isPropertyAssignment(node) &&
+      ts.isIdentifier(node.name) &&
+      timerIdentifierPattern.test(node.name.text) &&
+      ts.isNumericLiteral(node.initializer)
+    ) {
+      violations.push(`${node.name.text}: ${node.initializer.text}`);
+    }
+    if (
+      (ts.isVariableDeclaration(node) || ts.isParameter(node)) &&
+      ts.isIdentifier(node.name) &&
+      timerIdentifierPattern.test(node.name.text) &&
+      node.initializer &&
+      ts.isNumericLiteral(node.initializer)
+    ) {
+      violations.push(`${node.name.text} = ${node.initializer.text}`);
+    }
+    ts.forEachChild(node, visit);
+  }
+
+  visit(sf);
+  return violations;
+}
+
+const forbiddenFoundationPattern = new RegExp(
+  [
+    "(?:\\b(?:from|import)\\s+|\\b(?:import|require)\\s*\\(\\s*(?:\\/\\*[\\s\\S]*?\\*\\/\\s*)?)",
+    "[\"'`]",
+    "(",
+    [
+      "react-aria-components",
+      "react-aria",
+      "@react-aria\\/[^\"'`]+",
+      "react-stately",
+      "lucide-react",
+    ].join("|"),
+    ")(?:\\/[^\"'`]*)?",
+    "[\"'`]",
+  ].join(""),
+  "g",
+);
+
+/** Finds static imports, `import type`, `export ... from`, dynamic `import()` and `require()` of forbidden packages (PLT-89 A3). */
+function findForbiddenFoundationImports(source: string): string[] {
+  const cleaned = stripComments(source);
+  return [...cleaned.matchAll(forbiddenFoundationPattern)].map((match) => match[0]);
+}
 
 // PLT-59. The component files are scanned like the pages: every colour, size, radius,
 // duration, easing and font in them is a token. Stylesheets are read from disk because
@@ -404,48 +570,67 @@ describe("PLT-59 component files use tokens only", () => {
     }
   });
 
-  // PLT-60 left a literal `offset={4}` in Select. A number written into a JSX attribute is a
-  // size that is not a token, so these components may not have one: a size comes from a
-  // token variable, or from a value derived from one. PLT-64 made Select follow the rule.
-  it("has no number written into a JSX attribute in the PLT-61, PLT-64, PLT-65, PLT-66, PLT-69, PLT-70, PLT-71, PLT-76, PLT-81, PLT-82 and PLT-83 components and Select", () => {
-    const names = [
-      "FilterChip.tsx",
-      "SelectionChip.tsx",
-      "LabelChip.tsx",
-      "StatusLabel.tsx",
-      "DateChip.tsx",
-      "Select.tsx",
-      "Popover.tsx",
-      "Menu.tsx",
-      "Tabs.tsx",
-      "Sidebar.tsx",
-      "CommandPalette.tsx",
-      "Avatar.tsx",
-      "List.tsx",
-      "GroupBand.tsx",
-      "InboxItem.tsx",
-      "PropertyRow.tsx",
-      "Table.tsx",
-      "TableCells.tsx",
-      "PanelSection.tsx",
-      "SidePanel.tsx",
-      "PeekPanel.tsx",
-      "Dialog.tsx",
-      "InlineAlert.tsx",
-      "Banner.tsx",
-      "Toast.tsx",
-      "EmptyState.tsx",
-      "ErrorState.tsx",
-      "LoadingState.tsx",
-      "Skeleton.tsx",
-      "StateBlock.tsx",
-    ];
-    for (const [name, source] of componentFiles.filter(([file]) =>
-      names.includes(file),
-    )) {
-      expect(source, name).not.toMatch(/\b[\w-]+=\{\s*-?\d/);
-      expect(source, name).not.toMatch(/\b[\w-]+="-?\d/);
+  // PLT-89 A1: every source file under packages/ui/src is checked automatically for numeric
+  // JSX attributes, minus the named exemption list above (replaces the hand-written list).
+  it("has no number written into a JSX attribute in packages/ui/src (minus named exemptions)", () => {
+    const names = uiSourceFiles.map(([rel]) => rel);
+    expect(names).toContain("components/Board.tsx");
+    for (const exempted of Object.keys(jsxNumberExemptions)) {
+      expect(names, `stale exemption ${exempted}`).toContain(exempted);
     }
+    for (const [rel, source] of uiSourceFiles) {
+      if (rel in jsxNumberExemptions) continue;
+      expect(findJsxNumberViolations(source), rel).toEqual([]);
+    }
+  });
+
+  // PLT-89 A5: catch bare millisecond literals in timers and delay/duration/timeout props.
+  it("has no bare millisecond numbers in timers or delay/duration/timeout props in packages/ui/src", () => {
+    const names = uiSourceFiles.map(([rel]) => rel);
+    expect(names.length).toBeGreaterThan(40);
+    for (const exempted of Object.keys(bareMillisecondExemptions)) {
+      expect(names, `stale exemption ${exempted}`).toContain(exempted);
+    }
+    for (const [rel, source] of uiSourceFiles) {
+      if (rel in bareMillisecondExemptions) continue;
+      expect(findBareMillisecondLiterals(rel, source), rel).toEqual([]);
+    }
+  });
+
+  // PLT-89 A6: self-tests for the A1 and A5 guards.
+  it("catches deliberately bad JSX numbers and bare millisecond literals (self-test)", () => {
+    expect(
+      findJsxNumberViolations("export const X = () => <Popover offset={4} />;"),
+    ).toEqual(["offset={4}"]);
+    expect(findJsxNumberViolations('export const X = () => <div width="12" />;')).toEqual(
+      ['width="12"'],
+    );
+    expect(
+      findJsxNumberViolations(
+        "// comment mentioning tabIndex={-1}\nexport const X = () => <div />;",
+      ),
+    ).toEqual([]);
+
+    expect(
+      findBareMillisecondLiterals(
+        "bad.tsx",
+        [
+          "setTimeout(() => {}, 400);",
+          "window.setInterval(tick, 250);",
+          "export const T = () => <Tooltip delay={400} closeDelay={150} />;",
+          "const opts = { timeout: 6000, duration: 200 };",
+          "const openDelay = 300;",
+        ].join("\n"),
+      ),
+    ).toEqual([
+      "setTimeout(..., 400)",
+      "setInterval(..., 250)",
+      "delay={400}",
+      "closeDelay={150}",
+      "timeout: 6000",
+      "duration: 200",
+      "openDelay = 300",
+    ]);
   });
 
   it("has no hand-written colour, size, time, easing or font", () => {
@@ -483,14 +668,53 @@ describe("PLT-59 component files use tokens only", () => {
   });
 });
 
-describe("PLT-59 React Aria stays behind @vps/ui (ADR-013 §3)", () => {
-  const importsAria = /from\s+["']react-aria-components["']|from\s+["']react-aria["']/;
-
-  it("is imported only inside packages/ui", () => {
-    expect(Object.keys(sources).length).toBeGreaterThan(5);
-    for (const [path, source] of Object.entries(sources)) {
-      expect(source, path).not.toMatch(importsAria);
+describe("PLT-59 / PLT-89 React Aria, React Stately and Lucide stay behind @vps/ui (ADR-013 §3, ENG-006 §18.4)", () => {
+  it("is imported only inside packages/ui across all of apps/** and packages/**", () => {
+    const outsideUi = [
+      ...walkFiles(
+        join(repoRoot, "apps"),
+        (_rel, name) =>
+          /\.(ts|tsx|js|jsx|mjs|cjs|mts|cts)$/.test(name) && !name.endsWith(".d.ts"),
+        repoRoot,
+      ),
+      ...walkFiles(
+        join(repoRoot, "packages"),
+        (rel, name) =>
+          /\.(ts|tsx|js|jsx|mjs|cjs|mts|cts)$/.test(name) &&
+          !name.endsWith(".d.ts") &&
+          !rel.startsWith("packages/ui/") &&
+          !rel.startsWith("packages/config/boundaries/fixtures/"),
+        repoRoot,
+      ),
+    ];
+    expect(outsideUi.length).toBeGreaterThan(20);
+    for (const rel of outsideUi) {
+      const source = readFileSync(join(repoRoot, rel), "utf8");
+      expect(findForbiddenFoundationImports(source), rel).toEqual([]);
     }
+  });
+
+  // PLT-89 A6: self-test for the A3 workspace-wide guard.
+  it("catches static, type, re-export, dynamic import() and require() of forbidden packages (self-test)", () => {
+    const rac = ["react-aria", "components"].join("-");
+    const ra = ["react", "aria"].join("-");
+    const raUtils = ["@react-aria", "utils"].join("/");
+    const stately = ["react", "stately"].join("-");
+    const lucide = ["lucide", "react"].join("-");
+    const sample = [
+      `import { Button } from "${rac}";`,
+      `import type { PressEvent } from "${ra}";`,
+      `export { mergeProps } from '${raUtils}';`,
+      `const mod = await import("${stately}");`,
+      `const icons = require("${lucide}");`,
+    ].join("\n");
+    const hits = findForbiddenFoundationImports(sample);
+    expect(hits).toHaveLength(5);
+    expect(hits.join("\n")).toContain(rac);
+    expect(hits.join("\n")).toContain(ra);
+    expect(hits.join("\n")).toContain(raUtils);
+    expect(hits.join("\n")).toContain(stately);
+    expect(hits.join("\n")).toContain(lucide);
   });
 
   it("is a dependency of packages/ui only, pinned to an exact version", () => {
@@ -503,9 +727,15 @@ describe("PLT-59 React Aria stays behind @vps/ui (ADR-013 §3)", () => {
     expect(ui.dependencies?.["react-aria-components"]).toMatch(/^\d+\.\d+\.\d+$/);
     for (const other of ["../package.json", "../../../package.json"]) {
       const { dependencies = {}, devDependencies = {} } = manifest(other);
-      expect(Object.keys({ ...dependencies, ...devDependencies })).not.toContain(
+      const allDeps = Object.keys({ ...dependencies, ...devDependencies });
+      for (const pkg of [
         "react-aria-components",
-      );
+        "react-aria",
+        "react-stately",
+        "lucide-react",
+      ]) {
+        expect(allDeps, `${other} ${pkg}`).not.toContain(pkg);
+      }
     }
   });
 });

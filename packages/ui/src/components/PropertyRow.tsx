@@ -7,7 +7,7 @@
 // no chevron: the hover fill and the focus ring say it can be changed (§13.4). The button's
 // name is the label and the value, "Assignee: Ayesha Khan", so a screen reader hears what it
 // changes. A value that is not set is "—" to the eye and "None" to a screen reader.
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "../icons/Icon";
 import type { ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import type { Key } from "../types";
