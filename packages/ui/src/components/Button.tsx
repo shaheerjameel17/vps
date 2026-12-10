@@ -10,6 +10,7 @@ import {
 } from "react-aria-components";
 import { Icon, type IconSize } from "../icons";
 import "./Button.css";
+import { SpinnerGlyph } from "./Spinner";
 import { Tooltip, type TooltipPlacement } from "./Tooltip";
 import type { Platform } from "./shortcut";
 
@@ -65,16 +66,8 @@ export interface ButtonProps extends SharedProps {
  */
 function Spinner({ size, label }: { size: IconSize; label: string }) {
   return (
-    <ProgressBar
-      className="vps-button__spinner"
-      aria-label={label}
-      isIndeterminate
-      data-size={size}
-    >
-      <svg viewBox="0 0 16 16" focusable="false" aria-hidden="true">
-        <circle className="vps-button__spinner-track" cx="8" cy="8" r="6" />
-        <circle className="vps-button__spinner-arc" cx="8" cy="8" r="6" />
-      </svg>
+    <ProgressBar className="vps-button__spinner" aria-label={label} isIndeterminate>
+      <SpinnerGlyph size={size} />
     </ProgressBar>
   );
 }

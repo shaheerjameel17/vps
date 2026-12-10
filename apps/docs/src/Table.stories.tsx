@@ -544,7 +544,7 @@ export const LoadingState: Story = {
     const grid = view.getByRole("grid", { name: "Loading" });
     await expect(grid).toHaveAttribute("aria-busy", "true");
     const status = within(grid).getByRole("status", { name: "Loading" });
-    await expect(status.querySelectorAll(".vps-table__skeleton-row")).toHaveLength(6);
+    await expect(status.querySelectorAll(".vps-skeleton-row")).toHaveLength(6);
     await expect(tableRows(grid)).toHaveLength(0);
     await expect(canvasElement.querySelector(".vps-spinner")).toBeNull();
   },

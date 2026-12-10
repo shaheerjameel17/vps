@@ -1,0 +1,19 @@
+/* The secondary link of an empty state. The layout is StateBlock.css's. */
+.vps-empty-state__link {
+  color: var(--color-text-link);
+  border-radius: var(--radius-mark);
+  text-decoration: underline;
+  cursor: pointer;
+  outline: none;
+}
+.vps-empty-state__link[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+@media (pointer: coarse) {
+  .vps-empty-state__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--size-touch);
+  }
+}

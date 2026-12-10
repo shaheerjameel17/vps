@@ -396,48 +396,10 @@
   text-align: center;
 }
 
-/* Skeleton rows: bars the height of a row's text, in a row as high as a data row. */
+/* The rows themselves are Skeleton.css's, shared with Loading state. */
 .vps-table__skeleton {
   display: block;
   background: var(--vps-table-surface);
-}
-.vps-table__skeleton-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-16);
-  box-sizing: border-box;
-  block-size: var(--size-row-default);
-  padding: 0 var(--space-16);
-}
-.vps-table__skeleton-bar {
-  flex: none;
-  block-size: var(--space-8);
-  inline-size: calc(var(--space-64) * 2);
-  background: var(--color-bg-pressed);
-  border-radius: var(--radius-pill);
-  animation: vps-table-pulse calc(var(--motion-slow) * 4) var(--motion-easing-standard)
-    infinite alternate;
-}
-.vps-table__skeleton-bar:nth-child(1) {
-  inline-size: calc(var(--space-64) * 3);
-}
-.vps-table__skeleton-bar:nth-child(3) {
-  inline-size: var(--space-64);
-}
-.vps-table__skeleton-bar:nth-child(4) {
-  inline-size: var(--space-48);
-}
-.vps-table__skeleton-row:nth-child(even) .vps-table__skeleton-bar:nth-child(1) {
-  inline-size: calc(var(--space-64) * 2);
-}
-
-@keyframes vps-table-pulse {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0.5;
-  }
 }
 
 /* Touch screens get the mobile target (§8). */
@@ -460,8 +422,5 @@
   .vps-table__sort,
   .vps-table__resizer-line {
     transition: none;
-  }
-  .vps-table__skeleton-bar {
-    animation: none;
   }
 }
