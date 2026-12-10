@@ -45,7 +45,11 @@ describe("PLT-75 staged release manifest", () => {
     expect("private" in stagedPkg).toBe(false);
     expect("devDependencies" in stagedPkg).toBe(false);
     expect("scripts" in stagedPkg).toBe(false);
-    expect(stagedPkg.files).toEqual(workspacePkg.files);
+    expect(stagedPkg.files).toEqual([
+      ...(workspacePkg.files as string[]),
+      "CHANGELOG.md",
+    ]);
+    expect(existsSync(join(releaseDir, "CHANGELOG.md"))).toBe(true);
   });
 
   it("removes ./internal from exports and omits unused internal build files", () => {

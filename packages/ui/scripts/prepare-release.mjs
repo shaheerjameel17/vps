@@ -119,7 +119,7 @@ function main() {
     type: workspacePkg.type ?? "module",
     types: workspacePkg.types,
     exports: stagedExports,
-    files: workspacePkg.files,
+    files: [...(workspacePkg.files ?? []), "CHANGELOG.md"],
     sideEffects: workspacePkg.sideEffects,
     dependencies: workspacePkg.dependencies,
     peerDependencies: workspacePkg.peerDependencies,
