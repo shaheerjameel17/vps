@@ -83,9 +83,7 @@ export function ErrorStatePage() {
             </Frame>
           </SpecimenRow>
           <SpecimenRow label="Raised by an action">
-            <Frame>
-              <RaisedError />
-            </Frame>
+            <RaisedError />
           </SpecimenRow>
         </div>
       }
