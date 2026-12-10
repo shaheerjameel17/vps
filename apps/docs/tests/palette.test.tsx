@@ -119,16 +119,8 @@ describe("PLT-66 Mod+K decision", () => {
 });
 
 describe("PLT-66 another modal open", () => {
-  const root = (matching: string[]) =>
-    ({
-      querySelector: (selector: string) =>
-        matching.some((part) => selector.includes(part)) ? {} : null,
-    }) as unknown as ParentNode;
-
-  it("is true for a React Aria modal or an aria-modal dialog, false for neither", () => {
-    expect(isAnotherModalOpen(root(["data-ismodal"]))).toBe(true);
-    expect(isAnotherModalOpen(root(["aria-modal"]))).toBe(true);
-    expect(isAnotherModalOpen(root([]))).toBe(false);
+  it("starts false when no Vulto modal is mounted", () => {
+    expect(isAnotherModalOpen()).toBe(false);
   });
 });
 

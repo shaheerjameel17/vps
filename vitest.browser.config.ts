@@ -2,7 +2,38 @@
 // layout and painting that jsdom lacks. Like vitest.stories.config.ts, it is not one of the
 // projects of vitest.config.ts, so `pnpm test` does not run it.
 import { playwright } from "@vitest/browser-playwright";
+import type { BrowserCommand } from "vitest/node";
 import { defineConfig } from "vitest/config";
+
+type CdpSessionLike = {
+  send: (method: string, params?: Record<string, unknown>) => Promise<unknown>;
+};
+
+const cdpSessions = new WeakMap<object, CdpSessionLike>();
+
+/**
+ * Throttles Chromium's main thread via CDP `Emulation.setCPUThrottlingRate` so slow-runner
+ * overlay timing flakes can be reproduced and guarded against in CI (Linear PLT-88).
+ */
+const setCpuThrottlingRate: BrowserCommand<[rate: number]> = async (ctx, rate) => {
+  const page = (
+    ctx as unknown as {
+      page: object;
+      context: { newCDPSession: (p: object) => Promise<CdpSessionLike> };
+    }
+  ).page;
+  const context = (
+    ctx as unknown as {
+      context: { newCDPSession: (p: object) => Promise<CdpSessionLike> };
+    }
+  ).context;
+  let cdp = cdpSessions.get(page);
+  if (!cdp) {
+    cdp = await context.newCDPSession(page);
+    cdpSessions.set(page, cdp);
+  }
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate });
+};
 
 export default defineConfig({
   // Found by the browser only once it runs, and Vite would then reload the tests.
@@ -22,6 +53,7 @@ export default defineConfig({
       headless: true,
       provider: playwright({ contextOptions: { reducedMotion: "reduce" } }),
       instances: [{ browser: "chromium" }],
+      commands: { setCpuThrottlingRate },
       // A desktop window: Vitest's own default is the width of a phone.
       viewport: { width: 1280, height: 720 },
       screenshotFailures: false,

@@ -3,6 +3,7 @@
 // the hook only attaches it to the document. No React Aria: this is a document listener,
 // not a widget (ADR-013 §3.4).
 import { useEffect, useRef } from "react";
+import { hasOpenModal, useIsModalOpen } from "./modalLayer";
 import type { Platform } from "./shortcut";
 import { usePlatform } from "./VultoProvider";
 
@@ -27,14 +28,11 @@ export interface ShortcutEventLike {
 const imeKeyCode = 229;
 
 /**
- * What marks a modal that is open: React Aria's modal overlays carry `data-ismodal`, and
- * any other modal dialog declares itself with aria-modal.
+ * Whether a Vulto modal (the palette itself or another) is currently open, read from the
+ * shared modal store (see `modalLayer.tsx`).
  */
-const openModalSelector = '[data-ismodal="true"], [aria-modal="true"]';
-
-/** Whether a modal (the palette itself or another) is open in this document. */
-export function isAnotherModalOpen(root: ParentNode = document): boolean {
-  return root.querySelector(openModalSelector) !== null;
+export function isAnotherModalOpen(): boolean {
+  return hasOpenModal();
 }
 
 /**
@@ -80,16 +78,17 @@ export function useCommandPaletteShortcut({
   });
 
   const platform = usePlatform();
+  const modalOpen = useIsModalOpen();
 
   useEffect(() => {
-    if (isDisabled) return undefined;
+    if (isDisabled || modalOpen) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
       if (!isCommandPaletteShortcut(event, platform)) return;
-      if (isAnotherModalOpen()) return;
+      if (hasOpenModal()) return;
       event.preventDefault();
       latest.current();
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [isDisabled, platform]);
+  }, [isDisabled, platform, modalOpen]);
 }

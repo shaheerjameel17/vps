@@ -87,6 +87,9 @@ export const KeyboardWalkthrough: Story = {
     await userEvent.tab();
     await userEvent.keyboard("{Enter}");
     const menu = await within(document.body).findByRole("menu", { name: "Task actions" });
+    // Wait for the menu popover to finish positioning before hovering so a layout shift
+    // under slow CPU cannot fire a stray pointerover outside the item and cancel hover intent.
+    await waitFor(() => expect(menu.closest("[data-placement]")).not.toBeNull());
     const parent = within(menu).getByRole("menuitem", { name: "Assign to" });
     await expect(parent).toHaveAttribute("aria-haspopup", "menu");
     await expect(parent).toHaveAttribute("aria-expanded", "false");
@@ -121,6 +124,9 @@ export const HoverIntent: Story = {
       within(canvasElement).getByRole("button", { name: "Task actions" }),
     );
     const menu = await within(document.body).findByRole("menu", { name: "Task actions" });
+    // Wait for the menu popover to finish positioning before hovering so a layout shift
+    // under slow CPU cannot fire a stray pointerover outside the item and cancel hover intent.
+    await waitFor(() => expect(menu.closest("[data-placement]")).not.toBeNull());
     const parent = within(menu).getByRole("menuitem", { name: "Assign to" });
     await userEvent.hover(parent);
     await expect(

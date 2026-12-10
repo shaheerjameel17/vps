@@ -327,6 +327,10 @@ export type MenuTriggerProps = MenuSelectionProps &
     trigger: ReactElement;
     /** Where the menu sits beside the button. Below it, aligned to its start, unless set. */
     placement?: Placement;
+    /**
+     * Controlled open state. Controlled overlays are owned by the caller and must close
+     * themselves when a modal opens (ENG-006 §19.4; see `useIsModalOpen`).
+     */
     isOpen?: boolean;
     defaultOpen?: boolean;
     onOpenChange?: (isOpen: boolean) => void;
