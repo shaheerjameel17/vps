@@ -11,17 +11,16 @@ import type { Appearance } from "../.storybook/appearance";
 
 /**
  * A story whose play function needs something jsdom does not have, such as layout, carries
- * this tag and says why in `parameters.ciSkipJsdom`. Only the jsdom run leaves the play
- * function out; the browser run (`pnpm test:browser`) runs it. The story is rendered and
- * checked by axe in both.
+ * this tag and says why in `parameters.ciSkipJsdom`. The jsdom run leaves its play
+ * function out and the browser run (`pnpm test:browser`) runs it. Every story is rendered
+ * and checked by axe in both.
  */
 export const skipPlayTag = "ci-skip-jsdom";
 
 export interface StoryResult {
-  play: "ran" | "skipped" | "none";
+  /** "skipped": left to the browser run. "jsdom": left to the jsdom run. */
+  play: "ran" | "skipped" | "jsdom" | "none";
   skipReason?: string;
-  /** The play ran only because this is the browser run. */
-  skippedInJsdom?: boolean;
   /** Elements axe judged for colour contrast, and could not judge. Browser run only. */
   contrast?: { measured: number; unmeasured: string[] };
   /** Colour-contrast violations that are listed as known failures. */
@@ -35,7 +34,10 @@ export interface AxeViolation {
 }
 
 export interface Environment {
-  /** A real browser has layout, so a play tagged ci-skip-jsdom runs there. */
+  /**
+   * A real browser has layout. It runs the plays tagged ci-skip-jsdom and only those; the
+   * jsdom run has all the others.
+   */
   hasLayout: boolean;
   /** Takes the violations that are known and listed, and returns the rest. */
   triage?: (violations: AxeViolation[]) => {
@@ -69,8 +71,10 @@ export async function runStory(
     throw new Error(`The ${skipPlayTag} tag and parameters.ciSkipJsdom go together.`);
   }
 
+  // Each play runs in one of the two runs: in the browser if tagged, in jsdom if not.
+  const runsHere = tagged === environment.hasLayout;
   const composed = composeStory(
-    tagged && !environment.hasLayout ? { ...story, play: async () => {} } : story,
+    runsHere ? story : { ...story, play: async () => {} },
     meta,
     { initialGlobals: { ...appearance } },
     exportName,
@@ -117,12 +121,17 @@ export async function runStory(
     document.body.removeAttribute("style");
   }
 
-  if (tagged && !environment.hasLayout) {
-    return { play: "skipped", skipReason: reason ?? "" };
-  }
+  const play =
+    !tagged && !story.play && !meta.play
+      ? "none"
+      : runsHere
+        ? "ran"
+        : tagged
+          ? "skipped"
+          : "jsdom";
   return {
-    play: story.play || meta.play ? "ran" : "none",
-    ...(tagged ? { skippedInJsdom: true } : {}),
+    play,
+    ...(play === "skipped" ? { skipReason: reason ?? "" } : {}),
     ...(contrast ? { contrast } : {}),
     ...(known.length > 0 ? { knownContrast: known } : {}),
   };

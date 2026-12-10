@@ -23,7 +23,7 @@ export default class StoryTotals implements Reporter {
     const plays = passed.filter((run) => run.play === "ran").length;
     const skipped = passed.filter((run) => run.play === "skipped");
     const failed = runs.filter((run) => run.state === "failed").length;
-    // Only the browser run measures colour contrast and runs the formerly skipped plays.
+    // Only the browser run measures colour contrast.
     const checked = passed.filter((run) => run.contrast);
     const sum = (count: (contrast: Contrast) => number) =>
       checked.reduce((total, run) => total + count(run.contrast as Contrast), 0);
@@ -33,14 +33,14 @@ export default class StoryTotals implements Reporter {
         reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
       }
     }
-    const browserOnly = passed.filter((run) => run.skippedInJsdom).length;
+    const inJsdom = passed.filter((run) => run.play === "jsdom").length;
     const known = passed.flatMap((run) =>
       (run.knownContrast ?? []).map((pair) => `  known failure: ${run.id} — ${pair}`),
     );
     const browser =
       checked.length > 0
         ? [
-            `  of which plays tagged ci-skip-jsdom: ${browserOnly}`,
+            `  play functions left to the jsdom run (untagged): ${inJsdom}`,
             `  colour contrast: ${checked.length} story runs checked, ` +
               `${sum((c) => c.measured)} elements measured, ` +
               `${sum((c) => c.unmeasured.length)} axe could not measure`,

@@ -49,6 +49,8 @@ export const TaggedThrowingPlay: StoryObj = {
 };
 
 export const PaintedPage: StoryObj = {
+  tags: ["ci-skip-jsdom"],
+  parameters: { ciSkipJsdom: "A fixture." },
   play: async () => {
     const page = getComputedStyle(document.body);
     await expect(page.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");

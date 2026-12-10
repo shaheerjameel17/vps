@@ -13,6 +13,9 @@ export default defineConfig({
     include: ["browser-tests/*.run.tsx"],
     setupFiles: ["browser-tests/setup.ts"],
     testTimeout: 40_000,
+    // Two files at a time on any machine. The default on a two-core CI runner is one, and
+    // each of the four waits out the real toast timeout.
+    maxWorkers: 2,
     reporters: ["default", "./story-tests/totals-reporter.ts"],
     browser: {
       enabled: true,

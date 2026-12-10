@@ -7,7 +7,6 @@ import {
   PaintedPage,
   Passing,
   TaggedThrowingPlay,
-  ThrowingPlay,
 } from "../story-tests/fixtures";
 import { runStory } from "../story-tests/run-story";
 import { browserEnvironment, type KnownContrast } from "./contrast";
@@ -17,19 +16,13 @@ const dark = { theme: "dark", density: "comfortable" } as const;
 const browser = browserEnvironment(light, [])("Self-test");
 
 describe("the browser story runner", () => {
-  it("passes a sound story", async () => {
+  it("passes a sound story, leaving its untagged play to the jsdom run", async () => {
     await expect(
       runStory(meta, Passing, "Passing", light, browser),
-    ).resolves.toMatchObject({ play: "ran" });
+    ).resolves.toMatchObject({ play: "jsdom" });
   });
 
-  it("fails a story whose play function throws", async () => {
-    await expect(
-      runStory(meta, ThrowingPlay, "ThrowingPlay", light, browser),
-    ).rejects.toThrow("deliberate play failure");
-  });
-
-  it("runs a play that the jsdom run skips", async () => {
+  it("fails a story whose tagged play function throws", async () => {
     await expect(
       runStory(meta, TaggedThrowingPlay, "TaggedThrowingPlay", light, browser),
     ).rejects.toThrow("deliberate tagged play failure");
