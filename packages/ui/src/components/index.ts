@@ -154,3 +154,11 @@ export type { SkeletonProps, SkeletonShape } from "./Skeleton";
 export { Spinner } from "./Spinner";
 export type { SpinnerProps } from "./Spinner";
 export type { StateSize } from "./StateBlock";
+export { AppShell, AppShellSidebarToggle } from "./AppShell";
+export type {
+  AppShellProps,
+  AppShellSidebarMode,
+  AppShellSidebarToggleProps,
+} from "./AppShell";
+export { PageHeader } from "./PageHeader";
+export type { PageHeaderBreadcrumbItem, PageHeaderProps } from "./PageHeader";

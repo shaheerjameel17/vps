@@ -75,7 +75,7 @@ const preview: Preview = {
     a11y: { config: { rules: pageLevelRules } },
     options: {
       storySort: {
-        order: ["Home", "Guides", "Foundations", "Components"],
+        order: ["Home", "Guides", "Foundations", "Components", "Patterns"],
       },
     },
   },

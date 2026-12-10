@@ -7,6 +7,16 @@ Breaking changes are marked **BREAKING**.
 
 ### Added
 
+- **`AppShell` and `AppShellSidebarToggle` (`PLT-50`):** application shell pattern with a
+  skip-to-content link, docked sidebar navigation on `bg.canvas`, and an inset content panel
+  (`space.8` inset, `radius.panel`, `border.subtle` hairline, `elevation.1`) holding an optional
+  `PageHeader` and `main` landmark. Automatically collapses the sidebar into a modal overlay drawer
+  below `size.nav.sidebar + size.overlay.dialog-md` (800 px) with logical CSS properties for RTL.
+- **`PageHeader` (`PLT-50`):** two-bar page header pattern with a 44 px top bar (optional
+  collapsed-sidebar toggle, labelled breadcrumb `nav` with `aria-current="page"`, favourite toggle
+  with `aria-pressed`, `"…"` overflow menu, and inline-end actions) and an optional pill tab bar
+  below it with no hairline (`ENG-006` §15.3).
+- **Icons (`PLT-50`):** added `PanelLeft` and `Star` to the Lucide icon registry.
 - **`useIsModalOpen` (`PLT-88`):** new hook backed by a global modal store
   (`Symbol.for("@vps/ui/modal-store")`) so controlled overlays and multiple React roots share one
   source of truth for open modals.

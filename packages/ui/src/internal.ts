@@ -109,4 +109,5 @@ export {
   tableNumberColumnWidth,
 } from "./components/Table";
 export { defaultToastMaxVisible, toastTimeout } from "./components/toastQueue";
+export { appShellCollapseWidth } from "./components/AppShell";
 export { usePlatform } from "./components/VultoProvider";
