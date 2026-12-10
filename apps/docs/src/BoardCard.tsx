@@ -1,5 +1,6 @@
 // Components / Board card (PLT-77; finding PLT-36). The usage page, the state matrix and the
 // fictional tasks the board stories share.
+import { day } from "./day";
 import {
   Board,
   BoardCard,
@@ -25,11 +26,11 @@ export const boardTasks: readonly BoardTask[] = [
     status: "todo",
     assignee: { name: "Ada Lovelace" },
     priority: "high",
-    dueDate: "2026-12-11",
+    dueDate: day("2026-12-11"),
     subtasks: { done: 2, total: 5 },
     estimateMinutes: 360,
     labels: [{ name: "Finance", color: "1" }],
-    createdOn: "2026-12-07",
+    createdOn: day("2026-12-07"),
   },
   {
     id: "t2",
@@ -38,9 +39,9 @@ export const boardTasks: readonly BoardTask[] = [
     status: "todo",
     assignee: { name: "Grace Hopper" },
     priority: "urgent",
-    dueDate: "2026-12-05",
+    dueDate: day("2026-12-05"),
     blockedReason: "waiting for the client's signature",
-    createdOn: "2026-12-01",
+    createdOn: day("2026-12-01"),
   },
   {
     id: "t3",
@@ -48,7 +49,7 @@ export const boardTasks: readonly BoardTask[] = [
     title: "Collect expense receipts from the Lisbon workshop",
     status: "todo",
     priority: "low",
-    createdOn: "2026-12-08",
+    createdOn: day("2026-12-08"),
   },
   {
     id: "t4",
@@ -62,7 +63,7 @@ export const boardTasks: readonly BoardTask[] = [
       { name: "Staffing", color: "5" },
       { name: "Client facing", color: "3" },
     ],
-    createdOn: "2026-12-02",
+    createdOn: day("2026-12-02"),
   },
   {
     id: "t5",
@@ -70,9 +71,9 @@ export const boardTasks: readonly BoardTask[] = [
     title: "Update the rate card assumptions for fixed-fee projects",
     status: "in_progress",
     assignee: { name: "Alan Turing" },
-    dueDate: "2026-12-24",
+    dueDate: day("2026-12-24"),
     subtasks: { done: 0, total: 3 },
-    createdOn: "2026-11-28",
+    createdOn: day("2026-11-28"),
   },
   {
     id: "t6",
@@ -81,9 +82,9 @@ export const boardTasks: readonly BoardTask[] = [
     status: "done",
     assignee: { name: "Marie Curie" },
     priority: "none",
-    dueDate: "2026-12-04",
+    dueDate: day("2026-12-04"),
     subtasks: { done: 4, total: 4 },
-    createdOn: "2026-11-20",
+    createdOn: day("2026-11-20"),
   },
 ];
 
@@ -155,7 +156,7 @@ const longTitle: BoardTask = {
     { name: "Q1", color: "9" },
   ],
   blockedReason: "the statement of work has not been countersigned",
-  createdOn: "2026-12-03",
+  createdOn: day("2026-12-03"),
 };
 
 const cardVariants = [
@@ -234,7 +235,7 @@ export function BoardCardPage() {
         ],
         [
           "Due date",
-          "The Date chip, with its soon and overdue tones. A done or cancelled task's date is a plain chip: there is nothing left to be late for.",
+          "The Date chip, with its soon and overdue tones. A done or cancelled task's date is a plain chip: there is nothing left to be late for. A value that is not a day reads No date.",
         ],
         ["Created", "The day it was created, as muted text."],
         [
@@ -270,7 +271,7 @@ export function BoardCardPage() {
       ]}
       doItems={[
         "Pass the key and the title as separate values.",
-        "Give the estimate in whole minutes and dates as YYYY-MM-DD.",
+        "Give the estimate in whole minutes: the card writes it as 2 h 30 m. Make each date with parseBusinessDate.",
         "Pass `today` in tests and docs so tones do not change.",
         "Leave out what a task does not have; the card shrinks to fit.",
       ]}

@@ -2,13 +2,14 @@
 // PLT-36). Stylesheets are read as text and checked rule by rule, markup comes from the server
 // renderer, and the arrow keys, the one tab stop, the nearest card and the clamped title as a
 // browser lays them out are walked through by the stories' play functions (ADR-013 §4).
+import { day } from "../src/day";
 import {
   Board,
   BoardCard,
   boardCardDescription,
   BoardColumn,
   boardColumnName,
-  formatEstimate,
+  formatDuration,
 } from "@vps/ui";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -43,7 +44,8 @@ describe("PLT-77 names and words", () => {
   });
 
   it("writes an estimate from whole minutes", () => {
-    expect([45, 60, 90, 360].map(formatEstimate)).toEqual(["45m", "1h", "1h 30m", "6h"]);
+    const estimates = [45, 60, 90, 360].map((minutes) => formatDuration(minutes));
+    expect(estimates).toEqual(["45 m", "1 h", "1 h 30 m", "6 h"]);
   });
 
   it("describes only what a card has", () => {
@@ -51,7 +53,7 @@ describe("PLT-77 names and words", () => {
   });
 
   it("gives a closed task's due date no urgency", () => {
-    const due = { dueDate: "2026-12-01", today: "2026-12-09" };
+    const due = { dueDate: day("2026-12-01"), today: day("2026-12-09") };
     expect(boardCardDescription({ status: "todo", ...due })).toContain("overdue");
     expect(boardCardDescription({ status: "done", ...due })).toBe("Done. Due 1 Dec");
     expect(boardCardDescription({ status: "cancelled", ...due })).toBe(

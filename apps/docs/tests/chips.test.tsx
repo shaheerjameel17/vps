@@ -3,6 +3,7 @@
 // by rule, because a browser would apply exactly these rules; markup comes from the server
 // renderer. Press, focus, arrow-key and Backspace behaviour belong to React Aria (ADR-013
 // §4); the stories' play functions walk through it in a browser.
+import { day } from "../src/day";
 import {
   color,
   DateChip,
@@ -19,6 +20,8 @@ import {
   SelectionChipGroup,
   StatusLabel,
   statusLabelTones,
+  parseBusinessDate,
+  type BusinessDate,
 } from "@vps/ui";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -444,51 +447,53 @@ describe("PLT-61 status label", () => {
 });
 
 describe("PLT-61 date chip tone", () => {
-  const today = "2026-12-09";
+  const today = day("2026-12-09");
 
   it("is overdue the day before today (yesterday)", () => {
-    expect(dateChipTone("2026-12-08", today)).toBe("overdue");
+    expect(dateChipTone(day("2026-12-08"), today)).toBe("overdue");
   });
 
   it("is soon today", () => {
-    expect(dateChipTone("2026-12-09", today)).toBe("soon");
+    expect(dateChipTone(day("2026-12-09"), today)).toBe("soon");
   });
 
   it("is soon up to the threshold, and default one day past it", () => {
     expect(dateChipSoonDays).toBe(3);
-    expect(dateChipTone("2026-12-12", today)).toBe("soon");
-    expect(dateChipTone("2026-12-13", today)).toBe("default");
+    expect(dateChipTone(day("2026-12-12"), today)).toBe("soon");
+    expect(dateChipTone(day("2026-12-13"), today)).toBe("default");
   });
 
   it("is default for a date well ahead", () => {
-    expect(dateChipTone("2027-03-01", today)).toBe("default");
+    expect(dateChipTone(day("2027-03-01"), today)).toBe("default");
   });
 
   it("is overdue far in the past", () => {
-    expect(dateChipTone("2025-01-01", today)).toBe("overdue");
+    expect(dateChipTone(day("2025-01-01"), today)).toBe("overdue");
   });
 
   it("counts whole days across month and year ends and leap days", () => {
-    expect(dateChipTone("2027-01-01", "2026-12-31")).toBe("soon");
-    expect(dateChipTone("2026-12-31", "2027-01-01")).toBe("overdue");
-    expect(dateChipTone("2028-03-01", "2028-02-27")).toBe("soon");
-    expect(dateChipTone("2028-03-02", "2028-02-27")).toBe("default");
+    expect(dateChipTone(day("2027-01-01"), day("2026-12-31"))).toBe("soon");
+    expect(dateChipTone(day("2026-12-31"), day("2027-01-01"))).toBe("overdue");
+    expect(dateChipTone(day("2028-03-01"), day("2028-02-27"))).toBe("soon");
+    expect(dateChipTone(day("2028-03-02"), day("2028-02-27"))).toBe("default");
   });
 
   it("is not moved by daylight saving or the zone: dates are days", () => {
-    expect(dateChipTone("2026-03-29", "2026-03-28")).toBe("soon");
-    expect(dateChipTone("2026-10-25", "2026-10-26")).toBe("overdue");
+    expect(dateChipTone(day("2026-03-29"), day("2026-03-28"))).toBe("soon");
+    expect(dateChipTone(day("2026-10-25"), day("2026-10-26"))).toBe("overdue");
   });
 
   it("lists the three tones", () => {
     expect([...dateChipTones]).toEqual(["default", "soon", "overdue"]);
   });
 
-  it("rejects a value that is not a day on the calendar", () => {
-    expect(() => dateChipTone("12 Dec 2026", today)).toThrow(TypeError);
-    expect(() => dateChipTone("2026-02-30", today)).toThrow(TypeError);
-    expect(() => dateChipTone("2026-13-01", today)).toThrow(TypeError);
-    expect(() => dateChipTone("2026-12-09T10:00:00Z", today)).toThrow(TypeError);
+  it("gives no tone, and does not throw, for a value that is not a day", () => {
+    const bad = ["12 Dec 2026", "2026-02-30", "2026-13-01", "2026-12-09T10:00:00Z"];
+    for (const value of bad) {
+      expect(parseBusinessDate(value)).toBeNull();
+      expect(dateChipTone(value as BusinessDate, today)).toBe("default");
+      expect(formatChipDate(value as BusinessDate, today)).toBe("No date");
+    }
   });
 
   describe("default today", () => {
@@ -498,57 +503,61 @@ describe("PLT-61 date chip tone", () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date(2026, 11, 9, 23, 30));
       expect(currentDate()).toBe("2026-12-09");
-      expect(dateChipTone("2026-12-08")).toBe("overdue");
-      expect(dateChipTone("2026-12-09")).toBe("soon");
-      expect(dateChipTone("2026-12-13")).toBe("default");
+      expect(dateChipTone(day("2026-12-08"))).toBe("overdue");
+      expect(dateChipTone(day("2026-12-09"))).toBe("soon");
+      expect(dateChipTone(day("2026-12-13"))).toBe("default");
     });
 
     it("moves with the clock", () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date(2026, 11, 9, 9));
-      expect(dateChipTone("2026-12-09")).toBe("soon");
+      expect(dateChipTone(day("2026-12-09"))).toBe("soon");
       vi.setSystemTime(new Date(2026, 11, 10, 9));
-      expect(dateChipTone("2026-12-09")).toBe("overdue");
+      expect(dateChipTone(day("2026-12-09"))).toBe("overdue");
     });
 
     it("uses it when the chip is given no today", () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date(2026, 11, 9, 12));
-      expect(spoken(markup(<DateChip date="2026-12-08" />))).toBe("Due 8 Dec, overdue");
+      expect(spoken(markup(<DateChip date={day("2026-12-08")} />))).toBe(
+        "Due 8 Dec, overdue",
+      );
     });
   });
 });
 
 describe("PLT-61 date chip format", () => {
   it("formats day and month with Intl, and the year only when it is not this year", () => {
-    expect(formatChipDate("2026-12-12", "2026-12-09")).toBe("12 Dec");
-    expect(formatChipDate("2026-12-05", "2026-12-09")).toBe("5 Dec");
-    expect(formatChipDate("2027-01-15", "2026-12-09")).toBe("15 Jan 2027");
-    expect(formatChipDate("2025-06-01", "2026-12-09")).toBe("1 Jun 2025");
+    expect(formatChipDate(day("2026-12-12"), day("2026-12-09"))).toBe("12 Dec");
+    expect(formatChipDate(day("2026-12-05"), day("2026-12-09"))).toBe("5 Dec");
+    expect(formatChipDate(day("2027-01-15"), day("2026-12-09"))).toBe("15 Jan 2027");
+    expect(formatChipDate(day("2025-06-01"), day("2026-12-09"))).toBe("1 Jun 2025");
   });
 
   it("formats the day, not an instant, so the zone never moves it", () => {
     const zone = process.env.TZ;
     for (const tz of ["Pacific/Kiritimati", "Pacific/Pago_Pago", "UTC"]) {
       process.env.TZ = tz;
-      expect(formatChipDate("2026-12-12", "2026-12-09")).toBe("12 Dec");
+      expect(formatChipDate(day("2026-12-12"), day("2026-12-09"))).toBe("12 Dec");
     }
     if (zone === undefined) delete process.env.TZ;
     else process.env.TZ = zone;
   });
 
   it("takes a locale for the month name", () => {
-    expect(formatChipDate("2026-12-12", "2026-12-09", "en-US")).toBe("Dec 12");
-    expect(formatChipDate("2026-12-12", "2026-12-09", "de-DE")).toContain("Dez");
+    expect(formatChipDate(day("2026-12-12"), day("2026-12-09"), "en-US")).toBe("Dec 12");
+    expect(formatChipDate(day("2026-12-12"), day("2026-12-09"), "de-DE")).toContain(
+      "Dez",
+    );
   });
 });
 
 describe("PLT-61 date chip markup", () => {
-  const today = "2026-12-09";
+  const today = day("2026-12-09");
   const chip = (
     dateValue: string,
     extra: Partial<React.ComponentProps<typeof DateChip>> = {},
-  ) => markup(<DateChip date={dateValue} today={today} {...extra} />);
+  ) => markup(<DateChip date={day(dateValue)} today={today} {...extra} />);
 
   it.each([
     ["2026-12-05", "overdue", "Due 5 Dec, overdue"],

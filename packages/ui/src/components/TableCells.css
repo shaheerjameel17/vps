@@ -41,7 +41,8 @@
 .vps-table-empty__mark {
   color: var(--color-text-muted);
 }
-.vps-table-empty__none {
+.vps-table-empty__none,
+.vps-table-spoken {
   position: absolute;
   inline-size: var(--border-width-default);
   block-size: var(--border-width-default);

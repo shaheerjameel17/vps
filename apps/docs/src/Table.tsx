@@ -1,8 +1,10 @@
 // Components / Table (PLT-71; ENG-006 §6, §13, §14, §16). The usage page, the state matrix and the
 // realistic "VPS capacity table" the stories of the table and its cells share.
+import { day } from "./day";
 import {
   color,
   DateCell,
+  DurationCell,
   defaultTableEmptyMessage,
   LabelsCell,
   NumberCell,
@@ -24,6 +26,7 @@ import {
   type Key,
   type StatusLabelTone,
   type TableProps,
+  type BusinessDate,
 } from "@vps/ui";
 import { type PropsWithChildren, type ReactNode, useMemo, useState } from "react";
 import { expect, waitFor } from "storybook/test";
@@ -58,7 +61,7 @@ export interface Person {
   /** Hours the person can work this week. Zero while on leave. */
   available: number;
   /** The next day of leave, as a business date. */
-  leave?: string;
+  leave?: BusinessDate;
 }
 
 /** Fictional people at a fictional professional-services firm. */
@@ -69,7 +72,7 @@ export const people: readonly Person[] = [
     role: "Engagement manager",
     allocated: 34,
     available: 40,
-    leave: "2026-12-23",
+    leave: day("2026-12-23"),
   },
   {
     id: "p2",
@@ -84,7 +87,7 @@ export const people: readonly Person[] = [
     role: "Senior consultant",
     allocated: 38,
     available: 40,
-    leave: "2027-01-04",
+    leave: day("2027-01-04"),
   },
   {
     id: "p4",
@@ -92,7 +95,7 @@ export const people: readonly Person[] = [
     role: "Senior consultant",
     allocated: 24,
     available: 40,
-    leave: "2026-12-11",
+    leave: day("2026-12-11"),
   },
   { id: "p5", name: "Marie Curie", role: "Consultant", allocated: 12, available: 40 },
   {
@@ -101,7 +104,7 @@ export const people: readonly Person[] = [
     role: "Consultant",
     allocated: 40,
     available: 40,
-    leave: "2026-12-30",
+    leave: day("2026-12-30"),
   },
   {
     id: "p7",
@@ -116,7 +119,7 @@ export const people: readonly Person[] = [
     role: "Business analyst",
     allocated: 0,
     available: 0,
-    leave: "2026-12-14",
+    leave: day("2026-12-14"),
   },
   {
     id: "p9",
@@ -124,7 +127,7 @@ export const people: readonly Person[] = [
     role: "Associate",
     allocated: 30,
     available: 32,
-    leave: "2027-01-18",
+    leave: day("2027-01-18"),
   },
   { id: "p10", name: "Luca Romano", role: "Consultant", allocated: 28, available: 40 },
 ];
@@ -308,8 +311,6 @@ export function VpsCapacityTable({
   );
 }
 
-const hours = (value: number) => String(value);
-
 /** A row with a very long name, for the truncation story. */
 export function PersonRowLong() {
   const name = "Alexandrina Victoria Montgomery-Featherstonehaugh the Third of Lisbon";
@@ -342,8 +343,8 @@ export function PersonRow({
       <PersonCell person={{ name: person.name }} />
       <TextCell isMuted>{person.role}</TextCell>
       <NumberCell value={utilisation(person)} format={percentText} />
-      <NumberCell value={person.allocated} format={hours} unit="h" />
-      <NumberCell value={person.available} format={hours} unit="h" />
+      <DurationCell minutes={person.allocated * 60} />
+      <DurationCell minutes={person.available * 60} />
       <StatusCell tone={statusTones[status]}>{status}</StatusCell>
       <DateCell date={person.leave} today={docsToday} />
     </TableRow>
@@ -457,6 +458,7 @@ const kindRows = [
     id: "k1",
     text: "Reconcile Q3 timesheets",
     value: 1234.5,
+    minutes: 150,
     person: "Ada Lovelace",
     labels: [
       { name: "Finance", color: "7" },
@@ -465,12 +467,13 @@ const kindRows = [
     status: "Over capacity",
     task: "in_progress",
     priority: "high",
-    date: "2026-12-11",
+    date: day("2026-12-11"),
   },
   {
     id: "k2",
     text: undefined,
     value: undefined,
+    minutes: undefined,
     person: undefined,
     labels: undefined,
     status: undefined,
@@ -491,6 +494,9 @@ export function CellKinds() {
           </TableColumn>
           <TableColumn id="number" align="end" defaultWidth="1fr">
             Number
+          </TableColumn>
+          <TableColumn id="duration" align="end" defaultWidth="1fr">
+            Duration
           </TableColumn>
           <TableColumn id="person" defaultWidth="1fr">
             Person
@@ -516,6 +522,7 @@ export function CellKinds() {
             <TableRow id={row.id} textValue={row.text ?? "Nothing set"}>
               <TextCell>{row.text}</TextCell>
               <NumberCell value={row.value} />
+              <DurationCell minutes={row.minutes} />
               <PersonCell
                 person={row.person === undefined ? undefined : { name: row.person }}
               />
@@ -611,11 +618,15 @@ export function TablePage() {
         ],
         [
           "Cell",
-          "One line, cut with an ellipsis. The first column is the row header and reads a step stronger. Cell renderers cover text, numbers, a person, labels, a status, a task status, a priority and a date.",
+          "One line, cut with an ellipsis. The first column is the row header and reads a step stronger. Cell renderers cover text, numbers, a duration, a person, labels, a status, a task status, a priority and a date.",
         ],
         [
           "Number cell",
           "The numeric type: 13/20 medium with tabular figures, right-aligned, so digits line up down the column.",
+        ],
+        [
+          "Duration cell",
+          "A number cell for time: 2:30 to the eye, and 2 h 30 m to a screen reader.",
         ],
         [
           "Empty value",

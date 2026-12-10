@@ -1,5 +1,6 @@
 // Components / List row (PLT-69; findings PLT-28). The usage page, the state matrix and the
 // realistic "VPS task list" the stories of the list, the row and the group band share.
+import { day } from "./day";
 import {
   Avatar,
   AvatarGroup,
@@ -25,6 +26,7 @@ import {
   type Priority,
   type TaskStatus,
   type ListSelectionMode,
+  type BusinessDate,
 } from "@vps/ui";
 import { type CSSProperties, type PropsWithChildren, useState } from "react";
 import { stylesheetOf } from "./component-data";
@@ -39,7 +41,7 @@ export interface Task {
   status: TaskStatus;
   priority: Priority;
   labels: readonly LabelValue[];
-  due?: string;
+  due?: BusinessDate;
   assignees: readonly string[];
 }
 
@@ -52,7 +54,7 @@ export const tasks: readonly Task[] = [
     status: "in_progress",
     priority: "high",
     labels: [{ name: "Finance", color: "7" }],
-    due: "2026-12-08",
+    due: day("2026-12-08"),
     assignees: ["Ada Lovelace"],
   },
   {
@@ -62,7 +64,7 @@ export const tasks: readonly Task[] = [
     status: "in_progress",
     priority: "urgent",
     labels: [{ name: "Contract", color: "2" }],
-    due: "2026-12-11",
+    due: day("2026-12-11"),
     assignees: ["Grace Hopper", "Alan Turing"],
   },
   {
@@ -72,7 +74,7 @@ export const tasks: readonly Task[] = [
     status: "in_progress",
     priority: "medium",
     labels: [{ name: "Planning", color: "6" }],
-    due: "2026-12-18",
+    due: day("2026-12-18"),
     assignees: ["Priya Raman"],
   },
   {
@@ -94,7 +96,7 @@ export const tasks: readonly Task[] = [
       { name: "Client", color: "1" },
       { name: "Delivery", color: "9" },
     ],
-    due: "2026-12-12",
+    due: day("2026-12-12"),
     assignees: ["Tomás Silva"],
   },
   {
@@ -104,7 +106,7 @@ export const tasks: readonly Task[] = [
     status: "todo",
     priority: "none",
     labels: [],
-    due: "2027-01-05",
+    due: day("2027-01-05"),
     assignees: ["Lena Fischer"],
   },
   {
@@ -124,7 +126,7 @@ export const tasks: readonly Task[] = [
     status: "todo",
     priority: "medium",
     labels: [{ name: "Planning", color: "6" }],
-    due: "2026-12-14",
+    due: day("2026-12-14"),
     assignees: [
       "Wei Ming",
       "William Morris",

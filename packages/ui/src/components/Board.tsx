@@ -11,17 +11,25 @@
 //  * The board's cards are one tab stop. Each GridList would be a tab stop of its own, so the
 //    columns that are not active render with `tabIndex={-1}`, through React Aria's `render`
 //    prop. The column headers' buttons are ordinary tab stops.
+//
+// Columns and cards tell the board they are there through context, so a Fragment, a condition
+// or a component of your own around them changes nothing (PLT-86). A card can only register
+// once its GridList renders it, so a column with content always renders its GridList, hidden
+// while it holds no card.
 // Drag and drop is not part of this component.
 import {
   Children,
   createContext,
-  isValidElement,
+  Fragment,
+  useCallback,
   useContext,
   useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
   useState,
   type FocusEvent,
   type KeyboardEvent,
-  type ReactElement,
   type ReactNode,
 } from "react";
 import {
@@ -39,9 +47,10 @@ import {
   type TaskStatus,
 } from "../glyphs";
 import { Ban, Calendar, Ellipsis, Icon, Plus, SquareCheck, Timer } from "../icons";
-import type { Key, LabelValue, Person } from "../types";
+import type { BusinessDate, Key, LabelValue, Person } from "../types";
 import { Avatar } from "./Avatar";
 import "./Board.css";
+import { noDateText, parseBusinessDate } from "./businessDate";
 import { IconButton } from "./Button";
 import {
   currentDate,
@@ -49,38 +58,63 @@ import {
   dateChipName,
   dateChipTone,
   formatChipDate,
-  type BusinessDate,
 } from "./DateChip";
+import { formatDuration } from "./duration";
 import { LabelChip } from "./LabelChip";
 import { MenuTrigger } from "./Menu";
 import { keyOf } from "./selection";
 
 interface BoardContextValue {
-  /** The column whose card is the board's tab stop. */
+  /** The registration key of the column whose card is the board's tab stop. */
   activeColumn: string | undefined;
+  /** A column with a card that can take focus is on the board, until the returned call. */
+  addColumn: (key: string, element: Element) => () => void;
   onAction?: (key: Key) => void;
 }
 
+interface ColumnContextValue {
+  /** Whether this column holds the board's tab stop. */
+  isTabStop: boolean;
+  /** A card is in the column, until the returned call. */
+  addCard: (key: string, isEnabled: boolean) => () => void;
+}
+
 const BoardContext = createContext<BoardContextValue | undefined>(undefined);
-/** Whether the column a card is in holds the tab stop. */
-const TabStopContext = createContext(true);
+const ColumnContext = createContext<ColumnContextValue | undefined>(undefined);
 
 const cardSelector = '[role="row"]:not([data-disabled])';
 
-function columnIdOf({ id, status }: Pick<BoardColumnProps, "id" | "status">): string {
-  return id ?? status;
+/** A map that a child adds itself to, and leaves when the returned call runs. */
+function useRegistry<T>() {
+  const [entries, setEntries] = useState<ReadonlyMap<string, T>>(() => new Map());
+  const add = useCallback((key: string, value: T) => {
+    setEntries((all) => new Map(all).set(key, value));
+    return () =>
+      setEntries((all) => {
+        const rest = new Map(all);
+        rest.delete(key);
+        return rest;
+      });
+  }, []);
+  return [entries, add] as const;
 }
 
-/** The columns that have a card that can take focus, in order. */
-function columnsWithCards(children: ReactNode): string[] {
-  return Children.toArray(children)
-    .filter((child): child is ReactElement<BoardColumnProps> => isValidElement(child))
-    .filter((column) =>
-      Children.toArray(column.props.children).some(
-        (card) => isValidElement<BoardCardProps>(card) && !card.props.isDisabled,
-      ),
-    )
-    .map((column) => columnIdOf(column.props));
+/** The key of the element that comes first in the document. */
+function firstInDocument(elements: ReadonlyMap<string, Element>): string | undefined {
+  let first: [string, Element] | undefined;
+  for (const entry of elements) {
+    const follows =
+      first &&
+      entry[1].compareDocumentPosition(first[1]) & Node.DOCUMENT_POSITION_FOLLOWING;
+    if (!first || follows) first = entry;
+  }
+  return first?.[0];
+}
+
+/** An item's own key, as `List` and `Table` read it. */
+function itemKey(item: object, index: number): string | number {
+  const { key, id } = item as { key?: string | number; id?: string | number };
+  return key ?? id ?? index;
 }
 
 const middle = (element: Element) => {
@@ -109,13 +143,15 @@ function nearestCard(board: Element, from: Element, step: 1 | -1): HTMLElement |
   return null;
 }
 
-export interface BoardProps {
+export interface BoardProps<T extends object = object> {
   /** Names the board for assistive technology: "Tasks". Required. */
   "aria-label": string;
   /** Opens a card: runs on a press and on Enter, with the card's key. */
   onAction?: (key: Key) => void;
-  /** `BoardColumn`s, as direct children. */
-  children: ReactNode;
+  /** The data, when the columns are made by a function. Each needs an `id`. */
+  items?: Iterable<T>;
+  /** `BoardColumn`s, or a function that makes one from each of `items`. */
+  children: ReactNode | ((item: T) => ReactNode);
 }
 
 /**
@@ -123,14 +159,23 @@ export interface BoardProps {
  * cards of a column, Home and End go to its first and last card, Left and Right move to the
  * nearest card in the next column that has one, and the cards are one tab stop.
  */
-export function Board({ "aria-label": label, onAction, children }: BoardProps) {
+export function Board<T extends object>({
+  "aria-label": label,
+  onAction,
+  items,
+  children,
+}: BoardProps<T>) {
+  // The columns with a card that can take focus, by their registration key.
+  const [occupied, addColumn] = useRegistry<Element>();
   const [focusedColumn, setFocusedColumn] = useState<string>();
+  const [firstColumn, setFirstColumn] = useState<string>();
   const { direction } = useLocale();
-  const occupied = columnsWithCards(children);
+  // After every render, as columns can change places without joining or leaving.
+  useLayoutEffect(() => setFirstColumn(firstInDocument(occupied)));
   const activeColumn =
-    focusedColumn !== undefined && occupied.includes(focusedColumn)
+    focusedColumn !== undefined && occupied.has(focusedColumn)
       ? focusedColumn
-      : occupied[0];
+      : firstColumn;
 
   const onKeyDownCapture = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -148,12 +193,21 @@ export function Board({ "aria-label": label, onAction, children }: BoardProps) {
   const onFocusCapture = (event: FocusEvent<HTMLDivElement>) => {
     const { target } = event;
     if (target.getAttribute("role") !== "row") return;
-    const column = target.closest<HTMLElement>("[data-board-column]");
-    if (column) setFocusedColumn(column.dataset["boardColumn"]);
+    const column = target.closest("[data-board-column]");
+    for (const [key, element] of occupied) {
+      if (element === column) setFocusedColumn(key);
+    }
   };
 
+  const columns =
+    typeof children === "function"
+      ? [...(items ?? [])].map((item, index) => (
+          <Fragment key={itemKey(item, index)}>{children(item)}</Fragment>
+        ))
+      : children;
+
   return (
-    <BoardContext value={{ activeColumn, onAction }}>
+    <BoardContext value={{ activeColumn, addColumn, onAction }}>
       <div
         className="vps-board"
         role="group"
@@ -161,13 +215,13 @@ export function Board({ "aria-label": label, onAction, children }: BoardProps) {
         onKeyDownCapture={onKeyDownCapture}
         onFocusCapture={onFocusCapture}
       >
-        {children}
+        {columns}
       </div>
     </BoardContext>
   );
 }
 
-export interface BoardColumnProps {
+export interface BoardColumnProps<T extends object = object> {
   /** The status the column holds: its glyph and its default name. */
   status: TaskStatus;
   /** The column's name. It is the status's name unless set. */
@@ -180,8 +234,12 @@ export interface BoardColumnProps {
   menu?: ReactNode;
   /** Hears the chosen menu item by its key. */
   onMenuAction?: (key: Key) => void;
-  /** `BoardCard`s, as direct children. */
-  children?: ReactNode;
+  /** The data, when the cards are made by a function. Each needs an `id`. */
+  items?: Iterable<T>;
+  /** Values the card function reads that are not in `items`, so cards redraw when they change. */
+  dependencies?: readonly unknown[];
+  /** `BoardCard`s, or a function that makes one from each of `items`. */
+  children?: ReactNode | ((item: T) => ReactNode);
 }
 
 /** "Todo, 4 tasks": the group's accessible name. */
@@ -189,21 +247,43 @@ export function boardColumnName(name: string, count: number): string {
   return `${name}, ${count} ${count === 1 ? "task" : "tasks"}`;
 }
 
-export function BoardColumn({
+export function BoardColumn<T extends object>({
   status,
   name = taskStatusLabels[status],
   id,
   onAdd,
   menu,
   onMenuAction,
+  items,
+  dependencies,
   children,
-}: BoardColumnProps) {
+}: BoardColumnProps<T>) {
   const board = useContext(BoardContext);
-  const columnId = columnIdOf({ id, status });
-  const count = Children.toArray(children).length;
-  const isTabStop = board === undefined || board.activeColumn === columnId;
+  const columnId = id ?? status;
+  const instance = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const data = useMemo(() => items && [...items], [items]);
+  // Whether each registered card can take focus.
+  const [cards, addCard] = useRegistry<boolean>();
+  const [isMounted, setMounted] = useState(false);
+  useLayoutEffect(() => setMounted(true), []);
+
+  // What the column was given. It decides whether there is a grid at all.
+  const given = data ? data.length : Children.toArray(children as ReactNode).length;
+  // What it holds. Nothing has registered on a server or in the first render.
+  const count = isMounted ? cards.size : given;
+  const hasFocusable = [...cards.values()].some(Boolean);
+  const addColumn = board?.addColumn;
+  useLayoutEffect(() => {
+    if (!hasFocusable || !root.current) return;
+    return addColumn?.(instance, root.current);
+  }, [addColumn, instance, hasFocusable]);
+
+  const isTabStop = board === undefined || board.activeColumn === instance;
+  const column = useMemo(() => ({ isTabStop, addCard }), [isTabStop, addCard]);
   return (
     <div
+      ref={root}
       className="vps-board-column"
       role="group"
       aria-label={boardColumnName(name, count)}
@@ -248,22 +328,29 @@ export function BoardColumn({
         </span>
       </div>
       <div className="vps-board-column__body">
-        {count > 0 ? (
-          <TabStopContext value={isTabStop}>
+        {given > 0 ? (
+          <ColumnContext value={column}>
             <GridList
               aria-label={`${name} tasks`}
               className="vps-board-column__cards"
+              items={data}
+              dependencies={dependencies}
               selectionMode="none"
               keyboardNavigationBehavior="arrow"
               onAction={board?.onAction && ((key) => board.onAction?.(keyOf(key)))}
               render={(props) => (
-                <div {...props} tabIndex={isTabStop ? props.tabIndex : -1} />
+                <div
+                  {...props}
+                  hidden={count === 0}
+                  tabIndex={isTabStop ? props.tabIndex : -1}
+                />
               )}
             >
               {children}
             </GridList>
-          </TabStopContext>
-        ) : onAdd ? (
+          </ColumnContext>
+        ) : null}
+        {count === 0 && onAdd ? (
           <AriaButton
             className="vps-board-column__ghost"
             aria-label={`Add the first task to ${name}`}
@@ -288,9 +375,9 @@ export interface BoardCardProps {
   /** Who the task is assigned to. Left out, no avatar shows. */
   assignee?: Person;
   priority?: Priority;
-  /** The due date as `YYYY-MM-DD`. A done or cancelled task's date has no urgency tone. */
+  /** The due date. A done or cancelled task's date has no urgency tone. */
   dueDate?: BusinessDate;
-  /** Today as `YYYY-MM-DD`. Defaults to the current date; tests and docs pass it. */
+  /** Today. Defaults to the current date; tests and docs pass it. */
   today?: BusinessDate;
   locale?: string;
   subtasks?: { done: number; total: number };
@@ -299,7 +386,7 @@ export interface BoardCardProps {
   labels?: readonly LabelValue[];
   /** Why the task is blocked. Setting it shows the blocked chip (ENG-006 §6). */
   blockedReason?: string;
-  /** The day the task was created, as `YYYY-MM-DD`. */
+  /** The day the task was created. */
   createdOn?: BusinessDate;
   /** The card's task is open next to the board. Neutral fill and stroke, aria-current. */
   isCurrent?: boolean;
@@ -308,15 +395,33 @@ export interface BoardCardProps {
   onAction?: () => void;
 }
 
-/** "45m", "6h" or "1h 30m". */
-export function formatEstimate(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (hours === 0) return `${rest}m`;
-  return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`;
+const isClosed = (status: TaskStatus) => status === "done" || status === "cancelled";
+
+/** An optional date that was given. `null` from a server means there is none. */
+const isSet = <T,>(date: T | null | undefined): date is T =>
+  date !== undefined && date !== null;
+
+/** What the due date says: "Due 12 Dec, soon", or "No date". */
+function dueName(
+  dueDate: BusinessDate,
+  status: TaskStatus,
+  today: BusinessDate,
+  locale: string | undefined,
+): string {
+  const text = formatChipDate(dueDate, today, locale);
+  if (parseBusinessDate(dueDate) === null) return text;
+  return dateChipName(text, isClosed(status) ? "default" : dateChipTone(dueDate, today));
 }
 
-const isClosed = (status: TaskStatus) => status === "done" || status === "cancelled";
+/** "Created 7 Dec", or "No date". */
+function createdText(
+  createdOn: BusinessDate,
+  today: BusinessDate,
+  locale: string | undefined,
+): string {
+  const text = formatChipDate(createdOn, today, locale);
+  return parseBusinessDate(createdOn) === null ? text : `Created ${text}`;
+}
 
 /**
  * What the card shows besides its key and title, in words. It is the row's description, so
@@ -335,22 +440,16 @@ export function boardCardDescription({
   blockedReason,
   createdOn,
 }: Omit<BoardCardProps, "id" | "taskKey" | "title">): string {
-  const due =
-    dueDate &&
-    dateChipName(
-      formatChipDate(dueDate, today, locale),
-      isClosed(status) ? "default" : dateChipTone(dueDate, today),
-    );
   return [
     taskStatusLabels[status],
     assignee && `Assigned to ${assignee.name}`,
     blockedReason && `Blocked: ${blockedReason}`,
     priority && `Priority: ${priorityLabels[priority]}`,
-    due,
+    isSet(dueDate) && dueName(dueDate, status, today, locale),
     subtasks && `${subtasks.done} of ${subtasks.total} sub-tasks done`,
-    estimateMinutes !== undefined && `Estimate ${formatEstimate(estimateMinutes)}`,
+    estimateMinutes !== undefined && `Estimate ${formatDuration(estimateMinutes)}`,
     labels?.length && `Labels: ${labels.map((label) => label.name).join(", ")}`,
-    createdOn && `Created ${formatChipDate(createdOn, today, locale)}`,
+    isSet(createdOn) && createdText(createdOn, today, locale),
   ]
     .filter(Boolean)
     .join(". ");
@@ -376,12 +475,19 @@ export function BoardCard(props: BoardCardProps) {
     isDisabled,
     onAction,
   } = props;
-  const isTabStop = useContext(TabStopContext);
+  const column = useContext(ColumnContext);
+  const isTabStop = column?.isTabStop ?? true;
   const descriptionId = useId();
+  const registration = useId();
+  const addCard = column?.addCard;
+  useLayoutEffect(
+    () => addCard?.(registration, !isDisabled),
+    [addCard, registration, isDisabled],
+  );
   const hasChips = Boolean(
     blockedReason ||
     priority ||
-    dueDate ||
+    isSet(dueDate) ||
     subtasks ||
     estimateMinutes !== undefined ||
     labels?.length,
@@ -436,11 +542,17 @@ export function BoardCard(props: BoardCardProps) {
                 <PriorityIcon priority={priority} size="sm" />
               </span>
             ) : null}
-            {dueDate ? (
+            {isSet(dueDate) ? (
               isClosed(status) ? (
                 <span className="vps-board-chip">
                   <Icon icon={Calendar} size="sm" color="inherit" />
-                  <time dateTime={dueDate}>{formatChipDate(dueDate, today, locale)}</time>
+                  {parseBusinessDate(dueDate) === null ? (
+                    noDateText
+                  ) : (
+                    <time dateTime={dueDate}>
+                      {formatChipDate(dueDate, today, locale)}
+                    </time>
+                  )}
                 </span>
               ) : (
                 <DateChip date={dueDate} today={today} locale={locale} />
@@ -455,7 +567,7 @@ export function BoardCard(props: BoardCardProps) {
             {estimateMinutes !== undefined ? (
               <span className="vps-board-chip">
                 <Icon icon={Timer} size="sm" color="inherit" />
-                {formatEstimate(estimateMinutes)}
+                {formatDuration(estimateMinutes)}
               </span>
             ) : null}
             {labels?.map((label) => (
@@ -465,10 +577,18 @@ export function BoardCard(props: BoardCardProps) {
             ))}
           </div>
         ) : null}
-        {createdOn ? (
+        {isSet(createdOn) ? (
           <div className="vps-board-card__created">
-            Created{" "}
-            <time dateTime={createdOn}>{formatChipDate(createdOn, today, locale)}</time>
+            {parseBusinessDate(createdOn) === null ? (
+              noDateText
+            ) : (
+              <>
+                Created{" "}
+                <time dateTime={createdOn}>
+                  {formatChipDate(createdOn, today, locale)}
+                </time>
+              </>
+            )}
           </div>
         ) : null}
         <span id={descriptionId} className="vps-board-card__description">

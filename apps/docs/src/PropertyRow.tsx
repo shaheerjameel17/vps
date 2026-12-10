@@ -1,5 +1,6 @@
 // Components / Property row (PLT-70). The usage page, the state matrix and the realistic
 // "Task side panel" the stories share.
+import { day } from "./day";
 import {
   Avatar,
   color,
@@ -25,6 +26,7 @@ import {
   type Priority,
   type PropertyOption,
   type TaskStatus,
+  type BusinessDate,
 } from "@vps/ui";
 import { Fragment, type PropsWithChildren, useState } from "react";
 import { stylesheetOf } from "./component-data";
@@ -82,7 +84,7 @@ const dueOptions: PropertyOption[] = [
 ];
 
 /** What the date chip says, in words: "Due 11 Dec, soon". The editable button's name ends with it. */
-const dueName = (date: string) =>
+const dueName = (date: BusinessDate) =>
   dateChipName(formatChipDate(date, docsToday), dateChipTone(date, docsToday));
 
 export function TaskSidePanel({
@@ -93,7 +95,7 @@ export function TaskSidePanel({
   const [status, setStatus] = useState<TaskStatus>("in_progress");
   const [priority, setPriority] = useState<Priority>("high");
   const [assignee, setAssignee] = useState("Ayesha Khan");
-  const [due, setDue] = useState("2026-12-11");
+  const [due, setDue] = useState(day("2026-12-11"));
   const [label, setLabel] = useState("finance");
   const [estimate, setEstimate] = useState<string | null>(null);
   const chosenLabel = labelOptions.find((option) => option.id === label);
@@ -139,7 +141,7 @@ export function TaskSidePanel({
         valueText={dueName(due)}
         options={dueOptions}
         selectedKey={due}
-        onSelectionChange={set("due", setDue)}
+        onSelectionChange={set("due", (id: string) => setDue(day(id)))}
       >
         <DateChip date={due} today={docsToday} />
       </PropertyRow>
@@ -197,11 +199,11 @@ function cell(variant: string, state: string) {
       return (
         <PropertyRow
           label="Due date"
-          valueText={dueName("2026-12-11")}
+          valueText={dueName(day("2026-12-11"))}
           options={dueOptions}
           isDisabled={state === "disabled"}
         >
-          <DateChip date="2026-12-11" today={docsToday} />
+          <DateChip date={day("2026-12-11")} today={docsToday} />
         </PropertyRow>
       );
     case "empty":

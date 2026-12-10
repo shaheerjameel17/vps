@@ -11,9 +11,10 @@ import {
   taskStatusLabels,
   type TaskStatus,
 } from "../glyphs";
-import type { LabelValue, Person } from "../types";
+import type { BusinessDate, LabelValue, Person } from "../types";
 import { Avatar } from "./Avatar";
-import { type BusinessDate, DateChip } from "./DateChip";
+import { DateChip } from "./DateChip";
+import { formatDuration } from "./duration";
 import { LabelChip } from "./LabelChip";
 import { emptyValueMark, emptyValueName } from "./PropertyRow";
 import { StatusLabel, type StatusLabelTone } from "./StatusLabel";
@@ -65,7 +66,7 @@ export interface NumberCellProps {
   value?: number;
   /** Turns the number into text: `(n) => `${Math.round(n * 100)}%``. A plain number by default. */
   format?: (value: number) => string;
-  /** A unit after the number, in muted text and in the cell's name: "h". */
+  /** A unit after the number, in muted text and in the cell's name: "pts". Use `DurationCell` for time. */
   unit?: string;
 }
 
@@ -88,6 +89,30 @@ export function NumberCell({
         <span className="vps-table-number">
           {format(value)}
           {unit ? <span className="vps-table-number__unit">{unit}</span> : null}
+        </span>
+      )}
+    </TableCell>
+  );
+}
+
+export interface DurationCellProps {
+  /** The duration in whole minutes (DOM-008). Leave it out for a value that is not set. */
+  minutes?: number;
+}
+
+/**
+ * A duration: `2:30`, in the numeric type and right-aligned, as `NumberCell` is. A screen
+ * reader hears "2 h 30 m" (§19.6). Set `align="end"` on its `TableColumn`.
+ */
+export function DurationCell({ minutes }: DurationCellProps) {
+  return (
+    <TableCell align="end" isNumeric>
+      {minutes === undefined ? (
+        <EmptyCellValue />
+      ) : (
+        <span className="vps-table-number">
+          <span aria-hidden="true">{formatDuration(minutes, "grid")}</span>
+          <span className="vps-table-spoken">{formatDuration(minutes)}</span>
         </span>
       )}
     </TableCell>
@@ -203,7 +228,7 @@ export function PriorityCell({ priority }: PriorityCellProps) {
 }
 
 export interface DateCellProps {
-  /** A business date, `YYYY-MM-DD`. Leave it out for no date. */
+  /** A business date. Leave it out for no date. A value that is not one shows "No date". */
   date?: BusinessDate;
   /** Today, for the tone. Today on the user's calendar unless set. */
   today?: BusinessDate;
@@ -214,7 +239,11 @@ export interface DateCellProps {
 export function DateCell({ date, today, align }: DateCellProps) {
   return (
     <TableCell align={align}>
-      {date === undefined ? <EmptyCellValue /> : <DateChip date={date} today={today} />}
+      {date === undefined || date === null ? (
+        <EmptyCellValue />
+      ) : (
+        <DateChip date={date} today={today} />
+      )}
     </TableCell>
   );
 }

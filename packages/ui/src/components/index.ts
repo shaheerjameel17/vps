@@ -47,7 +47,10 @@ export {
   dateChipTones,
   formatChipDate,
 } from "./DateChip";
-export type { BusinessDate, DateChipProps, DateChipTone } from "./DateChip";
+export type { DateChipProps, DateChipTone } from "./DateChip";
+export { noDateText, parseBusinessDate } from "./businessDate";
+export { formatDuration } from "./duration";
+export type { DurationStyle } from "./duration";
 export {
   Popover,
   PopoverSurface,
@@ -131,7 +134,7 @@ export type {
 export { inboxItemName, InboxItem, InboxList, inboxKeys } from "./InboxItem";
 export type { InboxItemProps, InboxListProps } from "./InboxItem";
 export { formatFullTime, formatRelativeTime, justNowText } from "./relativeTime";
-export type { Instant, RelativeTimeOptions, RelativeTimeStyle } from "./relativeTime";
+export type { RelativeTimeOptions, RelativeTimeStyle } from "./relativeTime";
 export {
   defaultLoadingRowCount,
   defaultTableEmptyMessage,
@@ -159,6 +162,7 @@ export type {
 } from "./Table";
 export {
   DateCell,
+  DurationCell,
   EmptyCellValue,
   LabelsCell,
   NumberCell,
@@ -170,6 +174,7 @@ export {
 } from "./TableCells";
 export type {
   DateCellProps,
+  DurationCellProps,
   LabelsCellProps,
   NumberCellProps,
   PersonCellProps,
@@ -194,7 +199,6 @@ export {
   boardCardDescription,
   BoardColumn,
   boardColumnName,
-  formatEstimate,
 } from "./Board";
 export type { BoardCardProps, BoardColumnProps, BoardProps } from "./Board";
 export {

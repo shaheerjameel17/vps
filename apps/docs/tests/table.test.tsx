@@ -4,6 +4,7 @@
 // column, the scroll region's tab stop, and the empty and loading states are walked through by
 // the stories' play functions in a browser (ADR-013 §4); the axe run covers every story in all
 // four appearance combinations.
+import { day } from "../src/day";
 import {
   DateCell,
   defaultLoadingRowCount,
@@ -511,7 +512,7 @@ describe("Table cell renderers", () => {
   });
 
   it("shows a date as a chip with its tone in its name", () => {
-    const html = inRow(<DateCell date="2026-12-11" today="2026-12-09" />);
+    const html = inRow(<DateCell date={day("2026-12-11")} today={day("2026-12-09")} />);
     expect(html).toContain("11 Dec");
     expect(html).toContain("Due 11 Dec, soon");
   });

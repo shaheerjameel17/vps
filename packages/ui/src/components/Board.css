@@ -76,6 +76,10 @@
   gap: var(--space-8);
   outline: none;
 }
+/* A grid whose cards have not registered, or that rendered none, takes no room. */
+.vps-board-column__cards[hidden] {
+  display: none;
+}
 
 /* The empty column's ghost "+": a card that is only an outline. */
 .vps-board-column__ghost {

@@ -70,7 +70,7 @@ export const conventions: readonly Convention[] = [
   {
     id: "dates",
     rule: "Business dates are typed YYYY-MM-DD values, and invalid input never throws during render.",
-    example: `<DateChip date="2026-12-10" />`,
+    example: `const due = parseBusinessDate(task.dueDate); // null if it is not a day\n{due ? <DateChip date={due} /> : null}`,
     pending: "PLT-86",
   },
 ];
@@ -95,6 +95,8 @@ export const sharedTypes: readonly SharedType[] = [
   { name: "Person", shape: "{ name: string; avatarSrc?: string }" },
   { name: "LabelValue", shape: "{ name: string; color?: LabelChipColor }" },
   { name: "HeadingLevel", shape: "2 | 3 | 4" },
+  { name: "BusinessDate", shape: "a YYYY-MM-DD string from parseBusinessDate" },
+  { name: "Instant", shape: "Date | number | ISO 8601 text with Z or an offset" },
   { name: "ColumnSize", shape: "number | `${number}` | `${number}%` | `${number}fr`" },
 ];
 
