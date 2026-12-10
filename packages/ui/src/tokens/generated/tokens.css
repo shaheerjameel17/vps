@@ -215,6 +215,7 @@
   --size-overlay-dialog-sm: 400px;
   --size-overlay-dialog-md: 560px;
   --size-overlay-dialog-lg: 720px;
+  --size-overlay-toast: 360px;
   --size-panel-peek: 480px;
   --size-nav-sidebar: 240px;
   --size-nav-rail: 56px;
@@ -230,6 +231,7 @@
   --z-popover: 200;
   --z-toast: 300;
   --z-tooltip: 400;
+  --toast-timeout: 6000ms;
   --type-display-family: var(--type-family-ui);
   --type-display-weight: var(--type-weight-semibold);
   --type-display-variant-numeric: normal;

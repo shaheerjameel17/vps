@@ -76,6 +76,9 @@ const differences = {
       "toast",
       "tooltip",
     ].map((layer) => `z/${layer}`),
+    // PLT-82: the toast's width and auto-dismiss time, to be recorded in ENG-006.
+    "size/overlay/toast",
+    "toast/timeout",
   ]),
 };
 

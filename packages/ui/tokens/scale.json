@@ -293,6 +293,10 @@
       "type": "dimension",
       "value": 720
     },
+    "size/overlay/toast": {
+      "type": "dimension",
+      "value": 360
+    },
     "size/panel/peek": {
       "type": "dimension",
       "value": 480
@@ -352,6 +356,10 @@
     "z/tooltip": {
       "type": "number",
       "value": 400
+    },
+    "toast/timeout": {
+      "type": "duration",
+      "value": 6000
     }
   }
 }

@@ -1,0 +1,58 @@
+/*
+ * The parts Inline alert, Banner and Toast share (ENG-006 §6, §13.3; PLT-82): the tinted
+ * fill, which only callouts have, and the tone's icon. Title and body are text.primary on
+ * every tint, and the icon takes the tone's icon colour.
+ */
+.vps-callout {
+  --vps-callout-bg: var(--color-status-info-bg);
+  --vps-callout-icon: var(--color-status-info-icon);
+  box-sizing: border-box;
+  color: var(--color-text-primary);
+  background: var(--vps-callout-bg);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+  text-align: start;
+}
+.vps-callout[data-tone="success"] {
+  --vps-callout-bg: var(--color-status-success-bg);
+  --vps-callout-icon: var(--color-status-success-icon);
+}
+.vps-callout[data-tone="warning"] {
+  --vps-callout-bg: var(--color-status-warning-bg);
+  --vps-callout-icon: var(--color-status-warning-icon);
+}
+.vps-callout[data-tone="danger"] {
+  --vps-callout-bg: var(--color-status-danger-bg);
+  --vps-callout-icon: var(--color-status-danger-icon);
+}
+
+/* The icon sits on the first line of text, whatever follows it. */
+.vps-callout__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  block-size: var(--type-body-line-height);
+  color: var(--vps-callout-icon);
+}
+
+/* A close button is taller than a line of text: centre it on the first line without
+   making a one-line callout taller. */
+.vps-inline-alert > .vps-button,
+.vps-toast > .vps-button {
+  margin-block: calc((var(--type-body-line-height) - var(--size-control-sm)) / 2);
+}
+
+.vps-callout__title {
+  display: block;
+  font-family: var(--type-body-strong-family);
+  font-size: var(--type-body-strong-size);
+  line-height: var(--type-body-strong-line-height);
+  font-weight: var(--type-body-strong-weight);
+  overflow-wrap: anywhere;
+}
+.vps-callout__body {
+  display: block;
+  overflow-wrap: anywhere;
+}
