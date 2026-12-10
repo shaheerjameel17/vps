@@ -1,0 +1,168 @@
+/*
+ * Page header (ENG-006 §13.4, §14.4, §14.5, §15.3, §16, §19.2; PLT-50).
+ * Top bar: 44 px (size.touch, fixed across densities) with a border.subtle bottom hairline.
+ * Tab bar: size.tabbar (44 Comfortable, 32 Compact) with NO hairline (§15.3).
+ * Both bars pad space.20 at inline-start and space.8 at inline-end (§15.3).
+ * Logical properties only so RTL mirrors automatically.
+ */
+.vps-page-header {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+
+.vps-page-header__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  min-block-size: var(--size-touch);
+  padding-inline-start: var(--space-20);
+  padding-inline-end: var(--space-8);
+  border-block-end: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+.vps-page-header__lead {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.vps-page-header__breadcrumb {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+
+.vps-page-header__crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+
+.vps-page-header__crumb {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+/* The current page is last and keeps priority when ancestors truncate. */
+.vps-page-header__crumb:last-child {
+  flex-shrink: 0;
+  max-inline-size: 100%;
+}
+
+.vps-page-header__link {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: var(--space-24);
+  color: var(--color-text-muted);
+  border-radius: var(--radius-mark);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.vps-page-header__link[data-hovered] {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+}
+
+.vps-page-header__link[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Current page title uses type.body-strong (§14.4). */
+.vps-page-header__link[data-current] {
+  color: var(--color-text-primary);
+  font-family: var(--type-body-strong-family);
+  font-size: var(--type-body-strong-size);
+  line-height: var(--type-body-strong-line-height);
+  font-weight: var(--type-body-strong-weight);
+  text-decoration: none;
+  cursor: default;
+}
+
+.vps-page-header__crumb-text {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vps-page-header__separator {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-icon-muted);
+}
+
+/* Mirror breadcrumb chevron in RTL. */
+:dir(rtl) .vps-page-header__separator {
+  transform: scaleX(-1);
+}
+
+/* Favourite toggle: outline star when off, filled attention star when pressed (§8: shape + colour). */
+.vps-page-header__favourite[data-selected] {
+  --vps-button-text: var(--color-status-attention-icon);
+}
+
+.vps-page-header__favourite[data-selected] svg {
+  fill: currentColor;
+}
+
+.vps-page-header__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Tab bar: size.tabbar (44 Comfortable, 32 Compact), NO bottom hairline (§15.3). */
+.vps-page-header__tabbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  min-block-size: var(--size-tabbar);
+  padding-inline-start: var(--space-20);
+  padding-inline-end: var(--space-8);
+}
+
+.vps-page-header__tabs {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.vps-page-header__tab-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+@media (pointer: coarse) {
+  .vps-page-header__link {
+    min-block-size: var(--size-touch);
+  }
+}

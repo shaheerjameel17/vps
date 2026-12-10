@@ -78,17 +78,26 @@ export function ComponentPage({
   title,
   summary,
   links,
+  outerLandmark = true,
   children,
-}: PropsWithChildren<{ title: string; summary: string; links: string }>) {
+}: PropsWithChildren<{
+  title: string;
+  summary: string;
+  links: string;
+  /** Set false when the page embeds a pattern that renders its own `<main>` landmark. */
+  outerLandmark?: boolean;
+}>) {
+  const Tag = outerLandmark ? "main" : "div";
+  const HeaderTag = outerLandmark ? "header" : "div";
   return (
-    <main style={base.page}>
-      <header>
+    <Tag style={base.page}>
+      <HeaderTag>
         <h1 style={base.title}>{title}</h1>
         <p style={local.summary}>{summary}</p>
         <p style={local.links}>{links}</p>
-      </header>
+      </HeaderTag>
       {children}
-    </main>
+    </Tag>
   );
 }
 
@@ -343,6 +352,7 @@ export function UsagePage({
   title,
   summary,
   links,
+  outerLandmark,
   purpose,
   purposeNote,
   anatomy,
@@ -359,6 +369,7 @@ export function UsagePage({
   title: string;
   summary: string;
   links: string;
+  outerLandmark?: boolean;
   purposeNote: string;
   purpose: ReactNode;
   anatomy: [string, string][];
@@ -373,10 +384,25 @@ export function UsagePage({
   stylesheets: string[];
 }) {
   return (
-    <ComponentPage title={title} summary={summary} links={links}>
-      <Section id="purpose" title="Purpose" note={purposeNote}>
-        <Stage>{purpose}</Stage>
-      </Section>
+    <ComponentPage
+      title={title}
+      summary={summary}
+      links={links}
+      outerLandmark={outerLandmark}
+    >
+      {outerLandmark === false ? (
+        <div>
+          <h2 id="purpose" style={base.heading}>
+            Purpose
+          </h2>
+          <p style={base.note}>{purposeNote}</p>
+          <Stage>{purpose}</Stage>
+        </div>
+      ) : (
+        <Section id="purpose" title="Purpose" note={purposeNote}>
+          <Stage>{purpose}</Stage>
+        </Section>
+      )}
       <Section id="anatomy" title="Anatomy">
         <SimpleTable label="Anatomy" columns={["Part", "What it is"]} rows={anatomy} />
       </Section>

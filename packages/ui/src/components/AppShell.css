@@ -1,0 +1,176 @@
+/*
+ * App shell (ENG-006 §7, §14.2, §14.5, §15.3, §19.2, §19.5; PLT-50).
+ * The outer frame sits on bg.canvas. Beside the sidebar, the inset content panel sits
+ * space.8 in from the top, inline-end and bottom edges (and all four edges when the sidebar
+ * collapses to an overlay), with radius.panel, a border.subtle hairline and elevation.1.
+ * Logical properties only so RTL mirrors automatically.
+ */
+.vps-app-shell {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 0;
+  height: 100%;
+  color: var(--color-text-primary);
+  background: var(--color-bg-canvas);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+
+/* Skip-to-content link: first focusable element, visually hidden until focused. */
+.vps-app-shell__skip {
+  position: absolute;
+  inset-block-start: var(--space-8);
+  inset-inline-start: var(--space-8);
+  z-index: var(--z-tooltip);
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: var(--size-control-md);
+  padding: 0 var(--space-12);
+  color: var(--color-text-primary);
+  background: var(--color-bg-overlay);
+  border: var(--border-width-default) solid var(--color-border-field);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--elevation-2);
+  font-family: var(--type-body-strong-family);
+  font-size: var(--type-body-strong-size);
+  line-height: var(--type-body-strong-line-height);
+  font-weight: var(--type-body-strong-weight);
+  text-decoration: none;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.vps-app-shell__skip:focus,
+.vps-app-shell__skip:focus-visible {
+  clip-path: none;
+  overflow: visible;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.vps-app-shell__sidebar {
+  display: flex;
+  flex: none;
+  min-block-size: 0;
+  align-self: stretch;
+}
+
+/* Inset wrapper: space.8 from top, inline-end and bottom beside the sidebar (§14.2). */
+.vps-app-shell__content-wrap {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+  box-sizing: border-box;
+  padding-block: var(--space-8);
+  padding-inline-end: var(--space-8);
+  padding-inline-start: 0;
+}
+.vps-app-shell[data-sidebar-mode="overlay"] .vps-app-shell__content-wrap {
+  padding-inline-start: var(--space-8);
+}
+
+/* The working sheet: bg.surface, radius.panel (14), border.subtle hairline, elevation.1. */
+.vps-app-shell__panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--color-bg-surface);
+  border: var(--border-width-default) solid var(--color-border-subtle);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--elevation-1);
+}
+
+.vps-app-shell__header {
+  flex: none;
+}
+
+/* Content rhythm (§15.3): inset space.8 from the panel edge and space.8 below the tabs. */
+.vps-app-shell__main {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: var(--space-8);
+  outline: none;
+}
+.vps-app-shell__main:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+/* Collapsed sidebar overlay drawer: modal over bg.scrim, docked to inline-start. */
+.vps-app-shell__drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  background: var(--color-bg-scrim);
+}
+.vps-app-shell__drawer-overlay[data-entering] {
+  animation: vps-app-shell-fade var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-app-shell__drawer-overlay[data-exiting] {
+  animation: vps-app-shell-fade var(--motion-fast) var(--motion-easing-exit) reverse;
+}
+
+.vps-app-shell__drawer-modal {
+  display: flex;
+  inline-size: var(--size-nav-sidebar);
+  max-inline-size: 100%;
+  min-block-size: 0;
+  outline: none;
+}
+
+.vps-app-shell__drawer {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  box-sizing: border-box;
+  background: var(--color-bg-canvas);
+  border-inline-end: var(--border-width-default) solid var(--color-border-default);
+  box-shadow: var(--elevation-3);
+  outline: none;
+}
+
+.vps-app-shell__drawer-close {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding-block-start: var(--space-8);
+  padding-inline: var(--space-8);
+}
+
+.vps-app-shell__drawer-body {
+  display: flex;
+  flex: 1;
+  min-block-size: 0;
+}
+
+@keyframes vps-app-shell-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-app-shell__drawer-overlay[data-entering],
+  .vps-app-shell__drawer-overlay[data-exiting] {
+    animation: none;
+  }
+}

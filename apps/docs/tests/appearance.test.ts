@@ -570,6 +570,24 @@ describe("PLT-59 component files use tokens only", () => {
     }
   });
 
+  // PLT-50. The AppShell and PageHeader patterns and their docs pages and stories are scanned.
+  it("scans the PLT-50 app shell and page header files", () => {
+    const names = componentFiles.map(([name]) => name);
+    for (const file of [
+      "AppShell.css",
+      "AppShell.tsx",
+      "PageHeader.css",
+      "PageHeader.tsx",
+    ]) {
+      expect(names, file).toContain(file);
+    }
+    for (const page of ["AppShell", "PageHeader"]) {
+      for (const file of [`${page}.tsx`, `${page}.stories.tsx`]) {
+        expect(Object.keys(sources), file).toContain(`../src/${file}`);
+      }
+    }
+  });
+
   // PLT-89 A1: every source file under packages/ui/src is checked automatically for numeric
   // JSX attributes, minus the named exemption list above (replaces the hand-written list).
   it("has no number written into a JSX attribute in packages/ui/src (minus named exemptions)", () => {
