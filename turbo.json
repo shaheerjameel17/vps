@@ -10,6 +10,7 @@
     },
     "build": {
       "dependsOn": ["^build"],
+      "env": ["STORYBOOK_A11Y"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/ui/src/**"],
       "outputs": ["dist/**"]
     },

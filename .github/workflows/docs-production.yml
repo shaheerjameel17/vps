@@ -77,6 +77,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build docs site
+        env:
+          STORYBOOK_A11Y: "off"
         run: pnpm docs:build
 
       - name: Confirm the noindex files are in the build

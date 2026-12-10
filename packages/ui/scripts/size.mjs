@@ -1,16 +1,19 @@
-// `pnpm size` (Linear PLT-87, ADR-013 §4, audit A-14): what a consumer of the built package
-// downloads, minified and gzipped. React is the consumer's own, so it is left out. Run after
-// the build. In CI the table is also written to the job summary.
+// `pnpm size` (Linear PLT-87, PLT-89 B1, ADR-013 §4, audit A-14): what a consumer of
+// the built package downloads, minified and gzipped, compared against packages/ui/size-limit.json.
+// React is the consumer's own, so it is left out. Run after the build.
+// In CI the table is also written to the job summary. Fails if any entry exceeds its budget.
 import { appendFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { build } from "vite";
+import { compareSizes } from "./size-limit.mjs";
 
 const dist = join(import.meta.dirname, "../dist");
+const limitsPath = join(import.meta.dirname, "../size-limit.json");
 const index = JSON.stringify(join(dist, "index.js"));
 const entries = {
-  "Whole package": `import * as ui from ${index}; globalThis.ui = ui;`,
-  "Button only": `import { Button } from ${index}; globalThis.ui = Button;`,
+  "Whole package, JS": `import * as ui from ${index}; globalThis.ui = ui;`,
+  "Button only, JS": `import { Button } from ${index}; globalThis.ui = Button;`,
 };
 
 /** The minified JS of one entry, bundled as a consumer's bundler would. */
@@ -42,17 +45,33 @@ async function bundle(code) {
     .join("");
 }
 
-const kilobytes = (bytes) => `${(bytes / 1000).toFixed(1)} kB`;
-const row = (name, text) =>
-  `| ${name} | ${kilobytes(Buffer.byteLength(text))} | ${kilobytes(gzipSync(text).length)} |`;
+const measure = (name, text) => ({
+  name,
+  min: Buffer.byteLength(text),
+  gzip: gzipSync(text).length,
+});
 
-const rows = ["| @vps/ui | min | gzip |", "| -- | -- | -- |"];
+const measured = [];
 for (const [name, code] of Object.entries(entries)) {
-  rows.push(row(`${name}, JS`, await bundle(code)));
+  measured.push(measure(name, await bundle(code)));
 }
-rows.push(row("styles.css", readFileSync(join(dist, "styles.css"), "utf8")));
+measured.push(measure("styles.css", readFileSync(join(dist, "styles.css"), "utf8")));
 
-const table = rows.join("\n");
-console.log(table);
+if (process.argv.includes("--json")) {
+  console.log(JSON.stringify(measured, null, 2));
+  process.exit(0);
+}
+
+const limits = JSON.parse(readFileSync(limitsPath, "utf8"));
+const result = compareSizes(measured, limits);
+
+console.log(result.table);
 const summary = process.env.GITHUB_STEP_SUMMARY;
-if (summary) appendFileSync(summary, `${table}\n`);
+if (summary) appendFileSync(summary, `${result.table}\n`);
+
+if (!result.ok) {
+  for (const error of result.errors) {
+    console.error(`ERROR: ${error}`);
+  }
+  process.exitCode = 1;
+}

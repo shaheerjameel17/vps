@@ -1,0 +1,17 @@
+{
+  "Whole package, JS": {
+    "min": 772106,
+    "gzip": 180214,
+    "budgetGzip": 199000
+  },
+  "Button only, JS": {
+    "min": 68241,
+    "gzip": 18150,
+    "budgetGzip": 20000
+  },
+  "styles.css": {
+    "min": 117068,
+    "gzip": 15200,
+    "budgetGzip": 17000
+  }
+}

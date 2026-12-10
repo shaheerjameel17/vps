@@ -135,6 +135,7 @@ export default {
         "^(apps|server)/[^/]+/(dist|coverage)/",
         "^packages/(?!ui/)[^/]+/(dist|coverage)/",
         "^packages/ui/coverage/",
+        "^packages/ui/\\.release/",
         "^packages/ui/dist/(?!(index|internal)\\.d\\.ts$)",
       ],
     },
