@@ -49,7 +49,7 @@
   align-items: center;
   gap: var(--space-8);
   box-sizing: border-box;
-  min-block-size: var(--space-32);
+  min-block-size: var(--size-menu-item);
   padding: 0 var(--space-8);
   color: var(--vps-menu-text);
   border-radius: var(--radius-control);
@@ -107,12 +107,19 @@
   outline-offset: calc(var(--focus-ring-offset) * -1);
 }
 
-/* Danger: the danger text and icon colours. There are no danger hover or pressed tokens
-   yet (PLT-54), so the fills are the neutral ones. The icon, which a danger item must have,
-   is the signal beside the colour (ENG-006 §8). */
+/* Danger: the danger text, icon, hover and pressed tokens (ENG-006 §19.2). The icon,
+   which a danger item must have, is the signal beside the colour (ENG-006 §8). */
 .vps-menu__item[data-danger] {
   --vps-menu-text: var(--color-status-danger-text);
   --vps-menu-icon: var(--color-status-danger-icon);
+}
+.vps-menu__item[data-danger][data-hovered],
+.vps-menu__item[data-danger][data-focused],
+.vps-menu__item[data-danger][data-open] {
+  background: var(--color-status-danger-hover);
+}
+.vps-menu__item[data-danger][data-pressed] {
+  background: var(--color-status-danger-pressed);
 }
 
 /* Disabled: text.disabled is for inactive controls only (ENG-006 §3.2). */
@@ -122,6 +129,7 @@
   cursor: not-allowed;
 }
 .vps-menu__item[data-disabled][data-hovered],
-.vps-menu__item[data-disabled][data-focused] {
+.vps-menu__item[data-disabled][data-focused],
+.vps-menu__item[data-disabled][data-pressed] {
   background: transparent;
 }

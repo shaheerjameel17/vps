@@ -214,7 +214,7 @@
 .vps-board-card__chips .vps-date-chip,
 .vps-board-card__chips .vps-label-chip {
   box-sizing: border-box;
-  block-size: calc(var(--type-label-line-height) + var(--space-6));
+  block-size: var(--size-label);
   background: var(--color-bg-surface);
 }
 .vps-board-chip {

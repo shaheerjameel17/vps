@@ -152,9 +152,9 @@ describe("Property list markup", () => {
 });
 
 describe("Property row styles", () => {
-  it("fixes the label column at 120, derived from tokens (64 + 48 + 8), and does not shrink it", () => {
+  it("fixes the label column at 120 using size.property-label, and does not shrink it", () => {
     expect(rule(".vps-property-list").get("--vps-property-label-width")).toBe(
-      "calc(var(--space-64) + var(--space-48) + var(--space-8))",
+      "var(--size-property-label)",
     );
     const label = rule(".vps-property-row__label");
     expect(label.get("inline-size")).toBe("var(--vps-property-label-width)");

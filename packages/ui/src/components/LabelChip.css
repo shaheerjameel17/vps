@@ -9,7 +9,7 @@
   align-items: center;
   gap: var(--space-6);
   box-sizing: border-box;
-  block-size: calc(var(--type-label-line-height) + var(--space-6));
+  block-size: var(--size-label);
   padding: 0 var(--space-8);
   color: var(--color-text-secondary);
   background: transparent;

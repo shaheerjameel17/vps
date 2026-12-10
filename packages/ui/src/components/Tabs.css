@@ -17,7 +17,9 @@
 
 .vps-tabs__list {
   display: flex;
+  align-items: center;
   gap: var(--space-4);
+  min-block-size: var(--size-tabbar);
   /* The list scrolls when the tabs do not fit; the bar is hidden because the arrow keys
      and the tab stop reach every tab. */
   overflow-x: auto;
@@ -28,6 +30,8 @@
 }
 .vps-tabs[data-orientation="vertical"] .vps-tabs__list {
   flex-direction: column;
+  align-items: stretch;
+  min-block-size: 0;
   overflow-x: visible;
 }
 

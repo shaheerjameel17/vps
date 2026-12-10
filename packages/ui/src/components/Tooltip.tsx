@@ -3,18 +3,23 @@
 // closes it. React Aria Components gives the behaviour (ADR-013); the look is ours.
 import type { ReactElement } from "react";
 import { Tooltip as AriaTooltip, TooltipTrigger } from "react-aria-components";
+import { resolvedThemes } from "../tokens/generated/tokens";
 import type { Placement } from "../types";
 import { Keycap } from "./Keycap";
 import { useCoverableOpenState } from "./modalLayer";
 
 /**
  * Milliseconds before hover opens a tooltip. Keyboard focus opens it at once, and so
- * does hovering a second trigger soon after the first. ENG-006 gives no number; this is
- * a short delay, set here once.
+ * does hovering a second trigger soon after the first. Read from `motion.tooltip-delay`
+ * and `motion.instant` (ENG-006 §19.2).
  */
-export const tooltipOpenDelay = 400;
+export const tooltipOpenDelay = Number.parseFloat(
+  resolvedThemes.light["motion.tooltip-delay"],
+);
 /** The bubble closes as soon as the pointer or focus leaves its trigger. */
-export const tooltipCloseDelay = 0;
+export const tooltipCloseDelay = Number.parseFloat(
+  resolvedThemes.light["motion.instant"],
+);
 
 export interface TooltipProps {
   /** What the control does, in sentence case: "Create task". */

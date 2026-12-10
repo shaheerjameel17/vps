@@ -10,8 +10,8 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-inline-size: var(--space-20);
-  block-size: var(--space-20);
+  min-inline-size: var(--size-keycap);
+  block-size: var(--size-keycap);
   padding: 0 var(--space-4);
   color: var(--color-text-secondary);
   background: var(--color-bg-subtle);

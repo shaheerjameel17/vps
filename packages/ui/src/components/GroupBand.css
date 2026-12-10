@@ -56,7 +56,9 @@
   user-select: none;
   transition: background-color var(--motion-fast) var(--motion-easing-standard);
 }
-.vps-group-band[data-hovered],
+.vps-group-band[data-hovered] {
+  --vps-band-bg: var(--color-bg-hover);
+}
 .vps-group-band[data-pressed] {
   --vps-band-bg: var(--color-bg-pressed);
 }

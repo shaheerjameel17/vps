@@ -50,11 +50,11 @@ const pixels = (token: keyof (typeof resolvedThemes)["light"]): number =>
  * The narrowest a column can be dragged to: `space.64` plus `space.32`. ENG-006 gives no
  * minimum, so this is derived once, here. It keeps a short word and the sort glyph on screen.
  */
-export const tableColumnMinWidth = pixels("space.64") + pixels("space.32");
+export const tableColumnMinWidth = pixels("size.column.min");
 /** The default width of the first column: `size.column.label`, which §5 sets for grids. */
 export const tableFirstColumnWidth = pixels("size.column.label");
 /** A column of numbers: `space.64` plus `space.40`, which fits a short header and its sort glyph. */
-export const tableNumberColumnWidth = pixels("space.64") + pixels("space.40");
+export const tableNumberColumnWidth = pixels("size.column.number");
 /** The checkbox column: `space.48` is the row's start padding, the target and a gap. */
 export const tableCheckColumnWidth = pixels("space.48");
 

@@ -354,12 +354,9 @@ const tablePairs = [
       (tone) =>
         mark(`${tone} status glyph on ${fill}`, `status.${tone}.icon`, `bg.${fill}`),
     ),
-    // The Light categorical colour 9 is the known PLT-61 gap, off the surface (see below).
-    ...categories
-      .filter((key) => !(key === 9 && fill !== "surface"))
-      .map((key) =>
-        mark(`label dot ${key} on ${fill}`, `data.cat.${key}.fg`, `bg.${fill}`),
-      ),
+    ...categories.map((key) =>
+      mark(`label dot ${key} on ${fill}`, `data.cat.${key}.fg`, `bg.${fill}`),
+    ),
     text(`label chip text on ${fill}`, "text.secondary", `bg.${fill}`),
     text(`date chip text on ${fill}`, "text.secondary", `bg.${fill}`),
     mark(`date chip glyph on ${fill}`, "icon.muted", `bg.${fill}`),
@@ -405,6 +402,8 @@ const pairs = [
   text("ghost hover", "text.primary", "bg.hover"),
   text("ghost pressed", "text.primary", "bg.pressed"),
   text("danger", "status.danger.text", "status.danger.bg"),
+  text("danger hover", "status.danger.text", "status.danger.hover"),
+  text("danger pressed", "status.danger.text", "status.danger.pressed"),
   text("tooltip label", "text.primary", "bg.overlay"),
   text("tooltip 'then'", "text.muted", "bg.overlay"),
   text("keycap", "text.secondary", "bg.subtle"),
@@ -437,21 +436,20 @@ describe.each(["light", "dark"] as const)(
   },
 );
 
-// PLT-61 known gap, reported in the PR as an ENG-006 finding: §3.3 fixes categorical 9 at
-// #4CA30D, which is 3.0:1 on surface but just under 3:1 on the other four surfaces in Light.
-// The dot is decorative here (hidden from assistive technology, never shown without its
-// text), so no information depends on it, but §8 asks 3:1. This test holds the gap at its
-// measured size, so a change to the token makes it fail and the gap can be closed.
-describe("PLT-61 known gap: label dot 9 in Light", () => {
+// PLT-92 (ENG-006@r20 §19.3): categorical 9 darkened in Light so it reaches >= 3:1 on
+// canvas, subtle, hover and selected (and surface).
+describe("ENG-006 §19.3: label dot 9 in Light", () => {
   const values: Record<string, string> = resolvedThemes.light;
-  it.each(["canvas", "subtle", "hover", "selected"])("is under 3:1 on %s", (surface) => {
-    const ratio = contrastRatio(
-      values["color.data.cat.9.fg"] ?? "",
-      values[`color.bg.${surface}`] ?? "",
-    );
-    expect(ratio).toBeLessThan(markContrastMinimum);
-    expect(ratio).toBeGreaterThan(2.5);
-  });
+  it.each(["surface", "canvas", "subtle", "hover", "selected"])(
+    "is at least 3:1 on %s",
+    (surface) => {
+      const ratio = contrastRatio(
+        values["color.data.cat.9.fg"] ?? "",
+        values[`color.bg.${surface}`] ?? "",
+      );
+      expect(ratio).toBeGreaterThanOrEqual(markContrastMinimum);
+    },
+  );
 });
 
 // PLT-66. The scrim carries no text, so it has no text pair. It must stay a translucent

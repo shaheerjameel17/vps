@@ -34,7 +34,7 @@ describe("ENG-006 §4 minimum text size", () => {
       ["xs", "sm", "md", "lg"].map((size) =>
         tokens.compute(`--size-avatar-initials-${size}`),
       ),
-    ).toEqual(["8px", "8px", "9.6px", "12.8px"]);
+    ).toEqual(["8px", "8px", "10px", "13px"]);
   });
 
   it("sizes text from a type token everywhere but the avatar", () => {

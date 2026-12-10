@@ -388,9 +388,7 @@ describe("PLT-61 label chip", () => {
       "var(--border-width-default) solid var(--color-border-default)",
     );
     expect(base.get("border-radius")).toBe("var(--radius-pill)");
-    expect(base.get("block-size")).toBe(
-      "calc(var(--type-label-line-height) + var(--space-6))",
-    );
+    expect(base.get("block-size")).toBe("var(--size-label)");
     expect(base.get("color")).toBe("var(--color-text-secondary)");
     expect(label).not.toMatch(/gradient\(/);
   });

@@ -13,6 +13,10 @@
       "type": "dimension",
       "value": 4
     },
+    "space/popover-gap": {
+      "type": "dimension",
+      "value": 4
+    },
     "space/6": {
       "type": "dimension",
       "value": 6
@@ -63,11 +67,43 @@
     },
     "size/avatar-initials/md": {
       "type": "dimension",
-      "value": 9.6
+      "value": 10
     },
     "size/avatar-initials/lg": {
       "type": "dimension",
-      "value": 12.8
+      "value": 13
+    },
+    "size/avatar/xs": {
+      "type": "dimension",
+      "value": 16
+    },
+    "size/avatar/sm": {
+      "type": "dimension",
+      "value": 20
+    },
+    "size/avatar/md": {
+      "type": "dimension",
+      "value": 24
+    },
+    "size/avatar/lg": {
+      "type": "dimension",
+      "value": 32
+    },
+    "size/label": {
+      "type": "dimension",
+      "value": 22
+    },
+    "size/switch": {
+      "type": "dimension",
+      "value": 40
+    },
+    "size/keycap": {
+      "type": "dimension",
+      "value": 20
+    },
+    "size/property-label": {
+      "type": "dimension",
+      "value": 120
     },
     "radius/mark": {
       "type": "dimension",
@@ -269,6 +305,18 @@
       "type": "duration",
       "value": 260
     },
+    "motion/tooltip-delay": {
+      "type": "duration",
+      "value": 400
+    },
+    "motion/hover-intent": {
+      "type": "duration",
+      "value": 200
+    },
+    "motion/spin": {
+      "type": "duration",
+      "value": 1040
+    },
     "motion/easing/standard": {
       "type": "easing",
       "value": "cubic-bezier(0.2, 0, 0, 1)"
@@ -297,6 +345,10 @@
       "type": "dimension",
       "value": 360
     },
+    "size/state-text": {
+      "type": "dimension",
+      "value": 400
+    },
     "size/panel/peek": {
       "type": "dimension",
       "value": 480
@@ -312,6 +364,14 @@
     "size/panel/properties": {
       "type": "dimension",
       "value": 320
+    },
+    "size/column/min": {
+      "type": "dimension",
+      "value": 96
+    },
+    "size/column/number": {
+      "type": "dimension",
+      "value": 104
     },
     "size/column/label": {
       "type": "dimension",
