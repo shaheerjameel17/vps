@@ -194,3 +194,12 @@ export type {
 } from "./SidePanel";
 export { PeekPanel, peekKeys } from "./PeekPanel";
 export type { PeekBreadcrumbItem, PeekPanelProps } from "./PeekPanel";
+export {
+  Board,
+  BoardCard,
+  boardCardDescription,
+  BoardColumn,
+  boardColumnName,
+  formatEstimate,
+} from "./Board";
+export type { BoardCardProps, BoardColumnProps, BoardKey, BoardProps } from "./Board";

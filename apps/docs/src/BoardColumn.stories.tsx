@@ -1,0 +1,244 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Board, BoardColumn, taskStatuses } from "@vps/ui";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { boardTasks, TaskCard, tasksOf } from "./BoardCard";
+import { BoardColumnPage, columnMenu, DocsBoard } from "./BoardColumn";
+
+const meta = {
+  title: "Components/Board column",
+  component: BoardColumn,
+  args: { status: "todo", name: "Todo", onAdd: fn(), onMenuAction: fn() },
+  argTypes: {
+    status: { control: "select", options: taskStatuses },
+    name: { control: "text" },
+    id: { control: false },
+    onAdd: { control: false },
+    onMenuAction: { control: false },
+    menu: { control: false },
+    children: { control: false },
+  },
+} satisfies Meta<typeof BoardColumn>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const onOpen = fn();
+const onAdd = fn();
+const onMenu = fn();
+
+const focused = (element: Element) => waitFor(() => expect(element).toHaveFocus());
+
+const card = (root: HTMLElement, name: RegExp) => within(root).getByRole("row", { name });
+const column = (root: HTMLElement, name: RegExp) =>
+  within(root).getByRole("group", { name });
+
+export const Usage: Story = {
+  parameters: { layout: "fullscreen" },
+  render: () => <BoardColumnPage />,
+};
+
+/** Change the status and name; the cards follow the status. */
+export const Playground: Story = {
+  parameters: { layout: "padded" },
+  render: ({ status, name, onAdd: add, onMenuAction }) => (
+    <Board aria-label="Playground">
+      <BoardColumn
+        status={status}
+        name={name}
+        onAdd={add}
+        onMenuAction={onMenuAction}
+        menu={columnMenu}
+      >
+        {tasksOf(status).map((task) => (
+          <TaskCard key={task.id} task={task} />
+        ))}
+      </BoardColumn>
+    </Board>
+  ),
+};
+
+/** Each column is a named group; the header holds the menu and the add button. */
+export const Structure: Story = {
+  parameters: { layout: "padded" },
+  render: () => <DocsBoard onAdd={onAdd} onMenuAction={onMenu} />,
+  play: async ({ canvasElement }) => {
+    onAdd.mockClear();
+    onMenu.mockClear();
+    const view = within(canvasElement);
+    await expect(view.getByRole("group", { name: "Delivery tasks" })).toBeVisible();
+    await expect(column(canvasElement, /^Todo, 3 tasks$/)).toBeVisible();
+    await expect(column(canvasElement, /^In progress, 2 tasks$/)).toBeVisible();
+    await expect(column(canvasElement, /^In review, 0 tasks$/)).toBeVisible();
+    await expect(column(canvasElement, /^Done, 1 task$/)).toBeVisible();
+
+    // An empty column has no grid, and a ghost "+" that adds to it.
+    const empty = column(canvasElement, /^In review/);
+    await expect(within(empty).queryByRole("grid")).toBeNull();
+    await userEvent.click(
+      within(empty).getByRole("button", { name: "Add the first task to In review" }),
+    );
+    await expect(onAdd).toHaveBeenLastCalledWith("in_review");
+
+    const todo = column(canvasElement, /^Todo/);
+    await userEvent.click(within(todo).getByRole("button", { name: "Add task to Todo" }));
+    await expect(onAdd).toHaveBeenLastCalledWith("todo");
+
+    // The "…" menu is the Menu component, in a popover.
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      within(todo).getByRole("button", { name: "Todo column options" }),
+    );
+    await userEvent.click(await body.findByRole("menuitem", { name: "Hide column" }));
+    await expect(onMenu.mock.calls[0]?.[0]).toBe("hide");
+    await waitFor(() => expect(body.queryByRole("menu")).toBeNull());
+  },
+};
+
+/** Up and Down in a column, Left and Right across columns, Home and End, Enter. */
+export const KeyboardWalkthrough: Story = {
+  parameters: { layout: "padded" },
+  render: () => <DocsBoard onAction={onOpen} />,
+  play: async ({ canvasElement }) => {
+    onOpen.mockClear();
+    const first = card(canvasElement, /^NWH-131 /);
+    const second = card(canvasElement, /^HBR-042 /);
+    const third = card(canvasElement, /^OPS-301 /);
+    first.focus();
+    await focused(first);
+    await userEvent.keyboard("{ArrowDown}");
+    await focused(second);
+    await userEvent.keyboard("{End}");
+    await focused(third);
+    await userEvent.keyboard("{Home}");
+    await focused(first);
+
+    // Right goes to the next column; In review is empty, so it is passed over.
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(
+        canvasElement.ownerDocument.activeElement?.closest("[data-board-column]"),
+      ).toHaveAttribute("data-board-column", "in_progress"),
+    );
+    await userEvent.keyboard("{ArrowRight}");
+    await focused(card(canvasElement, /^NWH-140 /));
+    // At the last column, Right stays.
+    await userEvent.keyboard("{ArrowRight}");
+    await focused(card(canvasElement, /^NWH-140 /));
+    await userEvent.keyboard("{ArrowLeft}");
+    await waitFor(() =>
+      expect(
+        canvasElement.ownerDocument.activeElement?.closest("[data-board-column]"),
+      ).toHaveAttribute("data-board-column", "in_progress"),
+    );
+
+    await userEvent.keyboard("{Home}{Enter}");
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith("t4"));
+    await waitFor(() =>
+      expect(card(canvasElement, /^PLN-217 /)).toHaveAttribute("aria-current", "true"),
+    );
+  },
+};
+
+/** The cards of the whole board are one tab stop; the header buttons are ordinary stops. */
+export const OneTabStop: Story = {
+  parameters: { layout: "padded" },
+  render: () => <DocsBoard />,
+  play: async ({ canvasElement }) => {
+    const document = canvasElement.ownerDocument;
+    /** What Tab would reach, over the whole board. */
+    const stops = () =>
+      [
+        ...canvasElement.querySelectorAll<HTMLElement>('[role="row"], [role="grid"]'),
+      ].filter((element) => element.tabIndex === 0);
+    // Before focus arrives, only the first column's grid is a stop.
+    await expect(stops()).toHaveLength(1);
+    await expect(stops()[0]).toHaveAccessibleName("Todo tasks");
+
+    // Tabbing through everything passes the cards once.
+    const reached: string[] = [];
+    for (let press = 0; press < 20; press += 1) {
+      await userEvent.tab();
+      const active = document.activeElement;
+      if (!active || !canvasElement.contains(active)) break;
+      reached.push(active.getAttribute("role") ?? active.tagName.toLowerCase());
+    }
+    await expect(reached.filter((role) => role === "row")).toHaveLength(1);
+
+    // After moving to another column, that card is the one stop.
+    const target = card(canvasElement, /^NWH-140 /);
+    target.focus();
+    await focused(target);
+    await waitFor(() => expect(stops()).toEqual([target]));
+
+    // Tab leaves the cards for the next button; Shift+Tab goes back to this column's header.
+    await userEvent.tab({ shift: true });
+    await expect(document.activeElement).toHaveAccessibleName("Add task to Done");
+    await userEvent.tab();
+    await focused(target);
+    await userEvent.tab();
+    await expect(
+      document.activeElement === null || !canvasElement.contains(document.activeElement),
+    ).toBe(true);
+  },
+};
+
+/** Left and Right pick the card nearest in height, which needs layout. */
+export const NearestCard: Story = {
+  tags: ["ci-skip-jsdom"],
+  parameters: {
+    layout: "padded",
+    ciSkipJsdom:
+      "Needs layout: jsdom reports every card at height 0, so the nearest card cannot be told apart.",
+  },
+  render: () => <DocsBoard />,
+  play: async ({ canvasElement }) => {
+    const rowsOf = (status: string) => [
+      ...canvasElement.querySelectorAll<HTMLElement>(
+        `[data-board-column="${status}"] [role="row"]`,
+      ),
+    ];
+    const middle = (element: HTMLElement) => {
+      const box = element.getBoundingClientRect();
+      return box.top + box.height / 2;
+    };
+    const nearest = (from: HTMLElement, rows: HTMLElement[]) =>
+      rows.reduce((best, row) =>
+        Math.abs(middle(row) - middle(from)) < Math.abs(middle(best) - middle(from))
+          ? row
+          : best,
+      );
+    const todo = rowsOf("todo");
+    await expect(todo).toHaveLength(3);
+    const top = todo[0] as HTMLElement;
+    const bottom = todo[2] as HTMLElement;
+    await expect(middle(bottom)).toBeGreaterThan(middle(top));
+    // The last card of Todo goes to the lower card of In progress, not its first.
+    const progress = rowsOf("in_progress");
+    bottom.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    const expected = nearest(bottom, progress);
+    await expect(expected).toBe(progress[1]);
+    await focused(expected);
+    // And back again to the card of Todo nearest to it.
+    await userEvent.keyboard("{ArrowLeft}");
+    await focused(nearest(expected, todo));
+  },
+};
+
+/** An empty column has no grid, only its ghost "+". */
+export const EmptyColumn: Story = {
+  parameters: { layout: "padded" },
+  render: () => (
+    <DocsBoard
+      statuses={["in_review", "backlog"]}
+      tasks={boardTasks}
+      aria-label="Empty"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).queryAllByRole("grid")).toHaveLength(0);
+    await expect(
+      within(canvasElement).getAllByRole("button", { name: /^Add the first task to/ }),
+    ).toHaveLength(2);
+  },
+};

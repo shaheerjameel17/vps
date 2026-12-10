@@ -42,7 +42,8 @@ export const size = {
     "item": "var(--size-nav-item)"
   },
   "column": {
-    "label": "var(--size-column-label)"
+    "label": "var(--size-column-label)",
+    "board": "var(--size-column-board)"
   },
   "control": {
     "sm": "var(--size-control-sm)",
@@ -450,6 +451,7 @@ export const tokenNames = [
   "size.nav.rail",
   "size.panel.properties",
   "size.column.label",
+  "size.column.board",
   "type.display.family",
   "type.display.weight",
   "type.display.variant-numeric",
@@ -853,6 +855,7 @@ export const resolvedThemes = {
     "size.nav.rail": "56px",
     "size.panel.properties": "320px",
     "size.column.label": "220px",
+    "size.column.board": "280px",
     "type.display.family": "\"Geist\"",
     "type.display.weight": "600",
     "type.display.variant-numeric": "normal",
@@ -1239,6 +1242,7 @@ export const resolvedThemes = {
     "size.nav.rail": "56px",
     "size.panel.properties": "320px",
     "size.column.label": "220px",
+    "size.column.board": "280px",
     "type.display.family": "\"Geist\"",
     "type.display.weight": "600",
     "type.display.variant-numeric": "normal",

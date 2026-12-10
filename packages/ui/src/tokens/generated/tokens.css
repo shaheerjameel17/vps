@@ -220,6 +220,7 @@
   --size-nav-rail: 56px;
   --size-panel-properties: 320px;
   --size-column-label: 220px;
+  --size-column-board: 280px;
   --type-display-family: var(--type-family-ui);
   --type-display-weight: var(--type-weight-semibold);
   --type-display-variant-numeric: normal;
