@@ -1,14 +1,11 @@
 // Components / List row (PLT-69; findings PLT-28). The usage page, the state matrix and the
 // realistic "VPS task list" the stories of the list, the row and the group band share.
-import { day } from "./day";
+import { day, docsToday } from "./day";
 import {
   Avatar,
   AvatarGroup,
   color,
-  dateChipName,
-  dateChipTone,
   DateChip,
-  formatChipDate,
   GroupBand,
   LabelChip,
   List,
@@ -28,9 +25,9 @@ import {
   type ListSelectionMode,
   type BusinessDate,
 } from "@vps/ui";
+import { dateChipName, dateChipTone, formatChipDate } from "@vps/ui/internal";
 import { type CSSProperties, type PropsWithChildren, useState } from "react";
 import { stylesheetOf } from "./component-data";
-import { docsToday } from "./DateChip";
 import { SpecimenRow, StateMatrix, UsagePage, type MatrixState } from "./component-page";
 import { hairline, textStyle } from "./foundation-page";
 
@@ -202,7 +199,7 @@ export function TaskRow({
       ))}
       trailing={
         <>
-          {task.due ? <DateChip date={task.due} today={docsToday} /> : null}
+          {task.due ? <DateChip date={task.due} /> : null}
           {task.assignees.length > 1 ? (
             <AvatarGroup
               aria-label="Assignees"

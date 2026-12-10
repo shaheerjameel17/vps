@@ -1,6 +1,6 @@
 // Components / Keycap (PLT-59). A quiet key, or a row of keys (Linear ENG-006 §14.3,
 // §14.4; PRD-008 §5 for the shortcuts).
-import { Keycap } from "@vps/ui";
+import { Keycap, VultoProvider } from "@vps/ui";
 import { stylesheetOf, tokensUsedIn } from "./component-data";
 import {
   BulletList,
@@ -31,8 +31,12 @@ export function KeycapMatrix() {
       columns={["Notation", "Mac", "Windows and Linux", "Use"]}
       rows={examples.map(([keys, use]) => [
         <code key="n">{keys}</code>,
-        <Keycap key="m" keys={keys} platform="mac" />,
-        <Keycap key="o" keys={keys} platform="other" />,
+        <VultoProvider key="m" platform="mac">
+          <Keycap keys={keys} />
+        </VultoProvider>,
+        <VultoProvider key="o" platform="other">
+          <Keycap keys={keys} />
+        </VultoProvider>,
         use,
       ])}
     />
@@ -79,7 +83,7 @@ export function KeycapPage() {
       <Section
         id="variants"
         title="Notation and platforms"
-        note="Write Mod for the modifier of the platform: ⌘ on a Mac, Ctrl elsewhere. The component detects the platform; pass it only in docs and tests."
+        note="Write Mod for the modifier of the platform: ⌘ on a Mac, Ctrl elsewhere. The component detects the platform; VultoProvider can set it for an app, a docs page or a test."
       >
         <KeycapMatrix />
         <Code>{`<Keycap keys="Mod+K" />

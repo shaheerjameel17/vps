@@ -3,18 +3,15 @@
 // rule, the signals that are not colour, and the toast queue's timing with a fake clock.
 // Keyboard, focus and the modal are walked through by the stories' play functions.
 import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { Banner, createToastQueue, InlineAlert, ToastRegion } from "@vps/ui";
 import {
-  Banner,
   calloutIcons,
   calloutRole,
   calloutTones,
   calloutToneWords,
-  createToastQueue,
   defaultToastMaxVisible,
-  InlineAlert,
-  ToastRegion,
   toastTimeout,
-} from "@vps/ui";
+} from "@vps/ui/internal";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

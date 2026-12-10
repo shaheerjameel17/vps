@@ -4,22 +4,20 @@
 // inbox keys, the actions and the left edge as laid out by a browser are walked through by the
 // stories' play functions (ADR-013 §4); the axe run covers every story in all four appearance
 // combinations.
+import { Clock, InboxItem, InboxList, type Instant } from "@vps/ui";
 import {
-  Clock,
-  InboxItem,
-  InboxList,
   formatFullTime,
   formatRelativeTime,
-  type Instant,
   inboxItemName,
   inboxKeys,
   justNowText,
-} from "@vps/ui";
+} from "@vps/ui/internal";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { provided } from "./provided";
 
 const directory = fileURLToPath(
   new URL("../../../packages/ui/src/components", import.meta.url),
@@ -125,22 +123,23 @@ const item = (props: Partial<Parameters<typeof InboxItem>[0]> = {}) => (
     actor={{ name: "Ada Lovelace" }}
     action="commented"
     time={ago(2)}
-    now={now}
     description="The totals match."
     {...props}
   />
 );
 
-const list = (children: React.ReactNode, handlers = true) => (
-  <InboxList
-    aria-label="Inbox"
-    {...(handlers
-      ? { onDone: () => {}, onSnooze: () => {}, onToggleRead: () => {} }
-      : {})}
-  >
-    {children}
-  </InboxList>
-);
+const list = (children: React.ReactNode, handlers = true) =>
+  provided(
+    <InboxList
+      aria-label="Inbox"
+      {...(handlers
+        ? { onDone: () => {}, onSnooze: () => {}, onToggleRead: () => {} }
+        : {})}
+    >
+      {children}
+    </InboxList>,
+    { now },
+  );
 
 describe("Inbox markup", () => {
   const html = renderToStaticMarkup(

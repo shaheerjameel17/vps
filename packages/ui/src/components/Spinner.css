@@ -43,3 +43,9 @@
     opacity: 0.4;
   }
 }
+
+/* A spinner on its own is as large as its drawing, with no line box around it. */
+.vps-spinner-box {
+  display: inline-flex;
+  color: var(--color-icon-muted);
+}

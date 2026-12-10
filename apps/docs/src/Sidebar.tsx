@@ -118,7 +118,6 @@ export function VpsSidebar({
           mark="VP"
           onSearch={onSearch}
           onNew={onNew}
-          platform="other"
         >
           {switcherMenu}
         </SidebarSwitcher>
@@ -304,7 +303,6 @@ function headerCell(name: string, state: MatrixState) {
               mark="VP"
               onSearch={buttons ? () => undefined : undefined}
               onNew={buttons ? () => undefined : undefined}
-              platform="other"
             >
               {switcherMenu}
             </SidebarSwitcher>

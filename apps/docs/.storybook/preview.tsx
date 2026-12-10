@@ -4,6 +4,7 @@ import "@vps/ui/tokens.css";
 import { type PropsWithChildren, useSyncExternalStore } from "react";
 import { GLOBALS_UPDATED, SET_GLOBALS } from "storybook/internal/core-events";
 import { addons } from "storybook/preview-api";
+import { DocsProvider } from "../src/DocsProvider";
 import { pageLevelRules } from "./a11y";
 import { applyAppearance, initialAppearance, readAppearance } from "./appearance";
 import "./preview.css";
@@ -32,6 +33,13 @@ function ThemedDocsContainer(props: PropsWithChildren<DocsContainerProps>) {
 }
 
 const preview: Preview = {
+  decorators: [
+    (Story) => (
+      <DocsProvider>
+        <Story />
+      </DocsProvider>
+    ),
+  ],
   initialGlobals: { ...initialAppearance },
   globalTypes: {
     theme: {

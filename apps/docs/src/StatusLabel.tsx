@@ -1,5 +1,6 @@
 // Components / Status label (PLT-61).
-import { StatusLabel, statusLabelTones, type StatusLabelTone } from "@vps/ui";
+import { StatusLabel, type StatusLabelTone } from "@vps/ui";
+import { statusLabelTones } from "@vps/ui/internal";
 import { stylesheetOf } from "./component-data";
 import { SimpleTable, SpecimenRow, SurfaceMatrix, UsagePage } from "./component-page";
 

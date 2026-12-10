@@ -14,7 +14,6 @@ import {
   type CalloutTone,
 } from "./calloutTone";
 import "./InlineAlert.css";
-import type { Platform } from "./shortcut";
 
 export interface CalloutAction {
   label: string;
@@ -33,8 +32,6 @@ export interface InlineAlertProps {
   onDismiss?: () => void;
   /** How it got on screen, which decides how it is announced. */
   raisedBy?: CalloutRaisedBy;
-  /** Overrides the detected platform in the dismiss button's tooltip, for docs and tests. */
-  platform?: Platform;
 }
 
 export function InlineAlert({
@@ -44,7 +41,6 @@ export function InlineAlert({
   action,
   onDismiss,
   raisedBy = "page",
-  platform,
 }: InlineAlertProps) {
   return (
     <div
@@ -71,7 +67,6 @@ export function InlineAlert({
         <IconButton
           icon={X}
           label="Dismiss"
-          platform={platform}
           onPress={onDismiss}
           variant="ghost"
           size="sm"

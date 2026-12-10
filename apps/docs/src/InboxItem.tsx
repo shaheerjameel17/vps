@@ -14,9 +14,9 @@ import { type PropsWithChildren, useState } from "react";
 import { stylesheetOf } from "./component-data";
 import { SpecimenRow, StateMatrix, UsagePage } from "./component-page";
 import { hairline } from "./foundation-page";
+import { docsNow } from "./day";
 
 /** The docs' "now": the same moment as `docsToday`, in the afternoon, in the viewer's zone. */
-export const docsNow = new Date(2026, 11, 9, 14, 0);
 
 /** A moment before `docsNow`, by days, hours and minutes. */
 const before = (days: number, hours: number, minutes: number) =>
@@ -117,7 +117,6 @@ export function InboxEntryItem({
       {...rest}
       isUnread={isUnread ?? entry.isUnread}
       isCurrent={isCurrent}
-      now={docsNow}
     />
   );
 }

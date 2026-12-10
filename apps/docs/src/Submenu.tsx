@@ -6,10 +6,10 @@ import {
   MenuItem,
   MenuTrigger,
   Pencil,
-  PopoverSurface,
   SubmenuItem,
   Users,
 } from "@vps/ui";
+import { PopoverSurface } from "@vps/ui/internal";
 import { stylesheetOf } from "./component-data";
 import { UsagePage } from "./component-page";
 import { assignItems } from "./Menu";

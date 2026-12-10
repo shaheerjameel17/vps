@@ -10,6 +10,7 @@ import {
   SidebarSection,
   SidebarSubItem,
   SidebarSwitcher,
+  VultoProvider,
 } from "@vps/ui";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
@@ -55,9 +56,11 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <SidebarFrame>
-        <Story />
-      </SidebarFrame>
+      <VultoProvider platform="other">
+        <SidebarFrame>
+          <Story />
+        </SidebarFrame>
+      </VultoProvider>
     ),
   ],
 } satisfies Meta<typeof Sidebar>;
@@ -65,7 +68,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const noFrame = { decorators: [(Story: () => React.ReactElement) => <Story />] };
+// A decorator of its own replaces the file's, so the platform is set again.
+const noFrame = {
+  decorators: [
+    (Story: () => React.ReactElement) => (
+      <VultoProvider platform="other">
+        <Story />
+      </VultoProvider>
+    ),
+  ],
+};
 
 export const Usage: Story = {
   ...noFrame,

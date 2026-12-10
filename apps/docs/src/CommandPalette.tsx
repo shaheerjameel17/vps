@@ -15,7 +15,6 @@ import {
   MenuSection,
   Menu,
   Plus,
-  PopoverSurface,
   Search,
   Tag,
   Timer,
@@ -26,7 +25,9 @@ import {
   type Key,
   type CommandPaletteProps,
   type Platform,
+  VultoProvider,
 } from "@vps/ui";
+import { PopoverSurface } from "@vps/ui/internal";
 import { useState } from "react";
 import { stylesheetOf } from "./component-data";
 import { SidebarFrame, VpsSidebar } from "./Sidebar";
@@ -43,34 +44,24 @@ export function VpsPaletteItems() {
   return (
     <>
       <MenuSection title="Navigation">
-        <MenuItem id="go-inbox" icon={Inbox} shortcut="G then I" platform="other">
+        <MenuItem id="go-inbox" icon={Inbox} shortcut="G then I">
           Go to Inbox
         </MenuItem>
-        <MenuItem id="go-my-work" icon={ListTodo} shortcut="G then M" platform="other">
+        <MenuItem id="go-my-work" icon={ListTodo} shortcut="G then M">
           Go to My Work
         </MenuItem>
-        <MenuItem
-          id="go-projects"
-          icon={FolderKanban}
-          shortcut="G then P"
-          platform="other"
-        >
+        <MenuItem id="go-projects" icon={FolderKanban} shortcut="G then P">
           Go to Projects
         </MenuItem>
-        <MenuItem
-          id="go-planner"
-          icon={CalendarRange}
-          shortcut="G then R"
-          platform="other"
-        >
+        <MenuItem id="go-planner" icon={CalendarRange} shortcut="G then R">
           Go to Planner
         </MenuItem>
-        <MenuItem id="go-people" icon={Users} shortcut="G then E" platform="other">
+        <MenuItem id="go-people" icon={Users} shortcut="G then E">
           Go to People
         </MenuItem>
       </MenuSection>
       <MenuSection title="Create">
-        <MenuItem id="new-task" icon={Plus} shortcut="C" platform="other">
+        <MenuItem id="new-task" icon={Plus} shortcut="C">
           New task
         </MenuItem>
         <MenuItem id="new-project" icon={FolderKanban}>
@@ -78,22 +69,22 @@ export function VpsPaletteItems() {
         </MenuItem>
       </MenuSection>
       <MenuSection title="Actions on this task">
-        <MenuItem id="assign" icon={UserPlus} shortcut="A" platform="other">
+        <MenuItem id="assign" icon={UserPlus} shortcut="A">
           Put a person on it
         </MenuItem>
-        <MenuItem id="status" icon={CircleDot} shortcut="S" platform="other">
+        <MenuItem id="status" icon={CircleDot} shortcut="S">
           Change status
         </MenuItem>
-        <MenuItem id="dates" icon={Calendar} shortcut="D" platform="other">
+        <MenuItem id="dates" icon={Calendar} shortcut="D">
           Set dates
         </MenuItem>
-        <MenuItem id="estimate" icon={Timer} shortcut="E" platform="other">
+        <MenuItem id="estimate" icon={Timer} shortcut="E">
           Set estimate
         </MenuItem>
-        <MenuItem id="tags" icon={Tag} shortcut="L" platform="other">
+        <MenuItem id="tags" icon={Tag} shortcut="L">
           Add tags
         </MenuItem>
-        <MenuItem id="move" icon={FolderInput} shortcut="M" platform="other">
+        <MenuItem id="move" icon={FolderInput} shortcut="M">
           Move to another project
         </MenuItem>
       </MenuSection>
@@ -162,11 +153,25 @@ export function ShortcutPalette({
   platform,
   isDisabled,
 }: {
-  platform?: Platform;
+  platform: Platform;
+  isDisabled?: boolean;
+}) {
+  return (
+    <VultoProvider platform={platform}>
+      <ShortcutLauncher platform={platform} isDisabled={isDisabled} />
+    </VultoProvider>
+  );
+}
+
+function ShortcutLauncher({
+  platform,
+  isDisabled,
+}: {
+  platform: Platform;
   isDisabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  useCommandPaletteShortcut({ onOpen: () => setOpen(true), platform, isDisabled });
+  useCommandPaletteShortcut({ onOpen: () => setOpen(true), isDisabled });
   return (
     <>
       <p>
@@ -205,23 +210,11 @@ function resultCell(name: string, state: MatrixState) {
     <PopoverSurface>
       <Menu aria-label={label}>
         {name === "result with shortcut" ? (
-          <MenuItem
-            id="new"
-            icon={Plus}
-            shortcut="C"
-            platform="other"
-            isDisabled={isDisabled}
-          >
+          <MenuItem id="new" icon={Plus} shortcut="C" isDisabled={isDisabled}>
             New task
           </MenuItem>
         ) : name === "result with sequence" ? (
-          <MenuItem
-            id="go"
-            icon={Inbox}
-            shortcut="G then I"
-            platform="other"
-            isDisabled={isDisabled}
-          >
+          <MenuItem id="go" icon={Inbox} shortcut="G then I" isDisabled={isDisabled}>
             Go to Inbox
           </MenuItem>
         ) : (
@@ -400,10 +393,18 @@ export function CommandPalettePage() {
  * The VPS sidebar and the palette the shell would pair with it: the switcher's search button
  * and the shortcut both open the palette, and the new button runs the create key's action.
  */
-export function SidebarWithPalette({ defaultOpen = false }: { defaultOpen?: boolean }) {
+export function SidebarWithPalette(props: { defaultOpen?: boolean }) {
+  return (
+    <VultoProvider platform="other">
+      <SidebarAndPalette {...props} />
+    </VultoProvider>
+  );
+}
+
+function SidebarAndPalette({ defaultOpen = false }: { defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const [created, setCreated] = useState(0);
-  useCommandPaletteShortcut({ onOpen: () => setOpen(true), platform: "other" });
+  useCommandPaletteShortcut({ onOpen: () => setOpen(true) });
   // The stories' decorator already frames the sidebar in a row, so the status lines go in a
   // column with it and take no width from the sidebar.
   return (

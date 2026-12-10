@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { calloutTones, toastTimeout, ToastSurface } from "@vps/ui";
+import { calloutTones, toastTimeout, ToastSurface } from "@vps/ui/internal";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ToastDemo, ToastOverDialog, ToastPage } from "./Toast";
 
@@ -17,7 +17,6 @@ const meta = {
     description: { control: "text" },
     action: { control: "object" },
     onDismiss: { control: false },
-    platform: { control: false },
   },
 } satisfies Meta<typeof ToastSurface>;
 

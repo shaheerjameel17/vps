@@ -1,6 +1,7 @@
 // Components / Tooltip (PLT-59). A light bubble with a label and optional keycaps
 // (Linear ENG-006 §14.3, §16; PLT-29).
 import { Button, IconButton, Plus, Search, space, Tooltip } from "@vps/ui";
+import { OpenTooltips } from "@vps/ui/internal";
 import { stylesheetOf, tokensUsedIn } from "./component-data";
 import {
   BulletList,
@@ -18,27 +19,28 @@ const placements = ["top", "bottom", "start", "end"] as const;
 /** Each bubble is held open so the page shows it; real tooltips open on hover or focus. */
 export function TooltipOpenMatrix() {
   return (
-    <div
-      data-tooltip-matrix
-      style={{
-        display: "grid",
-        gridTemplateColumns: "1fr 1fr",
-        gap: space["64"],
-        padding: space["64"],
-      }}
-    >
-      {placements.map((placement) => (
-        <div key={placement} style={{ display: "grid", placeItems: "center" }}>
-          <IconButton
-            icon={Plus}
-            label="Create task"
-            shortcut="C"
-            tooltipPlacement={placement}
-            tooltipOpen
-          />
-        </div>
-      ))}
-    </div>
+    <OpenTooltips>
+      <div
+        data-tooltip-matrix
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: space["64"],
+          padding: space["64"],
+        }}
+      >
+        {placements.map((placement) => (
+          <div key={placement} style={{ display: "grid", placeItems: "center" }}>
+            <IconButton
+              icon={Plus}
+              label="Create task"
+              shortcut="C"
+              tooltipPlacement={placement}
+            />
+          </div>
+        ))}
+      </div>
+    </OpenTooltips>
   );
 }
 
@@ -55,7 +57,9 @@ export function TooltipPage() {
         note="A tooltip names or explains a control; it never holds anything the user must read or click. Every icon button has one. A text button gets one only to show its shortcut."
       >
         <SpecimenRow label="icon button">
-          <IconButton icon={Search} label="Search" shortcut="/" tooltipOpen />
+          <OpenTooltips>
+            <IconButton icon={Search} label="Search" shortcut="/" />
+          </OpenTooltips>
         </SpecimenRow>
       </Section>
 

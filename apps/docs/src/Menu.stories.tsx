@@ -6,6 +6,7 @@ import {
   MenuItem,
   MenuSection,
   MenuTrigger,
+  VultoProvider,
 } from "@vps/ui";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
@@ -44,9 +45,12 @@ type Story = StoryObj<typeof meta>;
 const room = {
   decorators: [
     (Story: () => React.ReactElement) => (
-      <div style={{ minBlockSize: "var(--size-overlay-dialog-md)" }}>
-        <Story />
-      </div>
+      // The shortcuts read as on a PC, on every machine.
+      <VultoProvider platform="other">
+        <div style={{ minBlockSize: "var(--size-overlay-dialog-md)" }}>
+          <Story />
+        </div>
+      </VultoProvider>
     ),
   ],
 };

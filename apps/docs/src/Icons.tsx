@@ -4,8 +4,6 @@ import {
   border,
   Check,
   Copy,
-  defaultIconColor,
-  defaultIconSize,
   Icon,
   icons,
   PriorityIcon,
@@ -20,6 +18,7 @@ import {
   type IconColor,
   type IconSize,
 } from "@vps/ui";
+import { defaultIconColor, defaultIconSize } from "@vps/ui/internal";
 import { useState, type CSSProperties } from "react";
 import { hairline, Page, Section, styles, textStyle } from "./foundation-page";
 import {

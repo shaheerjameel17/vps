@@ -7,27 +7,31 @@ import { day } from "../src/day";
 import {
   color,
   DateChip,
+  FilterChip,
+  LabelChip,
+  ListFilter,
+  SelectionChipGroup,
+  StatusLabel,
+  parseBusinessDate,
+  type BusinessDate,
+  VultoProvider,
+} from "@vps/ui";
+import {
   dateChipSoonDays,
   dateChipTone,
   dateChipTones,
   currentDate,
   dateChipName,
-  FilterChip,
   formatChipDate,
-  LabelChip,
   labelChipColors,
-  ListFilter,
-  SelectionChipGroup,
-  StatusLabel,
   statusLabelTones,
-  parseBusinessDate,
-  type BusinessDate,
-} from "@vps/ui";
+} from "@vps/ui/internal";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { provided } from "./provided";
 
 const componentsDirectory = fileURLToPath(
   new URL("../../../packages/ui/src/components", import.meta.url),
@@ -519,9 +523,13 @@ describe("PLT-61 date chip tone", () => {
     it("uses it when the chip is given no today", () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date(2026, 11, 9, 12));
-      expect(spoken(markup(<DateChip date={day("2026-12-08")} />))).toBe(
-        "Due 8 Dec, overdue",
+      // A provider that fixes the locale and leaves the clock alone.
+      const chip = (
+        <VultoProvider locale="en-GB">
+          <DateChip date={day("2026-12-08")} />
+        </VultoProvider>
       );
+      expect(spoken(markup(chip))).toBe("Due 8 Dec, overdue");
     });
   });
 });
@@ -557,7 +565,7 @@ describe("PLT-61 date chip markup", () => {
   const chip = (
     dateValue: string,
     extra: Partial<React.ComponentProps<typeof DateChip>> = {},
-  ) => markup(<DateChip date={day(dateValue)} today={today} {...extra} />);
+  ) => markup(provided(<DateChip date={day(dateValue)} {...extra} />, { today }));
 
   it.each([
     ["2026-12-05", "overdue", "Due 5 Dec, overdue"],

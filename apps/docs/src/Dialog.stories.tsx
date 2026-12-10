@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Dialog, dialogSizes, isAnotherModalOpen } from "@vps/ui";
+import { Button, Dialog } from "@vps/ui";
+import { dialogSizes, isAnotherModalOpen } from "@vps/ui/internal";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   DeleteProjectDialog,
@@ -28,7 +29,6 @@ const meta = {
     isOpen: { control: false },
     defaultOpen: { control: false },
     onOpenChange: { control: false },
-    platform: { control: false },
   },
 } satisfies Meta<typeof Dialog>;
 

@@ -64,14 +64,12 @@ export const conventions: readonly Convention[] = [
   {
     id: "provider",
     rule: "Platform, locale and the clock come from one provider, never from per-component props.",
-    example: "A new component takes no platform, locale, today or now prop.",
-    pending: "PLT-85",
+    example: `<VultoProvider locale="en-GB">\n  <App />\n</VultoProvider>`,
   },
   {
     id: "dates",
     rule: "Business dates are typed YYYY-MM-DD values, and invalid input never throws during render.",
     example: `const due = parseBusinessDate(task.dueDate); // null if it is not a day\n{due ? <DateChip date={due} /> : null}`,
-    pending: "PLT-86",
   },
 ];
 

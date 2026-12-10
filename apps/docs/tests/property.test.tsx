@@ -3,15 +3,8 @@
 // choice, focus return and the tab order are walked through by the stories' play functions in
 // a browser (ADR-013 §4); the axe run covers every story in all four appearance combinations.
 import { day } from "../src/day";
-import {
-  Avatar,
-  DateChip,
-  emptyValueMark,
-  emptyValueName,
-  LabelChip,
-  PropertyList,
-  PropertyRow,
-} from "@vps/ui";
+import { Avatar, DateChip, LabelChip, PropertyList, PropertyRow } from "@vps/ui";
+import { emptyValueMark, emptyValueName } from "@vps/ui/internal";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -133,7 +126,7 @@ describe("Property list markup", () => {
     const chips = renderToStaticMarkup(
       <PropertyList aria-label="p">
         <PropertyRow label="Due date" valueText="11 Dec" options={options}>
-          <DateChip date={day("2026-12-11")} today={day("2026-12-09")} />
+          <DateChip date={day("2026-12-11")} />
         </PropertyRow>
         <PropertyRow label="Labels" valueText="Finance" options={options}>
           <LabelChip color="7">Finance</LabelChip>

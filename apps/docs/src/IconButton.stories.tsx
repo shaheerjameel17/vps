@@ -1,15 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import {
-  buttonSizes,
-  buttonVariants,
-  ChevronDown,
-  ChevronUp,
-  IconButton,
-  ListFilter,
-  Plus,
-  Search,
-  X,
-} from "@vps/ui";
+import { ChevronDown, ChevronUp, IconButton, ListFilter, Plus, Search, X } from "@vps/ui";
+import { buttonSizes, buttonVariants } from "@vps/ui/internal";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { IconButtonPage, IconButtonStateMatrix } from "./IconButton";
 

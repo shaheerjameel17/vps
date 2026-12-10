@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Avatar, AvatarGroup, avatarSizes, space } from "@vps/ui";
+import { Avatar, AvatarGroup, space } from "@vps/ui";
+import { avatarSizes } from "@vps/ui/internal";
 import { expect, waitFor, within } from "storybook/test";
 import {
   AvatarColourGrid,

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { calloutTones, InlineAlert } from "@vps/ui";
+import { InlineAlert } from "@vps/ui";
+import { calloutTones } from "@vps/ui/internal";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { InlineAlertPage, RaisedAlerts } from "./InlineAlert";
 
@@ -19,7 +20,6 @@ const meta = {
     raisedBy: { control: "inline-radio", options: ["page", "system", "action"] },
     action: { control: "object" },
     onDismiss: { control: false },
-    platform: { control: false },
   },
 } satisfies Meta<typeof InlineAlert>;
 

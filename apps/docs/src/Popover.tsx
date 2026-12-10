@@ -1,6 +1,7 @@
 // Components / Popover (PLT-64). The one floating surface that Select, Menu and submenus
 // share, and a general popover for anything else.
-import { Button, PopoverSurface, PopoverTrigger, space } from "@vps/ui";
+import { Button, PopoverTrigger, space } from "@vps/ui";
+import { PopoverSurface } from "@vps/ui/internal";
 import { stylesheetOf } from "./component-data";
 import { SpecimenRow, UsagePage } from "./component-page";
 

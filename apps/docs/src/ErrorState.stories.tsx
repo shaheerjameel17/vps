@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ErrorState, stateSizes } from "@vps/ui";
+import { ErrorState } from "@vps/ui";
+import { stateSizes } from "@vps/ui/internal";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { ErrorStatePage, RaisedError } from "./ErrorState";
 import { type Finish, Frame, RetryingList } from "./states-examples";

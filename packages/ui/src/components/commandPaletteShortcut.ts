@@ -3,7 +3,8 @@
 // the hook only attaches it to the document. No React Aria: this is a document listener,
 // not a widget (ADR-013 §3.4).
 import { useEffect, useRef } from "react";
-import { detectPlatform, type Platform } from "./shortcut";
+import type { Platform } from "./shortcut";
+import { usePlatform } from "./VultoProvider";
 
 /** The shortcut as Keycap and Tooltip write it. Mod is ⌘ on a Mac and Ctrl elsewhere. */
 export const commandPaletteShortcut = "Mod+K";
@@ -60,8 +61,6 @@ export interface CommandPaletteShortcutOptions {
   onOpen: () => void;
   /** Turn the shortcut off, for a screen that has its own use of the key. */
   isDisabled?: boolean;
-  /** Overrides the detected platform, for docs and tests. */
-  platform?: Platform;
 }
 
 /**
@@ -73,7 +72,6 @@ export interface CommandPaletteShortcutOptions {
 export function useCommandPaletteShortcut({
   onOpen,
   isDisabled = false,
-  platform,
 }: CommandPaletteShortcutOptions): void {
   // The latest callback, without re-attaching the listener on every render.
   const latest = useRef(onOpen);
@@ -81,11 +79,12 @@ export function useCommandPaletteShortcut({
     latest.current = onOpen;
   });
 
+  const platform = usePlatform();
+
   useEffect(() => {
     if (isDisabled) return undefined;
-    const resolved = platform ?? detectPlatform();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!isCommandPaletteShortcut(event, resolved)) return;
+      if (!isCommandPaletteShortcut(event, platform)) return;
       if (isAnotherModalOpen()) return;
       event.preventDefault();
       latest.current();

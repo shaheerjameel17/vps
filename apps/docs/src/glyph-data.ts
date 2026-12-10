@@ -3,9 +3,7 @@
 // colour each component actually uses, so the page cannot drift from the glyph.
 import {
   priorities,
-  priorityColors,
   priorityLabels,
-  taskStatusColors,
   taskStatusLabels,
   taskStatuses,
   tokenNames,
@@ -13,6 +11,7 @@ import {
   type Priority,
   type TaskStatus,
 } from "@vps/ui";
+import { priorityColors, taskStatusColors } from "@vps/ui/internal";
 
 export interface GlyphRow<Id extends string> {
   id: Id;

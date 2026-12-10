@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { InboxItem, InboxList, size } from "@vps/ui";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
-  docsNow,
   InboxEntryItem,
   InboxFrame,
   InboxItemPage,
@@ -11,6 +10,7 @@ import {
   VpsInbox,
   type InboxEntry,
 } from "./InboxItem";
+import { docsNow } from "./day";
 
 const meta = {
   title: "Components/Inbox item",
@@ -21,7 +21,6 @@ const meta = {
     actor: { name: "Ada Lovelace" },
     action: "commented",
     time: new Date(docsNow.getTime() - 2 * 60 * 60_000),
-    now: docsNow,
     description: "The totals match except for the Lisbon workshop week.",
     isUnread: true,
     isCurrent: false,
@@ -32,8 +31,6 @@ const meta = {
     actor: { control: "object" },
     action: { control: "text" },
     time: { control: "date" },
-    now: { control: false },
-    locale: { control: "text" },
     description: { control: "text" },
     isUnread: { control: "boolean" },
     isCurrent: { control: "boolean" },

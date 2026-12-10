@@ -3,13 +3,8 @@
 // the announcement and what a retry does with focus. Keyboard walks
 // are the stories' play functions.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import {
-  defaultLoadingRowCount,
-  EmptyState,
-  ErrorState,
-  Inbox,
-  LoadingState,
-} from "@vps/ui";
+import { EmptyState, ErrorState, Inbox, LoadingState } from "@vps/ui";
+import { defaultLoadingRowCount } from "@vps/ui/internal";
 import { type RefObject, useRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";

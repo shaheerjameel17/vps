@@ -1,15 +1,16 @@
 // Button and Icon button (Linear ENG-006 §6, §14.1, §16; PLT-29, PLT-31). Built on React
 // Aria Components, which supplies press, focus and pending behaviour and the data
 // attributes the stylesheet reads (ADR-013).
+import { useContext } from "react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button as AriaButton, ProgressBar } from "react-aria-components";
 import { Icon, type IconSize } from "../icons";
 import type { Placement } from "../types";
 import "./Button.css";
+import { OpenTooltipsContext } from "./OpenTooltips";
 import { SpinnerGlyph } from "./Spinner";
 import { Tooltip } from "./Tooltip";
-import type { Platform } from "./shortcut";
 
 export const buttonVariants = ["primary", "secondary", "ghost", "danger"] as const;
 export type ButtonVariant = (typeof buttonVariants)[number];
@@ -111,10 +112,6 @@ export interface IconButtonProps extends SharedProps {
   /** Shown in the tooltip as keycaps, such as "C" or "Mod+K". Never on the button. */
   shortcut?: string;
   tooltipPlacement?: Placement;
-  /** Overrides the detected platform for Mod in the shortcut. */
-  platform?: Platform;
-  /** Opens the tooltip without hover or focus, for docs. */
-  tooltipOpen?: boolean;
   /** An icon button has no children: its icon and name come from the props above. */
   children?: never;
   "aria-label"?: never;
@@ -125,8 +122,6 @@ export function IconButton({
   label,
   shortcut,
   tooltipPlacement,
-  platform,
-  tooltipOpen,
   variant = defaultButtonVariant,
   size = defaultButtonSize,
   onPress,
@@ -137,8 +132,7 @@ export function IconButton({
       label={label}
       shortcut={shortcut}
       placement={tooltipPlacement}
-      platform={platform}
-      isOpen={tooltipOpen}
+      isOpen={useContext(OpenTooltipsContext)}
     >
       <AriaButton
         {...behaviour}

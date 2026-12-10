@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { loadingShapes, LoadingState } from "@vps/ui";
+import { LoadingState, Skeleton, Spinner } from "@vps/ui";
+import { loadingShapes } from "@vps/ui/internal";
 import { expect, within } from "storybook/test";
 import { LoadingStatePage } from "./LoadingState";
 import { Frame, TaskList } from "./states-examples";
@@ -53,6 +54,28 @@ export const SmallArea: Story = {
       "true",
     );
     await expect(canvasElement.querySelector(".vps-skeleton-row")).toBeNull();
+  },
+};
+
+/** One part of a view loading on its own: each is named, and neither speaks up. */
+export const Parts: Story = {
+  parameters: { layout: "padded" },
+  render: () => (
+    <Frame>
+      <Skeleton label="tasks in Todo" rows={2} />
+      <Spinner label="the estimate" size="sm" />
+    </Frame>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("img", { name: "Loading tasks in Todo" }),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("img", { name: "Loading the estimate" }),
+    ).toBeInTheDocument();
+    await expect(canvas.queryByRole("status")).toBeNull();
+    await expect(canvasElement.querySelectorAll(".vps-skeleton-row")).toHaveLength(2);
   },
 };
 

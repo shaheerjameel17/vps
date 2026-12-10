@@ -1,16 +1,15 @@
 // Components / Toast (PLT-82). The usage page, and the examples the stories share.
 import {
   Button,
-  calloutTones,
   createToastQueue,
   Dialog,
   space,
   ToastRegion,
-  ToastSurface,
   type CalloutTone,
   type ToastOptions,
   type ToastQueue,
 } from "@vps/ui";
+import { calloutTones, ToastSurface } from "@vps/ui/internal";
 import { type CSSProperties, useEffect, useState } from "react";
 import { stylesheetOf } from "./component-data";
 import { UsagePage } from "./component-page";

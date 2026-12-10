@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { MenuTrigger, SubmenuItem, submenuOpenDelay } from "@vps/ui";
+import { MenuTrigger, SubmenuItem } from "@vps/ui";
+import { submenuOpenDelay } from "@vps/ui/internal";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { assignItems } from "./Menu";
 import { SubmenuPage, submenuParent, submenuTrigger } from "./Submenu";

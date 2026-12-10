@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Banner, calloutTones } from "@vps/ui";
+import { Banner } from "@vps/ui";
+import { calloutTones } from "@vps/ui/internal";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { BannerPage, DismissableBanner } from "./Banner";
 
@@ -18,7 +19,6 @@ const meta = {
     action: { control: "object" },
     isDismissable: { control: "boolean" },
     onDismiss: { control: false },
-    platform: { control: false },
   },
 } satisfies Meta<typeof Banner>;
 

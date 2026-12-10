@@ -10,13 +10,13 @@ import {
   MenuSeparator,
   MenuTrigger,
   Pencil,
-  PopoverSurface,
   SubmenuItem,
   Tag,
   Trash2,
   Users,
   type MenuSelectionMode,
 } from "@vps/ui";
+import { PopoverSurface } from "@vps/ui/internal";
 import { stylesheetOf } from "./component-data";
 import { SpecimenRow, StateMatrix, UsagePage, type MatrixState } from "./component-page";
 
@@ -28,7 +28,7 @@ export function taskItems() {
         <MenuItem id="edit" icon={Pencil} shortcut="E">
           Edit
         </MenuItem>
-        <MenuItem id="copy-link" icon={Link} shortcut="Mod+Shift+C" platform="other">
+        <MenuItem id="copy-link" icon={Link} shortcut="Mod+Shift+C">
           Copy link
         </MenuItem>
         <MenuItem id="duplicate" icon={Copy}>
@@ -42,7 +42,7 @@ export function taskItems() {
         </MenuItem>
       </MenuSection>
       <MenuSeparator />
-      <MenuItem id="delete" icon={Trash2} isDanger shortcut="Mod+D" platform="other">
+      <MenuItem id="delete" icon={Trash2} isDanger shortcut="Mod+D">
         Delete task
       </MenuItem>
     </>

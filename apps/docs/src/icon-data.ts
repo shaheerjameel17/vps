@@ -2,7 +2,6 @@
 // output (PLT-44). Pure, so a test can pass changed values and see the page follow.
 import {
   iconNames,
-  iconSources,
   resolvedDensities,
   resolvedThemes,
   tokenNames,
@@ -10,6 +9,7 @@ import {
   type IconName,
   type IconSize,
 } from "@vps/ui";
+import { iconSources } from "@vps/ui/internal";
 import type { Token, Values } from "./foundation-data";
 
 export interface IconChoice<Id extends string> extends Token {

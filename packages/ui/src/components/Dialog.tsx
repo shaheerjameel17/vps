@@ -17,7 +17,6 @@ import { X } from "../icons";
 import { Button, IconButton } from "./Button";
 import "./Dialog.css";
 import { ModalLayer } from "./modalLayer";
-import type { Platform } from "./shortcut";
 import { useIsScrollable } from "./useIsScrollable";
 
 /** The size.overlay.dialog-* tokens (§5): confirmations, the default, and with a preview. */
@@ -50,7 +49,6 @@ interface FrameProps {
   onDismiss?: () => void;
   footer?: ReactNode;
   children?: ReactNode;
-  platform?: Platform;
 }
 
 /** The panel's three parts: header, body and actions. */
@@ -61,7 +59,6 @@ function Frame({
   onDismiss,
   footer,
   children,
-  platform,
 }: FrameProps) {
   const body = useRef<HTMLDivElement>(null);
   const scrolls = useIsScrollable(body);
@@ -84,7 +81,6 @@ function Frame({
             icon={X}
             label="Close"
             shortcut="Esc"
-            platform={platform}
             onPress={onDismiss}
             variant="ghost"
             size="sm"
@@ -172,8 +168,6 @@ export interface DialogProps extends DialogStateProps {
   children?: ReactNode | DialogRender;
   /** The actions, at the end of the panel: Buttons, with the primary one last. */
   footer?: ReactNode | DialogRender;
-  /** Overrides the detected platform in the close button's tooltip, for docs and tests. */
-  platform?: Platform;
 }
 
 /**
@@ -186,7 +180,6 @@ export function Dialog({
   size = defaultDialogSize,
   children,
   footer,
-  platform,
   ...state
 }: DialogProps) {
   const descriptionId = useId();
@@ -205,7 +198,6 @@ export function Dialog({
           descriptionId={descriptionId}
           onDismiss={close}
           footer={typeof footer === "function" ? footer(close) : footer}
-          platform={platform}
         >
           {typeof children === "function" ? children(close) : children}
         </Frame>

@@ -1,12 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import {
-  size,
-  Table,
-  TableBody,
-  TableColumn,
-  tableColumnMinWidth,
-  TableHeader,
-} from "@vps/ui";
+import { size, Table, TableBody, TableColumn, TableHeader } from "@vps/ui";
+import { tableColumnMinWidth } from "@vps/ui/internal";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   cellOf,

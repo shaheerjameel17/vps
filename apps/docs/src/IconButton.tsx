@@ -1,8 +1,6 @@
 // Components / Icon button (PLT-59). A circle with an icon, a required name and a
 // tooltip (Linear ENG-006 §6, §14.1, §16; PLT-31).
 import {
-  buttonSizes,
-  buttonVariants,
   ChevronDown,
   ChevronUp,
   IconButton,
@@ -12,6 +10,7 @@ import {
   Search,
   X,
 } from "@vps/ui";
+import { buttonSizes, buttonVariants } from "@vps/ui/internal";
 import { stylesheetOf, tokensUsedIn } from "./component-data";
 import {
   BulletList,

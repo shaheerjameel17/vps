@@ -1,5 +1,5 @@
 // Components / Loading state (PLT-83). The usage page.
-import { LoadingState } from "@vps/ui";
+import { LoadingState, Skeleton, Spinner } from "@vps/ui";
 import { stylesheetOf } from "./component-data";
 import { SpecimenRow, UsagePage } from "./component-page";
 import { Frame, LoadingPanel, stack } from "./states-examples";
@@ -22,7 +22,7 @@ export function LoadingStatePage() {
         ["Spinner", "For a small area, such as a panel."],
         ["Announcement", "Loading, then what: said once, politely, and not shown."],
       ]}
-      variantsNote="Three shapes: list, table and spinner."
+      variantsNote="Three shapes: list, table and spinner. Skeleton and Spinner are the drawings on their own, for a part of a view such as a board column or a table cell: named, and not announced."
       variants={
         <div style={stack}>
           <SpecimenRow label="List">
@@ -37,6 +37,14 @@ export function LoadingStatePage() {
           </SpecimenRow>
           <SpecimenRow label="Spinner, in a panel">
             <LoadingPanel />
+          </SpecimenRow>
+          <SpecimenRow label="Skeleton, for one part">
+            <Frame>
+              <Skeleton label="tasks in Todo" rows={2} />
+            </Frame>
+          </SpecimenRow>
+          <SpecimenRow label="Spinner, for one cell">
+            <Spinner label="the estimate" size="sm" />
           </SpecimenRow>
         </div>
       }
