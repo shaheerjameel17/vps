@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Board, BoardColumn, taskStatuses } from "@vps/ui";
+import { Board, BoardCard, BoardColumn, Button, taskStatuses } from "@vps/ui";
+import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { boardTasks, TaskCard, tasksOf } from "./BoardCard";
 import { BoardColumnPage, columnMenu, DocsBoard } from "./BoardColumn";
@@ -27,6 +28,12 @@ const onAdd = fn();
 const onMenu = fn();
 
 const focused = (element: Element) => waitFor(() => expect(element).toHaveFocus());
+
+/** The cards or grids that Tab would reach, over the whole board. */
+const tabStops = (root: HTMLElement) =>
+  [...root.querySelectorAll<HTMLElement>('[role="row"], [role="grid"]')].filter(
+    (element) => element.tabIndex === 0 && element.closest("[hidden]") === null,
+  );
 
 const card = (root: HTMLElement, name: RegExp) => within(root).getByRole("row", { name });
 const column = (root: HTMLElement, name: RegExp) =>
@@ -179,6 +186,198 @@ export const OneTabStop: Story = {
     await expect(
       document.activeElement === null || !canvasElement.contains(document.activeElement),
     ).toBe(true);
+  },
+};
+
+/** Columns inside Fragments are columns like any other: one tab stop, and counts of cards. */
+export const FragmentColumns: Story = {
+  parameters: { layout: "padded" },
+  render: () => (
+    <Board aria-label="Fragments">
+      <>
+        <BoardColumn status="todo">
+          <>
+            {tasksOf("todo").map((task) => (
+              <TaskCard key={task.id} task={task} />
+            ))}
+          </>
+        </BoardColumn>
+        <BoardColumn status="in_progress">
+          {tasksOf("in_progress").map((task) => (
+            <TaskCard key={task.id} task={task} />
+          ))}
+        </BoardColumn>
+      </>
+    </Board>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(column(canvasElement, /^Todo, 3 tasks$/)).toBeVisible();
+    await expect(column(canvasElement, /^In progress, 2 tasks$/)).toBeVisible();
+    await waitFor(() => expect(tabStops(canvasElement)).toHaveLength(1));
+    await expect(tabStops(canvasElement)[0]).toHaveAccessibleName("Todo tasks");
+
+    await userEvent.tab();
+    await focused(card(canvasElement, /^NWH-131 /));
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() =>
+      expect(
+        canvasElement.ownerDocument.activeElement?.closest("[data-board-column]"),
+      ).toHaveAttribute("data-board-column", "in_progress"),
+    );
+  },
+};
+
+function ConditionalBoard() {
+  const [hasTodo, setHasTodo] = useState(false);
+  const [hasCards, setHasCards] = useState(true);
+  return (
+    <>
+      <Button variant="secondary" onPress={() => setHasTodo((shown) => !shown)}>
+        Toggle the Todo column
+      </Button>
+      <Button variant="secondary" onPress={() => setHasCards((shown) => !shown)}>
+        Toggle the In progress cards
+      </Button>
+      <Board aria-label="Conditional">
+        {hasTodo ? (
+          <BoardColumn status="todo">
+            {tasksOf("todo").map((task) => (
+              <TaskCard key={task.id} task={task} />
+            ))}
+          </BoardColumn>
+        ) : null}
+        <BoardColumn status="in_progress" onAdd={onAdd}>
+          {hasCards &&
+            tasksOf("in_progress").map((task) => <TaskCard key={task.id} task={task} />)}
+        </BoardColumn>
+        <BoardColumn status="done">
+          {tasksOf("done").map((task) => (
+            <TaskCard key={task.id} task={task} />
+          ))}
+        </BoardColumn>
+      </Board>
+    </>
+  );
+}
+
+/** Columns and cards that come and go: the tab stop and the counts follow what is there. */
+export const ConditionalColumnsAndCards: Story = {
+  name: "Conditional columns and cards",
+  parameters: { layout: "padded" },
+  render: () => <ConditionalBoard />,
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    const stopIs = (name: string) =>
+      waitFor(() => {
+        expect(tabStops(canvasElement)).toHaveLength(1);
+        expect(tabStops(canvasElement)[0]).toHaveAccessibleName(name);
+      });
+    await stopIs("In progress tasks");
+
+    // A column added later, in front, takes the tab stop: it is first on the page.
+    const todo = view.getByRole("button", { name: "Toggle the Todo column" });
+    await userEvent.click(todo);
+    await waitFor(() => expect(column(canvasElement, /^Todo, 3 tasks$/)).toBeVisible());
+    await stopIs("Todo tasks");
+    await userEvent.click(todo);
+    await stopIs("In progress tasks");
+
+    // With its cards gone, the column counts none and shows its ghost "+".
+    const cards = view.getByRole("button", { name: "Toggle the In progress cards" });
+    await userEvent.click(cards);
+    await waitFor(() =>
+      expect(column(canvasElement, /^In progress, 0 tasks$/)).toBeVisible(),
+    );
+    await expect(
+      view.getByRole("button", { name: "Add the first task to In progress" }),
+    ).toBeVisible();
+    await stopIs("Done tasks");
+    await userEvent.click(cards);
+    await waitFor(() =>
+      expect(column(canvasElement, /^In progress, 2 tasks$/)).toBeVisible(),
+    );
+    await stopIs("In progress tasks");
+  },
+};
+
+/** A component of your own around a card, which decides by itself that it is disabled. */
+function LockedCard() {
+  return (
+    <BoardCard
+      id="locked"
+      taskKey="OPS-1"
+      title="Waiting for the client"
+      status="todo"
+      isDisabled
+    />
+  );
+}
+
+/** A component of your own around a column. */
+function InProgressColumn() {
+  return (
+    <BoardColumn status="in_progress">
+      {tasksOf("in_progress").map((task) => (
+        <TaskCard key={task.id} task={task} />
+      ))}
+    </BoardColumn>
+  );
+}
+
+/** The board hears from the card itself, so a wrapper hides nothing from it. */
+export const WrappedCards: Story = {
+  parameters: { layout: "padded" },
+  render: () => (
+    <Board aria-label="Wrapped">
+      <BoardColumn status="todo">
+        <LockedCard />
+      </BoardColumn>
+      <InProgressColumn />
+    </Board>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(column(canvasElement, /^Todo, 1 task$/)).toBeVisible();
+    await expect(column(canvasElement, /^In progress, 2 tasks$/)).toBeVisible();
+    // The only card of Todo cannot take focus, so the stop is in the next column.
+    await waitFor(() => {
+      expect(tabStops(canvasElement)).toHaveLength(1);
+      expect(tabStops(canvasElement)[0]).toHaveAccessibleName("In progress tasks");
+    });
+    await userEvent.tab();
+    await focused(card(canvasElement, /^PLN-217 /));
+  },
+};
+
+const itemColumns = [{ id: "todo" }, { id: "in_progress" }] as const;
+
+function ItemsBoard() {
+  const [current, setCurrent] = useState<string>();
+  return (
+    <Board aria-label="From items" items={itemColumns} onAction={setCurrent}>
+      {({ id }) => (
+        <BoardColumn status={id} items={tasksOf(id)} dependencies={[current]}>
+          {(task) => <TaskCard task={task} isCurrent={current === task.id} />}
+        </BoardColumn>
+      )}
+    </Board>
+  );
+}
+
+/** Columns and cards from data, as List and Table take it. */
+export const FromItems: Story = {
+  parameters: { layout: "padded" },
+  render: () => <ItemsBoard />,
+  play: async ({ canvasElement }) => {
+    await expect(column(canvasElement, /^Todo, 3 tasks$/)).toBeVisible();
+    await expect(column(canvasElement, /^In progress, 2 tasks$/)).toBeVisible();
+    await waitFor(() => expect(tabStops(canvasElement)).toHaveLength(1));
+    await userEvent.tab();
+    await focused(card(canvasElement, /^NWH-131 /));
+    // What the function reads besides the item redraws the card.
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() =>
+      expect(card(canvasElement, /^NWH-131 /)).toHaveAttribute("aria-current", "true"),
+    );
   },
 };
 

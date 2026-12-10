@@ -129,7 +129,7 @@ export function BoardColumnPage() {
       anatomy={[
         [
           "Header",
-          "The status glyph, the name, a muted count, then the menu button and the add button. Either button is left out when the column has no menu or no way to add.",
+          "The status glyph, the name, a muted count of its cards, then the menu button and the add button. Either button is left out when the column has no menu or no way to add.",
         ],
         ["Body", "A bg.subtle area at the card radius. It holds the cards, 8 px apart."],
         [
@@ -176,10 +176,10 @@ export function BoardColumnPage() {
         "Name the board for what is on it.",
         "Keep columns in the order work moves.",
         "Leave an empty column in place so the flow stays readable.",
-        "Put BoardColumn directly inside Board, and BoardCard directly inside BoardColumn.",
+        "Compose freely: Fragments, conditions and your own components around columns and cards all work.",
+        "Give items and a function to Board or BoardColumn when the columns or cards come from data. Pass dependencies for what the card function reads besides the item.",
       ]}
       dontItems={[
-        "Wrap a column or card in another component: the board reads them as its children.",
         "Put more than the menu and add buttons in the header.",
         "Scroll a column on its own; the page or board scrolls.",
       ]}

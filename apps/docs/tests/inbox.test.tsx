@@ -10,6 +10,7 @@ import {
   InboxList,
   formatFullTime,
   formatRelativeTime,
+  type Instant,
   inboxItemName,
   inboxKeys,
   justNowText,
@@ -103,7 +104,10 @@ describe("relative time", () => {
       formatRelativeTime(time.getTime(), { now: now.getTime(), locale: "en-GB" }),
     ).toMatch(/5/);
     expect(
-      formatRelativeTime(time.toISOString(), { now: now.toISOString(), locale: "en-GB" }),
+      formatRelativeTime(time.toISOString() as Instant, {
+        now: now.toISOString() as Instant,
+        locale: "en-GB",
+      }),
     ).toMatch(/5/);
   });
 

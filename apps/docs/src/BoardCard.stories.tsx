@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { day } from "./day";
 import { Board, BoardCard, BoardColumn, priorities, taskStatuses } from "@vps/ui";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
@@ -20,13 +21,13 @@ const meta = {
     status: "todo",
     assignee: { name: "Ada Lovelace" },
     priority: "high",
-    dueDate: "2026-12-11",
+    dueDate: day("2026-12-11"),
     today: docsToday,
     subtasks: { done: 2, total: 5 },
     estimateMinutes: 360,
     labels: [{ name: "Finance", color: "1" }],
     blockedReason: "",
-    createdOn: "2026-12-07",
+    createdOn: day("2026-12-07"),
     isCurrent: false,
     isDisabled: false,
   },
@@ -86,7 +87,7 @@ export const Names: Story = {
       name: "NWH-131 Reconcile Q3 timesheets against the Northwind statement of work",
     });
     await expect(first).toHaveAccessibleDescription(
-      "Todo. Assigned to Ada Lovelace. Priority: High. Due 11 Dec, soon. 2 of 5 sub-tasks done. Estimate 6h. Labels: Finance. Created 7 Dec",
+      "Todo. Assigned to Ada Lovelace. Priority: High. Due 11 Dec, soon. 2 of 5 sub-tasks done. Estimate 6 h. Labels: Finance. Created 7 Dec",
     );
     await expect(
       view.getByRole("row", { name: /^HBR-042 / }),
@@ -157,7 +158,7 @@ export const LongContent: Story = {
             { name: "Data", color: "2" },
           ],
           blockedReason: "the statement of work has not been countersigned",
-          createdOn: "2026-12-03",
+          createdOn: day("2026-12-03"),
         },
       ]}
     />

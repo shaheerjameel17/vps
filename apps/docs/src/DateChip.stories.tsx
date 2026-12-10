@@ -1,7 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DateChip } from "@vps/ui";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { DateChipPage, DateChipStateMatrix, docsToday, dueDates } from "./DateChip";
+import {
+  DateChipPage,
+  DateChipStateMatrix,
+  docsToday,
+  dueDates,
+  NoDateChip,
+} from "./DateChip";
 
 const meta = {
   title: "Components/Date chip",
@@ -38,6 +44,18 @@ export const Static: Story = {
     await expect(canvas.queryByRole("button")).toBeNull();
     await expect(canvas.getByText("5 Dec")).toBeVisible();
     await expect(canvasElement).toHaveTextContent("Due 5 Dec, overdue");
+  },
+};
+
+/** A value that is not a day: "No date", muted and with no tone, and no error. */
+export const NoDate: Story = {
+  render: () => <NoDateChip />,
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText("No date")).toBeVisible();
+    const chip = canvasElement.querySelector(".vps-date-chip");
+    await expect(chip).toHaveAttribute("data-invalid");
+    await expect(chip).not.toHaveAttribute("data-tone");
+    await expect(canvasElement.querySelector("time")).toBeNull();
   },
 };
 

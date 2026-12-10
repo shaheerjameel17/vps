@@ -12,7 +12,7 @@
 import type { LucideIcon } from "lucide-react";
 import { createContext, useContext, type KeyboardEvent, type ReactNode } from "react";
 import { Check, CheckCheck, CircleDot, Clock, Icon } from "../icons";
-import type { Key, Person } from "../types";
+import type { Instant, Key, Person } from "../types";
 import { Avatar } from "./Avatar";
 import { IconButton } from "./Button";
 import "./InboxItem.css";
@@ -20,7 +20,7 @@ import { List, ListRow } from "./List";
 import {
   formatFullTime,
   formatRelativeTime,
-  type Instant,
+  readInstant,
   type RelativeTimeOptions,
 } from "./relativeTime";
 
@@ -184,6 +184,8 @@ export function InboxItem({
     [onDone, onSnooze, onToggleRead].filter(Boolean).length
   ];
   const options: RelativeTimeOptions = { now, locale };
+  const moment = readInstant(time);
+  const ago = formatRelativeTime(time, { ...options, style: "narrow" });
   return (
     <ListRow
       id={id}
@@ -228,13 +230,17 @@ export function InboxItem({
             <span className="vps-inbox-item__separator" aria-hidden="true">
               ·
             </span>
-            <time
-              className="vps-inbox-item__time"
-              dateTime={new Date(time).toISOString()}
-              title={formatFullTime(time, locale)}
-            >
-              {formatRelativeTime(time, { ...options, style: "narrow" })}
-            </time>
+            {moment ? (
+              <time
+                className="vps-inbox-item__time"
+                dateTime={moment.toISOString()}
+                title={formatFullTime(moment, locale)}
+              >
+                {ago}
+              </time>
+            ) : (
+              <span className="vps-inbox-item__time">{ago}</span>
+            )}
           </span>
           {description ? (
             <span className="vps-inbox-item__description" title={description}>

@@ -373,7 +373,7 @@ export const NumberAlignment: Story = {
   },
 };
 
-/** Every kind of cell: text, number, person, labels, status, task status, priority, date, and empty. */
+/** Every kind of cell: text, number, duration, person, labels, status, task status, priority, date, and empty. */
 export const CellKindsStory: Story = {
   name: "Cell kinds",
   parameters: { layout: "padded" },
@@ -383,14 +383,19 @@ export const CellKindsStory: Story = {
     const grid = view.getByRole("grid", { name: "Cell kinds" });
     await expect(within(grid).getByText("Reconcile Q3 timesheets")).toBeVisible();
     await expect(within(grid).getByText("1,234.5")).toBeVisible();
+    // A duration is 2:30 in the grid and "2 h 30 m" to a screen reader.
+    await expect(within(grid).getByText("2:30")).toHaveAttribute("aria-hidden", "true");
+    await expect(
+      within(grid).getByRole("gridcell", { name: "2 h 30 m" }),
+    ).toBeInTheDocument();
     await expect(within(grid).getByText("Finance")).toBeVisible();
     await expect(within(grid).getByText("In progress")).toBeVisible();
     await expect(within(grid).getByText("High")).toBeVisible();
     await expect(within(grid).getByText("Over capacity")).toBeVisible();
-    // The second row is all empty values: eight cells say "None" and show a dash.
+    // The second row is all empty values: nine cells say "None" and show a dash.
     const empty = tableRows(grid)[1] as HTMLElement;
-    await expect(within(empty).getAllByText("None")).toHaveLength(8);
-    await expect(within(empty).getAllByText("—")).toHaveLength(8);
+    await expect(within(empty).getAllByText("None")).toHaveLength(9);
+    await expect(within(empty).getAllByText("—")).toHaveLength(9);
   },
 };
 

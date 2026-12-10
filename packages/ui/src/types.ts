@@ -77,3 +77,17 @@ export type HeadingLevel = 2 | 3 | 4;
  * share of the free room.
  */
 export type ColumnSize = number | `${number}` | `${number}%` | `${number}fr`;
+
+declare const businessDate: unique symbol;
+
+/**
+ * A day on the calendar as `YYYY-MM-DD`, with no time and no zone. Made by
+ * `parseBusinessDate`, so that a string is checked once, where it comes in.
+ */
+export type BusinessDate = string & { readonly [businessDate]: true };
+
+/**
+ * A moment: a `Date`, epoch milliseconds, or an ISO 8601 time with `Z` or an offset. For a
+ * time that is only a `string`, pass `new Date(text)`.
+ */
+export type Instant = Date | number | `${number}-${number}-${number}T${string}`;

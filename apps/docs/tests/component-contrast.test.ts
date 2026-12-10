@@ -87,6 +87,9 @@ const chipPairs = [
   text("date chip text on surface", "text.secondary", "bg.surface"),
   text("date chip text on hover", "text.secondary", "bg.hover"),
   text("date chip text on pressed", "text.primary", "bg.pressed"),
+  // The "No date" chip is muted (PLT-86); its fill is its own, as the other chips' is.
+  text("date chip No date on surface", "text.muted", "bg.surface"),
+  text("date chip No date on hover", "text.muted", "bg.hover"),
   mark("date chip glyph on surface", "icon.muted", "bg.surface"),
   mark("date chip glyph on hover", "icon.muted", "bg.hover"),
   mark("date chip glyph on pressed", "icon.muted", "bg.pressed"),

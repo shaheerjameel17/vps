@@ -42,6 +42,11 @@
   --vps-date-border: var(--color-status-warning-border);
 }
 
+/* A value that is not a date: muted, with no tone. */
+.vps-date-chip[data-invalid] {
+  --vps-date-text: var(--color-text-muted);
+}
+
 .vps-date-chip__visible {
   display: inline-flex;
   align-items: center;
