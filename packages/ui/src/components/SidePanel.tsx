@@ -17,7 +17,7 @@ import { PanelRight } from "../icons";
 import { IconButton, type ButtonSize, type ButtonVariant } from "./Button";
 import { PanelStack } from "./PanelSection";
 import "./SidePanel.css";
-import type { TooltipPlacement } from "./Tooltip";
+import type { Placement } from "../types";
 
 interface SidePanelState {
   isOpen: boolean;
@@ -96,7 +96,7 @@ export interface PanelToggleProps {
   label?: string;
   variant?: ButtonVariant;
   size?: ButtonSize;
-  tooltipPlacement?: TooltipPlacement;
+  tooltipPlacement?: Placement;
 }
 
 /** The icon button that shows and hides the panel (§14.5: an outlined circle in the tab bar). */

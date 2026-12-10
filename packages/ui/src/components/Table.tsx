@@ -29,24 +29,17 @@ import {
   TableBody as AriaTableBody,
   TableHeader as AriaTableHeader,
   useTableOptions,
-  type ColumnProps,
-  type Key,
-  type ResizableTableContainerProps,
-  type SortDescriptor,
-  type TableProps as AriaTableProps,
 } from "react-aria-components";
 import { ArrowDown, ArrowUp, ArrowUpDown, Icon } from "../icons";
 import { resolvedThemes } from "../tokens/generated/tokens";
+import type { ColumnSize, Key, Selection, SortDescriptor } from "../types";
 import { CheckboxMark } from "./Checkbox";
+import { ariaSelection, enabledKeysIn, keyOf, selectedSet } from "./selection";
 import { defaultLoadingRowCount, SkeletonRows } from "./Skeleton";
 import "./Table.css";
 
 export type TableSelectionMode = "none" | "multiple";
 export type TableAlign = "start" | "end";
-export type { SortDescriptor };
-
-/** What identifies a row: the `id` of a `TableRow`. */
-export type TableKey = Key;
 
 // A column's width is a number of pixels to React Aria, which cannot take a CSS variable. The
 // widths below are read from the scale tokens, so they follow the tokens and are never typed
@@ -73,12 +66,12 @@ export const defaultTableEmptyMessage = "Nothing to show";
 export { defaultLoadingRowCount };
 
 interface TableStatus {
-  isLoading: boolean;
+  isPending: boolean;
   loadingRowCount: number;
   renderEmptyState?: () => ReactNode;
 }
 const TableStatusContext = createContext<TableStatus>({
-  isLoading: false,
+  isPending: false,
   loadingRowCount: defaultLoadingRowCount,
 });
 
@@ -112,16 +105,23 @@ function useScrollsWhenNeeded(ref: React.RefObject<HTMLDivElement | null>) {
   }, [ref, scrolls]);
 }
 
-export interface TableProps extends Pick<
-  AriaTableProps,
-  | "selectedKeys"
-  | "defaultSelectedKeys"
-  | "onSelectionChange"
-  | "disabledKeys"
-  | "onRowAction"
-  | "sortDescriptor"
-  | "onSortChange"
-> {
+/** Every column's width, by the column's `id`. */
+type ColumnWidths = Map<Key, ColumnSize>;
+
+export interface TableProps {
+  /** The keys of the checked rows, for a controlled table. */
+  selectedKeys?: Selection;
+  defaultSelectedKeys?: Selection;
+  /** Hears the keys of every checked row; the select-all box reports each row's key. */
+  onSelectionChange?: (keys: Set<string>) => void;
+  /** Rows that cannot be checked or opened. */
+  disabledKeys?: Iterable<Key>;
+  /** Opens a row: runs on Enter and on a press, with the row's key. */
+  onAction?: (key: Key) => void;
+  /** The column the rows are sorted by, and which way. Sorting the rows is yours. */
+  sortDescriptor?: SortDescriptor;
+  /** Hears the column and direction a header press asks for. */
+  onSortChange?: (descriptor: SortDescriptor) => void;
   /** Names the table for assistive technology: "Capacity". Required. */
   "aria-label": string;
   /** `multiple` adds a checkbox column with a select-all box. It is `none` unless set. */
@@ -131,15 +131,15 @@ export interface TableProps extends Pick<
   /** The first column, and the checkbox column, stay at the start while the table scrolls sideways. */
   isFirstColumnSticky?: boolean;
   /** The rows are on their way: with no rows yet, skeleton rows are drawn and the table is busy. */
-  isLoading?: boolean;
+  isPending?: boolean;
   /** How many skeleton rows to draw while loading. */
   loadingRowCount?: number;
   /** What to show when there are no rows. A sentence, or an empty state. */
   renderEmptyState?: () => ReactNode;
   /** Runs while a column is being dragged, with every column's width. */
-  onColumnResize?: ResizableTableContainerProps["onResize"];
+  onColumnResize?: (widths: ColumnWidths) => void;
   /** Runs when a column drag or keyboard resize ends. Keep the widths to restore them later. */
-  onColumnResizeEnd?: ResizableTableContainerProps["onResizeEnd"];
+  onColumnResizeEnd?: (widths: ColumnWidths) => void;
   /** A `TableHeader` and a `TableBody`. */
   children: ReactNode;
 }
@@ -152,17 +152,28 @@ export interface TableProps extends Pick<
  * Enter on a sortable header sorts. A column is resized by dragging its edge, or by Tab to the
  * resizer, then Enter and the arrow keys.
  */
+/** React Aria's column widths, with our keys. */
+const widthsOf = (widths: Map<string | number, ColumnSize>): ColumnWidths =>
+  new Map([...widths].map(([key, width]) => [keyOf(key), width]));
+
 export function Table({
   selectionMode = "none",
   isStickyHeader = false,
   isFirstColumnSticky = false,
-  isLoading = false,
+  isPending = false,
   loadingRowCount = defaultLoadingRowCount,
   renderEmptyState,
   onColumnResize,
   onColumnResizeEnd,
+  selectedKeys,
+  defaultSelectedKeys,
+  onSelectionChange,
+  disabledKeys,
+  onAction,
+  sortDescriptor,
+  onSortChange,
   children,
-  ...props
+  "aria-label": ariaLabel,
 }: TableProps) {
   const container = useRef<HTMLDivElement>(null);
   const table = useRef<HTMLTableElement | HTMLDivElement>(null);
@@ -171,22 +182,40 @@ export function Table({
   useEffect(() => {
     const element = table.current;
     if (!element) return;
-    if (isLoading) element.setAttribute("aria-busy", "true");
+    if (isPending) element.setAttribute("aria-busy", "true");
     else element.removeAttribute("aria-busy");
-  }, [isLoading]);
+  }, [isPending]);
   return (
-    <TableStatusContext.Provider value={{ isLoading, loadingRowCount, renderEmptyState }}>
+    <TableStatusContext.Provider value={{ isPending, loadingRowCount, renderEmptyState }}>
       <ResizableTableContainer
         ref={container}
         className="vps-table-container"
-        onResize={onColumnResize}
-        onResizeEnd={onColumnResizeEnd}
+        onResize={onColumnResize && ((widths) => onColumnResize(widthsOf(widths)))}
+        onResizeEnd={onColumnResizeEnd && ((widths) => onColumnResizeEnd(widthsOf(widths)))}
         data-sticky-header={isStickyHeader ? "" : undefined}
         data-sticky-column={isFirstColumnSticky ? "" : undefined}
         data-selectable={selectionMode === "multiple" ? "" : undefined}
       >
         <AriaTable
-          {...props}
+          aria-label={ariaLabel}
+          selectedKeys={ariaSelection(selectedKeys)}
+          defaultSelectedKeys={ariaSelection(defaultSelectedKeys)}
+          onSelectionChange={
+            onSelectionChange &&
+            ((keys) =>
+              onSelectionChange(
+                selectedSet(keys, () =>
+                  enabledKeysIn(table.current, ".vps-table__body .vps-table__row"),
+                ),
+              ))
+          }
+          disabledKeys={disabledKeys}
+          onRowAction={onAction && ((key) => onAction(keyOf(key)))}
+          sortDescriptor={sortDescriptor}
+          onSortChange={
+            onSortChange &&
+            (({ column, direction }) => onSortChange({ column: keyOf(column), direction }))
+          }
           ref={table}
           className="vps-table"
           selectionMode={selectionMode}
@@ -244,10 +273,17 @@ export function TableHeader({ children }: TableHeaderProps) {
   );
 }
 
-export interface TableColumnProps extends Pick<
-  ColumnProps,
-  "id" | "textValue" | "defaultWidth" | "width" | "maxWidth"
-> {
+export interface TableColumnProps {
+  /** Identifies the column: in `sortDescriptor` and in the resize widths. */
+  id?: Key;
+  /** The column's name as text, when `children` alone does not say it. */
+  textValue?: string;
+  /** The starting width of an uncontrolled column. */
+  defaultWidth?: ColumnSize;
+  /** The width of a controlled column. */
+  width?: ColumnSize;
+  /** The widest the column can be dragged to, in pixels. */
+  maxWidth?: number;
   /** The column's name, in sentence case: "Utilisation". One line; a long name is cut. */
   children: string;
   /** `end` right-aligns the column, its header and its cells: use it for numbers (§4). */
@@ -344,14 +380,14 @@ export function TableBody<T extends object>({
   children,
   dependencies,
 }: TableBodyProps<T>) {
-  const { isLoading, loadingRowCount, renderEmptyState } = useContext(TableStatusContext);
+  const { isPending, loadingRowCount, renderEmptyState } = useContext(TableStatusContext);
   return (
     <AriaTableBody
       className="vps-table__body"
       items={items}
       dependencies={dependencies}
       renderEmptyState={() =>
-        isLoading ? (
+        isPending ? (
           <TableSkeleton count={loadingRowCount} />
         ) : (
           <div className="vps-table__empty">
@@ -366,7 +402,7 @@ export function TableBody<T extends object>({
 }
 
 export interface TableRowProps {
-  /** The row's key. It is what `onRowAction`, `selectedKeys` and `disabledKeys` hold. */
+  /** The row's key. It is what `onAction`, `selectedKeys` and `disabledKeys` hold. */
   id: Key;
   /**
    * What the row is about, in words: "Ayesha Khan". Type-ahead matches it. The row is named

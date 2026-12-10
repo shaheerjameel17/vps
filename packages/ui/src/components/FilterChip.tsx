@@ -4,21 +4,20 @@
 // attributes (ADR-013).
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { ToggleButton, type ToggleButtonProps } from "react-aria-components";
+import { ToggleButton } from "react-aria-components";
 import { Check, Icon } from "../icons";
 import "./FilterChip.css";
 
-export interface FilterChipProps extends Pick<
-  ToggleButtonProps,
-  | "isSelected"
-  | "defaultSelected"
-  | "onChange"
-  | "isDisabled"
-  | "id"
-  | "autoFocus"
-  | "aria-describedby"
-  | "aria-controls"
-> {
+export interface FilterChipProps {
+  /** Whether the filter is on, for a controlled chip. */
+  isSelected?: boolean;
+  defaultSelected?: boolean;
+  onChange?: (isSelected: boolean) => void;
+  isDisabled?: boolean;
+  id?: string;
+  autoFocus?: boolean;
+  "aria-describedby"?: string;
+  "aria-controls"?: string;
   /** The name of the filter, in sentence case: "Assignee". It is the accessible name. */
   children: ReactNode;
   /** An optional 14 px icon before the label. A check replaces it while pressed. */

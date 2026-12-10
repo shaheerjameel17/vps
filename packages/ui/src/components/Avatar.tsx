@@ -5,6 +5,7 @@
 // colour in every list and every session.
 import { useEffect, useRef, useState } from "react";
 import { color } from "../tokens/generated/tokens";
+import type { Person } from "../types";
 import "./Avatar.css";
 
 /**
@@ -122,15 +123,10 @@ export function Avatar({
   );
 }
 
-export interface AvatarGroupPerson {
-  name: string;
-  src?: string;
-}
-
 export interface AvatarGroupProps {
   /** Names the group for assistive technology: "Assignees". */
   "aria-label": string;
-  people: readonly AvatarGroupPerson[];
+  people: readonly Person[];
   /** How many avatars to show before the "+N". It is 3 unless set. */
   max?: number;
   size?: AvatarSize;
@@ -159,7 +155,12 @@ export function AvatarGroup({
   return (
     <span className="vps-avatar-group" role="group" aria-label={label} data-size={size}>
       {shown.map((person, index) => (
-        <Avatar key={`${person.name}-${index}`} {...person} size={size} />
+        <Avatar
+          key={`${person.name}-${index}`}
+          name={person.name}
+          src={person.avatarSrc}
+          size={size}
+        />
       ))}
       {hidden.length > 0 ? (
         <span

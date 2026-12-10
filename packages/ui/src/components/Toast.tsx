@@ -1,12 +1,13 @@
 // Toast (Linear ENG-006 §6, §8, §13.3; ADR-013; PLT-82): a tinted callout that appears over
 // the page without taking focus. React Aria Components gives the region landmark (F6), the
 // focus handling and the pause while hovered or focused; its toast parts are UNSTABLE, so
-// they stay in this file and toastQueue.ts. The announcement is ours, because ENG-006 §8
-// asks for a polite one.
+// they stay in this file, which exports none of them (ENG-006 §19.7). The announcement is
+// ours, because ENG-006 §8 asks for a polite one.
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
 import {
   Text,
   UNSTABLE_Toast as AriaToast,
+  UNSTABLE_ToastQueue as AriaToastQueue,
   UNSTABLE_ToastRegion as AriaToastRegion,
   type QueuedToast,
   VisuallyHidden,
@@ -24,19 +25,87 @@ import type { CalloutAction } from "./InlineAlert";
 import { AboveModals } from "./modalLayer";
 import type { Platform } from "./shortcut";
 import "./Toast.css";
-import { internalsOf, type ToastContent, type ToastQueue } from "./toastQueue";
+import {
+  defaultToastMaxVisible,
+  toastAnnouncement,
+  toastStays,
+  toastTimeout,
+  type ToastAnnouncement,
+  type ToastContent,
+  type ToastQueue,
+} from "./toastQueue";
+
+/** What ToastRegion reads from a queue. It never leaves this file. */
+interface ToastInternals {
+  aria: AriaToastQueue<ToastContent>;
+  /** What is still to be heard: one entry for each toast that has not left. */
+  announcements: () => readonly ToastAnnouncement[];
+  subscribe: (onChange: () => void) => () => void;
+}
+
+const internals = new WeakMap<ToastQueue, ToastInternals>();
+
+function internalsOf(queue: ToastQueue): ToastInternals {
+  const found = internals.get(queue);
+  if (!found) throw new Error("Make the queue with createToastQueue.");
+  return found;
+}
+
+/** A queue for one ToastRegion. Make it once, outside any component. */
+export function createToastQueue({
+  maxVisible = defaultToastMaxVisible,
+}: { maxVisible?: number } = {}): ToastQueue {
+  const aria = new AriaToastQueue<ToastContent>({ maxVisibleToasts: maxVisible });
+  const listeners = new Set<() => void>();
+  let announcements: readonly ToastAnnouncement[] = [];
+  const announce = (next: readonly ToastAnnouncement[]) => {
+    announcements = next;
+    for (const listener of listeners) listener();
+  };
+
+  const queue: ToastQueue = {
+    add({ tone = defaultCalloutTone, onDismiss, ...rest }) {
+      const content = { tone, ...rest };
+      const key: string = aria.add(content, {
+        timeout: toastStays(content) ? undefined : toastTimeout,
+        onClose: () => {
+          announce(announcements.filter((entry) => entry.key !== key));
+          onDismiss?.();
+        },
+      });
+      announce([...announcements, { key, message: toastAnnouncement(content) }]);
+      return key;
+    },
+    close: (key) => aria.close(key),
+    clear() {
+      aria.clear();
+      announce([]);
+    },
+  };
+  internals.set(queue, {
+    aria,
+    announcements: () => announcements,
+    subscribe: (onChange) => {
+      listeners.add(onChange);
+      return () => {
+        listeners.delete(onChange);
+      };
+    },
+  });
+  return queue;
+}
 
 interface BodyProps {
   tone: CalloutTone;
   title: ReactNode;
   description?: ReactNode;
   action?: CalloutAction;
-  onClose: () => void;
+  onDismiss: () => void;
   platform?: Platform;
 }
 
 /** The icon, the words, the action and the close button. */
-function Body({ tone, title, description, action, onClose, platform }: BodyProps) {
+function Body({ tone, title, description, action, onDismiss, platform }: BodyProps) {
   return (
     <>
       <CalloutIcon tone={tone} />
@@ -64,7 +133,7 @@ function Body({ tone, title, description, action, onClose, platform }: BodyProps
         icon={X}
         label="Close"
         platform={platform}
-        onPress={onClose}
+        onPress={onDismiss}
         variant="ghost"
         size="sm"
       />
@@ -113,7 +182,7 @@ function Item({
             },
           }
         }
-        onClose={() => queue.close(toast.key)}
+        onDismiss={() => queue.close(toast.key)}
         platform={platform}
       />
     </AriaToast>
@@ -168,20 +237,20 @@ export function ToastRegion({ queue, platform }: ToastRegionProps) {
   );
 }
 
-export interface ToastSurfaceProps extends Omit<BodyProps, "tone" | "onClose"> {
+export interface ToastSurfaceProps extends Omit<BodyProps, "tone" | "onDismiss"> {
   tone?: CalloutTone;
-  onClose?: () => void;
+  onDismiss?: () => void;
 }
 
 /** One toast in the page instead of over it, so that docs and tests can show every state. */
 export function ToastSurface({
   tone = defaultCalloutTone,
-  onClose = () => {},
+  onDismiss = () => {},
   ...body
 }: ToastSurfaceProps) {
   return (
     <div className="vps-callout vps-toast" data-tone={tone} data-static="">
-      <Body {...body} tone={tone} onClose={onClose} />
+      <Body {...body} tone={tone} onDismiss={onDismiss} />
     </div>
   );
 }

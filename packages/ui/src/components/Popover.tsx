@@ -3,13 +3,9 @@
 // general popover that holds anything else. Built on React Aria Components (ADR-013):
 // positioning, outside press, Escape and focus return are React Aria's; the look is ours.
 import type { PropsWithChildren, ReactElement, ReactNode } from "react";
-import {
-  Dialog,
-  DialogTrigger,
-  Popover as AriaPopover,
-  type PopoverProps as AriaPopoverProps,
-} from "react-aria-components";
+import { Dialog, DialogTrigger, Popover as AriaPopover } from "react-aria-components";
 import { resolvedThemes } from "../tokens/generated/tokens";
+import type { Placement } from "../types";
 import { useCoverableOpenState } from "./modalLayer";
 import "./Popover.css";
 
@@ -29,19 +25,19 @@ export const submenuAlignment = -(
   Number.parseFloat(resolvedThemes.light["border.width.default"])
 );
 
-export type PopoverPlacement = NonNullable<AriaPopoverProps["placement"]>;
-
-export interface PopoverProps extends Pick<
-  AriaPopoverProps,
-  | "placement"
-  | "isOpen"
-  | "defaultOpen"
-  | "onOpenChange"
-  | "crossOffset"
-  | "className"
-  | "aria-labelledby"
-  | "isNonModal"
-> {
+export interface PopoverProps {
+  /** Where the popover sits beside its trigger. Below it, aligned to its start, unless set. */
+  placement?: Placement;
+  isOpen?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
+  /** Moves the popover along the trigger's edge, in pixels. */
+  crossOffset?: number;
+  /** A class added to the surface's own. */
+  className?: string;
+  "aria-labelledby"?: string;
+  /** Leaves the page usable while the popover is open: no outside press closes it. */
+  isNonModal?: boolean;
   /** Overrides the token-derived gap to the trigger. */
   offset?: number;
   children: ReactNode;
@@ -63,9 +59,7 @@ export function Popover({
       {...rest}
       offset={offset}
       placement={placement}
-      className={
-        typeof className === "string" ? `vps-popover ${className}` : "vps-popover"
-      }
+      className={className ? `vps-popover ${className}` : "vps-popover"}
     />
   );
 }

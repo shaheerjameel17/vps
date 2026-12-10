@@ -5,7 +5,7 @@
 // Home, End, type-ahead, Enter, Space, Escape, and Right and Left for submenus are React
 // Aria's. The look and the item anatomy are ours.
 import type { LucideIcon } from "lucide-react";
-import type { ReactElement, ReactNode } from "react";
+import { useRef, type ReactElement, type ReactNode, type RefObject } from "react";
 import {
   Header,
   Menu as AriaMenu,
@@ -14,20 +14,20 @@ import {
   MenuTrigger as AriaMenuTrigger,
   Separator,
   SubmenuTrigger,
-  type Key,
-  type MenuProps as AriaMenuProps,
-  type Selection,
 } from "react-aria-components";
 import { Check, ChevronRight, Icon } from "../icons";
+import type { Key, Placement, Selection } from "../types";
 import { Keycap, usePlatform } from "./Keycap";
 import "./Menu.css";
 import { useCoverableOpenState } from "./modalLayer";
+import { Popover, popoverOffset, submenuAlignment } from "./Popover";
 import {
-  Popover,
-  popoverOffset,
-  submenuAlignment,
-  type PopoverPlacement,
-} from "./Popover";
+  ariaSelection,
+  enabledKeysIn,
+  firstKey,
+  keyOf,
+  selectedSet,
+} from "./selection";
 import { parseShortcut, sequenceSeparator, type Platform } from "./shortcut";
 
 /**
@@ -39,6 +39,75 @@ import { parseShortcut, sequenceSeparator, type Platform } from "./shortcut";
 export const submenuOpenDelay = 200;
 
 export type MenuSelectionMode = "none" | "single" | "multiple";
+
+/** A menu of actions: nothing is chosen. */
+interface NoSelection {
+  selectionMode?: "none";
+  selectedKey?: never;
+  defaultSelectedKey?: never;
+  selectedKeys?: never;
+  defaultSelectedKeys?: never;
+  onSelectionChange?: never;
+}
+
+/** A menu of choices, one at a time: a check marks the chosen item. */
+interface SingleSelection {
+  selectionMode: "single";
+  /** The key of the chosen item, for a controlled menu. `null` is no choice. */
+  selectedKey?: Key | null;
+  defaultSelectedKey?: Key | null;
+  /** Hears the key of the chosen item, or `null` when the choice is taken back. */
+  onSelectionChange?: (key: Key | null) => void;
+  selectedKeys?: never;
+  defaultSelectedKeys?: never;
+}
+
+/** A menu of choices, any number at once: a check marks each chosen item. */
+interface MultipleSelection {
+  selectionMode: "multiple";
+  /** The keys of the chosen items, for a controlled menu. */
+  selectedKeys?: Selection;
+  defaultSelectedKeys?: Selection;
+  /** Hears the keys of every chosen item. */
+  onSelectionChange?: (keys: Set<string>) => void;
+  selectedKey?: never;
+  defaultSelectedKey?: never;
+}
+
+/** How a menu chooses (ENG-006 §19.7): none, one item or several. */
+export type MenuSelectionProps = NoSelection | SingleSelection | MultipleSelection;
+
+/** React Aria's selection props for ours. "all" becomes the keys of the enabled items. */
+function ariaMenuSelection(
+  selection: MenuSelectionProps,
+  menu: RefObject<HTMLDivElement | null>,
+) {
+  if (selection.selectionMode === "single") {
+    const { selectedKey, defaultSelectedKey, onSelectionChange } = selection;
+    const asSet = (key: Key | null | undefined) =>
+      key === undefined ? undefined : new Set(key === null ? [] : [key]);
+    return {
+      selectionMode: "single" as const,
+      selectedKeys: asSet(selectedKey),
+      defaultSelectedKeys: asSet(defaultSelectedKey),
+      onSelectionChange: (keys: "all" | Iterable<string | number>) =>
+        onSelectionChange?.(firstKey(keys)),
+    };
+  }
+  if (selection.selectionMode === "multiple") {
+    const { selectedKeys, defaultSelectedKeys, onSelectionChange } = selection;
+    return {
+      selectionMode: "multiple" as const,
+      selectedKeys: ariaSelection(selectedKeys),
+      defaultSelectedKeys: ariaSelection(defaultSelectedKeys),
+      onSelectionChange: (keys: "all" | Iterable<string | number>) =>
+        onSelectionChange?.(
+          selectedSet(keys, () => enabledKeysIn(menu.current, '.vps-menu__item[role="menuitemcheckbox"]')),
+        ),
+    };
+  }
+  return { selectionMode: "none" as const };
+}
 
 interface MenuItemBase {
   /** Identifies the item in `onAction` and in the selection. */
@@ -138,22 +207,17 @@ export function MenuItem({
   );
 }
 
-export interface SubmenuItemProps extends Pick<
-  MenuItemBase,
-  "id" | "children" | "icon" | "isDisabled"
-> {
-  /** The items of the submenu: MenuItem, MenuSection and MenuSeparator. */
-  menu: ReactNode;
-  /** The submenu's accessible name. It defaults to the item's label. */
-  menuLabel?: string;
-  /** Milliseconds of hover before the submenu opens. */
-  delay?: number;
-  selectionMode?: MenuSelectionMode;
-  selectedKeys?: Selection;
-  defaultSelectedKeys?: Iterable<Key>;
-  onSelectionChange?: (keys: Selection) => void;
-  onAction?: (key: Key) => void;
-}
+export type SubmenuItemProps = Pick<MenuItemBase, "id" | "children" | "icon" | "isDisabled"> &
+  MenuSelectionProps & {
+    /** The items of the submenu: MenuItem, MenuSection and MenuSeparator. */
+    menu: ReactNode;
+    /** The submenu's accessible name. It defaults to the item's label. */
+    menuLabel?: string;
+    /** Milliseconds of hover before the submenu opens. */
+    delay?: number;
+    /** Hears every chosen item of the submenu by its key. */
+    onAction?: (key: Key) => void;
+  };
 
 /**
  * An item that opens a submenu: Right opens it and moves into it, Left closes it, and
@@ -204,52 +268,76 @@ export function MenuSeparator() {
   return <Separator className="vps-menu__separator" />;
 }
 
-export interface MenuProps extends Pick<
-  AriaMenuProps<object>,
-  | "selectionMode"
-  | "selectedKeys"
-  | "defaultSelectedKeys"
-  | "onSelectionChange"
-  | "onAction"
-  | "autoFocus"
-  | "aria-label"
-  | "aria-labelledby"
-  | "renderEmptyState"
-> {
+/** What a menu list takes besides its selection. */
+interface MenuListProps {
+  /** Hears every chosen item by its key. */
+  onAction?: (key: Key) => void;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+  /** What the menu shows when it has no items, such as a filter that matched nothing. */
+  renderEmptyState?: () => ReactNode;
+  /** MenuItem, MenuSection, SubmenuItem and MenuSeparator. */
   children: ReactNode;
 }
+
+export type MenuProps = MenuSelectionProps &
+  MenuListProps & {
+    /** Moves focus into the menu when it shows: to the first item, or to the last. */
+    autoFocus?: boolean | "first" | "last";
+  };
 
 /**
  * The list on its own, for a submenu and for docs that show a menu without opening one. To
  * open a menu from a button use MenuTrigger.
  */
-export function Menu({ children, ...behaviour }: MenuProps) {
+export function Menu(props: MenuProps) {
+  const {
+    children,
+    onAction,
+    autoFocus,
+    renderEmptyState,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledby,
+  } = props;
+  const menu = useRef<HTMLDivElement>(null);
   // A trigger, whether a button or a submenu item, lends the list its own name as
   // aria-labelledby, which wins over aria-label. When this menu is given a name of its own,
   // null removes the lent one; undefined would leave it in place.
   const ownName =
-    behaviour["aria-label"] && !behaviour["aria-labelledby"]
+    ariaLabel && !ariaLabelledby
       ? { "aria-labelledby": null as unknown as undefined }
-      : {};
+      : { "aria-labelledby": ariaLabelledby };
   return (
-    <AriaMenu {...behaviour} {...ownName} className="vps-menu">
+    <AriaMenu
+      ref={menu}
+      {...ariaMenuSelection(props, menu)}
+      onAction={onAction && ((key) => onAction(keyOf(key)))}
+      autoFocus={autoFocus}
+      renderEmptyState={renderEmptyState && (() => renderEmptyState())}
+      aria-label={ariaLabel}
+      {...ownName}
+      className="vps-menu"
+    >
       {children}
     </AriaMenu>
   );
 }
 
-export interface MenuTriggerProps extends Omit<MenuProps, "autoFocus"> {
-  /** One Vulto button or icon button, which opens the menu. It needs an accessible name. */
-  trigger: ReactElement;
-  placement?: PopoverPlacement;
-  isOpen?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (isOpen: boolean) => void;
-}
+export type MenuTriggerProps = MenuSelectionProps &
+  MenuListProps & {
+    /** One Vulto button or icon button, which opens the menu. It needs an accessible name. */
+    trigger: ReactElement;
+    /** Where the menu sits beside the button. Below it, aligned to its start, unless set. */
+    placement?: Placement;
+    isOpen?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (isOpen: boolean) => void;
+  };
 
 /**
- * A button and the menu it opens. `onAction` hears every chosen item by its id; with
- * `selectionMode` the items are choices, and `selectedKeys` holds the chosen ones.
+ * A button and the menu it opens. `onAction` hears every chosen item by its key; with
+ * `selectionMode` the items are choices: `selectedKey` holds the chosen one, or `selectedKeys`
+ * the chosen ones.
  */
 export function MenuTrigger({
   trigger,

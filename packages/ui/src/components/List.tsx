@@ -9,33 +9,29 @@
 //  * current is the row whose object is open in the peek or the page next to the list. It is
 //    not selection: nothing is chosen, and more than one row can be checked while one is
 //    current. It is aria-current="true" on the row, and a neutral fill with a stroke (PLT-28).
-import type { ReactNode } from "react";
-import {
-  CheckboxButton,
-  CheckboxField,
-  GridList,
-  GridListItem,
-  type GridListProps,
-  type Key,
-} from "react-aria-components";
+import { useRef, type ReactNode } from "react";
+import { CheckboxButton, CheckboxField, GridList, GridListItem } from "react-aria-components";
+import type { Key, Selection } from "../types";
 import { CheckboxMark } from "./Checkbox";
 import "./List.css";
+import { ariaSelection, enabledKeysIn, keyOf, selectedSet } from "./selection";
 
 export type ListSelectionMode = "none" | "multiple";
 
-/** What identifies a row: the `id` of a `ListRow`. */
-export type ListKey = Key;
-
-export interface ListProps<T extends object> extends Pick<
-  GridListProps<T>,
-  | "items"
-  | "selectedKeys"
-  | "defaultSelectedKeys"
-  | "onSelectionChange"
-  | "disabledKeys"
-  | "onAction"
-  | "renderEmptyState"
-> {
+export interface ListProps<T extends object> {
+  /** The data, when the rows are made by a function. Each needs an `id`, or give `ListRow` one. */
+  items?: Iterable<T>;
+  /** The keys of the checked rows, for a controlled list. */
+  selectedKeys?: Selection;
+  defaultSelectedKeys?: Selection;
+  /** Hears the keys of every checked row; checking all of them reports each key. */
+  onSelectionChange?: (keys: Set<string>) => void;
+  /** Rows that cannot be checked or opened. */
+  disabledKeys?: Iterable<Key>;
+  /** Opens a row: runs on Enter and on a press, with the row's key. */
+  onAction?: (key: Key) => void;
+  /** What to show when there are no rows. */
+  renderEmptyState?: () => ReactNode;
   /** Names the list for assistive technology: "Tasks". Required. */
   "aria-label": string;
   /** `multiple` shows a checkbox on every row. It is `none` unless set. */
@@ -53,11 +49,31 @@ export interface ListProps<T extends object> extends Pick<
 export function List<T extends object>({
   selectionMode = "none",
   children,
-  ...props
+  items,
+  selectedKeys,
+  defaultSelectedKeys,
+  onSelectionChange,
+  disabledKeys,
+  onAction,
+  renderEmptyState,
+  "aria-label": ariaLabel,
 }: ListProps<T>) {
+  const list = useRef<HTMLDivElement>(null);
   return (
     <GridList
-      {...props}
+      ref={list}
+      items={items}
+      aria-label={ariaLabel}
+      selectedKeys={ariaSelection(selectedKeys)}
+      defaultSelectedKeys={ariaSelection(defaultSelectedKeys)}
+      onSelectionChange={
+        onSelectionChange &&
+        ((keys) =>
+          onSelectionChange(selectedSet(keys, () => enabledKeysIn(list.current, ".vps-list-row"))))
+      }
+      disabledKeys={disabledKeys}
+      onAction={onAction && ((key) => onAction(keyOf(key)))}
+      renderEmptyState={renderEmptyState && (() => renderEmptyState())}
       className="vps-list"
       selectionMode={selectionMode}
       // Checking is by the checkbox and Space; a press on the row runs its action (open).

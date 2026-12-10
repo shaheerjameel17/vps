@@ -12,6 +12,7 @@ import {
   Heading,
 } from "react-aria-components";
 import { ChevronDown, ChevronRight, Icon } from "../icons";
+import type { HeadingLevel } from "../types";
 import "./GroupBand.css";
 
 export interface GroupBandProps {
@@ -29,7 +30,7 @@ export interface GroupBandProps {
   /** Keeps the band at the top of the list while its rows scroll past. */
   isSticky?: boolean;
   /** The heading level of the label. A list sits below the page's h1 and h2, so it is 3. */
-  headingLevel?: 2 | 3 | 4 | 5;
+  headingLevel?: HeadingLevel;
   /** The group's `ListRow`s. */
   children?: ReactNode;
 }

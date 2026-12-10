@@ -17,7 +17,7 @@ export {
 } from "./shortcut";
 export type { Chord, Platform, ShortcutKey } from "./shortcut";
 export { Tooltip, TooltipContent, tooltipCloseDelay, tooltipOpenDelay } from "./Tooltip";
-export type { TooltipPlacement, TooltipProps } from "./Tooltip";
+export type { TooltipProps } from "./Tooltip";
 export { Checkbox, CheckboxGroup, CheckboxMark } from "./Checkbox";
 export type { CheckboxGroupProps, CheckboxProps } from "./Checkbox";
 export { Description, FieldError, Label } from "./Field";
@@ -55,7 +55,7 @@ export {
   popoverOffset,
   submenuAlignment,
 } from "./Popover";
-export type { PopoverPlacement, PopoverProps, PopoverTriggerProps } from "./Popover";
+export type { PopoverProps, PopoverTriggerProps } from "./Popover";
 export {
   Menu,
   MenuItem,
@@ -70,11 +70,12 @@ export type {
   MenuProps,
   MenuSectionProps,
   MenuSelectionMode,
+  MenuSelectionProps,
   MenuTriggerProps,
   SubmenuItemProps,
 } from "./Menu";
-export { PillTabs } from "./PillTabs";
-export type { PillTabItem, PillTabsProps } from "./PillTabs";
+export { Tabs } from "./Tabs";
+export type { TabItem, TabsProps } from "./Tabs";
 export {
   Sidebar,
   SidebarItem,
@@ -90,7 +91,7 @@ export type {
   SidebarSwitcherProps,
 } from "./Sidebar";
 export { CommandPalette, defaultEmptyMessage } from "./CommandPalette";
-export type { CommandPaletteKey, CommandPaletteProps } from "./CommandPalette";
+export type { CommandPaletteProps } from "./CommandPalette";
 export {
   commandPaletteShortcut,
   isAnotherModalOpen,
@@ -115,13 +116,12 @@ export {
   overflowText,
 } from "./Avatar";
 export type {
-  AvatarGroupPerson,
   AvatarGroupProps,
   AvatarProps,
   AvatarSize,
 } from "./Avatar";
 export { List, ListRow } from "./List";
-export type { ListKey, ListProps, ListRowProps, ListSelectionMode } from "./List";
+export type { ListProps, ListRowProps, ListSelectionMode } from "./List";
 export { GroupBand } from "./GroupBand";
 export type { GroupBandProps } from "./GroupBand";
 export { emptyValueMark, emptyValueName, PropertyList, PropertyRow } from "./PropertyRow";
@@ -152,13 +152,11 @@ export {
   tableNumberColumnWidth,
 } from "./Table";
 export type {
-  SortDescriptor,
   TableAlign,
   TableBodyProps,
   TableCellProps,
   TableColumnProps,
   TableHeaderProps,
-  TableKey,
   TableProps,
   TableRowProps,
   TableSelectionMode,
@@ -202,7 +200,7 @@ export {
   boardColumnName,
   formatEstimate,
 } from "./Board";
-export type { BoardCardProps, BoardColumnProps, BoardKey, BoardProps } from "./Board";
+export type { BoardCardProps, BoardColumnProps, BoardProps } from "./Board";
 export {
   ConfirmDialog,
   defaultDialogSize,
@@ -229,9 +227,9 @@ export { InlineAlert } from "./InlineAlert";
 export type { CalloutAction, InlineAlertProps } from "./InlineAlert";
 export { Banner } from "./Banner";
 export type { BannerProps } from "./Banner";
-export { ToastRegion, ToastSurface } from "./Toast";
+export { createToastQueue, ToastRegion, ToastSurface } from "./Toast";
 export type { ToastRegionProps, ToastSurfaceProps } from "./Toast";
-export { createToastQueue, defaultToastMaxVisible, toastTimeout } from "./toastQueue";
+export { defaultToastMaxVisible, toastTimeout } from "./toastQueue";
 export type { ToastOptions, ToastQueue } from "./toastQueue";
 export { EmptyState } from "./EmptyState";
 export type { EmptyStateAction, EmptyStateLink, EmptyStateProps } from "./EmptyState";
@@ -240,4 +238,4 @@ export type { ErrorStateProps } from "./ErrorState";
 export { LoadingState, loadingShapes, loadingText } from "./LoadingState";
 export type { LoadingShape, LoadingStateProps } from "./LoadingState";
 export { stateSizes } from "./StateBlock";
-export type { StateHeadingLevel, StateSize } from "./StateBlock";
+export type { StateSize } from "./StateBlock";

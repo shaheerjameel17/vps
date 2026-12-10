@@ -14,7 +14,7 @@ import {
   Link,
 } from "react-aria-components";
 import { ChevronDown, ChevronRight, Icon, Plus, Search } from "../icons";
-import { IconButton, type IconButtonProps } from "./Button";
+import { IconButton } from "./Button";
 import { commandPaletteShortcut } from "./commandPaletteShortcut";
 import { MenuTrigger, type MenuTriggerProps } from "./Menu";
 import type { Platform } from "./shortcut";
@@ -148,7 +148,8 @@ export interface SidebarItemAction {
   icon: LucideIcon;
   /** What the action does. It is the button's name and its tooltip: "New project". */
   label: string;
-  onPress: NonNullable<IconButtonProps["onPress"]>;
+  /** Runs when the action's button is pressed. */
+  onAction: () => void;
   /** Shown in the tooltip as keycaps. */
   shortcut?: string;
 }
@@ -202,10 +203,10 @@ function Row({
             icon={action.icon}
             label={action.label}
             shortcut={action.shortcut}
-            onPress={action.onPress}
+            onPress={action.onAction}
             variant="ghost"
             size="sm"
-            tooltipPlacement="right"
+            tooltipPlacement="end"
           />
         </span>
       ) : null}

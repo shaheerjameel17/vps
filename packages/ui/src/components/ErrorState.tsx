@@ -4,19 +4,19 @@
 // It interrupts (role="alert") only when the error answers something the person did: an
 // action, or their own Retry failing. Otherwise it has no live role.
 //
-// Focus (§8): keep this mounted while the retry runs, with `isRetrying`. If it fails, focus is
+// Focus (§8): keep this mounted while the retry runs, with `isPending`. If it fails, focus is
 // still on Retry. If it succeeds and this goes away, focus moves to `focusAfterRetryRef`.
 import type { LucideIcon } from "lucide-react";
 import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { Button as AriaButton, Disclosure, DisclosurePanel } from "react-aria-components";
 import { ChevronRight, Icon } from "../icons";
+import type { HeadingLevel } from "../types";
 import { Button } from "./Button";
 import { CalloutToneWord, calloutIcons, type CalloutRaisedBy } from "./calloutTone";
 import "./ErrorState.css";
 import {
   StateIcon,
   StateText,
-  type StateHeadingLevel,
   type StateSize,
 } from "./StateBlock";
 
@@ -26,10 +26,10 @@ export const defaultDetailsLabel = "Technical details";
 export interface ErrorStateProps {
   title: ReactNode;
   /** What went wrong and what to do, in words the person can act on. */
-  message: ReactNode;
+  description: ReactNode;
   onRetry: () => void;
   /** The retry is running: the button shows a spinner and keeps focus. */
-  isRetrying?: boolean;
+  isPending?: boolean;
   /** Where focus goes when this goes away after the person's retry: the reloaded content. */
   focusAfterRetryRef?: RefObject<HTMLElement | null>;
   /** Technical text, such as an error code. Never anything private. Closed at first. */
@@ -37,7 +37,7 @@ export interface ErrorStateProps {
   icon?: LucideIcon;
   size?: StateSize;
   /** The title's heading level. A page state is 2 unless set; an inline one is text. */
-  headingLevel?: StateHeadingLevel;
+  headingLevel?: HeadingLevel;
   /** How the error got on screen, which decides whether it is announced. */
   raisedBy?: CalloutRaisedBy;
   retryLabel?: string;
@@ -46,9 +46,9 @@ export interface ErrorStateProps {
 
 export function ErrorState({
   title,
-  message,
+  description,
   onRetry,
-  isRetrying = false,
+  isPending = false,
   focusAfterRetryRef,
   details,
   icon = calloutIcons.danger,
@@ -61,11 +61,11 @@ export function ErrorState({
   // Whether the person has pressed Retry, and how many of those retries have failed: one
   // that ends while the error is still here has failed.
   const [retried, setRetried] = useState(false);
-  const [wasRetrying, setWasRetrying] = useState(isRetrying);
+  const [wasPending, setWasPending] = useState(isPending);
   const [failures, setFailures] = useState(0);
-  if (wasRetrying !== isRetrying) {
-    setWasRetrying(isRetrying);
-    if (!isRetrying && retried) setFailures(failures + 1);
+  if (wasPending !== isPending) {
+    setWasPending(isPending);
+    if (!isPending && retried) setFailures(failures + 1);
   }
 
   const root = useRef<HTMLDivElement>(null);
@@ -120,14 +120,14 @@ export function ErrorState({
             </>
           }
         >
-          {message}
+          {description}
         </StateText>
       </div>
       <div className="vps-state__actions">
         <Button
           size={size === "page" ? "md" : "sm"}
-          isLoading={isRetrying}
-          loadingLabel="Retrying"
+          isPending={isPending}
+          pendingLabel="Retrying"
           onPress={() => {
             pressed.current = true;
             setRetried(true);

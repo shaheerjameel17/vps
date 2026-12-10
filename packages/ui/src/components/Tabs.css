@@ -1,21 +1,21 @@
 /*
- * Pill tabs. Small outlined pills at size.control.sm, with a quiet hairline (ENG-006
+ * Tabs, in the one tab style: small outlined pills at size.control.sm, with a quiet hairline (ENG-006
  * §13.4, §14.1). The selected tab is neutral: bg.pressed with primary text and the
  * border.field stroke (3:1 on the page), so it is not shown by fill alone (§8); the accent is
  * not used (§13.3).
  * The list scrolls sideways when the tabs do not fit (§6). React Aria writes the state
  * attributes: data-hovered, data-pressed, data-selected, data-focus-visible, data-disabled.
  */
-.vps-pill-tabs {
+.vps-tabs {
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
 }
-.vps-pill-tabs[data-orientation="vertical"] {
+.vps-tabs[data-orientation="vertical"] {
   flex-direction: row;
 }
 
-.vps-pill-tabs__list {
+.vps-tabs__list {
   display: flex;
   gap: var(--space-4);
   /* The list scrolls when the tabs do not fit; the bar is hidden because the arrow keys
@@ -23,15 +23,15 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
-.vps-pill-tabs__list::-webkit-scrollbar {
+.vps-tabs__list::-webkit-scrollbar {
   display: none;
 }
-.vps-pill-tabs[data-orientation="vertical"] .vps-pill-tabs__list {
+.vps-tabs[data-orientation="vertical"] .vps-tabs__list {
   flex-direction: column;
   overflow-x: visible;
 }
 
-.vps-pill-tab {
+.vps-tab {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -62,31 +62,31 @@
 
 /* Touch screens get the mobile target (ENG-006 §8). */
 @media (pointer: coarse) {
-  .vps-pill-tab {
+  .vps-tab {
     min-block-size: var(--size-touch);
   }
 }
 
-.vps-pill-tab__icon {
+.vps-tab__icon {
   display: inline-flex;
   flex: none;
 }
-.vps-pill-tab__count {
+.vps-tab__count {
   color: var(--color-text-muted);
   font-variant-numeric: var(--type-numeric-variant-numeric);
 }
 
-.vps-pill-tab[data-hovered] {
+.vps-tab[data-hovered] {
   --vps-tab-text: var(--color-text-primary);
   --vps-tab-bg: var(--color-bg-hover);
 }
-.vps-pill-tab[data-pressed] {
+.vps-tab[data-pressed] {
   --vps-tab-text: var(--color-text-primary);
   --vps-tab-bg: var(--color-bg-pressed);
 }
 
 /* Selected: neutral fill, primary text and the field border. */
-.vps-pill-tab[data-selected] {
+.vps-tab[data-selected] {
   --vps-tab-text: var(--color-text-primary);
   --vps-tab-bg: var(--color-bg-pressed);
   --vps-tab-border: var(--color-border-field);
@@ -94,37 +94,37 @@
 
 /* Focus: the ring sits inside the pill, because the scrolling list clips anything outside
    it (ENG-006 §5). */
-.vps-pill-tab[data-focus-visible] {
+.vps-tab[data-focus-visible] {
   outline: var(--focus-ring);
   outline-offset: calc(var(--focus-ring-offset) * -1);
 }
 
 /* Disabled: text.disabled is for inactive controls only (ENG-006 §3.2). */
-.vps-pill-tab[data-disabled] {
+.vps-tab[data-disabled] {
   --vps-tab-text: var(--color-text-disabled);
   --vps-tab-bg: transparent;
   --vps-tab-border: var(--color-border-subtle);
   cursor: not-allowed;
 }
-.vps-pill-tab[data-disabled] .vps-pill-tab__count {
+.vps-tab[data-disabled] .vps-tab__count {
   color: var(--color-text-disabled);
 }
 
 /* The panel takes focus when it has nothing focusable inside, so it shows the ring too. */
-.vps-pill-tabs__panel {
+.vps-tabs__panel {
   outline: none;
 }
 /* A tab with no content: the panel exists for aria-controls and shows nothing. */
-.vps-pill-tabs__panel[data-empty] {
+.vps-tabs__panel[data-empty] {
   display: none;
 }
-.vps-pill-tabs__panel[data-focus-visible] {
+.vps-tabs__panel[data-focus-visible] {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vps-pill-tab {
+  .vps-tab {
     transition: none;
   }
 }
