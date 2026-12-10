@@ -27,6 +27,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
+      # Job-level permissions replace the defaults, so every scope the job needs must be listed.
+      checks: read
       contents: write
       packages: write
     steps:
@@ -73,10 +75,13 @@ jobs:
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
         run: |
-          CHECKS_JSON=$(gh api "repos/${REPO}/commits/${SHA}/check-runs" --paginate)
+          CHECKS_JSON=$(gh api "repos/${REPO}/commits/${SHA}/check-runs?per_page=100" --paginate)
           for required in ci browser; do
-            STATUS=$(jq -r --arg name "$required" '
-              [.check_runs[] | select(.name == $name)] | last | "\(.status // "missing"):\(.conclusion // "none")"
+            STATUS=$(jq -s -r --arg name "$required" '
+              [.[].check_runs[] | select(.name == $name)]
+              | sort_by(.started_at // "")
+              | last
+              | "\(.status // "missing"):\(.conclusion // "none")"
             ' <<< "$CHECKS_JSON")
             if [ "$STATUS" != "completed:success" ]; then
               echo "::error title=Required check not green::Check '${required}' on ${SHA} is '${STATUS}' (expected 'completed:success')."
