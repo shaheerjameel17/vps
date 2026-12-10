@@ -55,5 +55,24 @@ jobs:
       - name: Test stories
         run: pnpm test:stories
 
+      - name: Read the Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      # The browser download only: its system libraries are installed on every run.
+      - name: Cache Chromium
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      # The plays that need layout, and axe with colour contrast, in a real browser
+      # (Linear PLT-80).
+      - name: Test in a browser
+        run: pnpm test:browser
+
       - name: Build docs site
         run: pnpm docs:build

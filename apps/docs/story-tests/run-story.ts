@@ -11,25 +11,48 @@ import type { Appearance } from "../.storybook/appearance";
 
 /**
  * A story whose play function needs something jsdom does not have, such as layout, carries
- * this tag and says why in `parameters.ciSkipJsdom`. Only the play function is left out:
- * the story is still rendered and checked by axe.
+ * this tag and says why in `parameters.ciSkipJsdom`. Only the jsdom run leaves the play
+ * function out; the browser run (`pnpm test:browser`) runs it. The story is rendered and
+ * checked by axe in both.
  */
 export const skipPlayTag = "ci-skip-jsdom";
 
 export interface StoryResult {
   play: "ran" | "skipped" | "none";
   skipReason?: string;
+  /** The play ran only because this is the browser run. */
+  skippedInJsdom?: boolean;
+  /** Elements axe judged for colour contrast, and could not judge. Browser run only. */
+  contrast?: { measured: number; unmeasured: string[] };
+  /** Colour-contrast violations that are listed as known failures. */
+  knownContrast?: string[];
 }
+
+export interface AxeViolation {
+  id: string;
+  help: string;
+  nodes: { target: unknown[]; html: string; any?: { data?: unknown }[] }[];
+}
+
+export interface Environment {
+  /** A real browser has layout, so a play tagged ci-skip-jsdom runs there. */
+  hasLayout: boolean;
+  /** Takes the violations that are known and listed, and returns the rest. */
+  triage?: (violations: AxeViolation[]) => {
+    unexpected: string[];
+    known: string[];
+  };
+}
+
+const jsdom: Environment = { hasLayout: false };
 
 interface AxeReport {
   type: string;
   result: {
     error?: unknown;
-    violations?: {
-      id: string;
-      help: string;
-      nodes: { target: unknown[]; html: string }[];
-    }[];
+    violations?: AxeViolation[];
+    passes?: AxeViolation[];
+    incomplete?: AxeViolation[];
   };
 }
 
@@ -38,6 +61,7 @@ export async function runStory(
   story: StoryObj,
   exportName: string,
   appearance: Appearance,
+  environment: Environment = jsdom,
 ): Promise<StoryResult> {
   const tagged = [...(meta.tags ?? []), ...(story.tags ?? [])].includes(skipPlayTag);
   const reason = story.parameters?.["ciSkipJsdom"] as string | undefined;
@@ -46,7 +70,7 @@ export async function runStory(
   }
 
   const composed = composeStory(
-    tagged ? { ...story, play: async () => {} } : story,
+    tagged && !environment.hasLayout ? { ...story, play: async () => {} } : story,
     meta,
     { initialGlobals: { ...appearance } },
     exportName,
@@ -57,6 +81,8 @@ export async function runStory(
     throw new Error(`The page is ${theme}/${density}, not the appearance under test.`);
   }
 
+  let known: string[] = [];
+  let contrast: StoryResult["contrast"];
   const canvas = document.body.appendChild(document.createElement("div"));
   try {
     await composed.run({ canvasElement: canvas });
@@ -66,13 +92,24 @@ export async function runStory(
     if (!axe) throw new Error("axe did not run on this story.");
     if (axe.result.error) throw axe.result.error;
     const violations = axe.result.violations ?? [];
-    if (violations.length > 0) {
-      const detail = violations.map(
-        (violation) =>
-          `${violation.id}: ${violation.help}\n` +
-          violation.nodes.map((node) => `    ${node.html}`).join("\n"),
-      );
-      throw new Error(`axe violations:\n${detail.join("\n")}`);
+    const triaged = environment.triage?.(violations) ?? {
+      unexpected: violations.map(describeViolation),
+      known: [],
+    };
+    known = triaged.known;
+    if (environment.hasLayout) {
+      contrast = {
+        measured:
+          contrastResults(axe.result.passes).length + contrastResults(violations).length,
+        // axe's own reason for each, such as "bgGradient" or "shortTextContent".
+        unmeasured: contrastResults(axe.result.incomplete).map(
+          (node) =>
+            (node.any?.[0]?.data as { messageKey?: string })?.messageKey ?? "unknown",
+        ),
+      };
+    }
+    if (triaged.unexpected.length > 0) {
+      throw new Error(`axe violations:\n${triaged.unexpected.join("\n")}`);
     }
   } finally {
     cleanup();
@@ -80,6 +117,26 @@ export async function runStory(
     document.body.removeAttribute("style");
   }
 
-  if (tagged) return { play: "skipped", skipReason: reason ?? "" };
-  return { play: story.play || meta.play ? "ran" : "none" };
+  if (tagged && !environment.hasLayout) {
+    return { play: "skipped", skipReason: reason ?? "" };
+  }
+  return {
+    play: story.play || meta.play ? "ran" : "none",
+    ...(tagged ? { skippedInJsdom: true } : {}),
+    ...(contrast ? { contrast } : {}),
+    ...(known.length > 0 ? { knownContrast: known } : {}),
+  };
+}
+
+function contrastResults(results: AxeViolation[] = []) {
+  return results
+    .filter((result) => result.id === "color-contrast")
+    .flatMap((result) => result.nodes);
+}
+
+export function describeViolation(violation: AxeViolation): string {
+  return (
+    `${violation.id}: ${violation.help}\n` +
+    violation.nodes.map((node) => `    ${node.html}`).join("\n")
+  );
 }
