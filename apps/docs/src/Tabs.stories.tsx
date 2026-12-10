@@ -1,17 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { PillTabs } from "@vps/ui";
+import { Tabs } from "@vps/ui";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import {
-  iconTabs,
-  manyTabs,
-  pageTabs,
-  PillTabsPage,
-  PillTabsStateMatrix,
-} from "./PillTabs";
+import { iconTabs, manyTabs, pageTabs, TabsPage, TabsStateMatrix } from "./Tabs";
 
 const meta = {
-  title: "Components/Pill tabs",
-  component: PillTabs,
+  title: "Components/Tabs",
+  component: Tabs,
   args: {
     "aria-label": "Project",
     tabs: pageTabs,
@@ -25,14 +19,14 @@ const meta = {
     isDisabled: { control: "boolean" },
     "aria-label": { control: "text" },
   },
-} satisfies Meta<typeof PillTabs>;
+} satisfies Meta<typeof Tabs>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Usage: Story = {
   parameters: { layout: "fullscreen" },
-  render: () => <PillTabsPage />,
+  render: () => <TabsPage />,
 };
 
 export const Playground: Story = {
@@ -41,7 +35,7 @@ export const Playground: Story = {
 
 export const StateMatrix: Story = {
   parameters: { layout: "padded" },
-  render: () => <PillTabsStateMatrix />,
+  render: () => <TabsStateMatrix />,
 };
 
 export const WithIconsAndCounts: Story = {

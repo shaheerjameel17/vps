@@ -503,7 +503,7 @@ describe("PLT-60 select", () => {
     expect(empty).toContain('data-placeholder="true"');
     expect(empty).toContain("Select a status");
     const chosen = markup(
-      <Select label="Status" options={options} defaultValue="todo" />,
+      <Select label="Status" options={options} defaultSelectedKey="todo" />,
     );
     expect(chosen).not.toContain('data-placeholder="true"');
     expect(chosen).toMatch(/vps-select__icon/);

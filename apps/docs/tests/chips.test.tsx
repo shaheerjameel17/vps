@@ -204,14 +204,14 @@ describe("PLT-61 selection chip", () => {
     ).toContain('aria-multiselectable="true"');
   });
 
-  it("marks the chosen chips, from defaultSelectedIds and selectedIds", () => {
+  it("marks the chosen chips, from defaultSelectedKey and selectedKey", () => {
     const some = markup(
-      <SelectionChipGroup label="Teams" items={items} defaultSelectedIds={["design"]} />,
+      <SelectionChipGroup label="Teams" items={items} defaultSelectedKey="design" />,
     );
     expect(some).toContain('aria-selected="true"');
     expect(some).toContain('data-selected="true"');
     const none = markup(
-      <SelectionChipGroup label="Teams" items={items} selectedIds={[]} />,
+      <SelectionChipGroup label="Teams" items={items} selectedKey={null} />,
     );
     expect(none).not.toContain('aria-selected="true"');
     expect(none).toContain('aria-selected="false"');
@@ -245,7 +245,7 @@ describe("PLT-61 selection chip", () => {
 
   it("marks a disabled chip and takes it out of the tab order", () => {
     const html = markup(
-      <SelectionChipGroup label="Teams" items={items} defaultSelectedIds={["design"]} />,
+      <SelectionChipGroup label="Teams" items={items} defaultSelectedKey="design" />,
     );
     expect(html).toMatch(/data-key="legal"[^>]*aria-disabled="true"/);
     expect(html).toMatch(/tabindex="-1"[^>]*data-key="legal"/);
@@ -271,7 +271,7 @@ describe("PLT-61 selection chip", () => {
         label="Teams"
         items={withIcons}
         selectionMode="multiple"
-        selectedIds={["a"]}
+        selectedKeys={new Set(["a"])}
       />,
     );
     const rows = html.split('role="row"').slice(1);
@@ -281,14 +281,14 @@ describe("PLT-61 selection chip", () => {
     expect(rows[1]).not.toContain("lucide-check");
     expect(rows[1]).toContain("lucide-list-filter");
     const none = markup(
-      <SelectionChipGroup label="Teams" items={items} selectedIds={[]} />,
+      <SelectionChipGroup label="Teams" items={items} selectedKey={null} />,
     );
     expect(none).not.toContain("lucide-check");
   });
 
   it("shows the check on a selected chip that has no icon of its own", () => {
     const html = markup(
-      <SelectionChipGroup label="Teams" items={items} defaultSelectedIds={["design"]} />,
+      <SelectionChipGroup label="Teams" items={items} defaultSelectedKey="design" />,
     );
     expect(html.match(/lucide-check/g)).toHaveLength(1);
   });

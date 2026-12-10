@@ -25,7 +25,7 @@ const meta = {
     size: { control: "inline-radio", options: buttonSizes },
     tooltipPlacement: {
       control: "inline-radio",
-      options: ["top", "bottom", "left", "right"],
+      options: ["top", "bottom", "start", "end"],
     },
     isDisabled: { control: "boolean" },
   },

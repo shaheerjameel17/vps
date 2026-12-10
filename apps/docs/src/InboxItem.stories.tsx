@@ -18,7 +18,7 @@ const meta = {
   args: {
     id: "item",
     title: "NWH-131 Reconcile Q3 timesheets against the Northwind statement of work",
-    actor: "Ada Lovelace",
+    actor: { name: "Ada Lovelace" },
     action: "commented",
     time: new Date(docsNow.getTime() - 2 * 60 * 60_000),
     now: docsNow,
@@ -29,7 +29,7 @@ const meta = {
   argTypes: {
     id: { control: false },
     title: { control: "text" },
-    actor: { control: "text" },
+    actor: { control: "object" },
     action: { control: "text" },
     time: { control: "date" },
     now: { control: false },
@@ -38,7 +38,6 @@ const meta = {
     isUnread: { control: "boolean" },
     isCurrent: { control: "boolean" },
     icon: { control: false },
-    avatarSrc: { control: false },
   },
 } satisfies Meta<typeof InboxItem>;
 

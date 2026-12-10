@@ -3,13 +3,12 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Icon } from "../icons";
+import type { HeadingLevel } from "../types";
 import "./StateBlock.css";
 
 export const stateSizes = ["page", "inline"] as const;
 /** `page` is centred in a content area; `inline` sits in a panel, list or table body. */
 export type StateSize = (typeof stateSizes)[number];
-
-export type StateHeadingLevel = 2 | 3 | 4;
 
 export function StateIcon({ icon }: { icon: LucideIcon }) {
   return (
@@ -30,7 +29,7 @@ export function StateText({
   children,
 }: {
   size: StateSize;
-  headingLevel?: StateHeadingLevel;
+  headingLevel?: HeadingLevel;
   title: ReactNode;
   children?: ReactNode;
 }) {

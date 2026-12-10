@@ -118,7 +118,7 @@ const item = (props: Partial<Parameters<typeof InboxItem>[0]> = {}) => (
   <InboxItem
     id="a"
     title="NWH-131 Reconcile Q3 timesheets"
-    actor="Ada Lovelace"
+    actor={{ name: "Ada Lovelace" }}
     action="commented"
     time={ago(2)}
     now={now}
@@ -207,7 +207,7 @@ describe("Inbox markup", () => {
     const reminder = renderToStaticMarkup(
       list(
         item({
-          actor: "Reminder",
+          actor: { name: "Reminder" },
           icon: Clock,
         }),
       ),
@@ -228,7 +228,7 @@ describe("Inbox item name", () => {
     expect(
       inboxItemName({
         title: "T",
-        actor: "A B",
+        actor: { name: "A B" },
         action: "did it",
         time: ago(180),
         now,
@@ -237,7 +237,7 @@ describe("Inbox item name", () => {
       }),
     ).toBe("Unread, T, A B did it, 3 hours ago, D");
     expect(
-      inboxItemName({ title: "T", actor: "A", action: "x", time: ago(0), now }),
+      inboxItemName({ title: "T", actor: { name: "A" }, action: "x", time: ago(0), now }),
     ).toBe("T, A x, Just now");
   });
 

@@ -17,14 +17,12 @@ import {
   VisuallyHidden,
 } from "react-aria-components";
 import { Icon, Search, X } from "../icons";
+import type { Key } from "../types";
 import { Menu } from "./Menu";
 import { ModalLayer } from "./modalLayer";
 import { useIsScrollable } from "./useIsScrollable";
 import "./CommandPalette.css";
 import "./SelectionChip.css";
-
-/** The id an item reports in `onAction`. */
-export type CommandPaletteKey = string | number;
 
 export interface CommandPaletteProps {
   /** The palette's accessible name, for the dialog. It is not drawn. */
@@ -39,8 +37,8 @@ export interface CommandPaletteProps {
    * Sections whose items are all filtered out disappear, header included.
    */
   children: ReactNode;
-  /** Hears every chosen item by its id, then the palette closes. */
-  onAction?: (key: CommandPaletteKey) => void;
+  /** Hears every chosen item by its key, then the palette closes. */
+  onAction?: (key: Key) => void;
   /** Shown in the empty field. */
   placeholder?: string;
   /** The field's accessible name. */

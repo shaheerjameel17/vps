@@ -177,7 +177,7 @@ describe("PLT-59 button icons", () => {
 
 describe("PLT-59 button loading and disabled", () => {
   it("ignores presses, keeps focus, and announces busy while loading", () => {
-    const html = markup(<Button isLoading>Create task</Button>);
+    const html = markup(<Button isPending>Create task</Button>);
     expect(html).toContain('aria-disabled="true"');
     expect(html).toContain('data-pending="true"');
     // Not the disabled attribute: a disabled button would lose focus.
@@ -188,10 +188,10 @@ describe("PLT-59 button loading and disabled", () => {
     expect(html).toContain("Create task");
   });
 
-  it("names the announcement from loadingLabel", () => {
+  it("names the announcement from pendingLabel", () => {
     expect(
       markup(
-        <Button isLoading loadingLabel="Saving">
+        <Button isPending pendingLabel="Saving">
           Save
         </Button>,
       ),

@@ -13,7 +13,7 @@ import {
   TokensUsed,
 } from "./component-page";
 
-const placements = ["top", "bottom", "left", "right"] as const;
+const placements = ["top", "bottom", "start", "end"] as const;
 
 /** Each bubble is held open so the page shows it; real tooltips open on hover or focus. */
 export function TooltipOpenMatrix() {

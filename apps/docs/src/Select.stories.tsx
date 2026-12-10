@@ -20,7 +20,7 @@ const meta = {
     errorMessage: "Choose a status.",
     placeholder: "Select a status",
     options: statusOptions,
-    onChange: fn(),
+    onSelectionChange: fn(),
   },
   argTypes: {
     label: { control: "text" },
@@ -53,7 +53,7 @@ export const StateMatrix: Story = {
 
 /** The list held open, with a chosen item, icons, and a disabled item. */
 export const Open: Story = {
-  args: { defaultOpen: true, defaultValue: "doing" },
+  args: { defaultOpen: true, defaultSelectedKey: "doing" },
   decorators: [
     (Story) => (
       <div style={{ minBlockSize: "var(--size-overlay-dialog-sm)" }}>
@@ -77,7 +77,7 @@ export const KeyboardWalkthrough: Story = {
     await expect(list).toBeInTheDocument();
     // Focus starts on the first item, so one arrow reaches the second.
     await userEvent.keyboard("{ArrowDown}{Enter}");
-    await waitFor(() => expect(args.onChange).toHaveBeenCalledWith("doing"));
+    await waitFor(() => expect(args.onSelectionChange).toHaveBeenCalledWith("doing"));
     await waitFor(() => expect(within(document.body).queryByRole("listbox")).toBeNull());
     // React Aria puts focus back on the frame after the overlay is gone.
     await waitFor(() => expect(trigger).toHaveFocus());

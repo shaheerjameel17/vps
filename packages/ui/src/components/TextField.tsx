@@ -2,44 +2,44 @@
 // Components, which supplies the label, hint and error wiring, focus, and validation, and
 // the data attributes the stylesheet reads (ADR-013).
 import type { LucideIcon } from "lucide-react";
+import type { FocusEvent } from "react";
 import {
   Input,
   TextArea as AriaTextArea,
   TextField as AriaTextField,
-  type TextFieldProps as AriaTextFieldProps,
 } from "react-aria-components";
 import { Icon } from "../icons";
+import type { ValidationBehavior, ValidationResult } from "../types";
 import { Description, FieldError, Label, type FieldTextProps } from "./Field";
 import "./TextField.css";
 
 /** What a text field and a text area both take; appearance has no property but state. */
-type SharedProps = Pick<
-  AriaTextFieldProps,
-  | "value"
-  | "defaultValue"
-  | "onChange"
-  | "onBlur"
-  | "onFocus"
-  | "isDisabled"
-  | "isReadOnly"
-  | "isRequired"
-  | "isInvalid"
-  | "name"
-  | "id"
-  | "autoFocus"
-  | "autoComplete"
-  | "maxLength"
-  | "minLength"
-  | "validate"
-  | "validationBehavior"
-> &
-  FieldTextProps & {
-    placeholder?: string;
-  };
+interface SharedProps extends FieldTextProps {
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  onBlur?: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  onFocus?: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  isDisabled?: boolean;
+  isReadOnly?: boolean;
+  isRequired?: boolean;
+  isInvalid?: boolean;
+  name?: string;
+  id?: string;
+  autoFocus?: boolean;
+  autoComplete?: string;
+  maxLength?: number;
+  minLength?: number;
+  /** Checks the value; return a message, or `true` or nothing when it is valid. */
+  validate?: (value: string) => ValidationResult;
+  validationBehavior?: ValidationBehavior;
+  placeholder?: string;
+}
 
 export interface TextFieldProps extends SharedProps {
   type?: "text" | "email" | "url" | "tel" | "password" | "search";
-  inputMode?: AriaTextFieldProps["inputMode"];
+  inputMode?:
+    "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search";
   /** An icon at the start of the field. A text area has none. */
   icon?: LucideIcon;
 }

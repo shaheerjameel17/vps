@@ -32,7 +32,7 @@ const meta = {
     selectionMode: { control: "inline-radio", options: ["none", "single", "multiple"] },
     placement: {
       control: "select",
-      options: ["bottom start", "bottom end", "top start", "top end", "right top"],
+      options: ["bottom start", "bottom end", "top start", "top end", "end top"],
     },
     "aria-label": { control: "text" },
   },
@@ -72,15 +72,20 @@ export const Open: Story = {
   ...room,
 };
 
+/** What the two menus of choices share: the Display button, open, and the view items. */
+const choice = {
+  defaultOpen: true,
+  trigger: <Button iconEnd={Ellipsis}>Display</Button>,
+  "aria-label": "Display",
+  children: viewItems(),
+};
+
 /** A menu of choices with one chosen: a check ends the chosen row. */
 export const SingleChoice: Story = {
   args: {
-    defaultOpen: true,
-    trigger: <Button iconEnd={Ellipsis}>Display</Button>,
-    "aria-label": "Display",
+    ...choice,
     selectionMode: "single",
-    defaultSelectedKeys: ["labels"],
-    children: viewItems(),
+    defaultSelectedKey: "labels",
   },
   ...room,
 };
@@ -88,9 +93,9 @@ export const SingleChoice: Story = {
 /** Several choices, each with a check; choosing one keeps the menu open. */
 export const MultipleChoice: Story = {
   args: {
-    ...SingleChoice.args,
+    ...choice,
     selectionMode: "multiple",
-    defaultSelectedKeys: ["labels", "dates"],
+    defaultSelectedKeys: new Set(["labels", "dates"]),
   },
   ...room,
   play: async ({ canvasElement }) => {
@@ -132,8 +137,8 @@ export const KeyboardWalkthrough: Story = {
     await userEvent.keyboard("{ArrowUp}");
     await expect(within(menu).getByRole("menuitem", { name: "Assign to" })).toHaveFocus();
     await userEvent.keyboard("{Home}{Enter}");
-    // React Aria passes the key and the item's value; a static item has no value.
-    await waitFor(() => expect(args.onAction).toHaveBeenCalledWith("edit", undefined));
+    // The menu passes the chosen item's key, and nothing else.
+    await waitFor(() => expect(args.onAction).toHaveBeenCalledWith("edit"));
     await waitFor(() => expect(within(document.body).queryByRole("menu")).toBeNull());
     // React Aria puts focus back on the frame after the overlay is gone.
     await waitFor(() => expect(trigger).toHaveFocus());

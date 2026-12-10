@@ -1,4 +1,4 @@
-// The Popover, Menu, Submenu and Pill tabs of PLT-64 (Linear ENG-006 §5, §6, §8, §13.4,
+// The Popover, Menu, Submenu and Tabs of PLT-64 (Linear ENG-006 §5, §6, §8, §13.4,
 // §14.1, §14.3, §16; PLT-34). Stylesheets are read as text and checked rule by rule, because
 // a browser would apply exactly these rules; markup comes from the server renderer. Opening,
 // arrow keys, Right and Left, hover intent and focus return belong to React Aria (ADR-013
@@ -13,7 +13,6 @@ import {
   MenuSeparator,
   MenuTrigger,
   Pencil,
-  PillTabs,
   Popover,
   PopoverSurface,
   PopoverTrigger,
@@ -22,6 +21,7 @@ import {
   SubmenuItem,
   submenuAlignment,
   submenuOpenDelay,
+  Tabs,
   Trash2,
   Button,
 } from "@vps/ui";
@@ -58,7 +58,7 @@ function rule(css: string, selector: string): Map<string, string> {
 
 const popover = sheet("Popover");
 const menu = sheet("Menu");
-const tabs = sheet("PillTabs");
+const tabs = sheet("Tabs");
 const markup = (element: React.ReactElement) => renderToStaticMarkup(element);
 const count = (html: string, pattern: RegExp) => [...html.matchAll(pattern)].length;
 
@@ -237,7 +237,7 @@ describe("PLT-64 Menu", () => {
       </>
     );
     const single = markup(
-      <Menu aria-label="One" selectionMode="single" defaultSelectedKeys={["a"]}>
+      <Menu aria-label="One" selectionMode="single" defaultSelectedKey="a">
         {items}
       </Menu>,
     );
@@ -245,7 +245,11 @@ describe("PLT-64 Menu", () => {
     expect(single).toContain('aria-checked="true"');
     expect(single).toContain('aria-checked="false"');
     const multiple = markup(
-      <Menu aria-label="Many" selectionMode="multiple" defaultSelectedKeys={["a", "b"]}>
+      <Menu
+        aria-label="Many"
+        selectionMode="multiple"
+        defaultSelectedKeys={new Set(["a", "b"])}
+      >
         {items}
       </Menu>,
     );
@@ -256,7 +260,7 @@ describe("PLT-64 Menu", () => {
 
   it("shows a check on a chosen item, never colour alone (§8)", () => {
     const html = markup(
-      <Menu aria-label="One" selectionMode="single" defaultSelectedKeys={["a"]}>
+      <Menu aria-label="One" selectionMode="single" defaultSelectedKey="a">
         <MenuItem id="a">A</MenuItem>
         <MenuItem id="b">B</MenuItem>
       </Menu>,
@@ -277,15 +281,28 @@ describe("PLT-64 Menu", () => {
     expect(html).not.toContain('role="menu"');
   });
 
-  // A server render cannot open a popover, so this reads what Menu hands to React Aria. The
-  // Sidebar "switcher menu" play function checks the resulting name in a browser.
+  // A server render cannot open a popover, so this reads what Menu hands to React Aria. Menu
+  // uses hooks, so it is called inside a component that renders nothing. The Sidebar
+  // "switcher menu" play function checks the resulting name in a browser.
   it("is named by its own aria-label, not by the button that opens it (PLT-78)", () => {
-    const handed = (props: Partial<Parameters<typeof Menu>[0]>) =>
-      (Menu({ children: null, ...props }) as React.ReactElement<Record<string, unknown>>)
-        .props;
+    const handed = (
+      props: Partial<Pick<Parameters<typeof Menu>[0], "aria-label" | "aria-labelledby">>,
+    ) => {
+      let element: React.ReactElement<Record<string, unknown>> | undefined;
+      function Probe() {
+        element = Menu({ children: null, ...props }) as React.ReactElement<
+          Record<string, unknown>
+        >;
+        return null;
+      }
+      markup(<Probe />);
+      if (!element) throw new Error("Menu did not render");
+      return element.props;
+    };
     expect(handed({ "aria-label": "Workspace menu" })["aria-labelledby"]).toBeNull();
-    // Without a name of its own, the trigger's name stays in place.
-    expect(handed({})).not.toHaveProperty("aria-labelledby");
+    // Without a name of its own, the trigger's name stays in place: undefined, unlike null,
+    // does not replace the lent aria-labelledby.
+    expect(handed({})["aria-labelledby"]).toBeUndefined();
     // A caller's own aria-labelledby is passed through.
     expect(
       handed({ "aria-label": "Workspace menu", "aria-labelledby": "heading" })[
@@ -360,9 +377,9 @@ const items = [
   { id: "archive", label: "Archive", isDisabled: true },
 ] as const;
 
-describe("PLT-64 Pill tabs", () => {
+describe("PLT-64 Tabs", () => {
   const html = markup(
-    <PillTabs aria-label="Project" tabs={items} defaultSelectedKey="activity" />,
+    <Tabs aria-label="Project" tabs={items} defaultSelectedKey="activity" />,
   );
 
   it("is a tablist with a name, tabs and one tabpanel", () => {
@@ -394,12 +411,10 @@ describe("PLT-64 Pill tabs", () => {
   });
 
   it("shows a count after the label, in muted tabular text, and an optional icon", () => {
-    expect(html).toMatch(
-      /vps-pill-tab__label">Issues<\/span><span class="vps-pill-tab__count">12/,
-    );
-    expect(html).not.toContain("vps-pill-tab__icon");
+    expect(html).toMatch(/vps-tab__label">Issues<\/span><span class="vps-tab__count">12/);
+    expect(html).not.toContain("vps-tab__icon");
     const withIcon = markup(
-      <PillTabs
+      <Tabs
         aria-label="With icons"
         tabs={[
           { id: "a", label: "A", icon: Pencil },
@@ -407,16 +422,14 @@ describe("PLT-64 Pill tabs", () => {
         ]}
       />,
     );
-    expect(count(withIcon, /vps-pill-tab__icon/g)).toBe(1);
+    expect(count(withIcon, /vps-tab__icon/g)).toBe(1);
     expect(withIcon).toContain("data-has-icon");
-    expect(rule(tabs, ".vps-pill-tab__count").get("color")).toBe(
-      "var(--color-text-muted)",
-    );
+    expect(rule(tabs, ".vps-tab__count").get("color")).toBe("var(--color-text-muted)");
   });
 
   it("gives a tab with no content a hidden, empty panel, so aria-controls has a target", () => {
     const bare = markup(
-      <PillTabs
+      <Tabs
         aria-label="Bare"
         tabs={[
           { id: "a", label: "A" },
@@ -428,11 +441,11 @@ describe("PLT-64 Pill tabs", () => {
     const target = /aria-controls="([^"]+)"/.exec(bare)?.[1] ?? "";
     expect(bare).toContain(`id="${target}"`);
     expect(bare).toContain("data-empty");
-    expect(rule(tabs, ".vps-pill-tabs__panel[data-empty]").get("display")).toBe("none");
+    expect(rule(tabs, ".vps-tabs__panel[data-empty]").get("display")).toBe("none");
   });
 
   it("is a pill at size.control.sm with a hairline outline (§13.4, §14.1)", () => {
-    const tab = rule(tabs, ".vps-pill-tab");
+    const tab = rule(tabs, ".vps-tab");
     expect(tab.get("block-size")).toBe("var(--size-control-sm)");
     expect(tab.get("border-radius")).toBe("var(--radius-pill)");
     expect(tab.get("border")).toBe(
@@ -443,7 +456,7 @@ describe("PLT-64 Pill tabs", () => {
   });
 
   it("selects neutrally: bg.pressed, primary text, the field border, and no accent (§13.4)", () => {
-    const selected = rule(tabs, ".vps-pill-tab[data-selected]");
+    const selected = rule(tabs, ".vps-tab[data-selected]");
     expect(selected.get("--vps-tab-bg")).toBe("var(--color-bg-pressed)");
     expect(selected.get("--vps-tab-text")).toBe("var(--color-text-primary)");
     expect(selected.get("--vps-tab-border")).toBe("var(--color-border-field)");
@@ -451,39 +464,39 @@ describe("PLT-64 Pill tabs", () => {
   });
 
   it("styles hover and pressed with the neutral fills", () => {
-    expect(rule(tabs, ".vps-pill-tab[data-hovered]").get("--vps-tab-bg")).toBe(
+    expect(rule(tabs, ".vps-tab[data-hovered]").get("--vps-tab-bg")).toBe(
       "var(--color-bg-hover)",
     );
-    expect(rule(tabs, ".vps-pill-tab[data-pressed]").get("--vps-tab-bg")).toBe(
+    expect(rule(tabs, ".vps-tab[data-pressed]").get("--vps-tab-bg")).toBe(
       "var(--color-bg-pressed)",
     );
   });
 
   it("keeps the focus ring inside the pill, because the scrolling list clips outside it", () => {
-    const focus = rule(tabs, ".vps-pill-tab[data-focus-visible]");
+    const focus = rule(tabs, ".vps-tab[data-focus-visible]");
     expect(focus.get("outline")).toBe("var(--focus-ring)");
     expect(focus.get("outline-offset")).toBe("calc(var(--focus-ring-offset) * -1)");
   });
 
   it("scrolls sideways on overflow and never wraps (§6)", () => {
-    const list = rule(tabs, ".vps-pill-tabs__list");
+    const list = rule(tabs, ".vps-tabs__list");
     expect(list.get("overflow-x")).toBe("auto");
-    expect(rule(tabs, ".vps-pill-tab").get("flex")).toBe("none");
-    expect(rule(tabs, ".vps-pill-tab").get("white-space")).toBe("nowrap");
+    expect(rule(tabs, ".vps-tab").get("flex")).toBe("none");
+    expect(rule(tabs, ".vps-tab").get("white-space")).toBe("nowrap");
   });
 
   it("uses text.disabled for a disabled tab, and gives touch screens 44 px (§3.2, §8)", () => {
-    expect(rule(tabs, ".vps-pill-tab[data-disabled]").get("--vps-tab-text")).toBe(
+    expect(rule(tabs, ".vps-tab[data-disabled]").get("--vps-tab-text")).toBe(
       "var(--color-text-disabled)",
     );
     expect(tabs).toMatch(
-      /@media \(pointer: coarse\)\s*\{\s*\.vps-pill-tab\s*\{\s*min-block-size: var\(--size-touch\)/,
+      /@media \(pointer: coarse\)\s*\{\s*\.vps-tab\s*\{\s*min-block-size: var\(--size-touch\)/,
     );
   });
 
   it("has no underline style (PLT-34)", () => {
     expect(tabs).not.toMatch(/underline|border-bottom|border-block-end|text-decoration/);
     // One style: the component takes no variant.
-    expect(read("PillTabs", "tsx")).not.toMatch(/variant/i);
+    expect(read("Tabs", "tsx")).not.toMatch(/variant/i);
   });
 });

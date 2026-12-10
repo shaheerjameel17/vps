@@ -1,23 +1,16 @@
-// Components / Pill tabs (PLT-64, PLT-34). The only tab style.
-import {
-  Calendar,
-  ChartColumn,
-  Inbox,
-  ListTodo,
-  PillTabs,
-  type PillTabItem,
-} from "@vps/ui";
+// Components / Tabs (PLT-64, PLT-34, PLT-84). The only tab style.
+import { Calendar, ChartColumn, Inbox, ListTodo, Tabs, type TabItem } from "@vps/ui";
 import { stylesheetOf } from "./component-data";
 import { SpecimenRow, StateMatrix, UsagePage, type MatrixState } from "./component-page";
 
-export const pageTabs: readonly PillTabItem[] = [
+export const pageTabs: readonly TabItem[] = [
   { id: "overview", label: "Overview", panel: "The summary of the project." },
   { id: "activity", label: "Activity", panel: "What changed, newest first." },
   { id: "issues", label: "Issues", count: 12, panel: "The open issues." },
   { id: "archive", label: "Archive", isDisabled: true, panel: "Closed work." },
 ];
 
-export const iconTabs: readonly PillTabItem[] = [
+export const iconTabs: readonly TabItem[] = [
   { id: "inbox", label: "Inbox", icon: Inbox, count: 3, panel: "Unread items." },
   { id: "tasks", label: "My tasks", icon: ListTodo, count: 8, panel: "Assigned to you." },
   { id: "planner", label: "Planner", icon: Calendar, panel: "Your weeks." },
@@ -29,7 +22,7 @@ export const iconTabs: readonly PillTabItem[] = [
   },
 ];
 
-export const manyTabs: readonly PillTabItem[] = [
+export const manyTabs: readonly TabItem[] = [
   "Overview",
   "Activity",
   "Issues",
@@ -62,7 +55,7 @@ function cell(name: string, state: MatrixState) {
   const rich = name.includes("icon");
   const selected = name.startsWith("selected");
   return (
-    <PillTabs
+    <Tabs
       aria-label={`States: ${name}`}
       selectedKey={selected && state !== "disabled" ? "specimen" : "other"}
       tabs={[
@@ -79,10 +72,10 @@ function cell(name: string, state: MatrixState) {
   );
 }
 
-export function PillTabsStateMatrix() {
+export function TabsStateMatrix() {
   return (
     <StateMatrix
-      label="Pill tab states"
+      label="Tab states"
       rows={stateRows}
       rowHeading="Tab"
       states={tabStates}
@@ -92,15 +85,15 @@ export function PillTabsStateMatrix() {
   );
 }
 
-export function PillTabsPage() {
+export function TabsPage() {
   return (
     <UsagePage
-      title="Pill tabs"
+      title="Tabs"
       summary="The only tab style: small outlined pills in a row, the selected one on a neutral fill. They sit in the page header's tab bar, never under the title. There is no underline style."
       links="Linear ENG-006 §6, §8, §13.4, §14.1, §14.5, §16 item 7 · ADR-013 · PLT-34 (all tab bars use pills) · PLT-64"
-      purposeNote="Use pill tabs to switch between views of the same page or panel: Overview, Activity, Issues. Use a segmented control for a setting, and a menu for actions."
+      purposeNote="Use tabs to switch between views of the same page or panel: Overview, Activity, Issues. Use a segmented control for a setting, and a menu for actions."
       purpose={
-        <PillTabs aria-label="Project" tabs={pageTabs} defaultSelectedKey="overview" />
+        <Tabs aria-label="Project" tabs={pageTabs} defaultSelectedKey="overview" />
       }
       anatomy={[
         [
@@ -124,15 +117,15 @@ export function PillTabsPage() {
       variants={
         <>
           <SpecimenRow label="text and count">
-            <PillTabs aria-label="Project" tabs={pageTabs} defaultSelectedKey="issues" />
+            <Tabs aria-label="Project" tabs={pageTabs} defaultSelectedKey="issues" />
           </SpecimenRow>
           <SpecimenRow label="icon and count">
-            <PillTabs aria-label="My work" tabs={iconTabs} defaultSelectedKey="inbox" />
+            <Tabs aria-label="My work" tabs={iconTabs} defaultSelectedKey="inbox" />
           </SpecimenRow>
         </>
       }
       statesNote="Unselected and selected, with and without an icon and a count, in default, hover, pressed, focus-visible and disabled. Focus is a ring drawn inside the pill, because the scrolling list clips anything outside it."
-      states={<PillTabsStateMatrix />}
+      states={<TabsStateMatrix />}
       keyboard={[
         ["Tab", "Moves focus to the selected tab; the next Tab moves into the panel."],
         [
@@ -160,7 +153,7 @@ export function PillTabsPage() {
         "Use more tabs than fit in one row without a good reason; a long row scrolls and hides tabs.",
         "Use tabs to run an action; use a button or a menu.",
       ]}
-      stylesheets={[stylesheetOf("PillTabs")]}
+      stylesheets={[stylesheetOf("Tabs")]}
     />
   );
 }

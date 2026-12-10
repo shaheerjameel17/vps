@@ -3,14 +3,10 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-aria-components";
+import type { HeadingLevel } from "../types";
 import { Button, type ButtonVariant } from "./Button";
 import "./EmptyState.css";
-import {
-  StateIcon,
-  StateText,
-  type StateHeadingLevel,
-  type StateSize,
-} from "./StateBlock";
+import { StateIcon, StateText, type StateSize } from "./StateBlock";
 
 export interface EmptyStateAction {
   label: string;
@@ -38,7 +34,7 @@ export interface EmptyStateProps {
   link?: EmptyStateLink;
   size?: StateSize;
   /** The title's heading level. A page state is 2 unless set; an inline one is text. */
-  headingLevel?: StateHeadingLevel;
+  headingLevel?: HeadingLevel;
 }
 
 export function EmptyState({

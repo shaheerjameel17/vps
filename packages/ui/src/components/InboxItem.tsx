@@ -12,10 +12,11 @@
 import type { LucideIcon } from "lucide-react";
 import { createContext, useContext, type KeyboardEvent, type ReactNode } from "react";
 import { Check, CheckCheck, CircleDot, Clock, Icon } from "../icons";
+import type { Key, Person } from "../types";
 import { Avatar } from "./Avatar";
 import { IconButton } from "./Button";
 import "./InboxItem.css";
-import { List, ListRow, type ListKey } from "./List";
+import { List, ListRow } from "./List";
 import {
   formatFullTime,
   formatRelativeTime,
@@ -30,9 +31,9 @@ import {
 export const inboxKeys = { done: "Backspace", snooze: "H" } as const;
 
 interface InboxActions {
-  onDone?: (id: ListKey) => void;
-  onSnooze?: (id: ListKey) => void;
-  onToggleRead?: (id: ListKey) => void;
+  onDone?: (key: Key) => void;
+  onSnooze?: (key: Key) => void;
+  onToggleRead?: (key: Key) => void;
 }
 
 const ActionsContext = createContext<InboxActions>({});
@@ -41,7 +42,7 @@ export interface InboxListProps extends InboxActions {
   /** Names the list for assistive technology: "Inbox". Required. */
   "aria-label": string;
   /** Opens an item: runs on a press and on Enter, whether or not it is unread. */
-  onAction?: (id: ListKey) => void;
+  onAction?: (key: Key) => void;
   /** `InboxItem`s. */
   children: ReactNode;
 }
@@ -94,11 +95,11 @@ export function InboxList({
 
 export interface InboxItemProps {
   /** The item's key: what `onAction` and the list's handlers receive. */
-  id: ListKey;
+  id: Key;
   /** What the item is about: "NWH-131 Reconcile Q3 timesheets". One line, cut with an ellipsis. */
   title: string;
-  /** Who did it: "Ada Lovelace". Shown in the meta line and as the avatar. */
-  actor: string;
+  /** Who did it: "Ada Lovelace". The name is in the meta line, and the avatar is theirs. */
+  actor: Person;
   /** What they did: "commented", "assigned you". */
   action: string;
   /** When it happened. The meta line shows how long ago, relative to `now`. */
@@ -113,8 +114,6 @@ export interface InboxItemProps {
   isCurrent?: boolean;
   /** An icon instead of the actor's avatar, for an event with no person: a reminder. */
   icon?: LucideIcon;
-  /** The actor's photo. */
-  avatarSrc?: string;
 }
 
 /** The row's accessible name: what the dot, the glyphs and the time say, in words. */
@@ -132,7 +131,13 @@ export function inboxItemName({
   "title" | "actor" | "action" | "time" | "now" | "locale" | "description" | "isUnread"
 >): string {
   const when = formatRelativeTime(time, { now, locale, style: "long" });
-  return [isUnread ? "Unread" : undefined, title, `${actor} ${action}`, when, description]
+  return [
+    isUnread ? "Unread" : undefined,
+    title,
+    `${actor.name} ${action}`,
+    when,
+    description,
+  ]
     .filter(Boolean)
     .join(", ");
 }
@@ -172,7 +177,6 @@ export function InboxItem({
   isUnread = false,
   isCurrent,
   icon,
-  avatarSrc,
 }: InboxItemProps) {
   const { onDone, onSnooze, onToggleRead } = useContext(ActionsContext);
   const hasActions = Boolean(onDone ?? onSnooze ?? onToggleRead);
@@ -208,7 +212,7 @@ export function InboxItem({
           {icon ? (
             <Icon icon={icon} size="md" color="default" />
           ) : (
-            <Avatar name={actor} src={avatarSrc} decorative />
+            <Avatar name={actor.name} src={actor.avatarSrc} decorative />
           )}
         </span>
         <span className="vps-inbox-item__body">
@@ -216,7 +220,7 @@ export function InboxItem({
             {title}
           </span>
           <span className="vps-inbox-item__meta">
-            <span className="vps-inbox-item__actor">{actor}</span>
+            <span className="vps-inbox-item__actor">{actor.name}</span>
             <span className="vps-inbox-item__separator" aria-hidden="true">
               ·
             </span>

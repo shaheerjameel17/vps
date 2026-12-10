@@ -33,7 +33,7 @@ const meta = {
     selectionMode: "multiple",
     isStickyHeader: false,
     isFirstColumnSticky: false,
-    isLoading: false,
+    isPending: false,
     loadingRowCount: 6,
     children: null,
   },
@@ -42,11 +42,11 @@ const meta = {
     selectionMode: { control: "inline-radio", options: ["none", "multiple"] },
     isStickyHeader: { control: "boolean" },
     isFirstColumnSticky: { control: "boolean" },
-    isLoading: { control: "boolean" },
+    isPending: { control: "boolean" },
     loadingRowCount: { control: { type: "number", min: 1, max: 12 } },
     children: { control: false },
     renderEmptyState: { control: false },
-    onRowAction: { control: false },
+    onAction: { control: false },
     onSortChange: { control: false },
     onColumnResize: { control: false },
     onColumnResizeEnd: { control: false },
@@ -78,9 +78,9 @@ export const Playground: Story = {
         selectionMode={args.selectionMode}
         isStickyHeader={args.isStickyHeader}
         isFirstColumnSticky={args.isFirstColumnSticky}
-        isLoading={args.isLoading}
+        isPending={args.isPending}
         loadingRowCount={args.loadingRowCount}
-        rows={args.isLoading ? [] : people}
+        rows={args.isPending ? [] : people}
       />
     </TableFrame>
   ),
@@ -208,7 +208,7 @@ export const SelectingRows: Story = {
   parameters: { layout: "padded" },
   render: () => (
     <TableFrame>
-      <VpsCapacityTable defaultSelectedKeys={[]} defaultCurrent="" onRowAction={fn()} />
+      <VpsCapacityTable defaultSelectedKeys={[]} defaultCurrent="" onAction={fn()} />
     </TableFrame>
   ),
   play: async ({ canvasElement }) => {

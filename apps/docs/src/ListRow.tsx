@@ -19,11 +19,11 @@ import {
   type,
   TaskStatusIcon,
   taskStatusLabels,
-  type LabelChipColor,
+  type Key,
+  type LabelValue,
+  type ListRowProps,
   type Priority,
   type TaskStatus,
-  type ListKey as Key,
-  type ListRowProps,
   type ListSelectionMode,
 } from "@vps/ui";
 import { type CSSProperties, type PropsWithChildren, useState } from "react";
@@ -38,7 +38,7 @@ export interface Task {
   title: string;
   status: TaskStatus;
   priority: Priority;
-  labels: readonly { text: string; color: LabelChipColor }[];
+  labels: readonly LabelValue[];
   due?: string;
   assignees: readonly string[];
 }
@@ -51,7 +51,7 @@ export const tasks: readonly Task[] = [
     title: "Reconcile Q3 timesheets against the Northwind statement of work",
     status: "in_progress",
     priority: "high",
-    labels: [{ text: "Finance", color: "7" }],
+    labels: [{ name: "Finance", color: "7" }],
     due: "2026-12-08",
     assignees: ["Ada Lovelace"],
   },
@@ -61,7 +61,7 @@ export const tasks: readonly Task[] = [
     title: "Draft the change order for the Harbour audit scope extension",
     status: "in_progress",
     priority: "urgent",
-    labels: [{ text: "Contract", color: "2" }],
+    labels: [{ name: "Contract", color: "2" }],
     due: "2026-12-11",
     assignees: ["Grace Hopper", "Alan Turing"],
   },
@@ -71,7 +71,7 @@ export const tasks: readonly Task[] = [
     title: "Review the staffing plan for the January engagement kick-off",
     status: "in_progress",
     priority: "medium",
-    labels: [{ text: "Planning", color: "6" }],
+    labels: [{ name: "Planning", color: "6" }],
     due: "2026-12-18",
     assignees: ["Priya Raman"],
   },
@@ -81,7 +81,7 @@ export const tasks: readonly Task[] = [
     title: "Update the rate card assumptions for fixed-fee projects",
     status: "in_progress",
     priority: "low",
-    labels: [{ text: "Finance", color: "7" }],
+    labels: [{ name: "Finance", color: "7" }],
     assignees: ["Marie Curie"],
   },
   {
@@ -91,8 +91,8 @@ export const tasks: readonly Task[] = [
     status: "todo",
     priority: "high",
     labels: [
-      { text: "Client", color: "1" },
-      { text: "Delivery", color: "9" },
+      { name: "Client", color: "1" },
+      { name: "Delivery", color: "9" },
     ],
     due: "2026-12-12",
     assignees: ["Tomás Silva"],
@@ -113,7 +113,7 @@ export const tasks: readonly Task[] = [
     title: "Archive closed engagement folders and release the unused licences",
     status: "todo",
     priority: "low",
-    labels: [{ text: "Admin", color: "neutral" }],
+    labels: [{ name: "Admin", color: "neutral" }],
     assignees: ["Mei Tanaka"],
   },
   {
@@ -123,7 +123,7 @@ export const tasks: readonly Task[] = [
       "Prepare the utilisation summary for the Monday leadership review, with the bench forecast and the leave calendar",
     status: "todo",
     priority: "medium",
-    labels: [{ text: "Planning", color: "6" }],
+    labels: [{ name: "Planning", color: "6" }],
     due: "2026-12-14",
     assignees: [
       "Wei Ming",
@@ -146,7 +146,7 @@ export function taskName(task: Task): string {
     task.title,
     taskStatusLabels[task.status],
     `${priorityLabels[task.priority]} priority`,
-    ...task.labels.map((label) => label.text),
+    ...task.labels.map((label) => label.name),
   ];
   if (task.due) {
     parts.push(
@@ -194,8 +194,8 @@ export function TaskRow({
         </>
       }
       meta={task.labels.map((label) => (
-        <LabelChip key={label.text} color={label.color}>
-          {label.text}
+        <LabelChip key={label.name} color={label.color}>
+          {label.name}
         </LabelChip>
       ))}
       trailing={
@@ -269,7 +269,7 @@ export function VpsTaskList({
     <List
       aria-label={label}
       selectionMode={selectionMode}
-      defaultSelectedKeys={defaultSelectedKeys}
+      defaultSelectedKeys={new Set(defaultSelectedKeys)}
       onAction={(key) => {
         setCurrent(key);
         onAction?.(key);
@@ -312,7 +312,7 @@ function matrixCell(variant: string, state: MatrixState) {
       <List
         aria-label={`States: ${variant}, ${state}`}
         selectionMode="multiple"
-        defaultSelectedKeys={checked ? [task.id] : []}
+        defaultSelectedKeys={new Set(checked ? [task.id] : [])}
       >
         <TaskRow
           task={task}
@@ -397,7 +397,7 @@ export function ListRowPage() {
               <List
                 aria-label="Row variants"
                 selectionMode="multiple"
-                defaultSelectedKeys={["t5"]}
+                defaultSelectedKeys={new Set(["t5"])}
               >
                 <TaskRow task={tasks[0] as Task} />
                 <TaskRow task={tasks[1] as Task} isCurrent />

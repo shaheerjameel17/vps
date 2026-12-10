@@ -11,13 +11,15 @@ import {
   Heading,
 } from "react-aria-components";
 import { ChevronDown, ChevronRight, Icon, Plus } from "../icons";
+import type { HeadingLevel } from "../types";
 import { IconButton } from "./Button";
 import "./PanelSection.css";
 
 export interface PanelSectionAdd {
   /** What the "+" does: "Add label". Its accessible name and its tooltip. */
   label: string;
-  onPress: () => void;
+  /** Runs when the "+" is pressed. */
+  onAction: () => void;
   isDisabled?: boolean;
 }
 
@@ -34,7 +36,7 @@ export interface PanelSectionProps {
   defaultExpanded?: boolean;
   onExpandedChange?: (isExpanded: boolean) => void;
   /** The heading level of the title. A panel sits below the page's h1, so it is 2. */
-  headingLevel?: 2 | 3 | 4;
+  headingLevel?: HeadingLevel;
 }
 
 export function PanelSection({
@@ -73,7 +75,7 @@ export function PanelSection({
           <IconButton
             icon={Plus}
             label={add.label}
-            onPress={add.onPress}
+            onPress={add.onAction}
             isDisabled={add.isDisabled}
             variant="ghost"
             size="sm"

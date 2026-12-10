@@ -3,10 +3,7 @@
 // soon or overdue. It is static, and becomes a React Aria button only when it is given
 // `onPress` (ADR-013). Created and updated dates are plain muted text, not this chip.
 import type { ReactNode } from "react";
-import {
-  Button as AriaButton,
-  type ButtonProps as AriaButtonProps,
-} from "react-aria-components";
+import { Button as AriaButton } from "react-aria-components";
 import type { LucideIcon } from "lucide-react";
 import { AlarmClock, Calendar, CircleAlert, Icon } from "../icons";
 import "./DateChip.css";
@@ -89,10 +86,11 @@ export function dateChipName(text: string, tone: DateChipTone): string {
   return `Due ${text}${toneWords[tone]}`;
 }
 
-export interface DateChipProps extends Pick<
-  AriaButtonProps,
-  "isDisabled" | "id" | "autoFocus" | "aria-describedby"
-> {
+export interface DateChipProps {
+  isDisabled?: boolean;
+  id?: string;
+  autoFocus?: boolean;
+  "aria-describedby"?: string;
   /** The due date as `YYYY-MM-DD`. */
   date: BusinessDate;
   /** Today as `YYYY-MM-DD`. Defaults to the current date; tests and docs pass it. */
@@ -100,7 +98,7 @@ export interface DateChipProps extends Pick<
   /** The language of the month name. */
   locale?: string;
   /** Makes the chip a button, for example to open a date picker. Without it, it is static. */
-  onPress?: AriaButtonProps["onPress"];
+  onPress?: () => void;
 }
 
 function Content({
@@ -149,7 +147,7 @@ export function DateChip({
   return (
     <AriaButton
       {...behaviour}
-      onPress={onPress}
+      onPress={() => onPress()}
       className="vps-date-chip"
       data-tone={tone}
       data-shape="pill"

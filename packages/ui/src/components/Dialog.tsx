@@ -47,7 +47,7 @@ interface FrameProps {
   description?: string;
   descriptionId?: string;
   /** Draws the close button in the header. */
-  onClose?: () => void;
+  onDismiss?: () => void;
   footer?: ReactNode;
   children?: ReactNode;
   platform?: Platform;
@@ -58,7 +58,7 @@ function Frame({
   title,
   description,
   descriptionId,
-  onClose,
+  onDismiss,
   footer,
   children,
   platform,
@@ -79,13 +79,13 @@ function Frame({
             </p>
           ) : null}
         </div>
-        {onClose ? (
+        {onDismiss ? (
           <IconButton
             icon={X}
             label="Close"
             shortcut="Esc"
             platform={platform}
-            onPress={onClose}
+            onPress={onDismiss}
             variant="ghost"
             size="sm"
           />
@@ -203,7 +203,7 @@ export function Dialog({
           title={title}
           description={description}
           descriptionId={descriptionId}
-          onClose={close}
+          onDismiss={close}
           footer={typeof footer === "function" ? footer(close) : footer}
           platform={platform}
         >
@@ -267,7 +267,7 @@ function ConfirmActions({
       </Button>
       <Button
         variant="danger"
-        isLoading={isPending}
+        isPending={isPending}
         onPress={() => {
           void act();
         }}

@@ -8,12 +8,12 @@ const meta = {
   component: Banner,
   args: {
     tone: "warning",
-    children: "Two projects are over budget this month.",
+    description: "Two projects are over budget this month.",
     raisedBy: "page",
   },
   argTypes: {
     tone: { control: "inline-radio", options: calloutTones },
-    children: { control: "text", name: "message" },
+    description: { control: "text" },
     raisedBy: { control: "inline-radio", options: ["page", "system", "action"] },
     action: { control: "object" },
     isDismissable: { control: "boolean" },

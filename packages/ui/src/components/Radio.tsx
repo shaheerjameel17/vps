@@ -6,26 +6,25 @@ import {
   RadioButton,
   RadioField,
   RadioGroup as AriaRadioGroup,
-  type RadioFieldProps,
-  type RadioGroupProps as AriaRadioGroupProps,
 } from "react-aria-components";
+import type { ValidationBehavior, ValidationResult } from "../types";
 import { Description, FieldError, Label } from "./Field";
 import "./Radio.css";
 
-export interface RadioGroupProps extends Pick<
-  AriaRadioGroupProps,
-  | "value"
-  | "defaultValue"
-  | "onChange"
-  | "isDisabled"
-  | "isReadOnly"
-  | "isRequired"
-  | "isInvalid"
-  | "name"
-  | "id"
-  | "validate"
-  | "validationBehavior"
-> {
+export interface RadioGroupProps {
+  /** The value of the chosen radio, for a controlled group. `null` is no choice. */
+  value?: string | null;
+  defaultValue?: string | null;
+  onChange?: (value: string) => void;
+  isDisabled?: boolean;
+  isReadOnly?: boolean;
+  isRequired?: boolean;
+  isInvalid?: boolean;
+  name?: string;
+  id?: string;
+  /** Checks the chosen value; return a message, or `true` or nothing when it is valid. */
+  validate?: (value: string | null) => ValidationResult;
+  validationBehavior?: ValidationBehavior;
   label: ReactNode;
   description?: ReactNode;
   /** Shown, with an icon, while the group is invalid. */
@@ -58,7 +57,11 @@ export function RadioGroup({
   );
 }
 
-export interface RadioProps extends Pick<RadioFieldProps, "value" | "isDisabled" | "id"> {
+export interface RadioProps {
+  /** What the group reports when this radio is chosen. */
+  value: string;
+  isDisabled?: boolean;
+  id?: string;
   /** The label. It is the accessible name. */
   children: ReactNode;
   description?: ReactNode;

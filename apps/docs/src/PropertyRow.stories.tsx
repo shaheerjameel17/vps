@@ -23,8 +23,8 @@ const meta = {
     children: { control: false },
     options: { control: false },
     menu: { control: false },
-    selectedId: { control: false },
-    onSelect: { control: false },
+    selectedKey: { control: false },
+    onSelectionChange: { control: false },
   },
 } satisfies Meta<typeof PropertyRow>;
 
@@ -52,7 +52,7 @@ export const Playground: Story = {
           value="In progress"
           leading={<TaskStatusIcon status="in_progress" decorative />}
           options={[{ id: "in_progress", label: "In progress" }]}
-          selectedId="in_progress"
+          selectedKey="in_progress"
         />
       </PropertyList>
     </PanelFrame>
@@ -201,7 +201,7 @@ export const LongValue: Story = {
           label="Assignee"
           value="Maximilian Alexander von Habsburg-Lothringen"
           options={[{ id: "a", label: "Maximilian Alexander von Habsburg-Lothringen" }]}
-          selectedId="a"
+          selectedKey="a"
         />
       </PropertyList>
     </PanelFrame>

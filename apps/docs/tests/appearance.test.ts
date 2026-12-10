@@ -198,22 +198,22 @@ describe("PLT-59 component files use tokens only", () => {
   });
 
   // PLT-64. The popover, menu and tabs and their docs pages are scanned too.
-  it("scans the PLT-64 popover, menu and pill tab files", () => {
+  it("scans the PLT-64 popover, menu and tab files", () => {
     const names = componentFiles.map(([name]) => name);
     for (const file of [
       "Popover.css",
       "Popover.tsx",
       "Menu.css",
       "Menu.tsx",
-      "PillTabs.css",
-      "PillTabs.tsx",
+      "Tabs.css",
+      "Tabs.tsx",
     ]) {
       expect(names, file).toContain(file);
     }
   });
 
   it("scans the PLT-64 docs pages and stories", () => {
-    for (const page of ["Popover", "Menu", "Submenu", "PillTabs"]) {
+    for (const page of ["Popover", "Menu", "Submenu", "Tabs"]) {
       for (const file of [`${page}.tsx`, `${page}.stories.tsx`]) {
         expect(Object.keys(sources), file).toContain(`../src/${file}`);
       }
@@ -417,7 +417,7 @@ describe("PLT-59 component files use tokens only", () => {
       "Select.tsx",
       "Popover.tsx",
       "Menu.tsx",
-      "PillTabs.tsx",
+      "Tabs.tsx",
       "Sidebar.tsx",
       "CommandPalette.tsx",
       "Avatar.tsx",

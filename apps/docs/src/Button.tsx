@@ -33,7 +33,7 @@ function cell(row: string, state: MatrixState) {
     <Button
       variant={variant}
       isDisabled={state === "disabled"}
-      isLoading={state === "loading"}
+      isPending={state === "loading"}
       onPress={noop}
     >
       {variant === "danger" ? "Delete" : "Create task"}

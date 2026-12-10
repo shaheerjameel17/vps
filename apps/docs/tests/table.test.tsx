@@ -329,17 +329,17 @@ describe("Table markup", () => {
     <Table
       aria-label="Capacity"
       selectionMode="multiple"
-      defaultSelectedKeys={["a"]}
+      defaultSelectedKeys={new Set(["a"])}
       sortDescriptor={{ column: "name", direction: "ascending" }}
     >
       {columns}
       <TableBody>
         <TableRow id="a" textValue="Ada Lovelace">
-          <PersonCell name="Ada Lovelace" />
+          <PersonCell person={{ name: "Ada Lovelace" }} />
           <NumberCell value={0.85} format={(value) => `${Math.round(value * 100)}%`} />
         </TableRow>
         <TableRow id="b" textValue="Grace Hopper" isCurrent>
-          <PersonCell name="Grace Hopper" />
+          <PersonCell person={{ name: "Grace Hopper" }} />
           <NumberCell />
         </TableRow>
       </TableBody>
@@ -400,7 +400,7 @@ describe("Table markup", () => {
         {columns}
         <TableBody>
           <TableRow id="a" textValue="Ada Lovelace">
-            <PersonCell name="Ada Lovelace" />
+            <PersonCell person={{ name: "Ada Lovelace" }} />
             <NumberCell value={1} />
           </TableRow>
         </TableBody>
@@ -412,11 +412,11 @@ describe("Table markup", () => {
 });
 
 describe("Table empty and loading states", () => {
-  const empty = (props: { isLoading?: boolean; message?: string }) =>
+  const empty = (props: { isPending?: boolean; message?: string }) =>
     renderToStaticMarkup(
       <Table
         aria-label="Capacity"
-        isLoading={props.isLoading}
+        isPending={props.isPending}
         renderEmptyState={props.message ? () => props.message : undefined}
       >
         {columns}
@@ -431,7 +431,7 @@ describe("Table empty and loading states", () => {
   });
 
   it("draws skeleton rows while loading, named for assistive technology, and no spinner", () => {
-    const html = empty({ isLoading: true });
+    const html = empty({ isPending: true });
     expect(html).toContain('role="status"');
     expect(html).toContain(`aria-label="${tableLoadingText}"`);
     expect(html.match(/vps-skeleton-row/g)).toHaveLength(defaultLoadingRowCount);
@@ -500,7 +500,7 @@ describe("Table cell renderers", () => {
   });
 
   it("names a person by text and hides the decorative avatar", () => {
-    const html = inRow(<PersonCell name="Ada Lovelace" />);
+    const html = inRow(<PersonCell person={{ name: "Ada Lovelace" }} />);
     expect(html).toContain('title="Ada Lovelace"');
     expect(html).not.toContain('role="img"');
   });

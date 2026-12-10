@@ -33,7 +33,7 @@ export function StatesPage() {
             ],
             [
               "Is fetching a list or a table",
-              "Loading state skeleton rows (a Table that keeps its header uses isLoading)",
+              "Loading state skeleton rows (a Table that keeps its header uses isPending)",
               "A spinner",
             ],
             [
@@ -73,7 +73,7 @@ export function StatesPage() {
           </SpecimenRow>
           <SpecimenRow label="Loading">
             <Frame>
-              <LoadingState thing="tasks" shape="list" rows={3} />
+              <LoadingState label="tasks" shape="list" rows={3} />
             </Frame>
           </SpecimenRow>
           <SpecimenRow label="Error">
@@ -96,7 +96,7 @@ export function StatesPage() {
           </SpecimenRow>
           <SpecimenRow label="Loading">
             <Frame>
-              <LoadingState thing="people" shape="table" rows={3} />
+              <LoadingState label="people" shape="table" rows={3} />
             </Frame>
           </SpecimenRow>
           <SpecimenRow label="Error">

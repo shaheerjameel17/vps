@@ -11,7 +11,7 @@ const meta = {
     label: "Teams",
     items: teams,
     selectionMode: "multiple",
-    defaultSelectedIds: ["design"],
+    defaultSelectedKeys: new Set(["design"]),
     onSelectionChange: fn(),
   },
   argTypes: {

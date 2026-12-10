@@ -43,7 +43,7 @@ describe("PLT-82 callout roles and signals", () => {
   it.each(calloutTones)("says the %s tone in words, with an icon", (tone) => {
     for (const html of [
       renderToStaticMarkup(<InlineAlert tone={tone} title="Title" />),
-      renderToStaticMarkup(<Banner tone={tone}>Message</Banner>),
+      renderToStaticMarkup(<Banner tone={tone} description="Message" />),
     ]) {
       expect(html).toContain(`${calloutToneWords[tone]}: `);
       expect(html).toMatch(/<svg[^>]*aria-hidden="true"/);
@@ -54,20 +54,16 @@ describe("PLT-82 callout roles and signals", () => {
   it("lets a danger banner be dismissed only when the caller says so", () => {
     const dismiss = /aria-label="Dismiss"/;
     expect(
-      renderToStaticMarkup(
-        <Banner tone="danger" onDismiss={noop}>
-          Down
-        </Banner>,
-      ),
+      renderToStaticMarkup(<Banner tone="danger" description="Down" onDismiss={noop} />),
     ).not.toMatch(dismiss);
     expect(
       renderToStaticMarkup(
-        <Banner tone="danger" isDismissable onDismiss={noop}>
-          Down
-        </Banner>,
+        <Banner tone="danger" description="Down" isDismissable onDismiss={noop} />,
       ),
     ).toMatch(dismiss);
-    expect(renderToStaticMarkup(<Banner onDismiss={noop}>Up</Banner>)).toMatch(dismiss);
+    expect(renderToStaticMarkup(<Banner description="Up" onDismiss={noop} />)).toMatch(
+      dismiss,
+    );
   });
 });
 
@@ -101,9 +97,9 @@ describe("PLT-82 toast queue", () => {
 
   it("closes an ordinary toast after the timeout, but not danger or an action", () => {
     const queue = setUp();
-    const onClose = vi.fn();
+    const onDismiss = vi.fn();
     act(() => {
-      queue.add({ tone: "success", title: "Saved", onClose });
+      queue.add({ tone: "success", title: "Saved", onDismiss });
       queue.add({ tone: "danger", title: "Failed" });
       queue.add({ title: "Archived", action: { label: "Undo", onAction: noop } });
     });
@@ -111,7 +107,7 @@ describe("PLT-82 toast queue", () => {
     expect(names()).toHaveLength(3);
     pass(1);
     expect(names()).toEqual(["Information: Archived", "Error: Failed"]);
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onDismiss).toHaveBeenCalledTimes(1);
     pass(toastTimeout * 10);
     expect(names()).toHaveLength(2);
   });

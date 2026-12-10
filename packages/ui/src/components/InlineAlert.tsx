@@ -23,9 +23,10 @@ export interface CalloutAction {
 
 export interface InlineAlertProps {
   tone?: CalloutTone;
-  /** A short heading. Give a title, a body or both. */
+  /** A short heading. Give a title, a description or both. */
   title?: ReactNode;
-  children?: ReactNode;
+  /** The body text: what happened, or what to do. */
+  description?: ReactNode;
   /** One thing to do about it. */
   action?: CalloutAction;
   /** Draws the dismiss button. The caller takes the alert away. */
@@ -39,7 +40,7 @@ export interface InlineAlertProps {
 export function InlineAlert({
   tone = defaultCalloutTone,
   title,
-  children,
+  description,
   action,
   onDismiss,
   raisedBy = "page",
@@ -56,7 +57,7 @@ export function InlineAlert({
         <div>
           <CalloutToneWord tone={tone} />
           {title ? <span className="vps-callout__title">{title}</span> : null}
-          {children ? <div className="vps-callout__body">{children}</div> : null}
+          {description ? <div className="vps-callout__body">{description}</div> : null}
         </div>
         {action ? (
           <div>

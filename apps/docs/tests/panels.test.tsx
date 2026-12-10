@@ -63,7 +63,7 @@ const attribute = (element: string, name: string) =>
 describe("Panel section markup", () => {
   const html = renderToStaticMarkup(
     <PanelStack>
-      <PanelSection title="Labels" add={{ label: "Add label", onPress: () => {} }}>
+      <PanelSection title="Labels" add={{ label: "Add label", onAction: () => {} }}>
         Finance
       </PanelSection>
       <PanelSection title="Sub-tasks" defaultExpanded={false}>

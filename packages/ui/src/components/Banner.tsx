@@ -20,7 +20,7 @@ import type { Platform } from "./shortcut";
 export interface BannerProps {
   tone?: CalloutTone;
   /** The message: one or two sentences. */
-  children: ReactNode;
+  description: ReactNode;
   action?: CalloutAction;
   /** Draws the dismiss button. The caller takes the banner away. */
   onDismiss?: () => void;
@@ -34,7 +34,7 @@ export interface BannerProps {
 
 export function Banner({
   tone = defaultCalloutTone,
-  children,
+  description,
   action,
   onDismiss,
   isDismissable = tone !== "danger",
@@ -51,7 +51,7 @@ export function Banner({
       <div className="vps-banner__content">
         <div className="vps-banner__message">
           <CalloutToneWord tone={tone} />
-          {children}
+          {description}
         </div>
         {action ? (
           <Button size="sm" onPress={action.onAction}>

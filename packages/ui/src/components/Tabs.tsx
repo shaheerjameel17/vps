@@ -1,23 +1,19 @@
-// Pill tabs (Linear ENG-006 §6, §13.4, §14.1, §16; PLT-34, PLT-64). The only tab style:
-// small outlined pills in a row, the selected one on a neutral fill. There is no underline
-// style. Built on React Aria Components (ADR-013): role="tablist", tab and tabpanel wired
-// by id, a roving tab stop, Arrow keys, Home and End are React Aria's.
+// Tabs (Linear ENG-006 §6, §13.4, §14.1, §16, §19.1; PLT-34, PLT-64, PLT-84). The only tab
+// style: small outlined pills in a row, the selected one on a neutral fill. There is no
+// underline style, so the component is plain Tabs. Built on React Aria Components (ADR-013):
+// role="tablist", tab and tabpanel wired by id, a roving tab stop, Arrow keys, Home and End
+// are React Aria's.
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import {
-  Tab,
-  TabList,
-  TabPanel,
-  Tabs,
-  type Key,
-  type TabsProps as AriaTabsProps,
-} from "react-aria-components";
+import { Tab, TabList, TabPanel, Tabs as AriaTabs } from "react-aria-components";
 import { Icon } from "../icons";
-import "./PillTabs.css";
+import type { Key } from "../types";
+import { keyOf } from "./selection";
+import "./Tabs.css";
 
-export interface PillTabItem {
+export interface TabItem {
   /** Identifies the tab in the selection. */
-  id: string;
+  id: Key;
   /** The tab's text. */
   label: string;
   /** An optional 16 px icon before the label. */
@@ -29,24 +25,25 @@ export interface PillTabItem {
   isDisabled?: boolean;
 }
 
-export interface PillTabsProps extends Pick<
-  AriaTabsProps,
-  "orientation" | "keyboardActivation" | "isDisabled"
-> {
+export interface TabsProps {
+  /** A row of tabs, or a column. */
+  orientation?: "horizontal" | "vertical";
+  /** `automatic` selects a tab as focus reaches it; `manual` waits for Enter or Space. */
+  keyboardActivation?: "automatic" | "manual";
+  isDisabled?: boolean;
   /** Names the tab list for assistive technology: "Project". */
   "aria-label"?: string;
   "aria-labelledby"?: string;
   /** Two or more tabs, in order. */
-  tabs: readonly PillTabItem[];
-  /** The id of the selected tab, for controlled tabs. */
-  selectedKey?: string;
-  defaultSelectedKey?: string;
-  onSelectionChange?: (id: string) => void;
+  tabs: readonly TabItem[];
+  /** The key of the selected tab, for controlled tabs. */
+  selectedKey?: Key;
+  defaultSelectedKey?: Key;
+  /** Hears the key of the tab that is selected. */
+  onSelectionChange?: (key: Key) => void;
 }
 
-const asId = (key: Key) => String(key);
-
-export function PillTabs({
+export function Tabs({
   tabs,
   selectedKey,
   defaultSelectedKey,
@@ -54,17 +51,17 @@ export function PillTabs({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
   ...behaviour
-}: PillTabsProps) {
+}: TabsProps) {
   return (
-    <Tabs
+    <AriaTabs
       {...behaviour}
-      className="vps-pill-tabs"
+      className="vps-tabs"
       selectedKey={selectedKey}
       defaultSelectedKey={defaultSelectedKey}
-      onSelectionChange={(key) => onSelectionChange?.(asId(key))}
+      onSelectionChange={(key) => onSelectionChange?.(keyOf(key))}
     >
       <TabList
-        className="vps-pill-tabs__list"
+        className="vps-tabs__list"
         items={tabs}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledby}
@@ -73,17 +70,17 @@ export function PillTabs({
           <Tab
             id={tab.id}
             isDisabled={tab.isDisabled}
-            className="vps-pill-tab"
+            className="vps-tab"
             data-has-icon={tab.icon ? "" : undefined}
           >
             {tab.icon ? (
-              <span className="vps-pill-tab__icon">
+              <span className="vps-tab__icon">
                 <Icon icon={tab.icon} size="md" color="inherit" />
               </span>
             ) : null}
-            <span className="vps-pill-tab__label">{tab.label}</span>
+            <span className="vps-tab__label">{tab.label}</span>
             {tab.count === undefined ? null : (
-              <span className="vps-pill-tab__count">{tab.count}</span>
+              <span className="vps-tab__count">{tab.count}</span>
             )}
           </Tab>
         )}
@@ -94,12 +91,12 @@ export function PillTabs({
         <TabPanel
           key={tab.id}
           id={tab.id}
-          className="vps-pill-tabs__panel"
+          className="vps-tabs__panel"
           data-empty={tab.panel === undefined ? "" : undefined}
         >
           {tab.panel}
         </TabPanel>
       ))}
-    </Tabs>
+    </AriaTabs>
   );
 }

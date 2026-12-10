@@ -16,7 +16,7 @@ const meta = {
     title: { control: "text" },
     description: { control: "text" },
     action: { control: "object" },
-    onClose: { control: false },
+    onDismiss: { control: false },
     platform: { control: false },
   },
 } satisfies Meta<typeof ToastSurface>;

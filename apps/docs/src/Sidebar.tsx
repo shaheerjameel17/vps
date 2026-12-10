@@ -173,7 +173,7 @@ export function VpsSidebar({
           icon={FolderKanban}
           count={17}
           isCurrent={here("#/projects")}
-          action={{ icon: Plus, label: "New project", onPress: () => onNewProject?.() }}
+          action={{ icon: Plus, label: "New project", onAction: () => onNewProject?.() }}
         >
           <SidebarSubItem
             href="#/projects/northwind"
@@ -398,7 +398,7 @@ export function SidebarPage() {
                   label={longLabel}
                   icon={FolderKanban}
                   count={17}
-                  action={{ icon: Plus, label: "New project", onPress: () => undefined }}
+                  action={{ icon: Plus, label: "New project", onAction: () => undefined }}
                 >
                   <SidebarSubItem href="#/d" label="Harbour audit" icon={FolderKanban} />
                 </SidebarItem>

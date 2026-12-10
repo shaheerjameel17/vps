@@ -3,20 +3,15 @@
 // grid, so Tab enters the group once and the arrow keys move between chips; Space and Enter
 // select, and Backspace or Delete remove a chip that can be removed (ADR-013).
 import type { LucideIcon } from "lucide-react";
-import {
-  Button as AriaButton,
-  Tag,
-  TagGroup,
-  TagList,
-  type Key,
-  type Selection,
-} from "react-aria-components";
+import { Button as AriaButton, Tag, TagGroup, TagList } from "react-aria-components";
 import { Check, Icon, X } from "../icons";
+import type { Key, Selection } from "../types";
+import { ariaSelection, firstKey, selectedSet } from "./selection";
 import "./SelectionChip.css";
 
 export interface SelectionChipItem {
   /** What the group reports when this chip is chosen or removed. */
-  id: string;
+  id: Key;
   /** The text of the chip. It is also what type-ahead and the remove button's name use. */
   label: string;
   /** An optional 14 px icon before the label. A check replaces it while selected. */
@@ -24,55 +19,81 @@ export interface SelectionChipItem {
   isDisabled?: boolean;
 }
 
-export interface SelectionChipGroupProps {
+interface GroupProps {
   /** Names the group for assistive technology: "Assignees". It is not drawn. */
   label: string;
   items: readonly SelectionChipItem[];
-  /** One chip at a time, or any number. */
-  selectionMode?: "single" | "multiple";
-  /** The ids of the chosen chips, for a controlled group. */
-  selectedIds?: Iterable<string>;
-  defaultSelectedIds?: Iterable<string>;
-  onSelectionChange?: (ids: Set<string>) => void;
   /**
    * Gives every chip a remove button and makes Backspace and Delete remove the focused
-   * chip. The group reports the ids; the app owns the list, so it must drop them from
+   * chip. The group reports the keys; the app owns the list, so it must drop them from
    * `items`.
    */
-  onRemove?: (ids: Set<string>) => void;
+  onRemove?: (keys: Set<string>) => void;
   isDisabled?: boolean;
 }
 
-const ids = (keys: Iterable<Key>) => new Set([...keys].map(String));
-
-/** React Aria reports "all" for Mod+A in a multiple group; this turns it into ids. */
-function selectedIdsOf(selection: Selection, items: readonly SelectionChipItem[]) {
-  return selection === "all"
-    ? new Set(items.filter((item) => !item.isDisabled).map((item) => item.id))
-    : ids(selection);
+/** One chip at a time (ENG-006 §19.7: single selection). */
+interface SingleChipSelection {
+  selectionMode?: "single";
+  /** The key of the chosen chip, for a controlled group. `null` is no choice. */
+  selectedKey?: Key | null;
+  defaultSelectedKey?: Key | null;
+  /** Hears the key of the chosen chip, or `null` when the choice is taken back. */
+  onSelectionChange?: (key: Key | null) => void;
+  selectedKeys?: never;
+  defaultSelectedKeys?: never;
 }
 
-export function SelectionChipGroup({
-  label,
-  items,
-  selectionMode = "single",
-  selectedIds,
-  defaultSelectedIds,
-  onSelectionChange,
-  onRemove,
-  isDisabled,
-}: SelectionChipGroupProps) {
+/** Any number of chips (ENG-006 §19.7: multiple selection). */
+interface MultipleChipSelection {
+  selectionMode: "multiple";
+  /** The keys of the chosen chips, for a controlled group. */
+  selectedKeys?: Selection;
+  defaultSelectedKeys?: Selection;
+  /** Hears the keys of every chosen chip. */
+  onSelectionChange?: (keys: Set<string>) => void;
+  selectedKey?: never;
+  defaultSelectedKey?: never;
+}
+
+export type SelectionChipGroupProps = GroupProps &
+  (SingleChipSelection | MultipleChipSelection);
+
+const asSet = (key: Key | null | undefined) =>
+  key === undefined ? undefined : new Set(key === null ? [] : [key]);
+
+/** React Aria's selection props for ours; "all" (Mod+A) becomes the enabled chips' keys. */
+function ariaChipSelection(props: SelectionChipGroupProps) {
+  const enabled = () =>
+    props.items.filter((item) => !item.isDisabled).map((item) => item.id);
+  if (props.selectionMode === "multiple") {
+    const { selectedKeys, defaultSelectedKeys, onSelectionChange } = props;
+    return {
+      selectionMode: "multiple" as const,
+      selectedKeys: ariaSelection(selectedKeys),
+      defaultSelectedKeys: ariaSelection(defaultSelectedKeys),
+      onSelectionChange: (keys: "all" | Iterable<string | number>) =>
+        onSelectionChange?.(selectedSet(keys, enabled)),
+    };
+  }
+  const { selectedKey, defaultSelectedKey, onSelectionChange } = props;
+  return {
+    selectionMode: "single" as const,
+    selectedKeys: asSet(selectedKey),
+    defaultSelectedKeys: asSet(defaultSelectedKey),
+    onSelectionChange: (keys: "all" | Iterable<string | number>) =>
+      onSelectionChange?.(firstKey(keys)),
+  };
+}
+
+export function SelectionChipGroup(props: SelectionChipGroupProps) {
+  const { label, items, onRemove, isDisabled } = props;
   return (
     <TagGroup
       aria-label={label}
       className="vps-selection-chips"
-      selectionMode={selectionMode}
-      selectedKeys={selectedIds ? new Set(selectedIds) : undefined}
-      defaultSelectedKeys={defaultSelectedIds ? new Set(defaultSelectedIds) : undefined}
-      onSelectionChange={(selection) =>
-        onSelectionChange?.(selectedIdsOf(selection, items))
-      }
-      onRemove={onRemove ? (keys) => onRemove(ids(keys)) : undefined}
+      {...ariaChipSelection(props)}
+      onRemove={onRemove ? (keys) => onRemove(selectedSet(keys, () => [])) : undefined}
       disabledKeys={isDisabled ? items.map((item) => item.id) : undefined}
     >
       <TagList className="vps-selection-chips__list" items={items}>

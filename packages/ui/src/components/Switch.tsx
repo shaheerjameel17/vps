@@ -2,26 +2,27 @@
 // with role="switch", so assistive technology says "on" and "off", not "checked"
 // (ADR-013). Use it for a setting that takes effect at once; use a checkbox in a form.
 import type { ReactNode } from "react";
-import { SwitchButton, SwitchField, type SwitchFieldProps } from "react-aria-components";
+import { SwitchButton, SwitchField } from "react-aria-components";
+import type { ValidationBehavior, ValidationResult } from "../types";
 import { Description, FieldError } from "./Field";
 import "./Switch.css";
 
-export interface SwitchProps extends Pick<
-  SwitchFieldProps,
-  | "isSelected"
-  | "defaultSelected"
-  | "onChange"
-  | "isDisabled"
-  | "isReadOnly"
-  | "isRequired"
-  | "isInvalid"
-  | "name"
-  | "value"
-  | "id"
-  | "autoFocus"
-  | "validate"
-  | "validationBehavior"
-> {
+export interface SwitchProps {
+  isSelected?: boolean;
+  defaultSelected?: boolean;
+  onChange?: (isSelected: boolean) => void;
+  isDisabled?: boolean;
+  isReadOnly?: boolean;
+  isRequired?: boolean;
+  isInvalid?: boolean;
+  name?: string;
+  /** What the switch submits with a form while it is on. */
+  value?: string;
+  id?: string;
+  autoFocus?: boolean;
+  /** Checks whether it is on; return a message, or `true` or nothing when it is valid. */
+  validate?: (isSelected: boolean) => ValidationResult;
+  validationBehavior?: ValidationBehavior;
   /** The label. It is the accessible name. */
   children: ReactNode;
   description?: ReactNode;

@@ -13,7 +13,7 @@ export function LoadingStatePage() {
       purposeNote="Use it while content is fetched for the first time. Keep content that is already on screen while it refreshes."
       purpose={
         <Frame>
-          <LoadingState thing="tasks" />
+          <LoadingState label="tasks" />
         </Frame>
       }
       anatomy={[
@@ -27,12 +27,12 @@ export function LoadingStatePage() {
         <div style={stack}>
           <SpecimenRow label="List">
             <Frame>
-              <LoadingState thing="tasks" shape="list" rows={3} />
+              <LoadingState label="tasks" shape="list" rows={3} />
             </Frame>
           </SpecimenRow>
           <SpecimenRow label="Table">
             <Frame>
-              <LoadingState thing="people" shape="table" rows={3} />
+              <LoadingState label="people" shape="table" rows={3} />
             </Frame>
           </SpecimenRow>
           <SpecimenRow label="Spinner, in a panel">
@@ -43,7 +43,7 @@ export function LoadingStatePage() {
       statesNote="There is one state. Under reduced motion the rows are still, and the spinner stops turning and pulses."
       states={
         <Frame>
-          <LoadingState thing="projects" rows={2} />
+          <LoadingState label="projects" rows={2} />
         </Frame>
       }
       keyboard={[["Tab", "Nothing here takes focus."]]}
@@ -55,7 +55,7 @@ export function LoadingStatePage() {
       doItems={[
         "Match the shape to what is coming.",
         "Use one for an area, not one for each part of it.",
-        "Use Table's isLoading when the header is already known.",
+        "Use Table's isPending when the header is already known.",
       ]}
       dontItems={[
         "Do not use a spinner for a list or a table.",

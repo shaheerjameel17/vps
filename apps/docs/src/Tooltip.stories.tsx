@@ -13,7 +13,7 @@ const meta = {
     children: <Button variant="primary">Create task</Button>,
   },
   argTypes: {
-    placement: { control: "inline-radio", options: ["top", "bottom", "left", "right"] },
+    placement: { control: "inline-radio", options: ["top", "bottom", "start", "end"] },
     isDisabled: { control: "boolean" },
     shortcut: { control: "text" },
   },

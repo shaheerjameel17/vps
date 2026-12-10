@@ -11,9 +11,10 @@ import {
   taskStatusLabels,
   type TaskStatus,
 } from "../glyphs";
+import type { LabelValue, Person } from "../types";
 import { Avatar } from "./Avatar";
 import { type BusinessDate, DateChip } from "./DateChip";
-import { LabelChip, type LabelChipColor } from "./LabelChip";
+import { LabelChip } from "./LabelChip";
 import { emptyValueMark, emptyValueName } from "./PropertyRow";
 import { StatusLabel, type StatusLabelTone } from "./StatusLabel";
 import { TableCell, type TableAlign } from "./Table";
@@ -94,21 +95,21 @@ export function NumberCell({
 }
 
 export interface PersonCellProps {
-  /** The person's name: "Ada Lovelace". It is the cell's text and the avatar's source. Blank is empty. */
-  name?: string;
+  /** The person: "Ada Lovelace". The name is the cell's text and the avatar's source. None, or a blank name, is empty. */
+  person?: Person;
 }
 
 /** An avatar and a name. The avatar is decorative: the name already says who it is. */
-export function PersonCell({ name }: PersonCellProps) {
+export function PersonCell({ person }: PersonCellProps) {
   return (
     <TableCell>
-      {isBlank(name) ? (
+      {person === undefined || isBlank(person.name) ? (
         <EmptyCellValue />
       ) : (
         <>
-          <Avatar name={name as string} decorative />
-          <span className="vps-table-text" title={name}>
-            {name}
+          <Avatar name={person.name} src={person.avatarSrc} decorative />
+          <span className="vps-table-text" title={person.name}>
+            {person.name}
           </span>
         </>
       )}
@@ -117,8 +118,8 @@ export function PersonCell({ name }: PersonCellProps) {
 }
 
 export interface LabelsCellProps {
-  /** The labels: a colour key and the text. None is empty. */
-  labels?: readonly { text: string; color?: LabelChipColor }[];
+  /** The labels: the text and a colour key. None is empty. */
+  labels?: readonly LabelValue[];
 }
 
 /** Label chips side by side. They are cut at the cell's edge, never wrapped. */
@@ -128,8 +129,8 @@ export function LabelsCell({ labels }: LabelsCellProps) {
       {labels && labels.length > 0 ? (
         <span className="vps-table-chips">
           {labels.map((label) => (
-            <LabelChip key={label.text} color={label.color}>
-              {label.text}
+            <LabelChip key={label.name} color={label.color}>
+              {label.name}
             </LabelChip>
           ))}
         </span>

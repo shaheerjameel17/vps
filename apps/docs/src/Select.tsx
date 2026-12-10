@@ -34,7 +34,7 @@ function cell(row: string, state: MatrixState) {
         errorMessage="Choose a status."
         placeholder="Select a status"
         options={statusOptions}
-        defaultValue={row === "chosen" ? "doing" : null}
+        defaultSelectedKey={row === "chosen" ? "doing" : null}
         isInvalid={state === "invalid"}
         isDisabled={state === "disabled"}
       />
@@ -68,7 +68,7 @@ export function SelectPage() {
             label="Status"
             placeholder="Select a status"
             options={statusOptions}
-            defaultValue="doing"
+            defaultSelectedKey="doing"
           />
         </FieldFrame>
       }
@@ -98,7 +98,7 @@ export function SelectPage() {
           </SpecimenRow>
           <SpecimenRow label="with icons">
             <FieldFrame>
-              <Select label="Status" options={statusOptions} defaultValue="done" />
+              <Select label="Status" options={statusOptions} defaultSelectedKey="done" />
             </FieldFrame>
           </SpecimenRow>
           <SpecimenRow label="required">

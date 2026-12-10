@@ -10,19 +10,19 @@ import {
   ListBoxItem,
   Select as AriaSelect,
   SelectValue,
-  type Key,
-  type SelectProps as AriaSelectProps,
 } from "react-aria-components";
 import { Check, ChevronDown, Icon } from "../icons";
+import type { Key, ValidationBehavior, ValidationResult } from "../types";
 import { Description, FieldError, Label } from "./Field";
 import { useCoverableOpenState } from "./modalLayer";
 import "./Field.css";
 import { Popover } from "./Popover";
 import "./Select.css";
+import { keyOrNull } from "./selection";
 
 export interface SelectOption {
   /** What the select reports when this item is chosen. */
-  id: string;
+  id: Key;
   /** The text of the item. It is also what type-ahead matches. */
   label: string;
   /** An optional 16 px icon before the label. */
@@ -30,20 +30,19 @@ export interface SelectOption {
   isDisabled?: boolean;
 }
 
-export interface SelectProps extends Pick<
-  AriaSelectProps<SelectOption>,
-  | "isDisabled"
-  | "isRequired"
-  | "isInvalid"
-  | "name"
-  | "id"
-  | "autoFocus"
-  | "isOpen"
-  | "defaultOpen"
-  | "onOpenChange"
-  | "validate"
-  | "validationBehavior"
-> {
+export interface SelectProps {
+  isDisabled?: boolean;
+  isRequired?: boolean;
+  isInvalid?: boolean;
+  name?: string;
+  id?: string;
+  autoFocus?: boolean;
+  isOpen?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
+  /** Checks the chosen key; return a message, or `true` or nothing when it is valid. */
+  validate?: (key: Key | null) => ValidationResult;
+  validationBehavior?: ValidationBehavior;
   label: ReactNode;
   description?: ReactNode;
   /** Shown, with an icon, while the select is invalid. */
@@ -51,13 +50,12 @@ export interface SelectProps extends Pick<
   /** What the trigger says before a choice. */
   placeholder?: string;
   options: readonly SelectOption[];
-  /** The id of the chosen option, for a controlled select. `null` is no choice. */
-  value?: string | null;
-  defaultValue?: string | null;
-  onChange?: (id: string | null) => void;
+  /** The key of the chosen option, for a controlled select. `null` is no choice. */
+  selectedKey?: Key | null;
+  defaultSelectedKey?: Key | null;
+  /** Hears the key of the chosen option. */
+  onSelectionChange?: (key: Key | null) => void;
 }
-
-const asId = (key: Key | null) => (key === null ? null : String(key));
 
 export function Select({
   label,
@@ -65,12 +63,13 @@ export function Select({
   errorMessage,
   placeholder = "Select an option",
   options,
-  value,
-  defaultValue,
-  onChange,
+  selectedKey,
+  defaultSelectedKey,
+  onSelectionChange,
   isOpen,
   defaultOpen,
   onOpenChange,
+  validate,
   ...behaviour
 }: SelectProps) {
   const [open, setOpen] = useCoverableOpenState(isOpen, defaultOpen, onOpenChange);
@@ -82,9 +81,12 @@ export function Select({
       className="vps-field"
       data-kind="select"
       placeholder={placeholder}
-      value={value}
-      defaultValue={defaultValue}
-      onChange={(next) => onChange?.(asId(next as Key | null))}
+      value={selectedKey}
+      defaultValue={defaultSelectedKey}
+      onChange={(next) => onSelectionChange?.(keyOrNull(next as string | number | null))}
+      validate={
+        validate && ((next) => validate(keyOrNull(next as string | number | null)))
+      }
     >
       <Label>{label}</Label>
       <AriaButton className="vps-control vps-select__trigger">

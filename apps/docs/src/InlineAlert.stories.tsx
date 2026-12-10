@@ -9,13 +9,13 @@ const meta = {
   args: {
     tone: "warning",
     title: "Three days are unfilled",
-    children: "Add people, or move the milestone.",
+    description: "Add people, or move the milestone.",
     raisedBy: "page",
   },
   argTypes: {
     tone: { control: "inline-radio", options: calloutTones },
     title: { control: "text" },
-    children: { control: "text", name: "body" },
+    description: { control: "text" },
     raisedBy: { control: "inline-radio", options: ["page", "system", "action"] },
     action: { control: "object" },
     onDismiss: { control: false },

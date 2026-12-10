@@ -3,15 +3,12 @@
 // attributes the stylesheet reads (ADR-013).
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import {
-  Button as AriaButton,
-  ProgressBar,
-  type ButtonProps as AriaButtonProps,
-} from "react-aria-components";
+import { Button as AriaButton, ProgressBar } from "react-aria-components";
 import { Icon, type IconSize } from "../icons";
+import type { Placement } from "../types";
 import "./Button.css";
 import { SpinnerGlyph } from "./Spinner";
-import { Tooltip, type TooltipPlacement } from "./Tooltip";
+import { Tooltip } from "./Tooltip";
 import type { Platform } from "./shortcut";
 
 export const buttonVariants = ["primary", "secondary", "ghost", "danger"] as const;
@@ -25,22 +22,22 @@ export const defaultButtonVariant: ButtonVariant = "secondary";
 export const defaultButtonSize: ButtonSize = "md";
 
 /** Behaviour every button shares. Appearance comes from `variant` and `size` only. */
-type SharedProps = Pick<
-  AriaButtonProps,
-  | "onPress"
-  | "isDisabled"
-  | "type"
-  | "form"
-  | "id"
-  | "autoFocus"
-  | "aria-describedby"
-  | "aria-controls"
-  | "aria-expanded"
-  | "aria-haspopup"
-> & {
+interface SharedProps {
+  /** Runs on a click, a tap, Enter or Space. */
+  onPress?: () => void;
+  isDisabled?: boolean;
+  type?: "button" | "submit" | "reset";
+  form?: string;
+  id?: string;
+  autoFocus?: boolean;
+  "aria-describedby"?: string;
+  "aria-controls"?: string;
+  "aria-expanded"?: boolean | "true" | "false";
+  "aria-haspopup"?:
+    boolean | "menu" | "listbox" | "tree" | "grid" | "dialog" | "true" | "false";
   variant?: ButtonVariant;
   size?: ButtonSize;
-};
+}
 
 /** A button's icons are one step down from the control, as Linear's are (§5: 14 · 16). */
 const iconSizeFor: Record<ButtonSize, IconSize> = { sm: "sm", md: "md", lg: "md" };
@@ -55,9 +52,9 @@ export interface ButtonProps extends SharedProps {
    * Shows a spinner in place of the label, keeps the width, ignores presses and tells
    * screen readers the button is busy. Focus stays where it was.
    */
-  isLoading?: boolean;
+  isPending?: boolean;
   /** What a screen reader hears while the button is busy. */
-  loadingLabel?: string;
+  pendingLabel?: string;
 }
 
 /**
@@ -77,8 +74,9 @@ export function Button({
   size = defaultButtonSize,
   iconStart,
   iconEnd,
-  isLoading = false,
-  loadingLabel = "Loading",
+  isPending = false,
+  pendingLabel = "Loading",
+  onPress,
   children,
   ...behaviour
 }: ButtonProps) {
@@ -86,18 +84,19 @@ export function Button({
   return (
     <AriaButton
       {...behaviour}
+      onPress={onPress && (() => onPress())}
       className="vps-button"
       data-variant={variant}
       data-size={size}
       data-shape="pill"
-      isPending={isLoading}
+      isPending={isPending}
     >
       <span className="vps-button__content">
         {iconStart ? <Icon icon={iconStart} size={iconSize} color="inherit" /> : null}
         {children}
         {iconEnd ? <Icon icon={iconEnd} size={iconSize} color="inherit" /> : null}
       </span>
-      {isLoading ? <Spinner size={iconSize} label={loadingLabel} /> : null}
+      {isPending ? <Spinner size={iconSize} label={pendingLabel} /> : null}
     </AriaButton>
   );
 }
@@ -111,7 +110,7 @@ export interface IconButtonProps extends SharedProps {
   label: string;
   /** Shown in the tooltip as keycaps, such as "C" or "Mod+K". Never on the button. */
   shortcut?: string;
-  tooltipPlacement?: TooltipPlacement;
+  tooltipPlacement?: Placement;
   /** Overrides the detected platform for Mod in the shortcut. */
   platform?: Platform;
   /** Opens the tooltip without hover or focus, for docs. */
@@ -130,6 +129,7 @@ export function IconButton({
   tooltipOpen,
   variant = defaultButtonVariant,
   size = defaultButtonSize,
+  onPress,
   ...behaviour
 }: IconButtonProps) {
   return (
@@ -142,6 +142,7 @@ export function IconButton({
     >
       <AriaButton
         {...behaviour}
+        onPress={onPress && (() => onPress())}
         className="vps-button"
         aria-label={label}
         data-variant={variant}

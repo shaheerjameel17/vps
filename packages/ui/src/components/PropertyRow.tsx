@@ -10,12 +10,13 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
+import type { Key } from "../types";
 import "./PropertyRow.css";
 import { MenuItem, MenuTrigger } from "./Menu";
 
 export interface PropertyOption {
   /** What the row reports when this choice is made. */
-  id: string;
+  id: Key;
   /** The choice's text. It is also the new value's text. */
   label: string;
   icon?: LucideIcon;
@@ -72,17 +73,17 @@ export interface ReadOnlyPropertyRowProps extends BaseProps {
 export interface EditablePropertyRowProps extends BaseProps {
   /** The choices of the menu the value opens. Set this, or `menu`, to make the row editable. */
   options?: readonly PropertyOption[];
-  /** The id of the chosen option, for a controlled row. */
-  selectedId?: string | null;
-  /** Hears the id of the chosen option. */
-  onSelect?: (id: string) => void;
+  /** The key of the chosen option, for a controlled row. */
+  selectedKey?: Key | null;
+  /** Hears the key of the chosen option. */
+  onSelectionChange?: (key: Key) => void;
   /**
    * Your own menu items, for choices with a shortcut, a danger item or a submenu: build them
    * with `MenuItem`. Used instead of `options`.
    */
   menu?: ReactNode;
-  /** Runs for the items of `menu`, by id. */
-  onAction?: (id: string | number) => void;
+  /** Runs for the items of `menu`, by key. */
+  onAction?: (key: Key) => void;
   /** Opens the menu without a press, for docs. */
   defaultOpen?: boolean;
   isDisabled?: boolean;
@@ -148,8 +149,8 @@ export function PropertyRow(props: PropertyRowProps) {
 function Editable({
   options,
   menu,
-  selectedId,
-  onSelect,
+  selectedKey,
+  onSelectionChange,
   onAction,
   defaultOpen,
   isDisabled,
@@ -170,17 +171,16 @@ function Editable({
           />
         }
         defaultOpen={defaultOpen}
-        selectionMode={options ? "single" : "none"}
-        selectedKeys={options && selectedId ? [selectedId] : undefined}
-        onSelectionChange={
-          options
-            ? (keys) => {
-                const [first] = keys === "all" ? [] : keys;
-                if (first !== undefined) onSelect?.(String(first));
-              }
-            : undefined
-        }
-        onAction={menu ? (key) => onAction?.(key as string | number) : undefined}
+        {...(options
+          ? {
+              selectionMode: "single" as const,
+              selectedKey: selectedKey ?? undefined,
+              // Choosing the current value again is no change, so null is not reported.
+              onSelectionChange: (key: Key | null) => {
+                if (key !== null) onSelectionChange?.(key);
+              },
+            }
+          : { onAction })}
         aria-label={name}
       >
         {options

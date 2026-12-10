@@ -80,7 +80,7 @@ export function PeekActions({ onAction }: { onAction?: (id: string) => void }) {
       <MenuTrigger
         aria-label="More actions"
         placement="bottom end"
-        onAction={(key) => onAction?.(String(key))}
+        onAction={(key) => onAction?.(key)}
         trigger={
           <IconButton icon={Ellipsis} label="More actions" variant="ghost" size="sm" />
         }

@@ -3,6 +3,7 @@
 // closes it. React Aria Components gives the behaviour (ADR-013); the look is ours.
 import type { ReactElement } from "react";
 import { Tooltip as AriaTooltip, TooltipTrigger } from "react-aria-components";
+import type { Placement } from "../types";
 import { Keycap } from "./Keycap";
 import { useCoverableOpenState } from "./modalLayer";
 import type { Platform } from "./shortcut";
@@ -17,8 +18,6 @@ export const tooltipOpenDelay = 400;
 /** The bubble closes as soon as the pointer or focus leaves its trigger. */
 export const tooltipCloseDelay = 0;
 
-export type TooltipPlacement = "top" | "bottom" | "left" | "right";
-
 export interface TooltipProps {
   /** What the control does, in sentence case: "Create task". */
   label: string;
@@ -26,7 +25,8 @@ export interface TooltipProps {
   shortcut?: string;
   /** One Vulto button or icon button. It must be able to take focus. */
   children: ReactElement;
-  placement?: TooltipPlacement;
+  /** Where the bubble sits beside the trigger. Above it unless set. */
+  placement?: Placement;
   isDisabled?: boolean;
   /** Controlled open state, for docs that show the open bubble. */
   isOpen?: boolean;

@@ -1,6 +1,6 @@
 // Loading state (Linear ENG-006 §6, §7, §8; PLT-83): skeleton rows where a list or a table
 // is on its way, and the spinner where an area is too small for rows. The area is busy, the
-// drawing is hidden from assistive technology, and "Loading <thing>" is said once.
+// drawing is hidden from assistive technology, and "Loading <label>" is said once.
 import { Announcement } from "./Announcement";
 import "./LoadingState.css";
 import { defaultLoadingRowCount, SkeletonRows } from "./Skeleton";
@@ -10,11 +10,11 @@ export const loadingShapes = ["list", "table", "spinner"] as const;
 export type LoadingShape = (typeof loadingShapes)[number];
 
 /** What a screen reader hears: "Loading tasks". */
-export const loadingText = (thing: string) => `Loading ${thing}`;
+export const loadingText = (label: string) => `Loading ${label}`;
 
 export interface LoadingStateProps {
   /** What is on its way, as it reads after "Loading": "tasks", "the capacity table". */
-  thing: string;
+  label: string;
   /** `list` and `table` draw skeleton rows; `spinner` is for a small area. */
   shape?: LoadingShape;
   /** How many skeleton rows. */
@@ -22,7 +22,7 @@ export interface LoadingStateProps {
 }
 
 export function LoadingState({
-  thing,
+  label,
   shape = "list",
   rows = defaultLoadingRowCount,
 }: LoadingStateProps) {
@@ -37,7 +37,7 @@ export function LoadingState({
           <SkeletonRows shape={shape} count={rows} />
         )}
       </div>
-      <Announcement text={loadingText(thing)} />
+      <Announcement text={loadingText(label)} />
     </div>
   );
 }

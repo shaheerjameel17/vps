@@ -29,7 +29,6 @@ import {
   GridList,
   GridListItem,
   useLocale,
-  type Key,
 } from "react-aria-components";
 import {
   PriorityIcon,
@@ -40,6 +39,7 @@ import {
   type TaskStatus,
 } from "../glyphs";
 import { Ban, Calendar, Ellipsis, Icon, Plus, SquareCheck, Timer } from "../icons";
+import type { Key, LabelValue, Person } from "../types";
 import { Avatar } from "./Avatar";
 import "./Board.css";
 import { IconButton } from "./Button";
@@ -51,16 +51,14 @@ import {
   formatChipDate,
   type BusinessDate,
 } from "./DateChip";
-import { LabelChip, type LabelChipColor } from "./LabelChip";
+import { LabelChip } from "./LabelChip";
 import { MenuTrigger } from "./Menu";
-
-/** What identifies a card: the `id` of a `BoardCard`. */
-export type BoardKey = Key;
+import { keyOf } from "./selection";
 
 interface BoardContextValue {
   /** The column whose card is the board's tab stop. */
   activeColumn: string | undefined;
-  onAction?: (id: BoardKey) => void;
+  onAction?: (key: Key) => void;
 }
 
 const BoardContext = createContext<BoardContextValue | undefined>(undefined);
@@ -114,8 +112,8 @@ function nearestCard(board: Element, from: Element, step: 1 | -1): HTMLElement |
 export interface BoardProps {
   /** Names the board for assistive technology: "Tasks". Required. */
   "aria-label": string;
-  /** Opens a card: runs on a press and on Enter. */
-  onAction?: (id: BoardKey) => void;
+  /** Opens a card: runs on a press and on Enter, with the card's key. */
+  onAction?: (key: Key) => void;
   /** `BoardColumn`s, as direct children. */
   children: ReactNode;
 }
@@ -180,8 +178,8 @@ export interface BoardColumnProps {
   onAdd?: () => void;
   /** The "…" menu's items: `MenuItem`, `MenuSection`, `MenuSeparator`. No menu, no button. */
   menu?: ReactNode;
-  /** Hears the chosen menu item by its id. */
-  onMenuAction?: (id: Key) => void;
+  /** Hears the chosen menu item by its key. */
+  onMenuAction?: (key: Key) => void;
   /** `BoardCard`s, as direct children. */
   children?: ReactNode;
 }
@@ -257,7 +255,7 @@ export function BoardColumn({
               className="vps-board-column__cards"
               selectionMode="none"
               keyboardNavigationBehavior="arrow"
-              onAction={board?.onAction}
+              onAction={board?.onAction && ((key) => board.onAction?.(keyOf(key)))}
               render={(props) => (
                 <div {...props} tabIndex={isTabStop ? props.tabIndex : -1} />
               )}
@@ -281,14 +279,14 @@ export function BoardColumn({
 
 export interface BoardCardProps {
   /** The card's key: what `onAction` receives. */
-  id: BoardKey;
+  id: Key;
   /** The task's key as people say it: "NWH-131". */
   taskKey: string;
   /** The title. Two lines, then an ellipsis; the whole text stays in the card's name. */
   title: string;
   status: TaskStatus;
   /** Who the task is assigned to. Left out, no avatar shows. */
-  assignee?: { name: string; src?: string };
+  assignee?: Person;
   priority?: Priority;
   /** The due date as `YYYY-MM-DD`. A done or cancelled task's date has no urgency tone. */
   dueDate?: BusinessDate;
@@ -298,7 +296,7 @@ export interface BoardCardProps {
   subtasks?: { done: number; total: number };
   /** The estimate in whole minutes (DOM-008). */
   estimateMinutes?: number;
-  labels?: readonly { name: string; color?: LabelChipColor }[];
+  labels?: readonly LabelValue[];
   /** Why the task is blocked. Setting it shows the blocked chip (ENG-006 §6). */
   blockedReason?: string;
   /** The day the task was created, as `YYYY-MM-DD`. */
@@ -415,7 +413,7 @@ export function BoardCard(props: BoardCardProps) {
       <div className="vps-board-card__content">
         <div className="vps-board-card__top">
           <span className="vps-board-card__key">{taskKey}</span>
-          {assignee ? <Avatar name={assignee.name} src={assignee.src} /> : null}
+          {assignee ? <Avatar name={assignee.name} src={assignee.avatarSrc} /> : null}
         </div>
         <div className="vps-board-card__heading">
           <span className="vps-board-card__status">

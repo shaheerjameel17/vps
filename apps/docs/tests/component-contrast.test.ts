@@ -114,7 +114,7 @@ const chipPairs = [
   ]),
 ] as const;
 
-// PLT-64. The menu, submenu and pill tabs. An icon takes its text colour except in a danger
+// PLT-64. The menu, submenu and tabs. An icon takes its text colour except in a danger
 // item, where it has its own; a check and a chevron take the icon colour. Disabled text and
 // icons are exempt (§3.2). The popover card is bg.overlay in both themes.
 const menuPairs = [
@@ -135,21 +135,21 @@ const menuPairs = [
   mark("focus ring on menu pressed", "focus.ring", "bg.pressed"),
   text("popover text on overlay", "text.primary", "bg.overlay"),
   ...["surface", "canvas", "subtle"].flatMap((surface) => [
-    text(`pill tab on ${surface}`, "text.secondary", `bg.${surface}`),
-    text(`pill tab count on ${surface}`, "text.muted", `bg.${surface}`),
+    text(`tab on ${surface}`, "text.secondary", `bg.${surface}`),
+    text(`tab count on ${surface}`, "text.muted", `bg.${surface}`),
     mark(`focus ring on ${surface}`, "focus.ring", `bg.${surface}`),
   ]),
-  text("pill tab on hover", "text.primary", "bg.hover"),
-  text("pill tab count on hover", "text.muted", "bg.hover"),
-  text("pill tab on pressed", "text.primary", "bg.pressed"),
-  text("selected pill tab", "text.primary", "bg.pressed"),
-  text("selected pill tab count", "text.muted", "bg.pressed"),
-  mark("focus ring on pill tab hover", "focus.ring", "bg.hover"),
-  mark("focus ring on pill tab pressed", "focus.ring", "bg.pressed"),
+  text("tab on hover", "text.primary", "bg.hover"),
+  text("tab count on hover", "text.muted", "bg.hover"),
+  text("tab on pressed", "text.primary", "bg.pressed"),
+  text("selected tab", "text.primary", "bg.pressed"),
+  text("selected tab count", "text.muted", "bg.pressed"),
+  mark("focus ring on tab hover", "focus.ring", "bg.hover"),
+  mark("focus ring on tab pressed", "focus.ring", "bg.pressed"),
   // The selected tab's border is border.field, the stroke that passes 3:1 on the page and
   // card surfaces, so a selected tab differs from the others by more than its fill.
-  mark("selected pill tab border on surface", "border.field", "bg.surface"),
-  mark("selected pill tab border on canvas", "border.field", "bg.canvas"),
+  mark("selected tab border on surface", "border.field", "bg.surface"),
+  mark("selected tab border on canvas", "border.field", "bg.canvas"),
 ] as const;
 
 // PLT-65. The sidebar sits on the canvas. An item's icon has its own colour (muted at rest,

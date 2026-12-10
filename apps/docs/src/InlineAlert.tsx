@@ -33,11 +33,10 @@ function Tones() {
           key={tone}
           tone={tone}
           title={alertCopy[tone].title}
+          description={alertCopy[tone].body}
           action={{ label: "Review", onAction: () => {} }}
           onDismiss={() => {}}
-        >
-          {alertCopy[tone].body}
-        </InlineAlert>
+        />
       ))}
     </div>
   );
@@ -50,7 +49,7 @@ function States() {
         <InlineAlert tone="success" title="Timesheet approved" />
       </SpecimenRow>
       <SpecimenRow label="Body only">
-        <InlineAlert>Rates are shown without tax.</InlineAlert>
+        <InlineAlert description="Rates are shown without tax." />
       </SpecimenRow>
       <SpecimenRow label="With action">
         <InlineAlert
@@ -80,6 +79,7 @@ export function RaisedAlerts({ onRetry }: { onRetry?: () => void }) {
           key={shown}
           tone={shown}
           title={alertCopy[shown].title}
+          description={alertCopy[shown].body}
           raisedBy="action"
           action={
             shown === "danger"
@@ -87,9 +87,7 @@ export function RaisedAlerts({ onRetry }: { onRetry?: () => void }) {
               : undefined
           }
           onDismiss={() => setShown(undefined)}
-        >
-          {alertCopy[shown].body}
-        </InlineAlert>
+        />
       ) : null}
     </div>
   );

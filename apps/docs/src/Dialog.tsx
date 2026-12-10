@@ -37,7 +37,7 @@ export function TaskFields() {
   return (
     <div style={stack}>
       <TextField label="Title" defaultValue="Reconcile Q3 timesheets" />
-      <Select label="Owner" options={ownerOptions} defaultValue="mara" />
+      <Select label="Owner" options={ownerOptions} defaultSelectedKey="mara" />
       <TextArea
         label="Notes"
         defaultValue="Match the signed timesheets against the statement of work."
@@ -164,7 +164,7 @@ function Sizes() {
           size={size}
           title={`Size ${size}`}
           description={widths[size]}
-          onClose={() => {}}
+          onDismiss={() => {}}
           footer={actions("Save")}
         />
       ))}
@@ -176,7 +176,7 @@ function States() {
   const confirmFooter = (state: "ready" | "busy") => (
     <>
       <Button isDisabled={state === "busy"}>Cancel</Button>
-      <Button variant="danger" isLoading={state === "busy"}>
+      <Button variant="danger" isPending={state === "busy"}>
         Delete project
       </Button>
     </>

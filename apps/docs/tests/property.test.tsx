@@ -58,7 +58,7 @@ describe("Property list markup", () => {
         value="Ayesha Khan"
         leading={<Avatar name="Ayesha Khan" decorative />}
         options={options}
-        selectedId="a"
+        selectedKey="a"
       />
       <PropertyRow label="Estimate" />
     </PropertyList>,

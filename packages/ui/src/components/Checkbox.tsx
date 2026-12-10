@@ -6,9 +6,8 @@ import {
   CheckboxButton,
   CheckboxField,
   CheckboxGroup as AriaCheckboxGroup,
-  type CheckboxFieldProps,
-  type CheckboxGroupProps as AriaCheckboxGroupProps,
 } from "react-aria-components";
+import type { ValidationBehavior, ValidationResult } from "../types";
 import { Description, FieldError, Label } from "./Field";
 import "./Checkbox.css";
 
@@ -24,23 +23,24 @@ export function CheckboxMark({ indeterminate }: { indeterminate: boolean }) {
   );
 }
 
-export interface CheckboxProps extends Pick<
-  CheckboxFieldProps,
-  | "isSelected"
-  | "defaultSelected"
-  | "onChange"
-  | "isIndeterminate"
-  | "isDisabled"
-  | "isReadOnly"
-  | "isRequired"
-  | "isInvalid"
-  | "name"
-  | "value"
-  | "id"
-  | "autoFocus"
-  | "validate"
-  | "validationBehavior"
-> {
+export interface CheckboxProps {
+  isSelected?: boolean;
+  defaultSelected?: boolean;
+  onChange?: (isSelected: boolean) => void;
+  /** Neither checked nor unchecked: some of what it stands for is checked. */
+  isIndeterminate?: boolean;
+  isDisabled?: boolean;
+  isReadOnly?: boolean;
+  isRequired?: boolean;
+  isInvalid?: boolean;
+  name?: string;
+  /** What the checkbox submits with a form, or stands for in a CheckboxGroup. */
+  value?: string;
+  id?: string;
+  autoFocus?: boolean;
+  /** Checks whether it is checked; return a message, or `true` or nothing when it is valid. */
+  validate?: (isSelected: boolean) => ValidationResult;
+  validationBehavior?: ValidationBehavior;
   /** The label. It is the accessible name. */
   children: ReactNode;
   description?: ReactNode;
@@ -74,20 +74,20 @@ export function Checkbox({
   );
 }
 
-export interface CheckboxGroupProps extends Pick<
-  AriaCheckboxGroupProps,
-  | "value"
-  | "defaultValue"
-  | "onChange"
-  | "isDisabled"
-  | "isReadOnly"
-  | "isRequired"
-  | "isInvalid"
-  | "name"
-  | "id"
-  | "validate"
-  | "validationBehavior"
-> {
+export interface CheckboxGroupProps {
+  /** The values of the checked checkboxes, for a controlled group. */
+  value?: string[];
+  defaultValue?: string[];
+  onChange?: (value: string[]) => void;
+  isDisabled?: boolean;
+  isReadOnly?: boolean;
+  isRequired?: boolean;
+  isInvalid?: boolean;
+  name?: string;
+  id?: string;
+  /** Checks the checked values; return a message, or `true` or nothing when they are valid. */
+  validate?: (value: string[]) => ValidationResult;
+  validationBehavior?: ValidationBehavior;
   label: ReactNode;
   description?: ReactNode;
   errorMessage?: ReactNode;
