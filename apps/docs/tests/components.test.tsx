@@ -52,6 +52,8 @@ function rule(css: string, selector: string): Map<string, string> {
 }
 
 const button = sheet("Button");
+// The spinner is shared with Loading state (PLT-83).
+const spinner = sheet("Spinner");
 const tooltip = sheet("Tooltip");
 const keycap = sheet("Keycap");
 
@@ -332,12 +334,10 @@ describe("PLT-59 tooltip motion", () => {
   });
 
   it("turns the button's spinner into a fade and drops its transition", () => {
-    const reduced =
-      /@media \(prefers-reduced-motion: reduce\)\s*\{([\s\S]*?\n\})\s*@keyframes/.exec(
-        button,
-      );
-    expect(reduced?.[1]).toContain("vps-button-pulse var(--motion-fast)");
-    expect(reduced?.[1]).toContain("transition: none");
+    const reducedBlock = (css: string) =>
+      /@media \(prefers-reduced-motion: reduce\)\s*\{([\s\S]*?\n\})/.exec(css)?.[1];
+    expect(reducedBlock(spinner)).toContain("vps-spinner-pulse var(--motion-fast)");
+    expect(reducedBlock(button)).toContain("transition: none");
   });
 });
 

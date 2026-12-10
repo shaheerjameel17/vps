@@ -41,6 +41,8 @@ const directory = fileURLToPath(
 const read = (name: string) =>
   readFileSync(join(directory, name), "utf8").replaceAll(/\/\*[\s\S]*?\*\//g, "");
 const tableCss = read("Table.css");
+// The skeleton rows are shared with Loading state (PLT-83).
+const skeletonCss = read("Skeleton.css");
 const cellsCss = read("TableCells.css");
 
 /** The declarations of every rule that lists the selector, later rules overriding earlier. */
@@ -291,13 +293,15 @@ describe("Table overflow, sticky column, empty and loading", () => {
   });
 
   it("draws skeleton bars from tokens and stops the pulse for reduced motion", () => {
-    const bar = tableRule(".vps-table__skeleton-bar");
+    const skeletonRule = (selector: string) =>
+      rule(withoutAtRules(skeletonCss), selector);
+    const bar = skeletonRule(".vps-skeleton-bar");
     expect(bar.get("background")).toBe("var(--color-bg-pressed)");
     expect(bar.get("animation")).toContain("var(--motion-slow)");
-    expect(tableCss).toMatch(
-      /prefers-reduced-motion: reduce\)[\s\S]*\.vps-table__skeleton-bar \{\s*animation: none;/,
+    expect(skeletonCss).toMatch(
+      /prefers-reduced-motion: reduce\)[\s\S]*\.vps-skeleton-bar \{\s*animation: none;/,
     );
-    expect(tableRule(".vps-table__skeleton-row").get("block-size")).toBe(
+    expect(skeletonRule(".vps-skeleton-row").get("block-size")).toBe(
       "var(--size-row-default)",
     );
   });
@@ -430,7 +434,7 @@ describe("Table empty and loading states", () => {
     const html = empty({ isLoading: true });
     expect(html).toContain('role="status"');
     expect(html).toContain(`aria-label="${tableLoadingText}"`);
-    expect(html.match(/vps-table__skeleton-row/g)).toHaveLength(defaultLoadingRowCount);
+    expect(html.match(/vps-skeleton-row/g)).toHaveLength(defaultLoadingRowCount);
     expect(html).not.toContain(defaultTableEmptyMessage);
     expect(html).not.toMatch(/spinner/i);
   });

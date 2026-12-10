@@ -377,10 +377,37 @@ describe("PLT-59 component files use tokens only", () => {
     }
   });
 
+  // PLT-83. The empty, loading and error states, their shared parts and their pages.
+  it("scans the PLT-83 state files", () => {
+    const names = componentFiles.map(([name]) => name);
+    for (const file of [
+      "Announcement.tsx",
+      "EmptyState.css",
+      "EmptyState.tsx",
+      "ErrorState.css",
+      "ErrorState.tsx",
+      "LoadingState.css",
+      "LoadingState.tsx",
+      "Skeleton.css",
+      "Skeleton.tsx",
+      "Spinner.css",
+      "Spinner.tsx",
+      "StateBlock.css",
+      "StateBlock.tsx",
+    ]) {
+      expect(names, file).toContain(file);
+    }
+    for (const page of ["EmptyState", "LoadingState", "ErrorState", "States"]) {
+      for (const file of [`${page}.tsx`, `${page}.stories.tsx`]) {
+        expect(Object.keys(sources), file).toContain(`../src/${file}`);
+      }
+    }
+  });
+
   // PLT-60 left a literal `offset={4}` in Select. A number written into a JSX attribute is a
   // size that is not a token, so these components may not have one: a size comes from a
   // token variable, or from a value derived from one. PLT-64 made Select follow the rule.
-  it("has no number written into a JSX attribute in the PLT-61, PLT-64, PLT-65, PLT-66, PLT-69, PLT-70, PLT-71, PLT-76, PLT-81 and PLT-82 components and Select", () => {
+  it("has no number written into a JSX attribute in the PLT-61, PLT-64, PLT-65, PLT-66, PLT-69, PLT-70, PLT-71, PLT-76, PLT-81, PLT-82 and PLT-83 components and Select", () => {
     const names = [
       "FilterChip.tsx",
       "SelectionChip.tsx",
@@ -407,6 +434,11 @@ describe("PLT-59 component files use tokens only", () => {
       "InlineAlert.tsx",
       "Banner.tsx",
       "Toast.tsx",
+      "EmptyState.tsx",
+      "ErrorState.tsx",
+      "LoadingState.tsx",
+      "Skeleton.tsx",
+      "StateBlock.tsx",
     ];
     for (const [name, source] of componentFiles.filter(([file]) =>
       names.includes(file),

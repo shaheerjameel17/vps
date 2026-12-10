@@ -1,0 +1,76 @@
+/* Error state: the message and the details disclosure. The layout is StateBlock.css's. */
+.vps-error-state__message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+.vps-error-state__details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  max-inline-size: var(--size-overlay-dialog-sm);
+}
+.vps-error-state__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  min-block-size: var(--size-control-sm);
+  margin: 0;
+  padding: 0 var(--space-8);
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-family: var(--type-meta-family);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line-height);
+  font-weight: var(--type-meta-weight);
+  cursor: pointer;
+  outline: none;
+}
+.vps-error-state__trigger[data-hovered] {
+  color: var(--color-text-primary);
+  background: var(--color-bg-hover);
+}
+.vps-error-state__trigger[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+.vps-error-state__trigger svg {
+  transition: transform var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-error-state__trigger[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.vps-error-state__panel {
+  align-self: stretch;
+}
+/* Technical text wraps, so there is nothing to scroll. */
+.vps-error-state__code {
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-subtle);
+  border: var(--border-width-default) solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+  font-family: var(--type-mono-family);
+  font-size: var(--type-mono-size);
+  line-height: var(--type-mono-line-height);
+  font-weight: var(--type-mono-weight);
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .vps-error-state__trigger {
+    min-block-size: var(--size-touch);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vps-error-state__trigger svg {
+    transition: none;
+  }
+}

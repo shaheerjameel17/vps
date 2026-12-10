@@ -38,6 +38,7 @@ import {
 import { ArrowDown, ArrowUp, ArrowUpDown, Icon } from "../icons";
 import { resolvedThemes } from "../tokens/generated/tokens";
 import { CheckboxMark } from "./Checkbox";
+import { defaultLoadingRowCount, SkeletonRows } from "./Skeleton";
 import "./Table.css";
 
 export type TableSelectionMode = "none" | "multiple";
@@ -69,8 +70,7 @@ export const tableCheckColumnWidth = pixels("space.48");
 export const tableLoadingText = "Loading";
 /** What the table says when it has no rows and no `renderEmptyState`. */
 export const defaultTableEmptyMessage = "Nothing to show";
-/** How many skeleton rows the loading state draws. */
-export const defaultLoadingRowCount = 6;
+export { defaultLoadingRowCount };
 
 interface TableStatus {
   isLoading: boolean;
@@ -327,17 +327,10 @@ export interface TableBodyProps<T extends object> {
   dependencies?: readonly unknown[];
 }
 
-function SkeletonRows({ count }: { count: number }) {
+function TableSkeleton({ count }: { count: number }) {
   return (
     <div className="vps-table__skeleton" role="status" aria-label={tableLoadingText}>
-      {Array.from({ length: count }, (_, row) => (
-        <div className="vps-table__skeleton-row" key={row} aria-hidden="true">
-          <span className="vps-table__skeleton-bar" />
-          <span className="vps-table__skeleton-bar" />
-          <span className="vps-table__skeleton-bar" />
-          <span className="vps-table__skeleton-bar" />
-        </div>
-      ))}
+      <SkeletonRows shape="table" count={count} />
     </div>
   );
 }
@@ -359,7 +352,7 @@ export function TableBody<T extends object>({
       dependencies={dependencies}
       renderEmptyState={() =>
         isLoading ? (
-          <SkeletonRows count={loadingRowCount} />
+          <TableSkeleton count={loadingRowCount} />
         ) : (
           <div className="vps-table__empty">
             {renderEmptyState ? renderEmptyState() : defaultTableEmptyMessage}

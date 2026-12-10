@@ -1,0 +1,11 @@
+/* Loading state. The rows are Skeleton.css's, and the spinner is Spinner.css's. */
+.vps-loading {
+  position: relative;
+  color: var(--color-icon-muted);
+}
+.vps-loading[data-shape="spinner"] .vps-loading__area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-16);
+}
