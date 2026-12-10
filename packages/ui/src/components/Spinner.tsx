@@ -3,7 +3,6 @@
 // loading.
 import type { IconSize } from "../icons";
 import { loadingText } from "./loadingText";
-import "./Spinner.css";
 
 export function SpinnerGlyph({ size }: { size: IconSize }) {
   return (

@@ -1,6 +1,8 @@
 import { DocsContainer, type DocsContainerProps } from "@storybook/addon-docs/blocks";
 import type { Preview } from "@storybook/react-vite";
-import "@vps/ui/tokens.css";
+// The product's one stylesheet, imported once and before the page's own styles, as a
+// consumer does it (PLT-87).
+import "@vps/ui/styles.css";
 import { type PropsWithChildren, useSyncExternalStore } from "react";
 import { GLOBALS_UPDATED, SET_GLOBALS } from "storybook/internal/core-events";
 import { addons } from "storybook/preview-api";

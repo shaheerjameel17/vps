@@ -14,7 +14,6 @@ import {
 } from "react-aria-components";
 import { X } from "../icons";
 import { Button, IconButton } from "./Button";
-import "./callout.css";
 import {
   CalloutIcon,
   CalloutToneWord,
@@ -23,7 +22,6 @@ import {
 } from "./calloutTone";
 import type { CalloutAction } from "./InlineAlert";
 import { AboveModals } from "./modalLayer";
-import "./Toast.css";
 import {
   defaultToastMaxVisible,
   toastAnnouncement,

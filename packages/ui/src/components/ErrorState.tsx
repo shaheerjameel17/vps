@@ -13,7 +13,6 @@ import { ChevronRight, Icon } from "../icons";
 import type { HeadingLevel } from "../types";
 import { Button } from "./Button";
 import { CalloutToneWord, calloutIcons, type CalloutRaisedBy } from "./calloutTone";
-import "./ErrorState.css";
 import { StateIcon, StateText, type StateSize } from "./StateBlock";
 
 export const defaultRetryLabel = "Retry";

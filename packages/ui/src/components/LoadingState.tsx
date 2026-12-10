@@ -2,7 +2,6 @@
 // is on its way, and the spinner where an area is too small for rows. The area is busy, the
 // drawing is hidden from assistive technology, and "Loading <label>" is said once.
 import { Announcement } from "./Announcement";
-import "./LoadingState.css";
 import { loadingText } from "./loadingText";
 import { defaultLoadingRowCount, SkeletonRows } from "./Skeleton";
 import { SpinnerGlyph } from "./Spinner";

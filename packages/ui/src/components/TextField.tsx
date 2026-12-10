@@ -11,7 +11,6 @@ import {
 import { Icon } from "../icons";
 import type { ValidationBehavior, ValidationResult } from "../types";
 import { Description, FieldError, Label, type FieldTextProps } from "./Field";
-import "./TextField.css";
 
 /** What a text field and a text area both take; appearance has no property but state. */
 interface SharedProps extends FieldTextProps {

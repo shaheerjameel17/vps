@@ -36,7 +36,6 @@ import type { ColumnSize, Key, Selection, SortDescriptor } from "../types";
 import { CheckboxMark } from "./Checkbox";
 import { ariaSelection, enabledKeysIn, keyOf, selectedSet } from "./selection";
 import { defaultLoadingRowCount, SkeletonRows } from "./Skeleton";
-import "./Table.css";
 
 export type TableSelectionMode = "none" | "multiple";
 export type TableAlign = "start" | "end";

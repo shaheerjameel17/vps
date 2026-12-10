@@ -21,8 +21,6 @@ import type { Key } from "../types";
 import { Menu } from "./Menu";
 import { ModalLayer } from "./modalLayer";
 import { useIsScrollable } from "./useIsScrollable";
-import "./CommandPalette.css";
-import "./SelectionChip.css";
 
 export interface CommandPaletteProps {
   /** The palette's accessible name, for the dialog. It is not drawn. */

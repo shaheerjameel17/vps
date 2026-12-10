@@ -9,7 +9,6 @@ import { AlarmClock, Calendar, CircleAlert, Icon } from "../icons";
 import type { BusinessDate } from "../types";
 import { currentDate, noDateText, parseBusinessDate, readDay } from "./businessDate";
 import { useToday, useVultoLocale } from "./VultoProvider";
-import "./DateChip.css";
 
 export const dateChipTones = ["default", "soon", "overdue"] as const;
 export type DateChipTone = (typeof dateChipTones)[number];

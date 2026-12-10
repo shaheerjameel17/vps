@@ -7,5 +7,7 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["**/*.ts", "**/*.tsx"]
+  "include": ["**/*.ts", "**/*.tsx"],
+  // The built package (PLT-87).
+  "exclude": ["dist", "node_modules"]
 }

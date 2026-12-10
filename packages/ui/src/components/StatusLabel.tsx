@@ -4,7 +4,6 @@
 // because the text already says it.
 import type { ReactNode } from "react";
 import { color } from "../tokens/generated/tokens";
-import "./StatusLabel.css";
 
 /** The six statuses of ENG-006 §3.2; their meanings are fixed there. */
 export const statusLabelTones = Object.keys(

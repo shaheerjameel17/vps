@@ -15,7 +15,6 @@ import { Check, CheckCheck, CircleDot, Clock, Icon } from "../icons";
 import type { Instant, Key, Person } from "../types";
 import { Avatar } from "./Avatar";
 import { IconButton } from "./Button";
-import "./InboxItem.css";
 import { List, ListRow } from "./List";
 import {
   formatFullTime,

@@ -9,7 +9,6 @@ import {
 } from "react-aria-components";
 import type { ValidationBehavior, ValidationResult } from "../types";
 import { Description, FieldError, Label } from "./Field";
-import "./Radio.css";
 
 export interface RadioGroupProps {
   /** The value of the chosen radio, for a controlled group. `null` is no choice. */

@@ -7,7 +7,6 @@ import { Button as AriaButton, Tag, TagGroup, TagList } from "react-aria-compone
 import { Check, Icon, X } from "../icons";
 import type { Key, Selection } from "../types";
 import { ariaSelection, firstKey, selectedSet } from "./selection";
-import "./SelectionChip.css";
 
 export interface SelectionChipItem {
   /** What the group reports when this chip is chosen or removed. */

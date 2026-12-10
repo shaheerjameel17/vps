@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { Link } from "react-aria-components";
 import type { HeadingLevel } from "../types";
 import { Button, type ButtonVariant } from "./Button";
-import "./EmptyState.css";
 import { StateIcon, StateText, type StateSize } from "./StateBlock";
 
 export interface EmptyStateAction {

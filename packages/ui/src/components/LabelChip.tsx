@@ -3,7 +3,6 @@
 // It is named LabelChip because `Label` is the form field label of PLT-60.
 import type { ReactNode } from "react";
 import { color } from "../tokens/generated/tokens";
-import "./LabelChip.css";
 
 /**
  * The dot colours: the ten categorical colours of ENG-006 §3.3, or neutral. The dot is

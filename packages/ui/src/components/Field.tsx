@@ -9,7 +9,6 @@ import {
   Text,
 } from "react-aria-components";
 import { CircleAlert, Icon } from "../icons";
-import "./Field.css";
 
 /** The name of a field. It is the accessible name, so a field always has one. */
 export function Label({ children }: { children: ReactNode }) {

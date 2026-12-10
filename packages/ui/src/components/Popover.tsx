@@ -7,7 +7,6 @@ import { Dialog, DialogTrigger, Popover as AriaPopover } from "react-aria-compon
 import { resolvedThemes } from "../tokens/generated/tokens";
 import type { Placement } from "../types";
 import { useCoverableOpenState } from "./modalLayer";
-import "./Popover.css";
 
 /**
  * The gap between a trigger and its popover, in pixels. React Aria wants a number, so it

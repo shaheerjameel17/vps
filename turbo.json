@@ -4,10 +4,12 @@
   "globalDependencies": ["mise.toml", "pnpm-workspace.yaml", "packages/config/**"],
   "tasks": {
     "typecheck": {
+      "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/{packages,server}/**/*.ts"],
       "outputs": []
     },
     "build": {
+      "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/ui/src/**"],
       "outputs": ["dist/**"]
     },
@@ -32,10 +34,12 @@
       "outputs": []
     },
     "//#boundaries": {
+      "dependsOn": ["@vps/ui#build"],
       "inputs": ["{apps,packages,server}/**", "!**/node_modules/**", "!**/dist/**"],
       "outputs": []
     },
     "//#test:unit": {
+      "dependsOn": ["@vps/ui#build"],
       "inputs": [
         "vitest.config.ts",
         "{apps,packages,server}/**",

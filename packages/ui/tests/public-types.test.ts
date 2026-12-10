@@ -1,13 +1,14 @@
-// The public types are ours (Linear ENG-006 §19.7, ADR-013 §3.3; PLT-84). The declarations of
-// `src/index.ts` are emitted, as `tsc --emitDeclarationOnly` would, into a temporary folder, and
-// none of them may name React Aria: a consumer must never import from it to type a prop.
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+// The public types are ours (Linear ENG-006 §19.7, ADR-013 §3.3; PLT-84). What a consumer
+// reads is the built dist/index.d.ts and the declarations it reaches, so those are checked
+// (PLT-87): none of them may name React Aria, since a consumer must never import from it to
+// type a prop. `pnpm test` builds the package first.
+import { existsSync } from "node:fs";
+import { join, relative } from "node:path";
 import ts from "typescript";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
-const packageRoot = join(import.meta.dirname, "..");
+const dist = join(import.meta.dirname, "../dist");
+const entry = join(dist, "index.d.ts");
 
 /** The packages whose types must stay inside `@vps/ui`. */
 const foundation =
@@ -18,64 +19,59 @@ function foundationReferences(declaration: string): string[] {
   return [...declaration.matchAll(foundation)].map((match) => match[1] ?? "");
 }
 
-interface Emitted {
+interface Published {
   files: Map<string, string>;
   errors: string[];
 }
 
-/** Emits the declarations of `src/index.ts` and what it reaches, with the package's settings. */
-function emitDeclarations(outDir: string): Emitted {
-  const configPath = join(packageRoot, "tsconfig.json");
-  const config = ts.readConfigFile(configPath, (path) => ts.sys.readFile(path));
-  const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, packageRoot);
-  // The ambient declarations the sources rely on, such as the one for CSS imports.
-  const ambient = parsed.fileNames.filter(
-    (file) => file.startsWith(join(packageRoot, "src")) && file.endsWith(".d.ts"),
-  );
+/** Reads `dist/index.d.ts` and every declaration of ours that it reaches, as a consumer does. */
+function publishedDeclarations(): Published {
   const program = ts.createProgram({
-    rootNames: [join(packageRoot, "src/index.ts"), ...ambient],
+    rootNames: [entry],
     options: {
-      ...parsed.options,
-      noEmit: false,
-      declaration: true,
-      emitDeclarationOnly: true,
-      outDir,
-      rootDir: packageRoot,
+      strict: true,
+      noEmit: true,
+      target: ts.ScriptTarget.ES2024,
+      module: ts.ModuleKind.Preserve,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      jsx: ts.JsxEmit.ReactJSX,
+      lib: ["lib.es2024.d.ts", "lib.dom.d.ts"],
+      types: [],
     },
   });
-  const result = program.emit();
-  const errors = ts
-    .getPreEmitDiagnostics(program)
-    .concat(result.diagnostics)
+  const ours = program
+    .getSourceFiles()
+    .filter((file) => !relative(dist, file.fileName).startsWith(".."));
+  const errors = ours
+    .flatMap((file) => [
+      ...program.getSyntacticDiagnostics(file),
+      ...program.getSemanticDiagnostics(file),
+    ])
     .map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
-  const files = new Map<string, string>();
-  for (const path of ts.sys.readDirectory(outDir, [".d.ts"])) {
-    files.set(path.slice(outDir.length + 1), ts.sys.readFile(path) ?? "");
-  }
+  const files = new Map(
+    ours.map((file) => [relative(dist, file.fileName), file.text] as const),
+  );
   return { files, errors };
 }
 
 describe("PLT-84 public types are our own (ENG-006 §19.7)", () => {
-  let outDir = "";
-  let emitted: Emitted = { files: new Map(), errors: [] };
+  let published: Published = { files: new Map(), errors: [] };
 
   beforeAll(() => {
-    outDir = mkdtempSync(join(tmpdir(), "vps-ui-dts-"));
-    emitted = emitDeclarations(outDir);
+    if (!existsSync(entry)) {
+      throw new Error("dist is missing: run pnpm --filter @vps/ui build");
+    }
+    published = publishedDeclarations();
   });
 
-  afterAll(() => {
-    if (outDir) rmSync(outDir, { recursive: true, force: true });
+  it("builds declarations that type check", () => {
+    expect(published.errors).toEqual([]);
+    expect([...published.files.keys()]).toContain("index.d.ts");
+    expect([...published.files.keys()]).toContain("types.d.ts");
   });
 
-  it("emits the declarations without an error", () => {
-    expect(emitted.errors).toEqual([]);
-    expect([...emitted.files.keys()]).toContain("src/index.d.ts");
-    expect([...emitted.files.keys()]).toContain("src/types.d.ts");
-  });
-
-  it("names no React Aria package in any emitted declaration", () => {
-    const leaks = [...emitted.files].flatMap(([file, text]) =>
+  it("names no React Aria package in any published declaration", () => {
+    const leaks = [...published.files].flatMap(([file, text]) =>
       foundationReferences(text).map((name) => `${file}: ${name}`),
     );
     expect(leaks).toEqual([]);

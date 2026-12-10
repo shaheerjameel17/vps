@@ -58,6 +58,11 @@ jobs:
       - name: Build docs site
         run: pnpm docs:build
 
+      # What a consumer of the built package downloads, in the job summary (ADR-013 §4;
+      # Linear PLT-87). It reports and does not fail on a size.
+      - name: Report the package size
+        run: pnpm size
+
   # The plays that need layout, and axe with colour contrast, in a real browser
   # (Linear PLT-80). A job of its own, so that it runs beside "ci" and does not add to its
   # time.

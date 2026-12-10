@@ -9,7 +9,6 @@ import {
 } from "react-aria-components";
 import type { ValidationBehavior, ValidationResult } from "../types";
 import { Description, FieldError, Label } from "./Field";
-import "./Checkbox.css";
 
 /** A tick and a dash drawn on the 16 grid; the stroke is the icon stroke token. */
 const tick = "M3.5 8.5 6.5 11.5 12.5 4.5";

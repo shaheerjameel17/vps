@@ -3,9 +3,7 @@
 // dismissed unless the caller says it can.
 import type { ReactNode } from "react";
 import { X } from "../icons";
-import "./Banner.css";
 import { Button, IconButton } from "./Button";
-import "./callout.css";
 import {
   CalloutIcon,
   CalloutToneWord,

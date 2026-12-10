@@ -1,0 +1,55 @@
+/*
+ * The one stylesheet of @vps/ui, built to dist/styles.css and published as
+ * "@vps/ui/styles.css" (Linear PLT-87). A consumer imports it once; no component imports
+ * CSS. The order below is the cascade order: tokens, base, components. Later rules win
+ * over earlier ones of the same specificity, so do not sort the list. A new component
+ * stylesheet is added here (tests/styles.test.ts fails until it is).
+ */
+
+/* Tokens: custom properties, themes (data-theme) and densities (data-density). */
+@import "./tokens/generated/tokens.css";
+
+/* Base: the primitives that other components are built from. */
+@import "./components/Button.css";
+@import "./components/Spinner.css";
+@import "./components/Keycap.css";
+@import "./components/Tooltip.css";
+@import "./components/Field.css";
+
+/* Components. */
+@import "./components/Checkbox.css";
+@import "./components/Radio.css";
+@import "./components/Popover.css";
+@import "./components/Select.css";
+@import "./components/Switch.css";
+@import "./components/TextField.css";
+@import "./components/FilterChip.css";
+@import "./components/SelectionChip.css";
+@import "./components/LabelChip.css";
+@import "./components/StatusLabel.css";
+@import "./components/DateChip.css";
+@import "./components/Menu.css";
+@import "./components/Tabs.css";
+@import "./components/Sidebar.css";
+@import "./components/CommandPalette.css";
+@import "./components/Avatar.css";
+@import "./components/List.css";
+@import "./components/GroupBand.css";
+@import "./components/PropertyRow.css";
+@import "./components/InboxItem.css";
+@import "./components/Skeleton.css";
+@import "./components/Table.css";
+@import "./components/TableCells.css";
+@import "./components/PanelSection.css";
+@import "./components/SidePanel.css";
+@import "./components/PeekPanel.css";
+@import "./components/Board.css";
+@import "./components/Dialog.css";
+@import "./components/callout.css";
+@import "./components/InlineAlert.css";
+@import "./components/Banner.css";
+@import "./components/Toast.css";
+@import "./components/EmptyState.css";
+@import "./components/StateBlock.css";
+@import "./components/ErrorState.css";
+@import "./components/LoadingState.css";

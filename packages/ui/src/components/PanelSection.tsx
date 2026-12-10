@@ -13,7 +13,6 @@ import {
 import { ChevronDown, ChevronRight, Icon, Plus } from "../icons";
 import type { HeadingLevel } from "../types";
 import { IconButton } from "./Button";
-import "./PanelSection.css";
 
 export interface PanelSectionAdd {
   /** What the "+" does: "Add label". Its accessible name and its tooltip. */

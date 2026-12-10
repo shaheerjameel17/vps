@@ -49,7 +49,6 @@ import {
 import { Ban, Calendar, Ellipsis, Icon, Plus, SquareCheck, Timer } from "../icons";
 import type { BusinessDate, Key, LabelValue, Person } from "../types";
 import { Avatar } from "./Avatar";
-import "./Board.css";
 import { currentDate, noDateText, parseBusinessDate } from "./businessDate";
 import { useToday, useVultoLocale } from "./VultoProvider";
 import { IconButton } from "./Button";

@@ -35,14 +35,11 @@ const config: StorybookConfig = {
     },
     { from: `${geist}/LICENSE.txt`, to: "/fonts/OFL.txt" },
     { from: "../styles", to: "/styles" },
-    // The manager is not built by Vite, so it links the generated token CSS.
-    {
-      from: "../node_modules/@vps/ui/src/tokens/generated/tokens.css",
-      to: "/styles/tokens.css",
-    },
+    // The manager is not built by Vite, so it links the built stylesheet for its tokens.
+    { from: "../node_modules/@vps/ui/dist/styles.css", to: "/styles/ui.css" },
   ],
   managerHead: (head) =>
-    `${head}${["tokens.css", "fonts.css", "manager.css"].map(stylesheet).join("")}`,
+    `${head}${["ui.css", "fonts.css", "manager.css"].map(stylesheet).join("")}`,
   previewHead: (head) => `${head}${stylesheet("fonts.css")}`,
 };
 

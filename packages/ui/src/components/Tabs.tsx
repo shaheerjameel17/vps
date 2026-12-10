@@ -9,7 +9,6 @@ import { Tab, TabList, TabPanel, Tabs as AriaTabs } from "react-aria-components"
 import { Icon } from "../icons";
 import type { Key } from "../types";
 import { keyOf } from "./selection";
-import "./Tabs.css";
 
 export interface TabItem {
   /** Identifies the tab in the selection. */

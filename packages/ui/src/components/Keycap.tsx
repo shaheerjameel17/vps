@@ -1,7 +1,6 @@
 // Keycap (Linear ENG-006 §14.3, §14.4). A quiet key, or a row of keys for a chord or a
 // sequence. No React Aria: nothing here is interactive (ADR-013 §3.4).
 import { Fragment } from "react";
-import "./Keycap.css";
 import { parseShortcut, sequenceSeparator, shortcutName } from "./shortcut";
 import { usePlatform } from "./VultoProvider";
 

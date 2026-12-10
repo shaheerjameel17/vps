@@ -6,7 +6,6 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { ToggleButton } from "react-aria-components";
 import { Check, Icon } from "../icons";
-import "./FilterChip.css";
 
 export interface FilterChipProps {
   /** Whether the filter is on, for a controlled chip. */

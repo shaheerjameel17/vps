@@ -7,6 +7,10 @@ pnpm docs:dev     # http://localhost:6006
 pnpm docs:build   # static site in apps/docs/dist
 ```
 
+The site uses `@vps/ui` as the product does: the built `dist` and one import of
+`@vps/ui/styles.css`. `pnpm docs:dev` builds the package, then rebuilds it as you edit
+(`packages/ui/README.md`).
+
 The toolbar sets `data-theme` and `data-density`. The choice is kept in the URL, so it
 lasts while you browse and reload.
 
