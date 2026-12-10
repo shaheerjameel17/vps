@@ -2,7 +2,7 @@
 // or several, and can offer a remove button. Built on React Aria Components' TagGroup: a
 // grid, so Tab enters the group once and the arrow keys move between chips; Space and Enter
 // select, and Backspace or Delete remove a chip that can be removed (ADR-013).
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "../icons/Icon";
 import { Button as AriaButton, Tag, TagGroup, TagList } from "react-aria-components";
 import { Check, Icon, X } from "../icons";
 import type { Key, Selection } from "../types";

@@ -2,7 +2,7 @@
 // Aria Components, which supplies press, focus and pending behaviour and the data
 // attributes the stylesheet reads (ADR-013).
 import { useContext } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "../icons/Icon";
 import type { ReactNode } from "react";
 import { Button as AriaButton, ProgressBar } from "react-aria-components";
 import { Icon, type IconSize } from "../icons";

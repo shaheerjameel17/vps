@@ -1,6 +1,6 @@
 // Empty state (Linear ENG-006 §4, §5, §6, §7, §13.3; ADR-013; PLT-83): an icon, a title, one
 // line of text, and optionally one action and one link.
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "../icons/Icon";
 import type { ReactNode } from "react";
 import { Link } from "react-aria-components";
 import type { HeadingLevel } from "../types";

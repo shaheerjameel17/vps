@@ -9,7 +9,7 @@
 // title, the meta line and the description. Those three share the body's left edge and
 // nothing else indents them (PLT-37). The actions are not in the column: they float over the
 // row's inline-end, on the title line, and add no height (PLT-70).
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "../icons/Icon";
 import { createContext, useContext, type KeyboardEvent, type ReactNode } from "react";
 import { Check, CheckCheck, CircleDot, Clock, Icon } from "../icons";
 import type { Instant, Key, Person } from "../types";

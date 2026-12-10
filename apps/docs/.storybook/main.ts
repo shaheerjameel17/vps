@@ -6,10 +6,12 @@ const geist = "../node_modules/geist";
 
 const stylesheet = (name: string) => `<link rel="stylesheet" href="./styles/${name}" />`;
 
+const includeA11y = process.env.STORYBOOK_A11Y !== "off";
+
 const config: StorybookConfig = {
   framework: "@storybook/react-vite",
   stories: ["../src/**/*.stories.tsx"],
-  addons: ["@storybook/addon-a11y", "@storybook/addon-docs"],
+  addons: [...(includeA11y ? ["@storybook/addon-a11y"] : []), "@storybook/addon-docs"],
   core: {
     disableTelemetry: true,
     disableWhatsNewNotifications: true,

@@ -15,7 +15,7 @@
     "typecheck:root": "tsc -p tsconfig.json",
     "lint": "eslint . && prettier --check .",
     "boundaries": "depcruise --config packages/config/boundaries/dependency-cruiser.mjs --output-type err-long \"{apps,packages,server}\"",
-    "boundaries:fixture": "cd packages/config/boundaries/fixtures/forbidden && depcruise --config ../../dependency-cruiser.mjs --output-type err-long server",
+    "boundaries:fixture": "cd packages/config/boundaries/fixtures/forbidden && depcruise --config ../../dependency-cruiser.mjs --output-type err-long server apps packages",
     "test:unit": "vitest run",
     "docs:dev": "turbo run build --filter=@vps/ui && pnpm --parallel --filter @vps/ui --filter @vps/docs run dev",
     "docs:build": "turbo run build --filter=@vps/docs",

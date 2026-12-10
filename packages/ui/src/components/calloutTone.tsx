@@ -1,7 +1,7 @@
 // What Inline alert, Banner and Toast share (Linear ENG-006 §6, §8, §13.3; PLT-82): the four
 // tones, an icon and a word for each, and when a callout is announced. Colour is never the
 // only signal: every tone has its own icon, and a hidden word for screen readers.
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "../icons/Icon";
 import { VisuallyHidden } from "react-aria-components";
 import { CircleCheck, CircleX, Icon, Info, TriangleAlert } from "../icons";
 

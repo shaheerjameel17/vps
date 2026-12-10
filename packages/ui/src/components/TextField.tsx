@@ -1,7 +1,7 @@
 // Text field and Text area (Linear ENG-006 §6, §14.1; PLT-60). Built on React Aria
 // Components, which supplies the label, hint and error wiring, focus, and validation, and
 // the data attributes the stylesheet reads (ADR-013).
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "../icons/Icon";
 import type { FocusEvent } from "react";
 import {
   Input,

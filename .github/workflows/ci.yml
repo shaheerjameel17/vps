@@ -41,6 +41,13 @@ jobs:
           key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'pnpm-lock.yaml') }}
           restore-keys: pnpm-store-${{ runner.os }}-${{ runner.arch }}-
 
+      - name: Cache Turbo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ runner.arch }}-
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -58,8 +65,8 @@ jobs:
       - name: Build docs site
         run: pnpm docs:build
 
-      # What a consumer of the built package downloads, in the job summary (ADR-013 §4;
-      # Linear PLT-87). It reports and does not fail on a size.
+      # What a consumer of the built package downloads, with change and budget check, in
+      # the job summary (ADR-013 §4; Linear PLT-87, PLT-89 B1).
       - name: Report the package size
         run: pnpm size
 
@@ -89,6 +96,13 @@ jobs:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'pnpm-lock.yaml') }}
           restore-keys: pnpm-store-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Cache Turbo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

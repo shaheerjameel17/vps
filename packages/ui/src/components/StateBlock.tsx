@@ -1,6 +1,6 @@
 // What Empty state and Error state share (Linear ENG-006 §4, §5, §6; PLT-83): an icon, a
 // title and a line of text, centred, in a page size or an inline size.
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "../icons/Icon";
 import type { ReactNode } from "react";
 import { Icon } from "../icons";
 import type { HeadingLevel } from "../types";

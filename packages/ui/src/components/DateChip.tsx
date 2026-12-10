@@ -4,7 +4,7 @@
 // `onPress` (ADR-013). Created and updated dates are plain muted text, not this chip.
 import type { ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "../icons/Icon";
 import { AlarmClock, Calendar, CircleAlert, Icon } from "../icons";
 import type { BusinessDate } from "../types";
 import { currentDate, noDateText, parseBusinessDate, readDay } from "./businessDate";
