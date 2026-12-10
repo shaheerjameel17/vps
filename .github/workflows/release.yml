@@ -1,0 +1,169 @@
+# Manual release workflow for @shaheerjameel17/vps-ui to GitHub Packages (Linear PLT-75).
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Package version to publish (must match packages/ui/package.json)"
+        required: true
+        type: string
+      dry_run:
+        description: "Run npm publish --dry-run without creating a tag or GitHub release"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - name: Verify running on main
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error title=Release blocked::Releases may only run from refs/heads/main, not $REF."
+            exit 1
+          fi
+
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify version, changelog, and tag
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          PKG_VERSION=$(node -p "require('./packages/ui/package.json').version")
+          if [ "$INPUT_VERSION" != "$PKG_VERSION" ]; then
+            echo "::error title=Version mismatch::Input version '$INPUT_VERSION' does not match packages/ui/package.json '$PKG_VERSION'."
+            exit 1
+          fi
+
+          if ! grep -qE "^##[[:space:]]+${INPUT_VERSION}([[:space:]]|$)" packages/ui/CHANGELOG.md; then
+            echo "::error title=Missing changelog entry::packages/ui/CHANGELOG.md has no '## ${INPUT_VERSION}' heading."
+            exit 1
+          fi
+
+          TAG="ui-v${INPUT_VERSION}"
+          if gh api "repos/${REPO}/git/ref/tags/${TAG}" > /dev/null 2>&1; then
+            echo "::error title=Tag already exists::Tag '${TAG}' already exists on ${REPO}."
+            exit 1
+          fi
+
+      - name: Verify ci and browser checks passed on this commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          CHECKS_JSON=$(gh api "repos/${REPO}/commits/${SHA}/check-runs" --paginate)
+          for required in ci browser; do
+            STATUS=$(jq -r --arg name "$required" '
+              [.check_runs[] | select(.name == $name)] | last | "\(.status // "missing"):\(.conclusion // "none")"
+            ' <<< "$CHECKS_JSON")
+            if [ "$STATUS" != "completed:success" ]; then
+              echo "::error title=Required check not green::Check '${required}' on ${SHA} is '${STATUS}' (expected 'completed:success')."
+              exit 1
+            fi
+          done
+
+      - name: Install toolchain from mise.toml
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      - name: Locate pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check
+        run: pnpm check
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build @vps/ui
+        run: pnpm --filter @vps/ui build
+
+      - name: Report the package size
+        run: pnpm size
+
+      - name: Prepare staged release
+        run: node packages/ui/scripts/prepare-release.mjs
+
+      - name: Write staging .npmrc
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "${NODE_AUTH_TOKEN}" ]; then
+            echo "::error title=Missing token::NODE_AUTH_TOKEN is empty."
+            exit 1
+          fi
+          {
+            printf '@shaheerjameel17:registry=https://npm.pkg.github.com\n'
+            printf '//npm.pkg.github.com/:_authToken=%s\n' "${NODE_AUTH_TOKEN}"
+          } > packages/ui/.release/.npmrc
+
+      - name: Publish package (dry run)
+        if: ${{ inputs.dry_run }}
+        working-directory: packages/ui/.release
+        run: npm publish --dry-run
+
+      - name: Publish package
+        if: ${{ !inputs.dry_run }}
+        working-directory: packages/ui/.release
+        run: npm publish
+
+      - name: Extract release notes and create tag and GitHub release
+        if: ${{ !inputs.dry_run }}
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.sha }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const version = process.env.INPUT_VERSION;
+            const text = fs.readFileSync("packages/ui/CHANGELOG.md", "utf8");
+            const lines = text.split(/\r?\n/);
+            const escaped = version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const startRe = new RegExp(`^##\\s+${escaped}(?:\\s|$)`);
+            const start = lines.findIndex((line) => startRe.test(line));
+            if (start === -1) process.exit(1);
+            let end = lines.length;
+            for (let i = start + 1; i < lines.length; i++) {
+              if (/^##\s+/.test(lines[i])) { end = i; break; }
+            }
+            const notes = lines.slice(start + 1, end).join("\n").trim();
+            if (!notes) process.exit(1);
+            fs.writeFileSync("/tmp/release-notes.md", notes + "\n");
+          '
+          gh release create "ui-v${INPUT_VERSION}" \
+            --target "${SHA}" \
+            --title "@shaheerjameel17/vps-ui ${INPUT_VERSION}" \
+            --notes-file /tmp/release-notes.md

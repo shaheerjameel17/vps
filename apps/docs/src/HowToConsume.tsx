@@ -1,0 +1,146 @@
+// Guides / How to consume (Linear PLT-75). Instructions for installing, authenticating,
+// importing, upgrading, and requesting changes to @vps/ui from an external consumer such as
+// vps-prototype. Token variables only, so the page follows the toolbar.
+import { border, color, radius, space, type } from "@vps/ui";
+import type { CSSProperties } from "react";
+import { Section, styles, textStyle } from "./foundation-page";
+
+const local = {
+  block: {
+    margin: 0,
+    padding: space["12"],
+    backgroundColor: color.bg.subtle,
+    border: `${border.width.default} solid ${color.border.subtle}`,
+    borderRadius: radius.card,
+    whiteSpace: "pre-wrap",
+    overflowWrap: "anywhere",
+    fontFamily: "var(--docs-font-mono)",
+    ...textStyle(type.mono),
+    color: color.text.primary,
+  },
+  inlineCode: {
+    fontFamily: "var(--docs-font-mono)",
+    ...textStyle(type.mono),
+    color: color.text.primary,
+  },
+  list: {
+    margin: 0,
+    paddingLeft: space["20"],
+    display: "grid",
+    gap: space["8"],
+  },
+  subhead: {
+    ...textStyle(type.label),
+    margin: `${space["12"]} 0 ${space["6"]}`,
+    color: color.text.primary,
+  },
+} satisfies Record<string, CSSProperties>;
+
+const npmrcExample = `@shaheerjameel17:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=\${GITHUB_PACKAGES_TOKEN}`;
+
+const packageJsonExample = `{
+  "dependencies": {
+    "@vps/ui": "npm:@shaheerjameel17/vps-ui@0.1.0"
+  }
+}`;
+
+const appEntryExample = `import "@vps/ui/styles.css";
+import { Button, VultoProvider } from "@vps/ui";
+
+export function App() {
+  return (
+    <VultoProvider locale="en-GB">
+      <Button variant="primary">Save</Button>
+    </VultoProvider>
+  );
+}`;
+
+export function HowToConsumePage() {
+  return (
+    <main style={styles.page}>
+      <header>
+        <h1 style={styles.title}>How to consume</h1>
+        <p style={styles.note}>
+          Install pinned releases of the Vulto design system from GitHub Packages as{" "}
+          <code style={local.inlineCode}>@vps/ui</code>.
+        </p>
+      </header>
+
+      <Section
+        id="install"
+        title="1. Install and authenticate"
+        note="GitHub Packages requires a classic personal access token with the read:packages scope; fine-grained tokens do not support GitHub Packages."
+      >
+        <p style={local.subhead}>
+          Project <code style={local.inlineCode}>.npmrc</code> (commit with the token
+          placeholder, never a real token):
+        </p>
+        <pre style={local.block}>
+          <code>{npmrcExample}</code>
+        </pre>
+
+        <p style={local.subhead}>
+          Alias in <code style={local.inlineCode}>package.json</code> (keeps all app
+          imports as <code style={local.inlineCode}>@vps/ui</code>):
+        </p>
+        <pre style={local.block}>
+          <code>{packageJsonExample}</code>
+        </pre>
+
+        <p style={local.subhead}>Install with your token exported in the shell:</p>
+        <pre style={local.block}>
+          <code>{`export GITHUB_PACKAGES_TOKEN="<classic-pat-with-read:packages>"\npnpm install`}</code>
+        </pre>
+      </Section>
+
+      <Section
+        id="usage"
+        title="2. Import styles, components, and VultoProvider"
+        note="Import the single stylesheet once at the app root before your own styles, and wrap the app in VultoProvider."
+      >
+        <pre style={local.block}>
+          <code>{appEntryExample}</code>
+        </pre>
+      </Section>
+
+      <Section
+        id="upgrades"
+        title="3. Pinned versions and upgrades"
+        note="Always pin an exact x.y.z version (no ^ or ~ ranges) so the prototype never breaks on an upstream release."
+      >
+        <ol style={local.list}>
+          <li>
+            Read <code style={local.inlineCode}>packages/ui/CHANGELOG.md</code> for the
+            target release and check for any <strong>BREAKING</strong> notes.
+          </li>
+          <li>
+            Bump the single pinned version in{" "}
+            <code style={local.inlineCode}>package.json</code> and run{" "}
+            <code style={local.inlineCode}>pnpm install</code> in its own small PR.
+          </li>
+        </ol>
+      </Section>
+
+      <Section
+        id="change-policy"
+        title="4. Change policy"
+        note="Note: this policy is not yet written into AGENTS.md or ENG-006 (tracked as a follow-up)."
+      >
+        <ol style={local.list}>
+          <li>
+            The prototype never forks or copies a component. A missing or wrong piece
+            becomes a Linear issue titled{" "}
+            <code style={local.inlineCode}>DS request: …</code> in the design system
+            project, linked to the prototype issue that needs it.
+          </li>
+          <li>
+            After the first audit, no breaking change ships without a major version bump
+            and a one-line note to the founder.
+          </li>
+          <li>The prototype upgrades its pinned version in its own small PR.</li>
+        </ol>
+      </Section>
+    </main>
+  );
+}
