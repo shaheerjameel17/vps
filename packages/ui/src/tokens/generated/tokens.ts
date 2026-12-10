@@ -210,6 +210,19 @@ export const motion = {
 } as const;
 
 // prettier-ignore
+export const z = {
+  "base": "var(--z-base)",
+  "raised": "var(--z-raised)",
+  "sticky": "var(--z-sticky)",
+  "sticky-corner": "var(--z-sticky-corner)",
+  "panel": "var(--z-panel)",
+  "modal": "var(--z-modal)",
+  "popover": "var(--z-popover)",
+  "toast": "var(--z-toast)",
+  "tooltip": "var(--z-tooltip)"
+} as const;
+
+// prettier-ignore
 export const color = {
   "bg": {
     "canvas": "var(--color-bg-canvas)",
@@ -452,6 +465,15 @@ export const tokenNames = [
   "size.panel.properties",
   "size.column.label",
   "size.column.board",
+  "z.base",
+  "z.raised",
+  "z.sticky",
+  "z.sticky-corner",
+  "z.panel",
+  "z.modal",
+  "z.popover",
+  "z.toast",
+  "z.tooltip",
   "type.display.family",
   "type.display.weight",
   "type.display.variant-numeric",
@@ -620,6 +642,7 @@ export type FocusTokenName = Extract<TokenName, `focus.${string}`>;
 export type IconTokenName = Extract<TokenName, `icon.${string}`>;
 export type TypeTokenName = Extract<TokenName, `type.${string}`>;
 export type MotionTokenName = Extract<TokenName, `motion.${string}`>;
+export type ZTokenName = Extract<TokenName, `z.${string}`>;
 export type ColorTokenName = Extract<TokenName, `color.${string}`>;
 export type ElevationTokenName = Extract<TokenName, `elevation.${string}`>;
 export type ThemeName = "light" | "dark";
@@ -856,6 +879,15 @@ export const resolvedThemes = {
     "size.panel.properties": "320px",
     "size.column.label": "220px",
     "size.column.board": "280px",
+    "z.base": "0",
+    "z.raised": "1",
+    "z.sticky": "2",
+    "z.sticky-corner": "3",
+    "z.panel": "10",
+    "z.modal": "100",
+    "z.popover": "200",
+    "z.toast": "300",
+    "z.tooltip": "400",
     "type.display.family": "\"Geist\"",
     "type.display.weight": "600",
     "type.display.variant-numeric": "normal",
@@ -1243,6 +1275,15 @@ export const resolvedThemes = {
     "size.panel.properties": "320px",
     "size.column.label": "220px",
     "size.column.board": "280px",
+    "z.base": "0",
+    "z.raised": "1",
+    "z.sticky": "2",
+    "z.sticky-corner": "3",
+    "z.panel": "10",
+    "z.modal": "100",
+    "z.popover": "200",
+    "z.toast": "300",
+    "z.tooltip": "400",
     "type.display.family": "\"Geist\"",
     "type.display.weight": "600",
     "type.display.variant-numeric": "normal",

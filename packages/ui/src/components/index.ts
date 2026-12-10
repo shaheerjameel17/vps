@@ -203,3 +203,17 @@ export {
   formatEstimate,
 } from "./Board";
 export type { BoardCardProps, BoardColumnProps, BoardKey, BoardProps } from "./Board";
+export {
+  ConfirmDialog,
+  defaultDialogSize,
+  Dialog,
+  dialogSizes,
+  DialogSurface,
+} from "./Dialog";
+export type {
+  ConfirmDialogProps,
+  DialogProps,
+  DialogRender,
+  DialogSize,
+  DialogSurfaceProps,
+} from "./Dialog";

@@ -19,6 +19,8 @@
   line-height: var(--type-label-line-height);
   font-weight: var(--type-label-weight);
   outline: none;
+  /* The top layer. !important because React Aria writes its own z-index inline. */
+  z-index: var(--z-tooltip) !important;
   --vps-tooltip-shift: var(--space-2);
 }
 

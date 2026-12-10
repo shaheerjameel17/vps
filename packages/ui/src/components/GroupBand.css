@@ -22,7 +22,7 @@
 .vps-group-band__group[data-sticky] > .vps-group-band__header {
   position: sticky;
   inset-block-start: 0;
-  z-index: 1;
+  z-index: var(--z-sticky);
 }
 
 .vps-group-band__heading {

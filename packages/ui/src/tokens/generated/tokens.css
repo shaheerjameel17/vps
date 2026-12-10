@@ -221,6 +221,15 @@
   --size-panel-properties: 320px;
   --size-column-label: 220px;
   --size-column-board: 280px;
+  --z-base: 0;
+  --z-raised: 1;
+  --z-sticky: 2;
+  --z-sticky-corner: 3;
+  --z-panel: 10;
+  --z-modal: 100;
+  --z-popover: 200;
+  --z-toast: 300;
+  --z-tooltip: 400;
   --type-display-family: var(--type-family-ui);
   --type-display-weight: var(--type-weight-semibold);
   --type-display-variant-numeric: normal;

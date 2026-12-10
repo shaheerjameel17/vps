@@ -64,6 +64,18 @@ const differences = {
     ...["xs", "sm", "md", "lg"].map((size) => `size/avatar-initials/${size}`),
     // PLT-77: the board column's width, to be recorded in ENG-006.
     "size/column/board",
+    // PLT-81: the overlay stacking order, to be recorded in ENG-006.
+    ...[
+      "base",
+      "raised",
+      "sticky",
+      "sticky-corner",
+      "panel",
+      "modal",
+      "popover",
+      "toast",
+      "tooltip",
+    ].map((layer) => `z/${layer}`),
   ]),
 };
 

@@ -15,6 +15,7 @@ import {
 } from "react-aria-components";
 import { Check, ChevronDown, Icon } from "../icons";
 import { Description, FieldError, Label } from "./Field";
+import { useCoverableOpenState } from "./modalLayer";
 import "./Field.css";
 import { Popover } from "./Popover";
 import "./Select.css";
@@ -67,11 +68,17 @@ export function Select({
   value,
   defaultValue,
   onChange,
+  isOpen,
+  defaultOpen,
+  onOpenChange,
   ...behaviour
 }: SelectProps) {
+  const [open, setOpen] = useCoverableOpenState(isOpen, defaultOpen, onOpenChange);
   return (
     <AriaSelect<SelectOption>
       {...behaviour}
+      isOpen={open}
+      onOpenChange={setOpen}
       className="vps-field"
       data-kind="select"
       placeholder={placeholder}

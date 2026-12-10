@@ -10,6 +10,7 @@ import {
   type PopoverProps as AriaPopoverProps,
 } from "react-aria-components";
 import { resolvedThemes } from "../tokens/generated/tokens";
+import { useCoverableOpenState } from "./modalLayer";
 import "./Popover.css";
 
 /**
@@ -98,10 +99,14 @@ export function PopoverTrigger({
   trigger,
   label,
   children,
+  isOpen,
+  defaultOpen,
+  onOpenChange,
   ...popover
 }: PopoverTriggerProps) {
+  const [open, setOpen] = useCoverableOpenState(isOpen, defaultOpen, onOpenChange);
   return (
-    <DialogTrigger>
+    <DialogTrigger isOpen={open} onOpenChange={setOpen}>
       {trigger}
       {/* The card has no role of its own: the nested dialog is the labelled thing. React Aria
           would label the card by the trigger, which assistive technology ignores on a
