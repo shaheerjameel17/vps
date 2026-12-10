@@ -212,7 +212,7 @@ export const TimeoutAndPause: Story = {
   },
 };
 
-/** Above the modal on screen, not only in the markup. */
+/** Above the modal on screen, not only in the markup, and apart from each other. */
 export const DrawnOverDialog: Story = {
   parameters: {
     layout: "padded",
@@ -223,9 +223,16 @@ export const DrawnOverDialog: Story = {
   play: async () => {
     await userEvent.click(button("Edit rates"));
     const dialog = await body().findByRole("dialog", { name: "Edit rates" });
-    await userEvent.click(within(dialog).getByRole("button", { name: "Save rates" }));
-    const shown = await toast("Success: Rates saved");
+    const save = within(dialog).getByRole("button", { name: "Save rates" });
+    await userEvent.click(save);
+    await userEvent.click(save);
+    await waitFor(() => expect(toasts()).toHaveLength(2));
+    const [shown, below] = toasts() as [HTMLElement, HTMLElement];
     await waitFor(() => {
+      const gap =
+        below.getBoundingClientRect().top - shown.getBoundingClientRect().bottom;
+      // space.8, once both have finished entering.
+      expect(Math.round(gap)).toBe(8);
       const { x, y, width, height } = shown.getBoundingClientRect();
       expect(
         shown.contains(document.elementFromPoint(x + width / 2, y + height / 2)),

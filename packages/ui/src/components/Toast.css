@@ -9,6 +9,9 @@
   inset-block-end: var(--space-16);
   inset-inline-end: var(--space-16);
   z-index: var(--z-toast);
+  /* React Aria draws its list and items as display: contents, so the gap is set here. */
+  display: grid;
+  gap: var(--space-8);
   inline-size: var(--size-overlay-toast);
   max-inline-size: calc(100% - var(--space-16) * 2);
   outline: none;
@@ -19,8 +22,6 @@
   border-radius: var(--radius-card);
 }
 .vps-toast-region ol {
-  display: grid;
-  gap: var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;

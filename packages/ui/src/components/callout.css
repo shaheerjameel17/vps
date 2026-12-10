@@ -37,6 +37,13 @@
   color: var(--vps-callout-icon);
 }
 
+/* A close button is taller than a line of text: centre it on the first line without
+   making a one-line callout taller. */
+.vps-inline-alert > .vps-button,
+.vps-toast > .vps-button {
+  margin-block: calc((var(--type-body-line-height) - var(--size-control-sm)) / 2);
+}
+
 .vps-callout__title {
   display: block;
   font-family: var(--type-body-strong-family);

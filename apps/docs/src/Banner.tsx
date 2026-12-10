@@ -19,6 +19,7 @@ function Page({ children }: PropsWithChildren) {
   return (
     <div
       style={{
+        boxSizing: "border-box",
         inlineSize: "100%",
         overflow: "hidden",
         border: hairline,
