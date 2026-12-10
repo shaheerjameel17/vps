@@ -138,7 +138,8 @@ function Shell({
       isKeyboardDismissDisabled={isKeyboardDismissDisabled}
       className="vps-dialog__overlay"
     >
-      <Modal className="vps-dialog" data-size={size}>
+      {/* data-ismodal is what isAnotherModalOpen reads; React Aria does not write it. */}
+      <Modal className="vps-dialog" data-size={size} data-ismodal="true">
         <ModalLayer>
           <AriaDialog
             role={role}

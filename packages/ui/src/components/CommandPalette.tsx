@@ -205,7 +205,8 @@ export function CommandPalette({
       isDismissable
       className="vps-palette__overlay"
     >
-      <Modal className="vps-palette">
+      {/* data-ismodal is what isAnotherModalOpen reads; React Aria does not write it. */}
+      <Modal className="vps-palette" data-ismodal="true">
         <ModalLayer>
           <Dialog aria-label={label} className="vps-palette__dialog">
             {({ close }) => <Content {...content} close={close} />}

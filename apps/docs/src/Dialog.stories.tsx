@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Dialog, dialogSizes } from "@vps/ui";
+import { Button, Dialog, dialogSizes, isAnotherModalOpen } from "@vps/ui";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   DeleteProjectDialog,
@@ -110,10 +110,13 @@ export const Composed: Story = {
       await userEvent.tab({ shift: true });
       await expect(dialog.contains(document.activeElement)).toBe(true);
     }
+    // Page-wide shortcuts, such as Mod+K, can tell that a modal is open.
+    await expect(isAnotherModalOpen()).toBe(true);
     // Away from any button with a tooltip, whose Escape closes the tooltip first.
     within(dialog).getByRole("textbox", { name: "Title" }).focus();
     await userEvent.keyboard("{Escape}");
     await gone("dialog");
+    await expect(isAnotherModalOpen()).toBe(false);
     await waitFor(() => expect(trigger).toHaveFocus());
   },
 };
