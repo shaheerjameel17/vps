@@ -6,5 +6,12 @@
     // Types for CSS imports and import.meta.glob.
     "types": ["vite/client"]
   },
-  "include": [".storybook/**/*.ts", ".storybook/**/*.tsx", "src", "tests", "story-tests"]
+  "include": [
+    ".storybook/**/*.ts",
+    ".storybook/**/*.tsx",
+    "src",
+    "tests",
+    "story-tests",
+    "browser-tests"
+  ]
 }

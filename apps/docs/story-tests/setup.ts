@@ -1,12 +1,9 @@
 // The environment every story test runs in. Nothing here is product code.
-import { setProjectAnnotations } from "@storybook/react-vite";
-import * as a11yAddon from "@storybook/addon-a11y/preview";
-import { render } from "@testing-library/react";
-import { Channel } from "storybook/internal/channels";
-import { addons } from "storybook/preview-api";
+import { jsdomRules, pageLevelRules } from "../.storybook/a11y";
+import { loadStorybook, makeAnimationsInstant } from "./shared-setup";
 
-// Animations and transitions are instant, so that no play function depends on timing: the
-// product CSS and components see a reduced-motion preference, and this style catches the rest.
+// Animations and transitions are instant: the product CSS and components see a
+// reduced-motion preference, and the shared style catches the rest.
 window.matchMedia = (query: string): MediaQueryList => ({
   matches: /prefers-reduced-motion:\s*reduce/.test(query),
   media: query,
@@ -17,13 +14,7 @@ window.matchMedia = (query: string): MediaQueryList => ({
   removeListener: () => {},
   dispatchEvent: () => false,
 });
-const instant = document.createElement("style");
-instant.textContent = `*, *::before, *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
-}`;
-document.head.append(instant);
+makeAnimationsInstant();
 
 // jsdom has no ResizeObserver. With no layout nothing ever resizes, so one that never
 // reports is accurate.
@@ -47,19 +38,4 @@ window.KeyboardEvent = new Proxy(window.KeyboardEvent, {
   },
 });
 
-// Storybook's preview talks to its manager over a channel. The preview listens on it for
-// the toolbar's theme and density, which is how the tests switch them.
-addons.setChannel(new Channel({}));
-
-// Imported after the channel exists, because the preview subscribes when it is loaded.
-const preview = await import("../.storybook/preview");
-const { jsdomRules, pageLevelRules } = await import("../.storybook/a11y");
-
-setProjectAnnotations([
-  a11yAddon,
-  preview.default,
-  {
-    parameters: { a11y: { config: { rules: [...pageLevelRules, ...jsdomRules] } } },
-    testingLibraryRender: render,
-  },
-]);
+await loadStorybook([...pageLevelRules, ...jsdomRules]);

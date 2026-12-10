@@ -11,6 +11,7 @@
     "check": "turbo run typecheck tokens:check //#typecheck:root //#lint //#boundaries",
     "test": "turbo run //#test:unit",
     "test:stories": "vitest run --config vitest.stories.config.ts",
+    "test:browser": "vitest run --config vitest.browser.config.ts",
     "typecheck:root": "tsc -p tsconfig.json",
     "lint": "eslint . && prettier --check .",
     "boundaries": "depcruise --config packages/config/boundaries/dependency-cruiser.mjs --output-type err-long \"{apps,packages,server}\"",
@@ -20,10 +21,13 @@
     "docs:build": "turbo run build --filter=@vps/docs"
   },
   "devDependencies": {
+    "@vitest/browser": "5.1.2",
+    "@vitest/browser-playwright": "5.1.2",
     "@vps/config": "workspace:*",
     "dependency-cruiser": "18.9.0",
     "eslint": "10.16.0",
     "jsdom": "31.0.1",
+    "playwright": "1.65.2",
     "prettier": "3.10.2",
     "simple-git-hooks": "2.14.0",
     "turbo": "2.11.14",

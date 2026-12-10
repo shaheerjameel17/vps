@@ -23,7 +23,34 @@ request. The runner is in `story-tests/`, and the axe rules that are off are lis
 A play function that needs something jsdom does not have (layout, scroll sizes, image
 loading) carries the tag `ci-skip-jsdom` and gives the reason in
 `parameters.ciSkipJsdom`. The story is still rendered and checked by axe; its play function
-runs only in the browser, so check it there. Do not use the tag to get past a real failure.
+runs in the browser tests instead. Do not use the tag to get past a real failure.
+
+## Browser tests
+
+`pnpm test:browser` runs the same stories in a headless Chromium, in all four theme and
+density combinations; `ci.yml` runs it on every pull request in the `browser` job. It runs:
+
+- the play functions tagged `ci-skip-jsdom`, and only those;
+- axe on every story with colour contrast on. A story without the tag is checked as first
+  rendered;
+- the toast contract: timeout, pause, focus return and queue order.
+
+The runner is in `browser-tests/`. A contrast violation fails the run unless it is listed in
+`browser-tests/contrast.ts`.
+
+Install the browser once, and again after a Playwright upgrade:
+
+```bash
+mise exec -- pnpm exec playwright install --only-shell chromium
+```
+
+Run everything, or one theme and density (`light-comfortable`, `light-compact`,
+`dark-comfortable`, `dark-compact`):
+
+```bash
+mise exec -- pnpm test:browser
+mise exec -- pnpm test:browser dark-compact
+```
 
 ## Production and previews
 
