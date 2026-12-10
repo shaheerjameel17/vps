@@ -15,6 +15,9 @@
   box-shadow: var(--elevation-2);
   outline: none;
   overflow: auto;
+  /* A popover is drawn beside a dialog in the body, not inside it, so its layer is above the
+     modal's. !important because React Aria writes its own z-index inline. */
+  z-index: var(--z-popover) !important;
 }
 .vps-popover[data-entering] {
   animation: vps-popover-in var(--motion-fast) var(--motion-easing-standard);

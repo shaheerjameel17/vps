@@ -21,6 +21,7 @@ import {
 import { Check, ChevronRight, Icon } from "../icons";
 import { Keycap, usePlatform } from "./Keycap";
 import "./Menu.css";
+import { useCoverableOpenState } from "./modalLayer";
 import {
   Popover,
   popoverOffset,
@@ -259,12 +260,9 @@ export function MenuTrigger({
   children,
   ...behaviour
 }: MenuTriggerProps) {
+  const [open, setOpen] = useCoverableOpenState(isOpen, defaultOpen, onOpenChange);
   return (
-    <AriaMenuTrigger
-      isOpen={isOpen}
-      defaultOpen={defaultOpen}
-      onOpenChange={onOpenChange}
-    >
+    <AriaMenuTrigger isOpen={open} onOpenChange={setOpen}>
       {trigger}
       <Popover placement={placement}>
         <Menu {...behaviour}>{children}</Menu>

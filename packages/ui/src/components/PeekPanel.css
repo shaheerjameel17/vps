@@ -3,13 +3,13 @@
  * the content area, which must be positioned. It is opaque bg.overlay (§7) with a
  * border.default hairline, radius panel and elevation 1 (§14.2, which replaces the older
  * elevation 3 of §5 and §7). No scrim, and no blur. It fades in with motion.fast and does not
- * move. It sits above the list's sticky band (z-index 1); ENG-006 has no z-index scale.
+ * move. It sits above the list's sticky headers and below every modal (z.panel).
  */
 .vps-peek {
   position: absolute;
   inset-block: var(--space-8);
   inset-inline-end: var(--space-8);
-  z-index: 2;
+  z-index: var(--z-panel);
   display: flex;
   flex-direction: column;
   box-sizing: border-box;

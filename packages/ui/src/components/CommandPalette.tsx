@@ -4,15 +4,7 @@
 // focus, close on Escape and return focus to where it came from; Autocomplete and SearchField
 // filter the Menu while focus stays in the field, and the arrow keys and Enter act on the
 // results through virtual focus. The look and the anatomy are ours.
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useLayoutEffect,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Autocomplete,
   Button as AriaButton,
@@ -26,6 +18,8 @@ import {
 } from "react-aria-components";
 import { Icon, Search, X } from "../icons";
 import { Menu } from "./Menu";
+import { ModalLayer } from "./modalLayer";
+import { useIsScrollable } from "./useIsScrollable";
 import "./CommandPalette.css";
 import "./SelectionChip.css";
 
@@ -90,31 +84,6 @@ function EmptyResults({
     return () => onShown(false);
   }, [onShown]);
   return <div className="vps-palette__empty">{message}</div>;
-}
-
-/**
- * Whether the element's content is taller than the element, so that it scrolls. Axe wants a
- * scrolling region to be reachable by the keyboard (scrollable-region-focusable), and the
- * results are reached by virtual focus, so the region is a tab stop only while it scrolls.
- */
-function useIsScrollable(ref: RefObject<HTMLElement | null>): boolean {
-  const [scrolls, setScrolls] = useState(false);
-  // After every render, so a list that grows or shrinks is measured even where the browser
-  // pauses resize observers (a page in the background).
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (element) setScrolls(element.scrollHeight > element.clientHeight);
-  });
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return undefined;
-    const measure = () => setScrolls(element.scrollHeight > element.clientHeight);
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    for (const child of element.children) observer.observe(child);
-    return () => observer.disconnect();
-  }, [ref]);
-  return scrolls;
 }
 
 /** The context chip: the PLT-61 selection chip's pill, with its own remove button. */
@@ -237,9 +206,11 @@ export function CommandPalette({
       className="vps-palette__overlay"
     >
       <Modal className="vps-palette">
-        <Dialog aria-label={label} className="vps-palette__dialog">
-          {({ close }) => <Content {...content} close={close} />}
-        </Dialog>
+        <ModalLayer>
+          <Dialog aria-label={label} className="vps-palette__dialog">
+            {({ close }) => <Content {...content} close={close} />}
+          </Dialog>
+        </ModalLayer>
       </Modal>
     </ModalOverlay>
   );

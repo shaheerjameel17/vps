@@ -79,7 +79,7 @@
 .vps-table-container[data-sticky-header] .vps-table__column {
   position: sticky;
   inset-block-start: 0;
-  z-index: 2;
+  z-index: var(--z-sticky);
 }
 
 /* A sortable header is a button: hover and press show it. The sorted column reads in the
@@ -312,7 +312,7 @@
 .vps-table-container[data-sticky-column][data-selectable] .vps-table__cell:nth-child(2) {
   position: sticky;
   inset-inline-start: 0;
-  z-index: 1;
+  z-index: var(--z-raised);
 }
 .vps-table-container[data-sticky-column][data-selectable] .vps-table__column:nth-child(2),
 .vps-table-container[data-sticky-column][data-selectable] .vps-table__cell:nth-child(2) {
@@ -323,7 +323,7 @@
   .vps-table__column:first-child,
 .vps-table-container[data-sticky-header][data-sticky-column][data-selectable]
   .vps-table__column:nth-child(2) {
-  z-index: 3;
+  z-index: var(--z-sticky-corner);
 }
 
 /* ------------------------------------------------------------ The checkbox */

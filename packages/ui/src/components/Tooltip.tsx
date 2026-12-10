@@ -4,6 +4,7 @@
 import type { ReactElement } from "react";
 import { Tooltip as AriaTooltip, TooltipTrigger } from "react-aria-components";
 import { Keycap } from "./Keycap";
+import { useCoverableOpenState } from "./modalLayer";
 import type { Platform } from "./shortcut";
 import "./Tooltip.css";
 
@@ -60,14 +61,14 @@ export function Tooltip({
   onOpenChange,
   platform,
 }: TooltipProps) {
+  const [open, setOpen] = useCoverableOpenState(isOpen, defaultOpen, onOpenChange);
   return (
     <TooltipTrigger
       delay={tooltipOpenDelay}
       closeDelay={tooltipCloseDelay}
       isDisabled={isDisabled}
-      isOpen={isOpen}
-      defaultOpen={defaultOpen}
-      onOpenChange={onOpenChange}
+      isOpen={open}
+      onOpenChange={setOpen}
     >
       {children}
       <AriaTooltip className="vps-tooltip" placement={placement}>

@@ -1,0 +1,348 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Button, Dialog, dialogSizes } from "@vps/ui";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+  DeleteProjectDialog,
+  DialogPage,
+  EditTaskDialog,
+  longBody,
+  LongDialog,
+} from "./Dialog";
+
+const meta = {
+  title: "Components/Dialog",
+  component: Dialog,
+  args: {
+    title: "Rename project",
+    description: "The project key stays the same.",
+    size: "md",
+    children: "Everyone on the project sees the new name.",
+  },
+  argTypes: {
+    title: { control: "text" },
+    description: { control: "text" },
+    size: { control: "inline-radio", options: dialogSizes },
+    children: { control: "text" },
+    footer: { control: false },
+    trigger: { control: false },
+    isOpen: { control: false },
+    defaultOpen: { control: false },
+    onOpenChange: { control: false },
+    platform: { control: false },
+  },
+} satisfies Meta<typeof Dialog>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const body = () => within(document.body);
+/** A busy or background page runs the exit fade late. */
+const exit = { timeout: 5000 };
+const gone = (role: "dialog" | "alertdialog") =>
+  waitFor(() => expect(body().queryByRole(role)).not.toBeInTheDocument(), exit);
+/** The scrim is the overlay the panel sits in. */
+const scrimOf = (dialog: HTMLElement) =>
+  dialog.closest<HTMLElement>(".vps-dialog__overlay") as HTMLElement;
+
+export const Usage: Story = {
+  parameters: { layout: "fullscreen" },
+  render: () => <DialogPage />,
+};
+
+/** Change the title, description, size and body; the button opens the dialog. */
+export const Playground: Story = {
+  parameters: { layout: "padded" },
+  render: (args) => (
+    <Dialog
+      {...args}
+      trigger={<Button>Open dialog</Button>}
+      footer={(close) => (
+        <>
+          <Button onPress={close}>Cancel</Button>
+          <Button variant="primary" onPress={close}>
+            Save
+          </Button>
+        </>
+      )}
+    />
+  ),
+};
+
+const sized = (size: (typeof dialogSizes)[number]): Story => ({
+  parameters: { layout: "padded" },
+  args: { size },
+  render: (args) => (
+    <Dialog
+      {...args}
+      defaultOpen
+      footer={(close) => <Button onPress={close}>Done</Button>}
+    />
+  ),
+  play: async () => {
+    const dialog = await body().findByRole("dialog", { name: "Rename project" });
+    await expect(dialog).toHaveAccessibleDescription("The project key stays the same.");
+    await expect(dialog.parentElement).toHaveAttribute("data-size", size);
+    // Focus is on the dialog, not on a button, so no tooltip pops up as it opens.
+    await waitFor(() => expect(dialog).toHaveFocus());
+    await expect(document.querySelector(".vps-tooltip")).toBeNull();
+  },
+});
+
+export const Small: Story = sized("sm");
+export const Medium: Story = sized("md");
+export const Large: Story = sized("lg");
+
+/** Header, body and footer actions. Focus is trapped, Escape closes and focus returns. */
+export const Composed: Story = {
+  parameters: { layout: "padded" },
+  render: () => <EditTaskDialog />,
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole("button", { name: "Edit task" });
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    const dialog = await body().findByRole("dialog", { name: "Edit task" });
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    for (let step = 0; step < 12; step++) {
+      await userEvent.tab();
+      await expect(dialog.contains(document.activeElement)).toBe(true);
+    }
+    for (let step = 0; step < 3; step++) {
+      await userEvent.tab({ shift: true });
+      await expect(dialog.contains(document.activeElement)).toBe(true);
+    }
+    // Away from any button with a tooltip, whose Escape closes the tooltip first.
+    within(dialog).getByRole("textbox", { name: "Title" }).focus();
+    await userEvent.keyboard("{Escape}");
+    await gone("dialog");
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+const onSave = fn();
+
+/** The close button, a footer action and a press on the scrim each close a dialog. */
+export const Closing: Story = {
+  parameters: { layout: "padded" },
+  render: () => <EditTaskDialog onSave={onSave} />,
+  play: async ({ canvasElement }) => {
+    onSave.mockClear();
+    const trigger = within(canvasElement).getByRole("button", { name: "Edit task" });
+    const open = async () => {
+      await userEvent.click(trigger);
+      return body().findByRole("dialog", { name: "Edit task" });
+    };
+
+    let dialog = await open();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    await gone("dialog");
+    await waitFor(() => expect(trigger).toHaveFocus());
+
+    dialog = await open();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await gone("dialog");
+    await expect(onSave).toHaveBeenCalledTimes(1);
+
+    dialog = await open();
+    // A press inside the panel is not a press on the scrim.
+    await userEvent.click(within(dialog).getByRole("heading", { name: "Edit task" }));
+    await expect(body().getByRole("dialog")).toBeInTheDocument();
+    await userEvent.click(scrimOf(dialog));
+    await gone("dialog");
+    await expect(onSave).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+const onDelete = fn();
+
+/** An alertdialog: Cancel first, and neither Escape nor the scrim runs the action. */
+export const DestructiveConfirm: Story = {
+  name: "Destructive confirm",
+  parameters: { layout: "padded" },
+  render: () => <DeleteProjectDialog onAction={onDelete} />,
+  play: async ({ canvasElement }) => {
+    onDelete.mockClear();
+    const trigger = within(canvasElement).getByRole("button", {
+      name: "Delete project…",
+    });
+    const open = async () => {
+      await userEvent.click(trigger);
+      const dialog = await body().findByRole("alertdialog", { name: "Delete project?" });
+      await waitFor(() =>
+        expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus(),
+      );
+      return dialog;
+    };
+
+    let dialog = await open();
+    await expect(dialog).toHaveAccessibleDescription(/cannot be undone/);
+    await userEvent.click(scrimOf(dialog));
+    await expect(body().getByRole("alertdialog")).toBeInTheDocument();
+    // jsdom moves focus on the press; the dialog's focus scope takes it back.
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+
+    await userEvent.keyboard("{Escape}");
+    await gone("alertdialog");
+    await waitFor(() => expect(trigger).toHaveFocus());
+
+    // Enter on the first focus is Cancel.
+    await open();
+    await userEvent.keyboard("{Enter}");
+    await gone("alertdialog");
+    await expect(onDelete).not.toHaveBeenCalled();
+
+    dialog = await open();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete project" }));
+    await gone("alertdialog");
+    await expect(onDelete).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+let finish: () => void = () => {};
+const slow = fn(
+  () =>
+    new Promise<void>((resolve) => {
+      finish = resolve;
+    }),
+);
+
+/** While the action runs the button is busy and the dialog cannot be left. */
+export const ConfirmPending: Story = {
+  name: "Confirm pending",
+  parameters: { layout: "padded" },
+  render: () => <DeleteProjectDialog onAction={slow} />,
+  play: async ({ canvasElement }) => {
+    slow.mockClear();
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Delete project…" }),
+    );
+    const dialog = await body().findByRole("alertdialog");
+    const action = within(dialog).getByRole("button", { name: "Delete project" });
+    await userEvent.click(action);
+    const cancel = within(dialog).getByRole("button", { name: "Cancel" });
+    await waitFor(() => expect(cancel).toBeDisabled());
+    await userEvent.click(action);
+    await userEvent.keyboard("{Escape}");
+    await expect(body().getByRole("alertdialog")).toBeInTheDocument();
+    await expect(slow).toHaveBeenCalledTimes(1);
+    finish();
+    await gone("alertdialog");
+    // React Aria's announcement of the busy button names it by nodes that are now gone,
+    // and stays for some seconds; axe would report that leftover.
+    document.querySelector("[data-live-announcer]")?.remove();
+  },
+};
+
+const focusables = [
+  ["Filter", "Show only open items"],
+  ["More actions", "More actions"],
+] as const;
+
+/**
+ * Tooltip, menu, select and popover open inside the dialog, and Escape closes each before
+ * the dialog. That they are drawn above it is checked in Components/Overlay stacking.
+ */
+export const OverlaysInside: Story = {
+  name: "Overlays inside",
+  parameters: { layout: "padded" },
+  render: () => <EditTaskDialog />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Edit task" }),
+    );
+    const dialog = await body().findByRole("dialog", { name: "Edit task" });
+    const view = within(dialog);
+    const closed = (selector: string) =>
+      waitFor(() => expect(document.querySelector(selector)).toBeNull(), exit);
+
+    // Tooltips: keyboard focus opens them at once.
+    await userEvent.tab();
+    for (const [name, text] of focusables) {
+      const button = view.getByRole("button", { name });
+      for (let step = 0; step < 12 && document.activeElement !== button; step++) {
+        await userEvent.tab();
+      }
+      // Read from the page: React Aria hides what is outside the modal from role queries,
+      // and a tooltip is read through its trigger's description.
+      await waitFor(() =>
+        expect(document.querySelector(".vps-tooltip")).toHaveTextContent(text),
+      );
+      await expect(button).toHaveAccessibleDescription(text);
+      await userEvent.keyboard("{Escape}");
+      await closed(".vps-tooltip");
+      await expect(dialog).toBeInTheDocument();
+    }
+
+    // Menu.
+    await userEvent.click(view.getByRole("button", { name: "More actions" }));
+    await body().findByRole("menuitem", { name: "Duplicate" });
+    await userEvent.keyboard("{Escape}");
+    await closed("[role=menu]");
+
+    // Select.
+    await userEvent.click(view.getByRole("button", { name: /Owner/ }));
+    await body().findByRole("option", { name: "Tobin Vale" });
+    await userEvent.keyboard("{Escape}");
+    await closed("[role=listbox]");
+
+    // Popover.
+    await userEvent.click(view.getByRole("button", { name: "About" }));
+    await body().findByRole("dialog", { name: "About this task" });
+    await userEvent.keyboard("{Escape}");
+    await closed(".vps-popover");
+
+    await expect(dialog).toBeInTheDocument();
+  },
+};
+
+/** A long body scrolls inside the panel, and the page behind does not scroll. */
+export const LongBody: Story = {
+  name: "Long body",
+  parameters: { layout: "padded" },
+  render: () => <LongDialog />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Read terms" }),
+    );
+    const dialog = await body().findByRole("dialog");
+    await expect(within(dialog).getByText(longBody[0] as string)).toBeInTheDocument();
+    // Scroll lock, while it is open and not after.
+    await expect(document.documentElement.style.overflow).toBe("hidden");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Done" }));
+    await gone("dialog");
+    await waitFor(() =>
+      expect(document.documentElement.style.overflow).not.toBe("hidden"),
+    );
+  },
+};
+
+/** The body of a long dialog is a tab stop that scrolls. Needs layout. */
+export const LongBodyScrolls: Story = {
+  name: "Long body scrolls",
+  tags: ["ci-skip-jsdom"],
+  parameters: {
+    layout: "padded",
+    ciSkipJsdom: "Needs layout: jsdom has none, so nothing is ever taller than its box.",
+  },
+  render: () => <LongDialog />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Read terms" }),
+    );
+    const dialog = await body().findByRole("dialog");
+    const region = await within(dialog).findByRole("group", {
+      name: "Terms of the engagement, content",
+    });
+    await expect(region).toHaveAttribute("tabindex", "0");
+    await expect(region.scrollHeight).toBeGreaterThan(region.clientHeight);
+    // The panel stays inside the window; the title and the action stay on screen.
+    const panel = dialog.parentElement as HTMLElement;
+    await waitFor(() => {
+      const box = panel.getBoundingClientRect();
+      expect(box.top).toBeGreaterThanOrEqual(0);
+      expect(box.bottom).toBeLessThanOrEqual(window.innerHeight);
+    });
+    await expect(within(dialog).getByRole("button", { name: "Done" })).toBeVisible();
+  },
+};
