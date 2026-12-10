@@ -73,6 +73,11 @@ const preview: Preview = {
     layout: "fullscreen",
     docs: { container: ThemedDocsContainer },
     a11y: { config: { rules: pageLevelRules } },
+    options: {
+      storySort: {
+        order: ["Home", "Guides", "Foundations", "Components"],
+      },
+    },
   },
 };
 
