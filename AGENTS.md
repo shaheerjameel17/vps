@@ -21,7 +21,9 @@ Post the specific question as a comment on the Linear Issue and stop.
 - Business dates are dates, instants are UTC, durations are integer minutes, money is integer minor units (Linear DOM-006, DOM-008).
 - Name tests after the document scenarios they implement (e.g. `DOM-007-S2`).
 - Run every repository command as `mise exec -- pnpm …`, so the versions pinned in `mise.toml` are used (ENG-001).
-- Run `mise exec -- pnpm check` and `mise exec -- pnpm test` before requesting review, and `mise exec -- pnpm test:db` once that script exists (PLT-8). Stop at the first failing command.
+- Run `mise exec -- pnpm check` and `mise exec -- pnpm test` before requesting review, and `mise exec -- pnpm test:db` once that script exists (PLT-8). When you change `packages/ui` or `apps/docs`, also run `mise exec -- pnpm test:stories`, `mise exec -- pnpm docs:build` and `mise exec -- pnpm test:browser`. Stop at the first failing command.
+- Browser checks run headless only, through `mise exec -- pnpm test:browser`. Never open a visible browser window, the in-app browser pane or a browser agent.
+- Work in `packages/ui` follows Linear ENG-006 (current revision) and ADR-013 (React Aria Components; Lucide only through the icon registry). How the package is released and consumed: ADR-014.
 - Run `git fetch`, `pull` and `checkout` only inside your own worktree, never in the main checkout or another worktree. Stop at the first failing command in any sequence (ENG-003 §9).
 - Exception: after a merge, fast-forward the main checkout (`git fetch`, `git pull --ff-only`) only when the founder's merge prompt asks for it (ENG-003 §9).
 - Checkpoint often: after each completed step and at least every ~30 minutes, commit and push to the issue branch and update the Handoff comment on the Linear Issue. If your usage limit is approaching, stop and write the handoff immediately.
@@ -39,7 +41,7 @@ Post the specific question as a comment on the Linear Issue and stop.
 
 ## Merging and CI
 - Merge with a squash merge locked to the reviewed head SHA. New commits void the approvals. If `main` moves and the PR is no longer clean, merge `main` into the branch with a normal merge commit and return to review (ENG-003 §9).
-- `ci` is a process rule, because the free GitHub plan does not enforce it: no merge unless `ci` is green on the PR head (ENG-004 §4).
+- `ci` and `browser` are process rules, because the free GitHub plan does not enforce them: no merge unless both the `ci` check and the `browser` check are green on the PR head (ENG-004 §4).
 - Dependabot PRs need no Linear Issue or issue ID in the title and keep their own branch names. They still need both approvals and green `ci`. An agent-authored fix on top of one follows the normal rules (ENG-004 §3).
 - The automated docs preview is permitted: the `docs-preview.yml` workflow and its bot comment. That comment is not an approval (ADR-012 §2.6).
 
