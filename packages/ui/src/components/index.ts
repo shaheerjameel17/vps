@@ -115,11 +115,7 @@ export {
   defaultOverflowLabel,
   overflowText,
 } from "./Avatar";
-export type {
-  AvatarGroupProps,
-  AvatarProps,
-  AvatarSize,
-} from "./Avatar";
+export type { AvatarGroupProps, AvatarProps, AvatarSize } from "./Avatar";
 export { List, ListRow } from "./List";
 export type { ListProps, ListRowProps, ListSelectionMode } from "./List";
 export { GroupBand } from "./GroupBand";

@@ -24,7 +24,12 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { Button as AriaButton, GridList, GridListItem, useLocale } from "react-aria-components";
+import {
+  Button as AriaButton,
+  GridList,
+  GridListItem,
+  useLocale,
+} from "react-aria-components";
 import {
   PriorityIcon,
   priorityLabels,

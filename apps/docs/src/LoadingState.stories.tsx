@@ -7,9 +7,9 @@ import { Frame, TaskList } from "./states-examples";
 const meta = {
   title: "Components/Loading state",
   component: LoadingState,
-  args: { thing: "tasks", shape: "list", rows: 6 },
+  args: { label: "tasks", shape: "list", rows: 6 },
   argTypes: {
-    thing: { control: "text" },
+    label: { control: "text" },
     shape: { control: "inline-radio", options: loadingShapes },
     rows: { control: { type: "number", min: 1, max: 12 } },
   },
@@ -43,7 +43,7 @@ export const Announced: Story = {
 /** A small area: the spinner, no skeleton. */
 export const SmallArea: Story = {
   parameters: { layout: "padded" },
-  args: { thing: "comments", shape: "spinner" },
+  args: { label: "comments", shape: "spinner" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText("Loading comments")).toBeInTheDocument();
@@ -64,8 +64,8 @@ export const RowHeights: Story = {
   tags: ["ci-skip-jsdom"],
   render: () => (
     <Frame>
-      <LoadingState thing="tasks" shape="list" rows={1} />
-      <LoadingState thing="people" shape="table" rows={1} />
+      <LoadingState label="tasks" shape="list" rows={1} />
+      <LoadingState label="people" shape="table" rows={1} />
       <TaskList />
     </Frame>
   ),

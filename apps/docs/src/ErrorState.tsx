@@ -18,7 +18,7 @@ export function RaisedError() {
           size="inline"
           raisedBy="action"
           title="The report did not open"
-          message="Try again in a moment."
+          description="Try again in a moment."
           onRetry={() => {}}
         />
       ) : null}
@@ -30,7 +30,7 @@ export function ErrorStatePage() {
   return (
     <UsagePage
       title="Error state"
-      summary="An icon, a title, a message and Retry, where content could not be fetched, with the technical text folded away."
+      summary="An icon, a title, a description and Retry, where content could not be fetched, with the technical text folded away."
       links="Linear ENG-006 §6, §7, §8 · PLT-83"
       purposeNote="Use it in place of content that could not be fetched. Say what failed and what to do. If you still have the last data, keep it, and use an Inline alert above it instead."
       purpose={
@@ -41,7 +41,7 @@ export function ErrorStatePage() {
       anatomy={[
         ["Icon", "In the danger colour, with the hidden word Error before the title."],
         ["Title", "What could not be shown."],
-        ["Message", "What to do about it."],
+        ["Description", "What to do about it."],
         ["Retry", "Shows a spinner while it runs."],
         ["Details", "Optional technical text in the mono face, closed at first."],
       ]}
@@ -53,7 +53,7 @@ export function ErrorStatePage() {
               <ErrorState
                 headingLevel={3}
                 title="The project did not load"
-                message="Check your connection and try again."
+                description="Check your connection and try again."
                 onRetry={() => {}}
               />
             </Frame>
@@ -75,9 +75,9 @@ export function ErrorStatePage() {
             <Frame>
               <ErrorState
                 size="inline"
-                isRetrying
+                isPending
                 title="Tasks did not load"
-                message="Check your connection and try again."
+                description="Check your connection and try again."
                 onRetry={() => {}}
               />
             </Frame>
@@ -93,17 +93,17 @@ export function ErrorStatePage() {
       ]}
       accessibility={[
         "It is role=alert only when it answers the person: raisedBy=action, or their own retry failing again. Otherwise it has no live role.",
-        "Keep it mounted while the retry runs, with isRetrying. If the retry fails, focus stays on Retry and the message is said again.",
+        "Keep it mounted while the retry runs, with isPending. If the retry fails, focus stays on Retry and the message is said again.",
         "Pass focusAfterRetryRef: when the retry works and the error goes away, focus moves to the content.",
         "The details are text only. Never put anything private in them.",
       ]}
       doItems={[
         "Put it where the content would have been.",
-        "Clear the error and isRetrying in the same update when a retry works.",
+        "Clear the error and isPending in the same update when a retry works.",
       ]}
       dontItems={[
         "Do not hide data you already have behind it.",
-        "Do not put a stack trace or an address in the message.",
+        "Do not put a stack trace or an address in the description.",
         "Do not use it for no permission: that has its own state.",
       ]}
       stylesheets={[stylesheetOf("StateBlock"), stylesheetOf("ErrorState")]}

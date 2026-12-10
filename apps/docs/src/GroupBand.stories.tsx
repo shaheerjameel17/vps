@@ -25,7 +25,7 @@ const meta = {
     isExpanded: { control: "boolean" },
     defaultExpanded: { control: "boolean" },
     isSticky: { control: "boolean" },
-    headingLevel: { control: "inline-radio", options: [2, 3, 4, 5] },
+    headingLevel: { control: "inline-radio", options: [2, 3, 4] },
     glyph: { control: false },
     children: { control: false },
     onExpandedChange: { control: false },

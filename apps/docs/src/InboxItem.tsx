@@ -8,7 +8,7 @@ import {
   size,
   color,
   type InboxItemProps,
-  type ListKey as Key,
+  type Key,
 } from "@vps/ui";
 import { type PropsWithChildren, useState } from "react";
 import { stylesheetOf } from "./component-data";
@@ -31,7 +31,7 @@ export const inboxEntries: readonly InboxEntry[] = [
   {
     id: "n1",
     title: "NWH-131 Reconcile Q3 timesheets against the Northwind statement of work",
-    actor: "Ada Lovelace",
+    actor: { name: "Ada Lovelace" },
     action: "commented",
     time: before(0, 0, 2),
     description:
@@ -41,7 +41,7 @@ export const inboxEntries: readonly InboxEntry[] = [
   {
     id: "n2",
     title: "HBR-042 Draft the change order for the Harbour audit scope extension",
-    actor: "Grace Hopper",
+    actor: { name: "Grace Hopper" },
     action: "assigned you",
     time: before(0, 0, 40),
     isUnread: true,
@@ -49,7 +49,7 @@ export const inboxEntries: readonly InboxEntry[] = [
   {
     id: "n3",
     title: "PLN-217 Review the staffing plan for the January kick-off",
-    actor: "Priya Raman",
+    actor: { name: "Priya Raman" },
     action: "mentioned you",
     time: before(0, 3, 10),
     description:
@@ -58,14 +58,14 @@ export const inboxEntries: readonly InboxEntry[] = [
   {
     id: "n4",
     title: "FIN-088 Update the rate card assumptions for fixed-fee projects",
-    actor: "Alan Turing",
+    actor: { name: "Alan Turing" },
     action: "moved it to In review",
     time: before(1, 0, 0),
   },
   {
     id: "n5",
     title: "OPS-301 Collect expense receipts from the Lisbon workshop",
-    actor: "Reminder",
+    actor: { name: "Reminder" },
     action: "is due soon",
     time: before(4, 0, 0),
     icon: AlarmClock,
@@ -73,7 +73,7 @@ export const inboxEntries: readonly InboxEntry[] = [
   {
     id: "n6",
     title: "NWH-140 Confirm a client review slot for the data migration deliverable",
-    actor: "Marie Curie",
+    actor: { name: "Marie Curie" },
     action: "approved your request",
     time: before(10, 0, 0),
   },

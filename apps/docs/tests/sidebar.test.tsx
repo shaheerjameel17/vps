@@ -70,7 +70,7 @@ const sidebar = (
         label={full}
         icon={FolderKanban}
         count={17}
-        action={{ icon: Plus, label: "New project", onPress: () => undefined }}
+        action={{ icon: Plus, label: "New project", onAction: () => undefined }}
       >
         <SidebarSubItem href="#/harbour" label="Harbour audit" icon={FolderKanban} />
       </SidebarItem>

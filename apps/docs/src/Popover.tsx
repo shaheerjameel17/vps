@@ -4,12 +4,7 @@ import { Button, PopoverSurface, PopoverTrigger, space } from "@vps/ui";
 import { stylesheetOf } from "./component-data";
 import { SpecimenRow, UsagePage } from "./component-page";
 
-export const placements = [
-  "bottom start",
-  "bottom end",
-  "top start",
-  "right top",
-] as const;
+export const placements = ["bottom start", "bottom end", "top start", "end top"] as const;
 
 /** What a general popover holds in the docs: a few words and a button. */
 export function PopoverBody() {

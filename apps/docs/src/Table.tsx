@@ -21,8 +21,8 @@ import {
   TaskStatusCell,
   TextCell,
   type SortDescriptor,
+  type Key,
   type StatusLabelTone,
-  type TableKey as Key,
   type TableProps,
 } from "@vps/ui";
 import { type PropsWithChildren, type ReactNode, useMemo, useState } from "react";
@@ -202,10 +202,10 @@ export interface CapacityTableProps extends Pick<
   | "selectionMode"
   | "isStickyHeader"
   | "isFirstColumnSticky"
-  | "isLoading"
+  | "isPending"
   | "loadingRowCount"
   | "renderEmptyState"
-  | "onRowAction"
+  | "onAction"
   | "disabledKeys"
   | "onSortChange"
   | "onColumnResizeEnd"
@@ -230,7 +230,7 @@ export function VpsCapacityTable({
   defaultSelectedKeys = ["p3", "p5"],
   defaultCurrent = "p2",
   defaultSort = { column: "name", direction: "ascending" },
-  onRowAction,
+  onAction,
   onSortChange,
   "aria-label": label = "Capacity",
   ...props
@@ -243,15 +243,15 @@ export function VpsCapacityTable({
       {...props}
       aria-label={label}
       selectionMode={selectionMode}
-      defaultSelectedKeys={defaultSelectedKeys}
+      defaultSelectedKeys={new Set(defaultSelectedKeys)}
       sortDescriptor={sort}
       onSortChange={(next) => {
         setSort(next);
         onSortChange?.(next);
       }}
-      onRowAction={(key) => {
+      onAction={(key) => {
         setCurrent(key);
-        onRowAction?.(key);
+        onAction?.(key);
       }}
     >
       <TableHeader>
@@ -315,7 +315,7 @@ export function PersonRowLong() {
   const name = "Alexandrina Victoria Montgomery-Featherstonehaugh the Third of Lisbon";
   return (
     <TableRow id="long" textValue={name}>
-      <PersonCell name={name} />
+      <PersonCell person={{ name }} />
       <TextCell isMuted>Principal consultant</TextCell>
     </TableRow>
   );
@@ -339,7 +339,7 @@ export function PersonRow({
       isCurrent={isCurrent}
       isDisabled={isDisabled}
     >
-      <PersonCell name={person.name} />
+      <PersonCell person={{ name: person.name }} />
       <TextCell isMuted>{person.role}</TextCell>
       <NumberCell value={utilisation(person)} format={percentText} />
       <NumberCell value={person.allocated} format={hours} unit="h" />
@@ -371,7 +371,7 @@ function matrixCell(variant: string, state: MatrixState) {
       <Table
         aria-label={`States: ${variant}, ${state}`}
         selectionMode="multiple"
-        defaultSelectedKeys={selected ? [person.id] : []}
+        defaultSelectedKeys={new Set(selected ? [person.id] : [])}
       >
         <TableHeader>
           <TableColumn id="name" isRowHeader defaultWidth={tableFirstColumnWidth}>
@@ -391,7 +391,7 @@ function matrixCell(variant: string, state: MatrixState) {
             isCurrent={variant === "current" || variant === "selected and current"}
             isDisabled={variant === "disabled"}
           >
-            <PersonCell name={person.name} />
+            <PersonCell person={{ name: person.name }} />
             <NumberCell value={utilisation(person)} format={percentText} />
             <DateCell date={person.leave} today={docsToday} />
           </TableRow>
@@ -459,8 +459,8 @@ const kindRows = [
     value: 1234.5,
     person: "Ada Lovelace",
     labels: [
-      { text: "Finance", color: "7" },
-      { text: "Client", color: "1" },
+      { name: "Finance", color: "7" },
+      { name: "Client", color: "1" },
     ],
     status: "Over capacity",
     task: "in_progress",
@@ -516,7 +516,9 @@ export function CellKinds() {
             <TableRow id={row.id} textValue={row.text ?? "Nothing set"}>
               <TextCell>{row.text}</TextCell>
               <NumberCell value={row.value} />
-              <PersonCell name={row.person} />
+              <PersonCell
+                person={row.person === undefined ? undefined : { name: row.person }}
+              />
               <LabelsCell labels={row.labels} />
               <StatusCell tone="warning">{row.status}</StatusCell>
               <TaskStatusCell status={row.task} />
@@ -555,7 +557,7 @@ export function EmptyTable({ children }: { children?: ReactNode }) {
 export function LoadingTable() {
   return (
     <TableFrame>
-      <Table aria-label="Loading" isLoading>
+      <Table aria-label="Loading" isPending>
         <TableHeader>
           <TableColumn id="name" isRowHeader defaultWidth="1fr">
             Person

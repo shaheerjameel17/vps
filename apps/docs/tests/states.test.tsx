@@ -48,7 +48,7 @@ describe("PLT-83 empty state", () => {
 describe("PLT-83 loading state", () => {
   it("fills the live region after it is on the page, so that it is announced", () => {
     vi.useFakeTimers();
-    render(<LoadingState thing="tasks" />);
+    render(<LoadingState label="tasks" />);
     const status = screen.getByRole("status");
     expect(status.textContent).toBe("");
     act(() => vi.runAllTimers());
@@ -57,7 +57,7 @@ describe("PLT-83 loading state", () => {
   });
 
   it("hides the rows it draws, and says nothing else", () => {
-    const { container } = render(<LoadingState thing="people" shape="table" />);
+    const { container } = render(<LoadingState label="people" shape="table" />);
     const rows = container.querySelectorAll(".vps-skeleton-row");
     expect(rows).toHaveLength(defaultLoadingRowCount);
     for (const row of rows) expect(row.getAttribute("aria-hidden")).toBe("true");
@@ -71,7 +71,7 @@ describe("PLT-83 error state", () => {
     ["system", false],
     ["action", true],
   ] as const)("raised by %s is an alert: %s", (raisedBy, alert) => {
-    render(<ErrorState title="T" message="M" onRetry={noop} raisedBy={raisedBy} />);
+    render(<ErrorState title="T" description="M" onRetry={noop} raisedBy={raisedBy} />);
     expect(screen.queryByRole("alert") !== null).toBe(alert);
     expect(screen.queryByRole("status")).toBeNull();
   });
@@ -87,7 +87,7 @@ describe("PLT-83 error state", () => {
         ) : (
           <ErrorState
             title="T"
-            message="M"
+            description="M"
             focusAfterRetryRef={target ? content : undefined}
             onRetry={() => setLoaded(true)}
           />
@@ -113,7 +113,12 @@ describe("PLT-83 error state", () => {
     const content = { current: document.createElement("div") };
     document.body.append(content.current);
     const { rerender } = render(
-      <ErrorState title="T" message="M" onRetry={noop} focusAfterRetryRef={content} />,
+      <ErrorState
+        title="T"
+        description="M"
+        onRetry={noop}
+        focusAfterRetryRef={content}
+      />,
     );
     screen.getByRole("button", { name: "Retry" }).focus();
     rerender(<p>Gone</p>);

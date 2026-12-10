@@ -44,7 +44,7 @@ export const Playground: Story = {
       <PanelSection
         {...args}
         key={String(args.defaultExpanded)}
-        add={{ label: "Add label", onPress: () => {} }}
+        add={{ label: "Add label", onAction: () => {} }}
       >
         <LabelChip color="7">Finance</LabelChip>
       </PanelSection>

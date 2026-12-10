@@ -105,7 +105,7 @@ function row(name: string, state: MatrixState) {
         <Menu
           aria-label={label}
           selectionMode="multiple"
-          defaultSelectedKeys={["labels"]}
+          defaultSelectedKeys={new Set(["labels"])}
         >
           <MenuItem id="labels" icon={Tag} isDisabled={isDisabled}>
             Labels
@@ -175,14 +175,14 @@ export function MenuSurfaceSpecimen({
     <PopoverSurface>
       <Menu
         aria-label={selection === "none" ? "Task menu" : `Show, ${selection} choice`}
-        selectionMode={selection}
-        defaultSelectedKeys={
-          selection === "none"
-            ? []
-            : selection === "single"
-              ? ["labels"]
-              : ["labels", "dates"]
-        }
+        {...(selection === "single"
+          ? { selectionMode: "single", defaultSelectedKey: "labels" }
+          : selection === "multiple"
+            ? {
+                selectionMode: "multiple",
+                defaultSelectedKeys: new Set(["labels", "dates"]),
+              }
+            : { selectionMode: "none" })}
       >
         {selection === "none" ? taskItems() : viewItems()}
       </Menu>

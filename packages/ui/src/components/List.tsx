@@ -10,7 +10,12 @@
 //    not selection: nothing is chosen, and more than one row can be checked while one is
 //    current. It is aria-current="true" on the row, and a neutral fill with a stroke (PLT-28).
 import { useRef, type ReactNode } from "react";
-import { CheckboxButton, CheckboxField, GridList, GridListItem } from "react-aria-components";
+import {
+  CheckboxButton,
+  CheckboxField,
+  GridList,
+  GridListItem,
+} from "react-aria-components";
 import type { Key, Selection } from "../types";
 import { CheckboxMark } from "./Checkbox";
 import "./List.css";
@@ -69,7 +74,9 @@ export function List<T extends object>({
       onSelectionChange={
         onSelectionChange &&
         ((keys) =>
-          onSelectionChange(selectedSet(keys, () => enabledKeysIn(list.current, ".vps-list-row"))))
+          onSelectionChange(
+            selectedSet(keys, () => enabledKeysIn(list.current, ".vps-list-row")),
+          ))
       }
       disabledKeys={disabledKeys}
       onAction={onAction && ((key) => onAction(keyOf(key)))}

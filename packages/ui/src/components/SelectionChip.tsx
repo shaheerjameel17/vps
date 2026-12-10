@@ -64,7 +64,8 @@ const asSet = (key: Key | null | undefined) =>
 
 /** React Aria's selection props for ours; "all" (Mod+A) becomes the enabled chips' keys. */
 function ariaChipSelection(props: SelectionChipGroupProps) {
-  const enabled = () => props.items.filter((item) => !item.isDisabled).map((item) => item.id);
+  const enabled = () =>
+    props.items.filter((item) => !item.isDisabled).map((item) => item.id);
   if (props.selectionMode === "multiple") {
     const { selectedKeys, defaultSelectedKeys, onSelectionChange } = props;
     return {

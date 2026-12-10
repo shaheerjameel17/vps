@@ -191,7 +191,9 @@ export function Table({
         ref={container}
         className="vps-table-container"
         onResize={onColumnResize && ((widths) => onColumnResize(widthsOf(widths)))}
-        onResizeEnd={onColumnResizeEnd && ((widths) => onColumnResizeEnd(widthsOf(widths)))}
+        onResizeEnd={
+          onColumnResizeEnd && ((widths) => onColumnResizeEnd(widthsOf(widths)))
+        }
         data-sticky-header={isStickyHeader ? "" : undefined}
         data-sticky-column={isFirstColumnSticky ? "" : undefined}
         data-selectable={selectionMode === "multiple" ? "" : undefined}
@@ -214,7 +216,8 @@ export function Table({
           sortDescriptor={sortDescriptor}
           onSortChange={
             onSortChange &&
-            (({ column, direction }) => onSortChange({ column: keyOf(column), direction }))
+            (({ column, direction }) =>
+              onSortChange({ column: keyOf(column), direction }))
           }
           ref={table}
           className="vps-table"

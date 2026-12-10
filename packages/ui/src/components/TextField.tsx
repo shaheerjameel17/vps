@@ -3,7 +3,11 @@
 // the data attributes the stylesheet reads (ADR-013).
 import type { LucideIcon } from "lucide-react";
 import type { FocusEvent } from "react";
-import { Input, TextArea as AriaTextArea, TextField as AriaTextField } from "react-aria-components";
+import {
+  Input,
+  TextArea as AriaTextArea,
+  TextField as AriaTextField,
+} from "react-aria-components";
 import { Icon } from "../icons";
 import type { ValidationBehavior, ValidationResult } from "../types";
 import { Description, FieldError, Label, type FieldTextProps } from "./Field";
@@ -34,7 +38,8 @@ interface SharedProps extends FieldTextProps {
 
 export interface TextFieldProps extends SharedProps {
   type?: "text" | "email" | "url" | "tel" | "password" | "search";
-  inputMode?: "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search";
+  inputMode?:
+    "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search";
   /** An icon at the start of the field. A text area has none. */
   icon?: LucideIcon;
 }

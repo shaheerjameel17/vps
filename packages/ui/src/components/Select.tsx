@@ -84,7 +84,9 @@ export function Select({
       value={selectedKey}
       defaultValue={defaultSelectedKey}
       onChange={(next) => onSelectionChange?.(keyOrNull(next as string | number | null))}
-      validate={validate && ((next) => validate(keyOrNull(next as string | number | null)))}
+      validate={
+        validate && ((next) => validate(keyOrNull(next as string | number | null)))
+      }
     >
       <Label>{label}</Label>
       <AriaButton className="vps-control vps-select__trigger">

@@ -42,10 +42,9 @@ function Tones() {
           <Banner
             tone={tone}
             action={{ label: "Review", onAction: () => {} }}
+            description={bannerCopy[tone]}
             onDismiss={() => {}}
-          >
-            {bannerCopy[tone]}
-          </Banner>
+          />
         </Page>
       ))}
     </div>
@@ -56,12 +55,15 @@ function States() {
   return (
     <div style={stack}>
       <Page>
-        <Banner>Message only.</Banner>
+        <Banner description="Message only." />
       </Page>
       <Page>
-        <Banner tone="danger" isDismissable onDismiss={() => {}}>
-          A danger banner the caller allows to be dismissed.
-        </Banner>
+        <Banner
+          tone="danger"
+          description="A danger banner the caller allows to be dismissed."
+          isDismissable
+          onDismiss={() => {}}
+        />
       </Page>
     </div>
   );
@@ -84,10 +86,9 @@ export function DismissableBanner({
           tone={tone}
           isDismissable={isDismissable}
           action={{ label: "Review", onAction: () => onAction?.() }}
+          description={bannerCopy[tone]}
           onDismiss={() => setShown(false)}
-        >
-          {bannerCopy[tone]}
-        </Banner>
+        />
       ) : null}
     </Page>
   );

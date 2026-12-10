@@ -2,7 +2,11 @@
 // Components: the group is a radiogroup with one tab stop and arrow-key selection, and each
 // radio's description is linked to its input (ADR-013).
 import type { ReactNode } from "react";
-import { RadioButton, RadioField, RadioGroup as AriaRadioGroup } from "react-aria-components";
+import {
+  RadioButton,
+  RadioField,
+  RadioGroup as AriaRadioGroup,
+} from "react-aria-components";
 import type { ValidationBehavior, ValidationResult } from "../types";
 import { Description, FieldError, Label } from "./Field";
 import "./Radio.css";

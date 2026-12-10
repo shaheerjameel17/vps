@@ -23,7 +23,7 @@ import {
   UserPlus,
   Users,
   X,
-  type CommandPaletteKey,
+  type Key,
   type CommandPaletteProps,
   type Platform,
 } from "@vps/ui";
@@ -122,7 +122,7 @@ export function PaletteLauncher({
 }: LauncherProps) {
   const [open, setOpen] = useState(defaultOpen);
   const [context, setContext] = useState(initialContext);
-  const [last, setLast] = useState<CommandPaletteKey | null>(null);
+  const [last, setLast] = useState<Key | null>(null);
   return (
     <>
       <Button

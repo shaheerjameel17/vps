@@ -24,7 +24,7 @@ function cell(row: string, state: MatrixState) {
     <SelectionChipGroup
       label="Team"
       items={[{ id: "design", label: "Design" }]}
-      selectedIds={row === "selected" ? ["design"] : []}
+      selectedKey={row === "selected" ? "design" : null}
       onRemove={noop}
       isDisabled={state === "disabled"}
     />
@@ -55,7 +55,7 @@ export function SelectionChipPage() {
         <SelectionChipGroup
           label="Teams"
           selectionMode="multiple"
-          defaultSelectedIds={["design"]}
+          defaultSelectedKeys={new Set(["design"])}
           items={teams}
         />
       }
@@ -77,7 +77,7 @@ export function SelectionChipPage() {
           <SpecimenRow label="single">
             <SelectionChipGroup
               label="One team"
-              defaultSelectedIds={["design"]}
+              defaultSelectedKey="design"
               items={teams}
             />
           </SpecimenRow>
@@ -85,7 +85,7 @@ export function SelectionChipPage() {
             <SelectionChipGroup
               label="Some teams"
               selectionMode="multiple"
-              defaultSelectedIds={["design", "finance"]}
+              defaultSelectedKeys={new Set(["design", "finance"])}
               items={teams}
             />
           </SpecimenRow>

@@ -10,7 +10,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const packageRoot = join(import.meta.dirname, "..");
 
 /** The packages whose types must stay inside `@vps/ui`. */
-const foundation = /["'](react-aria-components|react-aria|@react-aria\/[^"']+|react-stately)["']/g;
+const foundation =
+  /["'](react-aria-components|react-aria|@react-aria\/[^"']+|react-stately)["']/g;
 
 /** Every reference to the foundation in a declaration: an import, an export or an import type. */
 function foundationReferences(declaration: string): string[] {
@@ -90,7 +91,12 @@ describe("PLT-84 public types are our own (ENG-006 §19.7)", () => {
           "import type { Selection } from 'react-stately';",
         ].join("\n"),
       ),
-    ).toEqual(["react-aria-components", "react-aria", "@react-aria/interactions", "react-stately"]);
+    ).toEqual([
+      "react-aria-components",
+      "react-aria",
+      "@react-aria/interactions",
+      "react-stately",
+    ]);
     expect(foundationReferences('import type { ReactNode } from "react";')).toEqual([]);
   });
 });

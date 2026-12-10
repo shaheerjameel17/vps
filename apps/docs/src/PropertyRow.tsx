@@ -110,24 +110,24 @@ export function TaskSidePanel({
         value={taskStatusLabels[status]}
         leading={<TaskStatusIcon status={status} decorative />}
         options={statusOptions}
-        selectedId={status}
-        onSelect={set<TaskStatus>("status", setStatus)}
+        selectedKey={status}
+        onSelectionChange={set<TaskStatus>("status", setStatus)}
       />
       <PropertyRow
         label="Priority"
         value={priorityLabels[priority]}
         leading={<PriorityIcon priority={priority} decorative />}
         options={priorityOptions}
-        selectedId={priority}
-        onSelect={set<Priority>("priority", setPriority)}
+        selectedKey={priority}
+        onSelectionChange={set<Priority>("priority", setPriority)}
       />
       <PropertyRow
         label="Assignee"
         value={assignee}
         leading={<Avatar name={assignee} decorative />}
         options={personOptions}
-        selectedId={assignee}
-        onSelect={set("assignee", setAssignee)}
+        selectedKey={assignee}
+        onSelectionChange={set("assignee", setAssignee)}
       />
       <PropertyRow
         label="Project"
@@ -138,8 +138,8 @@ export function TaskSidePanel({
         label="Due date"
         valueText={dueName(due)}
         options={dueOptions}
-        selectedId={due}
-        onSelect={set("due", setDue)}
+        selectedKey={due}
+        onSelectionChange={set("due", setDue)}
       >
         <DateChip date={due} today={docsToday} />
       </PropertyRow>
@@ -147,8 +147,8 @@ export function TaskSidePanel({
         label="Labels"
         valueText={chosenLabel?.label}
         options={labelOptions}
-        selectedId={label}
-        onSelect={set("label", setLabel)}
+        selectedKey={label}
+        onSelectionChange={set("label", setLabel)}
       >
         {chosenLabel ? (
           <LabelChip color={chosenLabel.color}>{chosenLabel.label}</LabelChip>
@@ -158,8 +158,8 @@ export function TaskSidePanel({
         label="Estimate"
         value={estimate ? `${estimate} points` : undefined}
         options={estimateOptions}
-        selectedId={estimate}
-        onSelect={set("estimate", setEstimate)}
+        selectedKey={estimate}
+        onSelectionChange={set("estimate", setEstimate)}
       />
     </PropertyList>
   );
@@ -189,7 +189,7 @@ function cell(variant: string, state: string) {
           value="Ayesha Khan"
           leading={<Avatar name="Ayesha Khan" decorative />}
           options={personOptions}
-          selectedId="Ayesha Khan"
+          selectedKey="Ayesha Khan"
           isDisabled={state === "disabled"}
         />
       );
@@ -209,7 +209,7 @@ function cell(variant: string, state: string) {
         <PropertyRow
           label="Estimate"
           options={estimateOptions}
-          onSelect={none}
+          onSelectionChange={none}
           isDisabled={state === "disabled"}
         />
       );
@@ -219,7 +219,7 @@ function cell(variant: string, state: string) {
           label="Project"
           value={longValue}
           options={[{ id: "a", label: longValue }]}
-          selectedId="a"
+          selectedKey="a"
           isDisabled={state === "disabled"}
         />
       );
@@ -230,7 +230,7 @@ function cell(variant: string, state: string) {
           value="In progress"
           leading={<TaskStatusIcon status="in_progress" decorative />}
           options={statusOptions}
-          selectedId="in_progress"
+          selectedKey="in_progress"
           isDisabled={state === "disabled"}
         />
       );

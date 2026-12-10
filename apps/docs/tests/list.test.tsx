@@ -138,7 +138,7 @@ describe("Avatar styles", () => {
 });
 
 const rows = (
-  <List aria-label="Tasks" selectionMode="multiple" defaultSelectedKeys={["a"]}>
+  <List aria-label="Tasks" selectionMode="multiple" defaultSelectedKeys={new Set(["a"])}>
     <GroupBand label="In progress" count={2} glyph={<span>g</span>}>
       <ListRow id="a" title="First task" meta={<span>NWH-1</span>} />
       <ListRow id="b" title="Second task" isCurrent trailing={<span>t</span>} />

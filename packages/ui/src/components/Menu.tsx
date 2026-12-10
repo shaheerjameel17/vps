@@ -21,13 +21,7 @@ import { Keycap, usePlatform } from "./Keycap";
 import "./Menu.css";
 import { useCoverableOpenState } from "./modalLayer";
 import { Popover, popoverOffset, submenuAlignment } from "./Popover";
-import {
-  ariaSelection,
-  enabledKeysIn,
-  firstKey,
-  keyOf,
-  selectedSet,
-} from "./selection";
+import { ariaSelection, enabledKeysIn, firstKey, keyOf, selectedSet } from "./selection";
 import { parseShortcut, sequenceSeparator, type Platform } from "./shortcut";
 
 /**
@@ -102,7 +96,9 @@ function ariaMenuSelection(
       defaultSelectedKeys: ariaSelection(defaultSelectedKeys),
       onSelectionChange: (keys: "all" | Iterable<string | number>) =>
         onSelectionChange?.(
-          selectedSet(keys, () => enabledKeysIn(menu.current, '.vps-menu__item[role="menuitemcheckbox"]')),
+          selectedSet(keys, () =>
+            enabledKeysIn(menu.current, '.vps-menu__item[role="menuitemcheckbox"]'),
+          ),
         ),
     };
   }
@@ -207,7 +203,10 @@ export function MenuItem({
   );
 }
 
-export type SubmenuItemProps = Pick<MenuItemBase, "id" | "children" | "icon" | "isDisabled"> &
+export type SubmenuItemProps = Pick<
+  MenuItemBase,
+  "id" | "children" | "icon" | "isDisabled"
+> &
   MenuSelectionProps & {
     /** The items of the submenu: MenuItem, MenuSection and MenuSeparator. */
     menu: ReactNode;

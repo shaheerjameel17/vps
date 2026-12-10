@@ -33,7 +33,8 @@ interface SharedProps {
   "aria-describedby"?: string;
   "aria-controls"?: string;
   "aria-expanded"?: boolean | "true" | "false";
-  "aria-haspopup"?: boolean | "menu" | "listbox" | "tree" | "grid" | "dialog" | "true" | "false";
+  "aria-haspopup"?:
+    boolean | "menu" | "listbox" | "tree" | "grid" | "dialog" | "true" | "false";
   variant?: ButtonVariant;
   size?: ButtonSize;
 }

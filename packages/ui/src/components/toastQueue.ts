@@ -30,7 +30,9 @@ export interface ToastQueue {
   clear(): void;
 }
 
-export type ToastContent = Omit<ToastOptions, "tone" | "onDismiss"> & { tone: CalloutTone };
+export type ToastContent = Omit<ToastOptions, "tone" | "onDismiss"> & {
+  tone: CalloutTone;
+};
 
 export interface ToastAnnouncement {
   key: string;

@@ -145,7 +145,7 @@ export const LongLabels: Story = {
         label="Northwind finance transformation programme, phase two"
         icon={FolderKanban}
         count={17}
-        action={{ icon: Plus, label: "New project", onPress: fn() }}
+        action={{ icon: Plus, label: "New project", onAction: fn() }}
       >
         <SidebarSubItem
           href="#/long-child"

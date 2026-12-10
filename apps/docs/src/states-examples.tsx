@@ -134,7 +134,7 @@ export function EmptyPanel() {
 export function LoadingPanel() {
   return (
     <Panel>
-      <LoadingState thing="comments" shape="spinner" />
+      <LoadingState label="comments" shape="spinner" />
     </Panel>
   );
 }
@@ -145,7 +145,7 @@ export function ErrorPanel() {
       <ErrorState
         size="inline"
         title="Comments did not load"
-        message="Check your connection and try again."
+        description="Check your connection and try again."
         onRetry={() => {}}
       />
     </Panel>
@@ -193,9 +193,9 @@ export function RetryingList({ settle }: { settle?: (finish: Finish) => void }) 
     <ErrorState
       size="inline"
       title="Tasks did not load"
-      message="Check your connection and try again."
+      description="Check your connection and try again."
       details="GET /tasks: 503 Service Unavailable"
-      isRetrying={state === "retrying"}
+      isPending={state === "retrying"}
       focusAfterRetryRef={content}
       onRetry={() => {
         setState("retrying");
@@ -210,7 +210,7 @@ export function ErrorPeople() {
     <ErrorState
       size="inline"
       title="Bookings did not load"
-      message="Check your connection and try again."
+      description="Check your connection and try again."
       onRetry={() => {}}
     />
   );

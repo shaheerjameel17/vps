@@ -15,7 +15,7 @@ const meta = {
     iconStart: { control: "select", options: Object.keys(icons), mapping: icons },
     iconEnd: { control: "select", options: Object.keys(icons), mapping: icons },
     isDisabled: { control: "boolean" },
-    isLoading: { control: "boolean" },
+    isPending: { control: "boolean" },
   },
 } satisfies Meta<typeof Button>;
 
@@ -53,9 +53,9 @@ export const KeyboardWalkthrough: Story = {
   },
 };
 
-/** A loading button keeps its focus and ignores presses. */
+/** A pending (loading) button keeps its focus and ignores presses. */
 export const LoadingIgnoresPresses: Story = {
-  args: { variant: "primary", isLoading: true },
+  args: { variant: "primary", isPending: true },
   play: async ({ canvasElement, args }) => {
     const button = within(canvasElement).getByRole("button");
     await userEvent.tab();

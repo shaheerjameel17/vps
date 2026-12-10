@@ -74,7 +74,7 @@ export function LabelsSection({
       add={{
         label: "Add label",
         isDisabled: !next,
-        onPress: () => {
+        onAction: () => {
           if (next) setLabels([...labels, next]);
           onAdd?.();
         },
@@ -149,7 +149,7 @@ function cell(row: string) {
         title="Labels"
         headingLevel={3}
         defaultExpanded={row !== "collapsed"}
-        add={row === "with add" ? { label: "Add label", onPress: () => {} } : undefined}
+        add={row === "with add" ? { label: "Add label", onAction: () => {} } : undefined}
       >
         <LabelChip color="7">Finance</LabelChip>
       </PanelSection>
@@ -212,7 +212,7 @@ export function PanelSectionPage() {
               title="Relations"
               headingLevel={3}
               defaultExpanded={false}
-              add={{ label: "Add relation", onPress: () => {} }}
+              add={{ label: "Add relation", onAction: () => {} }}
             >
               <p style={base.note}>No relations yet.</p>
             </PanelSection>

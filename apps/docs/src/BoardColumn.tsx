@@ -6,7 +6,7 @@ import {
   MenuItem,
   size,
   taskStatusLabels,
-  type BoardKey,
+  type Key,
   type TaskStatus,
 } from "@vps/ui";
 import { useState } from "react";
@@ -29,13 +29,13 @@ export const columnMenu = (
 );
 
 export interface DocsBoardProps {
-  onAction?: (id: BoardKey) => void;
+  onAction?: (id: Key) => void;
   onAdd?: (status: TaskStatus) => void;
-  onMenuAction?: (id: BoardKey) => void;
+  onMenuAction?: (id: Key) => void;
   statuses?: readonly TaskStatus[];
   tasks?: readonly BoardTask[];
   /** The card that starts as the current one. */
-  defaultCurrent?: BoardKey;
+  defaultCurrent?: Key;
   "aria-label"?: string;
 }
 
@@ -49,7 +49,7 @@ export function DocsBoard({
   defaultCurrent,
   "aria-label": label = "Delivery tasks",
 }: DocsBoardProps) {
-  const [current, setCurrent] = useState<BoardKey | undefined>(defaultCurrent);
+  const [current, setCurrent] = useState<Key | undefined>(defaultCurrent);
   return (
     <Board
       aria-label={label}

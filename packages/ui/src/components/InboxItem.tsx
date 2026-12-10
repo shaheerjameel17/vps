@@ -131,7 +131,13 @@ export function inboxItemName({
   "title" | "actor" | "action" | "time" | "now" | "locale" | "description" | "isUnread"
 >): string {
   const when = formatRelativeTime(time, { now, locale, style: "long" });
-  return [isUnread ? "Unread" : undefined, title, `${actor.name} ${action}`, when, description]
+  return [
+    isUnread ? "Unread" : undefined,
+    title,
+    `${actor.name} ${action}`,
+    when,
+    description,
+  ]
     .filter(Boolean)
     .join(", ");
 }
