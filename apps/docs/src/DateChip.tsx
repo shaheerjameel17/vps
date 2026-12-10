@@ -1,12 +1,7 @@
 // Components / Date chip (PLT-61; finding PLT-32).
 import { day } from "./day";
-import {
-  DateChip,
-  dateChipSoonDays,
-  dateChipTones,
-  type BusinessDate,
-  type DateChipTone,
-} from "@vps/ui";
+import { DateChip, type BusinessDate, type DateChipTone } from "@vps/ui";
+import { dateChipSoonDays, dateChipTones } from "@vps/ui/internal";
 import { stylesheetOf } from "./component-data";
 import {
   chipStates,
@@ -16,9 +11,6 @@ import {
   UsagePage,
   type MatrixState,
 } from "./component-page";
-
-/** Docs fix today, so the tones on the page do not change with the day it is opened. */
-export const docsToday = day("2026-12-09");
 
 /** A due date for each tone, counted from `docsToday`. */
 export const dueDates: Record<DateChipTone, BusinessDate> = {
@@ -33,7 +25,6 @@ function cell(row: string, state: MatrixState) {
   return (
     <DateChip
       date={dueDates[row as DateChipTone]}
-      today={docsToday}
       onPress={noop}
       isDisabled={state === "disabled"}
     />
@@ -54,7 +45,7 @@ export function DateChipStateMatrix() {
 
 /** What a server sent in place of a day. The chip says so instead of failing. */
 export function NoDateChip() {
-  return <DateChip date={"2026-02-30" as BusinessDate} today={docsToday} />;
+  return <DateChip date={"2026-02-30" as BusinessDate} />;
 }
 
 export function DateChipPage() {
@@ -66,9 +57,9 @@ export function DateChipPage() {
       purposeNote="Use a date chip for a due date in a row, a card or a property. Created and updated dates are plain muted text, not a chip."
       purpose={
         <>
-          <DateChip date={dueDates.overdue} today={docsToday} />
-          <DateChip date={dueDates.soon} today={docsToday} />
-          <DateChip date={dueDates.default} today={docsToday} />
+          <DateChip date={dueDates.overdue} />
+          <DateChip date={dueDates.soon} />
+          <DateChip date={dueDates.default} />
         </>
       }
       anatomy={[
@@ -90,22 +81,22 @@ export function DateChipPage() {
       variants={
         <>
           <SpecimenRow label="default">
-            <DateChip date={dueDates.default} today={docsToday} />
+            <DateChip date={dueDates.default} />
           </SpecimenRow>
           <SpecimenRow label="soon">
-            <DateChip date={dueDates.soon} today={docsToday} />
+            <DateChip date={dueDates.soon} />
           </SpecimenRow>
           <SpecimenRow label="overdue">
-            <DateChip date={dueDates.overdue} today={docsToday} />
+            <DateChip date={dueDates.overdue} />
           </SpecimenRow>
           <SpecimenRow label="other year">
-            <DateChip date={day("2027-01-15")} today={docsToday} />
+            <DateChip date={day("2027-01-15")} />
           </SpecimenRow>
           <SpecimenRow label="no date">
             <NoDateChip />
           </SpecimenRow>
           <SpecimenRow label="button">
-            <DateChip date={dueDates.overdue} today={docsToday} onPress={noop} />
+            <DateChip date={dueDates.overdue} onPress={noop} />
           </SpecimenRow>
           <SimpleTable
             label="Tone boundaries"

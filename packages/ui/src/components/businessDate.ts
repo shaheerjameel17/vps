@@ -64,3 +64,10 @@ export function readDay(value: unknown): number | null {
   if (day === null) warnInvalidDate("date", value);
   return day;
 }
+
+/** Today on the user's calendar, as a business date. */
+export function currentDate(now: Date = new Date()): BusinessDate {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const year = String(now.getFullYear()).padStart(4, "0");
+  return `${year}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}` as BusinessDate;
+}

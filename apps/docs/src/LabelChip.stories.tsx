@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { LabelChip, labelChipColors } from "@vps/ui";
+import { LabelChip } from "@vps/ui";
+import { labelChipColors } from "@vps/ui/internal";
 import { expect, within } from "storybook/test";
 import { LabelChipPage, LabelChipSurfaceMatrix } from "./LabelChip";
 

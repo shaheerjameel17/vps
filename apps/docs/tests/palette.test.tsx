@@ -4,17 +4,14 @@
 // Backspace on the chip, and the Mod+K listener with a real document are walked through by the
 // stories' play functions in a browser (ADR-013 §4); the decision the shortcut makes is a pure
 // function and is tested here on both platforms.
+import { CommandPalette, MenuItem, MenuSection, SidebarSwitcher } from "@vps/ui";
 import {
-  CommandPalette,
   commandPaletteShortcut,
   defaultEmptyMessage,
   isAnotherModalOpen,
   isCommandPaletteShortcut,
-  MenuItem,
-  MenuSection,
   type ShortcutEventLike,
-  SidebarSwitcher,
-} from "@vps/ui";
+} from "@vps/ui/internal";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";

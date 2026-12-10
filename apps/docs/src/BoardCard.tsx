@@ -11,7 +11,6 @@ import {
 } from "@vps/ui";
 import { stylesheetOf } from "./component-data";
 import { SpecimenRow, StateMatrix, UsagePage, type MatrixState } from "./component-page";
-import { docsToday } from "./DateChip";
 
 export type BoardTask = Omit<BoardCardProps, "today" | "isCurrent" | "onAction"> & {
   id: string;
@@ -106,7 +105,6 @@ export function TaskCard({
       key={id}
       id={id}
       {...rest}
-      today={docsToday}
       isCurrent={isCurrent}
       isDisabled={isDisabled ?? task.isDisabled}
     />

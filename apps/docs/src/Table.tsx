@@ -5,7 +5,6 @@ import {
   color,
   DateCell,
   DurationCell,
-  defaultTableEmptyMessage,
   LabelsCell,
   NumberCell,
   PersonCell,
@@ -16,9 +15,7 @@ import {
   Table,
   TableBody,
   TableColumn,
-  tableFirstColumnWidth,
   TableHeader,
-  tableNumberColumnWidth,
   TableRow,
   TaskStatusCell,
   TextCell,
@@ -28,11 +25,15 @@ import {
   type TableProps,
   type BusinessDate,
 } from "@vps/ui";
+import {
+  defaultTableEmptyMessage,
+  tableFirstColumnWidth,
+  tableNumberColumnWidth,
+} from "@vps/ui/internal";
 import { type PropsWithChildren, type ReactNode, useMemo, useState } from "react";
 import { expect, waitFor } from "storybook/test";
 import { stylesheetOf } from "./component-data";
 import { SpecimenRow, StateMatrix, UsagePage, type MatrixState } from "./component-page";
-import { docsToday } from "./DateChip";
 import { hairline } from "./foundation-page";
 
 /** The data rows of a table, without the header row and without the empty or loading row. */
@@ -346,7 +347,7 @@ export function PersonRow({
       <DurationCell minutes={person.allocated * 60} />
       <DurationCell minutes={person.available * 60} />
       <StatusCell tone={statusTones[status]}>{status}</StatusCell>
-      <DateCell date={person.leave} today={docsToday} />
+      <DateCell date={person.leave} />
     </TableRow>
   );
 }
@@ -394,7 +395,7 @@ function matrixCell(variant: string, state: MatrixState) {
           >
             <PersonCell person={{ name: person.name }} />
             <NumberCell value={utilisation(person)} format={percentText} />
-            <DateCell date={person.leave} today={docsToday} />
+            <DateCell date={person.leave} />
           </TableRow>
         </TableBody>
       </Table>
@@ -530,7 +531,7 @@ export function CellKinds() {
               <StatusCell tone="warning">{row.status}</StatusCell>
               <TaskStatusCell status={row.task} />
               <PriorityCell priority={row.priority} />
-              <DateCell date={row.date} today={docsToday} />
+              <DateCell date={row.date} />
             </TableRow>
           )}
         </TableBody>

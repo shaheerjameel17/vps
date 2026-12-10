@@ -1,14 +1,7 @@
 // Components / Avatar (PLT-69; findings PLT-30). The usage page and the specimens the
 // stories share.
-import {
-  Avatar,
-  AvatarGroup,
-  avatarColor,
-  avatarColorCount,
-  avatarSizes,
-  space,
-  type AvatarSize,
-} from "@vps/ui";
+import { Avatar, AvatarGroup, space, type AvatarSize } from "@vps/ui";
+import { avatarColor, avatarColorCount, avatarSizes } from "@vps/ui/internal";
 import { stylesheetOf } from "./component-data";
 import {
   SimpleTable,

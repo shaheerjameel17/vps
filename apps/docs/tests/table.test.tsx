@@ -7,8 +7,6 @@
 import { day } from "../src/day";
 import {
   DateCell,
-  defaultLoadingRowCount,
-  defaultTableEmptyMessage,
   EmptyCellValue,
   LabelsCell,
   NumberCell,
@@ -19,22 +17,27 @@ import {
   StatusCell,
   Table,
   TableBody,
-  tableCheckColumnWidth,
   TableColumn,
-  tableColumnMinWidth,
-  tableFirstColumnWidth,
   TableHeader,
-  tableLoadingText,
-  tableNumberColumnWidth,
   TableRow,
   TaskStatusCell,
   TextCell,
 } from "@vps/ui";
+import {
+  defaultLoadingRowCount,
+  defaultTableEmptyMessage,
+  tableCheckColumnWidth,
+  tableColumnMinWidth,
+  tableFirstColumnWidth,
+  tableLoadingText,
+  tableNumberColumnWidth,
+} from "@vps/ui/internal";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { provided } from "./provided";
 
 const directory = fileURLToPath(
   new URL("../../../packages/ui/src/components", import.meta.url),
@@ -444,18 +447,20 @@ describe("Table empty and loading states", () => {
 describe("Table cell renderers", () => {
   const inRow = (cells: React.ReactNode) =>
     renderToStaticMarkup(
-      <Table aria-label="Cells">
-        <TableHeader>
-          <TableColumn id="one" isRowHeader>
-            One
-          </TableColumn>
-        </TableHeader>
-        <TableBody>
-          <TableRow id="r" textValue="Row">
-            {cells}
-          </TableRow>
-        </TableBody>
-      </Table>,
+      provided(
+        <Table aria-label="Cells">
+          <TableHeader>
+            <TableColumn id="one" isRowHeader>
+              One
+            </TableColumn>
+          </TableHeader>
+          <TableBody>
+            <TableRow id="r" textValue="Row">
+              {cells}
+            </TableRow>
+          </TableBody>
+        </Table>,
+      ),
     );
 
   it("shows an empty value as a dash for the eye and None for assistive technology", () => {
@@ -512,7 +517,7 @@ describe("Table cell renderers", () => {
   });
 
   it("shows a date as a chip with its tone in its name", () => {
-    const html = inRow(<DateCell date={day("2026-12-11")} today={day("2026-12-09")} />);
+    const html = inRow(<DateCell date={day("2026-12-11")} />);
     expect(html).toContain("11 Dec");
     expect(html).toContain("Due 11 Dec, soon");
   });

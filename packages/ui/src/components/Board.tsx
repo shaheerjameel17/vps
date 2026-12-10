@@ -50,15 +50,10 @@ import { Ban, Calendar, Ellipsis, Icon, Plus, SquareCheck, Timer } from "../icon
 import type { BusinessDate, Key, LabelValue, Person } from "../types";
 import { Avatar } from "./Avatar";
 import "./Board.css";
-import { noDateText, parseBusinessDate } from "./businessDate";
+import { currentDate, noDateText, parseBusinessDate } from "./businessDate";
+import { useToday, useVultoLocale } from "./VultoProvider";
 import { IconButton } from "./Button";
-import {
-  currentDate,
-  DateChip,
-  dateChipName,
-  dateChipTone,
-  formatChipDate,
-} from "./DateChip";
+import { DateChip, dateChipName, dateChipTone, formatChipDate } from "./DateChip";
 import { formatDuration } from "./duration";
 import { LabelChip } from "./LabelChip";
 import { MenuTrigger } from "./Menu";
@@ -377,9 +372,6 @@ export interface BoardCardProps {
   priority?: Priority;
   /** The due date. A done or cancelled task's date has no urgency tone. */
   dueDate?: BusinessDate;
-  /** Today. Defaults to the current date; tests and docs pass it. */
-  today?: BusinessDate;
-  locale?: string;
   subtasks?: { done: number; total: number };
   /** The estimate in whole minutes (DOM-008). */
   estimateMinutes?: number;
@@ -427,19 +419,20 @@ function createdText(
  * What the card shows besides its key and title, in words. It is the row's description, so
  * the name stays short and nothing drawn is lost to a screen reader.
  */
-export function boardCardDescription({
-  status,
-  assignee,
-  priority,
-  dueDate,
-  today = currentDate(),
-  locale,
-  subtasks,
-  estimateMinutes,
-  labels,
-  blockedReason,
-  createdOn,
-}: Omit<BoardCardProps, "id" | "taskKey" | "title">): string {
+export function boardCardDescription(
+  {
+    status,
+    assignee,
+    priority,
+    dueDate,
+    subtasks,
+    estimateMinutes,
+    labels,
+    blockedReason,
+    createdOn,
+  }: Omit<BoardCardProps, "id" | "taskKey" | "title">,
+  { today = currentDate(), locale }: { today?: BusinessDate; locale?: string } = {},
+): string {
   return [
     taskStatusLabels[status],
     assignee && `Assigned to ${assignee.name}`,
@@ -464,8 +457,6 @@ export function BoardCard(props: BoardCardProps) {
     assignee,
     priority,
     dueDate,
-    today = currentDate(),
-    locale,
     subtasks,
     estimateMinutes,
     labels,
@@ -475,6 +466,8 @@ export function BoardCard(props: BoardCardProps) {
     isDisabled,
     onAction,
   } = props;
+  const today = useToday();
+  const locale = useVultoLocale();
   const column = useContext(ColumnContext);
   const isTabStop = column?.isTabStop ?? true;
   const descriptionId = useId();
@@ -555,7 +548,7 @@ export function BoardCard(props: BoardCardProps) {
                   )}
                 </span>
               ) : (
-                <DateChip date={dueDate} today={today} locale={locale} />
+                <DateChip date={dueDate} />
               )
             ) : null}
             {subtasks ? (
@@ -592,7 +585,7 @@ export function BoardCard(props: BoardCardProps) {
           </div>
         ) : null}
         <span id={descriptionId} className="vps-board-card__description">
-          {boardCardDescription(props)}
+          {boardCardDescription(props, { today, locale })}
         </span>
       </div>
     </GridListItem>

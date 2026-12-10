@@ -23,7 +23,6 @@ import { ChevronLeft, ChevronRight, Icon, X } from "../icons";
 import { IconButton } from "./Button";
 import { isAnotherModalOpen } from "./commandPaletteShortcut";
 import "./PeekPanel.css";
-import type { Platform } from "./shortcut";
 
 /** The list keys of PRD-008 §5 that step through items, and the key that closes. */
 export const peekKeys = { previous: "K", next: "J", close: "Esc" } as const;
@@ -63,8 +62,6 @@ export interface PeekPanelProps {
   returnFocus?: () => HTMLElement | null | undefined;
   /** The body, which scrolls. Long text reads in `type.reading` (§15.2). */
   children: ReactNode;
-  /** Overrides the detected platform in the tooltips, for docs and tests. */
-  platform?: Platform;
 }
 
 /** What focus goes to when the panel opens: the panel itself, which then says its name. */
@@ -94,7 +91,6 @@ export function PeekPanel({
   actions,
   returnFocus,
   children,
-  platform,
 }: PeekPanelProps) {
   const [openByDefault, setOpenByDefault] = useState(defaultOpen);
   const open = isOpen ?? openByDefault;
@@ -236,7 +232,6 @@ export function PeekPanel({
                 icon={ChevronLeft}
                 label="Previous"
                 shortcut={peekKeys.previous}
-                platform={platform}
                 isDisabled={isPreviousDisabled}
                 onPress={() => step(onPrevious)}
                 variant="ghost"
@@ -246,7 +241,6 @@ export function PeekPanel({
                 icon={ChevronRight}
                 label="Next"
                 shortcut={peekKeys.next}
-                platform={platform}
                 isDisabled={isNextDisabled}
                 onPress={() => step(onNext)}
                 variant="ghost"
@@ -259,7 +253,6 @@ export function PeekPanel({
             icon={X}
             label="Close"
             shortcut={peekKeys.close}
-            platform={platform}
             onPress={close}
             variant="ghost"
             size="sm"

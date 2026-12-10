@@ -3,14 +3,12 @@
 // drawing is hidden from assistive technology, and "Loading <label>" is said once.
 import { Announcement } from "./Announcement";
 import "./LoadingState.css";
+import { loadingText } from "./loadingText";
 import { defaultLoadingRowCount, SkeletonRows } from "./Skeleton";
 import { SpinnerGlyph } from "./Spinner";
 
 export const loadingShapes = ["list", "table", "spinner"] as const;
 export type LoadingShape = (typeof loadingShapes)[number];
-
-/** What a screen reader hears: "Loading tasks". */
-export const loadingText = (label: string) => `Loading ${label}`;
 
 export interface LoadingStateProps {
   /** What is on its way, as it reads after "Loading": "tasks", "the capacity table". */

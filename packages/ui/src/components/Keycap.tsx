@@ -1,14 +1,9 @@
 // Keycap (Linear ENG-006 §14.3, §14.4). A quiet key, or a row of keys for a chord or a
 // sequence. No React Aria: nothing here is interactive (ADR-013 §3.4).
-import { Fragment, useSyncExternalStore } from "react";
+import { Fragment } from "react";
 import "./Keycap.css";
-import {
-  detectPlatform,
-  parseShortcut,
-  sequenceSeparator,
-  shortcutName,
-  type Platform,
-} from "./shortcut";
+import { parseShortcut, sequenceSeparator, shortcutName } from "./shortcut";
+import { usePlatform } from "./VultoProvider";
 
 export interface KeycapProps {
   /**
@@ -16,21 +11,10 @@ export interface KeycapProps {
    * a Mac and Ctrl elsewhere; ⌘ ⇧ ⌥ ⌃ are accepted as they are.
    */
   keys: string;
-  /** Overrides the detected platform, for docs and tests. */
-  platform?: Platform;
 }
 
-const subscribeNever = () => () => {};
-const serverPlatform = (): Platform => "other";
-
-/** The platform of this browser; Ctrl on the server and until the page has loaded. */
-export function usePlatform(override?: Platform): Platform {
-  const detected = useSyncExternalStore(subscribeNever, detectPlatform, serverPlatform);
-  return override ?? detected;
-}
-
-export function Keycap({ keys, platform }: KeycapProps) {
-  const chords = parseShortcut(keys, usePlatform(platform));
+export function Keycap({ keys }: KeycapProps) {
+  const chords = parseShortcut(keys, usePlatform());
   return (
     // The group carries the spoken name; the glyphs alone read differently by reader.
     <span className="vps-keycaps" role="group" aria-label={shortcutName(chords)}>

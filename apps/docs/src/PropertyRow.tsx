@@ -1,6 +1,6 @@
 // Components / Property row (PLT-70). The usage page, the state matrix and the realistic
 // "Task side panel" the stories share.
-import { day } from "./day";
+import { day, docsToday } from "./day";
 import {
   Avatar,
   color,
@@ -19,18 +19,15 @@ import {
   TaskStatusIcon,
   taskStatusLabels,
   taskStatuses,
-  formatChipDate,
-  dateChipName,
-  dateChipTone,
   type LabelChipColor,
   type Priority,
   type PropertyOption,
   type TaskStatus,
   type BusinessDate,
 } from "@vps/ui";
+import { formatChipDate, dateChipName, dateChipTone } from "@vps/ui/internal";
 import { Fragment, type PropsWithChildren, useState } from "react";
 import { stylesheetOf } from "./component-data";
-import { docsToday } from "./DateChip";
 import { SpecimenRow, StateMatrix, UsagePage } from "./component-page";
 import { hairline } from "./foundation-page";
 
@@ -143,7 +140,7 @@ export function TaskSidePanel({
         selectedKey={due}
         onSelectionChange={set("due", (id: string) => setDue(day(id)))}
       >
-        <DateChip date={due} today={docsToday} />
+        <DateChip date={due} />
       </PropertyRow>
       <PropertyRow
         label="Labels"
@@ -203,7 +200,7 @@ function cell(variant: string, state: string) {
           options={dueOptions}
           isDisabled={state === "disabled"}
         >
-          <DateChip date={day("2026-12-11")} today={docsToday} />
+          <DateChip date={day("2026-12-11")} />
         </PropertyRow>
       );
     case "empty":

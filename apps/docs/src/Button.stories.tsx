@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, buttonSizes, buttonVariants, ChevronRight, Plus, Trash2 } from "@vps/ui";
+import { Button, ChevronRight, Plus, Trash2 } from "@vps/ui";
+import { buttonSizes, buttonVariants } from "@vps/ui/internal";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { ButtonPage, ButtonStateMatrix } from "./Button";
 

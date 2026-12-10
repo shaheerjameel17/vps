@@ -1,14 +1,7 @@
 // Components / Button (PLT-59). Purpose, anatomy, variants, states, keyboard,
 // accessibility, do and don't, tokens used (Linear ENG-006 §6).
-import {
-  ChevronRight,
-  Button,
-  buttonSizes,
-  buttonVariants,
-  Plus,
-  Tooltip,
-  Trash2,
-} from "@vps/ui";
+import { ChevronRight, Button, Plus, Tooltip, Trash2 } from "@vps/ui";
+import { buttonSizes, buttonVariants } from "@vps/ui/internal";
 import { stylesheetOf, tokensUsedIn } from "./component-data";
 import {
   BulletList,

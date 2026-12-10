@@ -1,22 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DateChip } from "@vps/ui";
 import { expect, fn, userEvent, within } from "storybook/test";
-import {
-  DateChipPage,
-  DateChipStateMatrix,
-  docsToday,
-  dueDates,
-  NoDateChip,
-} from "./DateChip";
+import { DateChipPage, DateChipStateMatrix, dueDates, NoDateChip } from "./DateChip";
 
 const meta = {
   title: "Components/Date chip",
   component: DateChip,
-  args: { date: dueDates.overdue, today: docsToday },
+  args: { date: dueDates.overdue },
   argTypes: {
     date: { control: "text" },
-    today: { control: "text" },
-    locale: { control: "text" },
     isDisabled: { control: "boolean" },
     onPress: { control: false },
   },

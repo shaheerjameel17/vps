@@ -1,7 +1,8 @@
 // The icon registry (Linear PLT-44). Rendering is tested in apps/docs, which has react-dom.
 import * as lucide from "lucide-react";
 import { describe, expect, it } from "vitest";
-import { iconNames, iconSources, icons } from "../src/index";
+import { iconSources } from "../src/icons/sources";
+import { iconNames, icons } from "../src/index";
 
 describe("PLT-44 icon registry", () => {
   it("has no duplicate name and no two names for one icon", () => {

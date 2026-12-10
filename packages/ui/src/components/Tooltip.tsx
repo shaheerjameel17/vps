@@ -6,7 +6,6 @@ import { Tooltip as AriaTooltip, TooltipTrigger } from "react-aria-components";
 import type { Placement } from "../types";
 import { Keycap } from "./Keycap";
 import { useCoverableOpenState } from "./modalLayer";
-import type { Platform } from "./shortcut";
 import "./Tooltip.css";
 
 /**
@@ -32,20 +31,17 @@ export interface TooltipProps {
   isOpen?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
-  /** Overrides the detected platform for Mod in the shortcut. */
-  platform?: Platform;
 }
 
 /** The bubble's content, apart from the overlay so it can be rendered and tested alone. */
 export function TooltipContent({
   label,
   shortcut,
-  platform,
-}: Pick<TooltipProps, "label" | "shortcut" | "platform">) {
+}: Pick<TooltipProps, "label" | "shortcut">) {
   return (
     <>
       <span className="vps-tooltip__label">{label}</span>
-      {shortcut ? <Keycap keys={shortcut} platform={platform} /> : null}
+      {shortcut ? <Keycap keys={shortcut} /> : null}
     </>
   );
 }
@@ -59,7 +55,6 @@ export function Tooltip({
   isOpen,
   defaultOpen,
   onOpenChange,
-  platform,
 }: TooltipProps) {
   const [open, setOpen] = useCoverableOpenState(isOpen, defaultOpen, onOpenChange);
   return (
@@ -78,7 +73,7 @@ export function Tooltip({
         placement={placement}
         data-react-aria-top-layer="true"
       >
-        <TooltipContent label={label} shortcut={shortcut} platform={platform} />
+        <TooltipContent label={label} shortcut={shortcut} />
       </AriaTooltip>
     </TooltipTrigger>
   );

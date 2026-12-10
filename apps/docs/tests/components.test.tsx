@@ -2,26 +2,25 @@
 // and checked rule by rule, because a browser would apply exactly these rules; markup
 // comes from the server renderer. Press, focus and Escape behaviour belong to React
 // Aria (ADR-013 §4); the stories' play functions walk through it in a browser.
+import { Button, IconButton, Keycap, ListFilter, Plus } from "@vps/ui";
 import {
-  Button,
   buttonSizes,
   buttonVariants,
   detectPlatform,
-  IconButton,
-  Keycap,
-  ListFilter,
   parseShortcut,
-  Plus,
   shortcutName,
   tooltipCloseDelay,
   tooltipOpenDelay,
   TooltipContent,
-} from "@vps/ui";
+} from "@vps/ui/internal";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Platform } from "@vps/ui";
+import { OpenTooltips } from "@vps/ui/internal";
+import { provided } from "./provided";
 
 // Vitest returns an empty string for a stylesheet imported as text, so read the file.
 const componentsDirectory = fileURLToPath(
@@ -58,6 +57,8 @@ const tooltip = sheet("Tooltip");
 const keycap = sheet("Keycap");
 
 const markup = (element: React.ReactElement) => renderToStaticMarkup(element);
+const keycapOn = (platform: Platform, keys: string) =>
+  markup(provided(<Keycap keys={keys} />, { platform }));
 
 describe("PLT-59 button variants and sizes", () => {
   it("offers the four variants and three sizes of ENG-006 §6", () => {
@@ -253,19 +254,13 @@ describe("PLT-59 icon button", () => {
 
   it("has its tooltip: linked to the button, with the label and the shortcut", () => {
     const open = markup(
-      <IconButton
-        icon={Plus}
-        label="Create task"
-        shortcut="C"
-        tooltipOpen
-        platform="mac"
-      />,
+      <OpenTooltips>
+        <IconButton icon={Plus} label="Create task" shortcut="C" />
+      </OpenTooltips>,
     );
     // React Aria links the open tooltip to its trigger as the description.
     expect(open).toMatch(/aria-describedby="[^"]+"/);
-    const content = markup(
-      <TooltipContent label="Create task" shortcut="C" platform="mac" />,
-    );
+    const content = markup(<TooltipContent label="Create task" shortcut="C" />);
     expect(content).toContain("Create task");
     expect(content).toContain('aria-label="C"');
   });
@@ -357,13 +352,13 @@ describe("PLT-59 keycap", () => {
   });
 
   it("renders a single key", () => {
-    const html = markup(<Keycap keys="C" platform="other" />);
+    const html = keycapOn("other", "C");
     expect(keys(html)).toEqual(["C"]);
     expect(html).toContain('aria-label="C"');
   });
 
   it("renders a sequence with a muted 'then' between the keys", () => {
-    const html = markup(<Keycap keys="G then P" platform="other" />);
+    const html = keycapOn("other", "G then P");
     expect(keys(html)).toEqual(["G", "P"]);
     expect(html).toContain('class="vps-keycaps__then" aria-hidden="true">then<');
     expect(html).toContain('aria-label="G then P"');
@@ -373,41 +368,30 @@ describe("PLT-59 keycap", () => {
   });
 
   it("renders Mod as ⌘ on a Mac and Ctrl elsewhere", () => {
-    expect(keys(markup(<Keycap keys="Mod+K" platform="mac" />))).toEqual(["⌘", "K"]);
-    expect(keys(markup(<Keycap keys="Mod+K" platform="other" />))).toEqual(["Ctrl", "K"]);
+    expect(keys(keycapOn("mac", "Mod+K"))).toEqual(["⌘", "K"]);
+    expect(keys(keycapOn("other", "Mod+K"))).toEqual(["Ctrl", "K"]);
   });
 
   it("renders the modifier glyphs on a Mac and words elsewhere", () => {
-    expect(keys(markup(<Keycap keys="Mod+Shift+Alt+Ctrl+P" platform="mac" />))).toEqual([
+    expect(keys(keycapOn("mac", "Mod+Shift+Alt+Ctrl+P"))).toEqual([
       "⌘",
       "⇧",
       "⌥",
       "⌃",
       "P",
     ]);
-    expect(keys(markup(<Keycap keys="Shift+Alt+C" platform="other" />))).toEqual([
-      "Shift",
-      "Alt",
-      "C",
-    ]);
+    expect(keys(keycapOn("other", "Shift+Alt+C"))).toEqual(["Shift", "Alt", "C"]);
   });
 
   it("accepts the glyphs as written", () => {
-    expect(keys(markup(<Keycap keys="⌘+⌥+⌃+⇧" platform="other" />))).toEqual([
-      "Win",
-      "Alt",
-      "Ctrl",
-      "Shift",
-    ]);
+    expect(keys(keycapOn("other", "⌘+⌥+⌃+⇧"))).toEqual(["Win", "Alt", "Ctrl", "Shift"]);
   });
 
   it("speaks keys as words, not glyphs", () => {
     expect(shortcutName(parseShortcut("Mod+K", "mac"))).toBe("Command K");
     expect(shortcutName(parseShortcut("Mod+K", "other"))).toBe("Control K");
     expect(shortcutName(parseShortcut("G then P", "mac"))).toBe("G then P");
-    expect(markup(<Keycap keys="Mod+K" platform="mac" />)).toContain(
-      'aria-label="Command K"',
-    );
+    expect(keycapOn("mac", "Mod+K")).toContain('aria-label="Command K"');
   });
 
   it("falls back to Ctrl before the browser has told us the platform", () => {

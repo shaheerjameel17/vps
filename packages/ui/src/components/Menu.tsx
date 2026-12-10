@@ -17,12 +17,13 @@ import {
 } from "react-aria-components";
 import { Check, ChevronRight, Icon } from "../icons";
 import type { Key, Placement, Selection } from "../types";
-import { Keycap, usePlatform } from "./Keycap";
+import { Keycap } from "./Keycap";
 import "./Menu.css";
 import { useCoverableOpenState } from "./modalLayer";
 import { Popover, popoverOffset, submenuAlignment } from "./Popover";
 import { ariaSelection, enabledKeysIn, firstKey, keyOf, selectedSet } from "./selection";
 import { parseShortcut, sequenceSeparator, type Platform } from "./shortcut";
+import { usePlatform } from "./VultoProvider";
 
 /**
  * Milliseconds the pointer rests on an item before its submenu opens, so that crossing
@@ -126,8 +127,6 @@ export type MenuItemProps = MenuItemBase &
   DangerFields & {
     /** A shortcut for the keycaps at the end of the row, such as "E" or "Mod+Backspace". */
     shortcut?: string;
-    /** Overrides the detected platform for Mod in the shortcut. */
-    platform?: Platform;
     /** Runs when the item is chosen. For a menu-wide handler use `onAction` on the menu. */
     onAction?: () => void;
     /** Whether choosing the item closes the menu. It does, except in a multiple selection. */
@@ -165,10 +164,9 @@ export function MenuItem({
   icon,
   isDanger,
   shortcut,
-  platform,
   ...behaviour
 }: MenuItemProps) {
-  const detected = usePlatform(platform);
+  const detected = usePlatform();
   return (
     <AriaMenuItem
       {...behaviour}
@@ -185,7 +183,7 @@ export function MenuItem({
           {shortcut ? " " : null}
           {shortcut ? (
             <span className="vps-menu__shortcut">
-              <Keycap keys={shortcut} platform={platform} />
+              <Keycap keys={shortcut} />
             </span>
           ) : null}
           {hasSubmenu ? (

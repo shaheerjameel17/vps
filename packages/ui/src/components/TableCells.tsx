@@ -230,19 +230,17 @@ export function PriorityCell({ priority }: PriorityCellProps) {
 export interface DateCellProps {
   /** A business date. Leave it out for no date. A value that is not one shows "No date". */
   date?: BusinessDate;
-  /** Today, for the tone. Today on the user's calendar unless set. */
-  today?: BusinessDate;
   align?: TableAlign;
 }
 
 /** A date chip: an outlined pill with a glyph and a tone of default, soon or overdue. */
-export function DateCell({ date, today, align }: DateCellProps) {
+export function DateCell({ date, align }: DateCellProps) {
   return (
     <TableCell align={align}>
       {date === undefined || date === null ? (
         <EmptyCellValue />
       ) : (
-        <DateChip date={date} today={today} />
+        <DateChip date={date} />
       )}
     </TableCell>
   );

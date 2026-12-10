@@ -1,5 +1,6 @@
 // Components / Inline alert (PLT-82). The usage page, and the examples the stories share.
-import { Button, calloutTones, InlineAlert, space, type CalloutTone } from "@vps/ui";
+import { Button, InlineAlert, space, type CalloutTone } from "@vps/ui";
+import { calloutTones } from "@vps/ui/internal";
 import { type CSSProperties, useState } from "react";
 import { stylesheetOf } from "./component-data";
 import { SpecimenRow, UsagePage } from "./component-page";

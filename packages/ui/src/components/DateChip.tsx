@@ -7,7 +7,8 @@ import { Button as AriaButton } from "react-aria-components";
 import type { LucideIcon } from "lucide-react";
 import { AlarmClock, Calendar, CircleAlert, Icon } from "../icons";
 import type { BusinessDate } from "../types";
-import { noDateText, parseBusinessDate, readDay } from "./businessDate";
+import { currentDate, noDateText, parseBusinessDate, readDay } from "./businessDate";
+import { useToday, useVultoLocale } from "./VultoProvider";
 import "./DateChip.css";
 
 export const dateChipTones = ["default", "soon", "overdue"] as const;
@@ -18,13 +19,6 @@ export type DateChipTone = (typeof dateChipTones)[number];
  * is soon; a date before today is overdue. ENG-006 gives no number; this is set here once.
  */
 export const dateChipSoonDays = 3;
-
-/** Today on the user's calendar, as a business date. */
-export function currentDate(now: Date = new Date()): BusinessDate {
-  const pad = (value: number) => String(value).padStart(2, "0");
-  const year = String(now.getFullYear()).padStart(4, "0");
-  return `${year}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}` as BusinessDate;
-}
 
 /** `today` if it is a day, else the current date: a bad `today` never hides a good date. */
 function dayOrCurrent(today: BusinessDate): BusinessDate {
@@ -94,10 +88,6 @@ export interface DateChipProps {
   "aria-describedby"?: string;
   /** The due date as `YYYY-MM-DD`. */
   date: BusinessDate;
-  /** Today as `YYYY-MM-DD`. Defaults to the current date; tests and docs pass it. */
-  today?: BusinessDate;
-  /** The language of the month name. */
-  locale?: string;
   /** Makes the chip a button, for example to open a date picker. Without it, it is static. */
   onPress?: () => void;
 }
@@ -138,13 +128,9 @@ function NoDate(): ReactNode {
   );
 }
 
-export function DateChip({
-  date,
-  today = currentDate(),
-  locale,
-  onPress,
-  ...behaviour
-}: DateChipProps) {
+export function DateChip({ date, onPress, ...behaviour }: DateChipProps) {
+  const today = useToday();
+  const locale = useVultoLocale();
   const isInvalid = parseBusinessDate(date) === null;
   const tone = isInvalid ? undefined : dateChipTone(date, today);
   // `formatChipDate` also reports a date that is not one.

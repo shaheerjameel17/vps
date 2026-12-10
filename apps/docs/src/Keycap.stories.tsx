@@ -8,7 +8,6 @@ const meta = {
   args: { keys: "G then P" },
   argTypes: {
     keys: { control: "text" },
-    platform: { control: "inline-radio", options: [undefined, "mac", "other"] },
   },
 } satisfies Meta<typeof Keycap>;
 

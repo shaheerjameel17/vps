@@ -13,23 +13,26 @@ import {
   MenuSeparator,
   MenuTrigger,
   Pencil,
-  Popover,
-  PopoverSurface,
   PopoverTrigger,
-  popoverOffset,
   resolvedThemes,
   SubmenuItem,
-  submenuAlignment,
-  submenuOpenDelay,
   Tabs,
   Trash2,
   Button,
 } from "@vps/ui";
+import {
+  Popover,
+  PopoverSurface,
+  popoverOffset,
+  submenuAlignment,
+  submenuOpenDelay,
+} from "@vps/ui/internal";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { provided } from "./provided";
 
 const componentsDirectory = fileURLToPath(
   new URL("../../../packages/ui/src/components", import.meta.url),
@@ -170,18 +173,21 @@ describe("PLT-64 Menu", () => {
 
   it("names an item by its label, and adds the keys it shows when it has a shortcut (WCAG 2.5.3)", () => {
     const html = markup(
-      <Menu aria-label="Task actions">
-        <MenuItem id="edit" shortcut="E">
-          Edit
-        </MenuItem>
-        <MenuItem id="copy" shortcut="Mod+Shift+C" platform="mac">
-          Copy link
-        </MenuItem>
-        <MenuItem id="go" shortcut="G then P">
-          Go to projects
-        </MenuItem>
-        <MenuItem id="plain">Plain</MenuItem>
-      </Menu>,
+      provided(
+        <Menu aria-label="Task actions">
+          <MenuItem id="edit" shortcut="E">
+            Edit
+          </MenuItem>
+          <MenuItem id="copy" shortcut="Mod+Shift+C">
+            Copy link
+          </MenuItem>
+          <MenuItem id="go" shortcut="G then P">
+            Go to projects
+          </MenuItem>
+          <MenuItem id="plain">Plain</MenuItem>
+        </Menu>,
+        { platform: "mac" },
+      ),
     );
     expect(html).toContain('aria-label="Edit E"');
     expect(html).toContain('aria-label="Copy link ⌘ ⇧ C"');
@@ -196,14 +202,17 @@ describe("PLT-64 Menu", () => {
 
   it("shows the shortcut as keycaps at the end of the row", () => {
     const html = markup(
-      <Menu aria-label="Shortcuts">
-        <MenuItem id="copy" shortcut="Mod+Shift+C" platform="mac">
-          Copy link
-        </MenuItem>
-        <MenuItem id="go" shortcut="G then P">
-          Go to projects
-        </MenuItem>
-      </Menu>,
+      provided(
+        <Menu aria-label="Shortcuts">
+          <MenuItem id="copy" shortcut="Mod+Shift+C">
+            Copy link
+          </MenuItem>
+          <MenuItem id="go" shortcut="G then P">
+            Go to projects
+          </MenuItem>
+        </Menu>,
+        { platform: "mac" },
+      ),
     );
     expect(html).toContain('aria-label="Command Shift C"');
     expect(html).toContain('aria-label="G then P"');

@@ -9,7 +9,6 @@ import {
   TaskCard,
   type BoardTask,
 } from "./BoardCard";
-import { docsToday } from "./DateChip";
 
 const meta = {
   title: "Components/Board card",
@@ -22,7 +21,6 @@ const meta = {
     assignee: { name: "Ada Lovelace" },
     priority: "high",
     dueDate: day("2026-12-11"),
-    today: docsToday,
     subtasks: { done: 2, total: 5 },
     estimateMinutes: 360,
     labels: [{ name: "Finance", color: "1" }],
@@ -39,8 +37,6 @@ const meta = {
     assignee: { control: "object" },
     priority: { control: "select", options: priorities },
     dueDate: { control: "text" },
-    today: { control: "text" },
-    locale: { control: "text" },
     subtasks: { control: "object" },
     estimateMinutes: { control: "number" },
     labels: { control: "object" },

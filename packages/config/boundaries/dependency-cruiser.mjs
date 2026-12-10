@@ -56,6 +56,14 @@ export default {
       },
     },
     {
+      name: "ui-internal-docs-only",
+      severity: "error",
+      comment:
+        "@vps/ui/internal holds docs and test helpers; only apps/docs may import it (PLT-85).",
+      from: { pathNot: "^apps/docs/" },
+      to: { path: "^packages/ui/src/internal\\.ts$" },
+    },
+    {
       name: "api-client-contracts-only",
       severity: "error",
       comment: "api-client may import only contracts (ENG-001 §2).",

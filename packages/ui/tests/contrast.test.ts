@@ -1,7 +1,8 @@
 // WCAG 2.2 contrast on the generated values, both themes (ENG-006 §8).
 // `color/text/disabled` is exempt (§3.2: inactive controls only).
 import { describe, expect, it } from "vitest";
-import { contrastPairs, contrastRatio, luminance, resolvedThemes } from "../src/index";
+import { contrastPairs, contrastRatio, luminance } from "../src/contrast";
+import { resolvedThemes } from "../src/index";
 import { themes, type Theme } from "../scripts/tokens-lib.ts";
 
 /**

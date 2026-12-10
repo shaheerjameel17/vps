@@ -1,7 +1,8 @@
 // The toast contract (Linear PLT-80, audit A-11; ENG-006 §19.4, §19.5). ToastRegion rests
 // on React Aria's UNSTABLE toast parts, so what the product relies on is held here, with a
 // real pointer and keyboard. The clock is Vitest's, so no test waits out the timeout.
-import { createToastQueue, toastTimeout, ToastRegion, type ToastQueue } from "@vps/ui";
+import { createToastQueue, ToastRegion, type ToastQueue } from "@vps/ui";
+import { toastTimeout } from "@vps/ui/internal";
 import { createRoot, type Root } from "react-dom/client";
 import { userEvent } from "vitest/browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

@@ -3,17 +3,13 @@
 // server renderer. Arrow keys, Home and End, Space, Shift ranges, Enter and the disclosure are
 // walked through by the stories' play functions in a browser (ADR-013 §4); the axe run covers
 // every story in all four appearance combinations.
+import { Avatar, AvatarGroup, GroupBand, List, ListRow } from "@vps/ui";
 import {
-  Avatar,
-  AvatarGroup,
   avatarColor,
   avatarColorCount,
   avatarInitials,
-  GroupBand,
-  List,
-  ListRow,
   overflowText,
-} from "@vps/ui";
+} from "@vps/ui/internal";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";

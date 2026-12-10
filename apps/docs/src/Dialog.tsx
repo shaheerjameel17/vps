@@ -4,8 +4,6 @@ import {
   ConfirmDialog,
   type ConfirmDialogProps,
   Dialog,
-  DialogSurface,
-  dialogSizes,
   Ellipsis,
   IconButton,
   ListFilter,
@@ -20,6 +18,7 @@ import {
   Trash2,
   type DialogProps,
 } from "@vps/ui";
+import { DialogSurface, dialogSizes } from "@vps/ui/internal";
 import { type CSSProperties, useState } from "react";
 import { stylesheetOf } from "./component-data";
 import { SpecimenRow, UsagePage } from "./component-page";

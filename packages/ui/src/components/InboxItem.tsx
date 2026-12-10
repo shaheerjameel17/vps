@@ -23,6 +23,7 @@ import {
   readInstant,
   type RelativeTimeOptions,
 } from "./relativeTime";
+import { useNow, useVultoLocale } from "./VultoProvider";
 
 /**
  * The inbox keys of PRD-008 §5. Backspace marks an item done and H snoozes it; U is
@@ -102,11 +103,8 @@ export interface InboxItemProps {
   actor: Person;
   /** What they did: "commented", "assigned you". */
   action: string;
-  /** When it happened. The meta line shows how long ago, relative to `now`. */
+  /** When it happened. The meta line shows how long ago, relative to now. */
   time: Instant;
-  /** The moment to measure from. Defaults to the current time; tests and docs pass it. */
-  now?: Instant;
-  locale?: string;
   /** An optional line of detail, one line, cut with an ellipsis: the comment's first words. */
   description?: string;
   isUnread?: boolean;
@@ -128,8 +126,9 @@ export function inboxItemName({
   isUnread,
 }: Pick<
   InboxItemProps,
-  "title" | "actor" | "action" | "time" | "now" | "locale" | "description" | "isUnread"
->): string {
+  "title" | "actor" | "action" | "time" | "description" | "isUnread"
+> &
+  Pick<RelativeTimeOptions, "now" | "locale">): string {
   const when = formatRelativeTime(time, { now, locale, style: "long" });
   return [
     isUnread ? "Unread" : undefined,
@@ -171,8 +170,6 @@ export function InboxItem({
   actor,
   action,
   time,
-  now,
-  locale,
   description,
   isUnread = false,
   isCurrent,
@@ -183,6 +180,8 @@ export function InboxItem({
   const actionCount = ["none", "one", "two", "three"][
     [onDone, onSnooze, onToggleRead].filter(Boolean).length
   ];
+  const now = useNow();
+  const locale = useVultoLocale();
   const options: RelativeTimeOptions = { now, locale };
   const moment = readInstant(time);
   const ago = formatRelativeTime(time, { ...options, style: "narrow" });

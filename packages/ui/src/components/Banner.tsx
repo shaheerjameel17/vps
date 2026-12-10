@@ -15,7 +15,6 @@ import {
   type CalloutTone,
 } from "./calloutTone";
 import type { CalloutAction } from "./InlineAlert";
-import type { Platform } from "./shortcut";
 
 export interface BannerProps {
   tone?: CalloutTone;
@@ -28,8 +27,6 @@ export interface BannerProps {
   isDismissable?: boolean;
   /** How it got on screen, which decides how it is announced. */
   raisedBy?: CalloutRaisedBy;
-  /** Overrides the detected platform in the dismiss button's tooltip, for docs and tests. */
-  platform?: Platform;
 }
 
 export function Banner({
@@ -39,7 +36,6 @@ export function Banner({
   onDismiss,
   isDismissable = tone !== "danger",
   raisedBy = "page",
-  platform,
 }: BannerProps) {
   return (
     <div
@@ -63,7 +59,6 @@ export function Banner({
         <IconButton
           icon={X}
           label="Dismiss"
-          platform={platform}
           onPress={onDismiss}
           variant="ghost"
           size="sm"

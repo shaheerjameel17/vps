@@ -6,3 +6,9 @@ export function day(value: string): BusinessDate {
   if (date === null) throw new Error(`Not a day: ${value}`);
   return date;
 }
+
+/** Docs fix today, so the tones on a page do not change with the day it is opened. */
+export const docsToday = day("2026-12-09");
+
+/** The moment relative times are measured from, on `docsToday`. */
+export const docsNow = new Date(2026, 11, 9, 14, 0);

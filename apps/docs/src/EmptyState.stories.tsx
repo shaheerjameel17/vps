@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { EmptyState, Inbox, ListTodo, Search, stateSizes } from "@vps/ui";
+import { EmptyState, Inbox, ListTodo, Search } from "@vps/ui";
+import { stateSizes } from "@vps/ui/internal";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { EmptyStatePage } from "./EmptyState";
 import { EmptyList, EmptyPage, EmptyPeople, Frame } from "./states-examples";

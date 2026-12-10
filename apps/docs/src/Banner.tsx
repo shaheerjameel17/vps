@@ -1,5 +1,6 @@
 // Components / Banner (PLT-82). The usage page, and the examples the stories share.
-import { Banner, color, calloutTones, radius, space, type CalloutTone } from "@vps/ui";
+import { Banner, color, radius, space, type CalloutTone } from "@vps/ui";
+import { calloutTones } from "@vps/ui/internal";
 import { type CSSProperties, type PropsWithChildren, useState } from "react";
 import { stylesheetOf } from "./component-data";
 import { UsagePage } from "./component-page";

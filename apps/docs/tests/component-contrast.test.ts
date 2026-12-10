@@ -2,12 +2,12 @@
 // shared module (Linear ENG-006 §8): 4.5:1 for text, 3:1 for icons and focus rings. An
 // icon takes its label's colour, so the text pair covers it. Disabled text is exempt
 // (§3.2) and hairlines are not required to be visible (§14.1).
+import { resolvedThemes } from "@vps/ui";
 import {
   contrastRatio,
   markContrastMinimum,
-  resolvedThemes,
   textContrastMinimum,
-} from "@vps/ui";
+} from "@vps/ui/internal";
 import { describe, expect, it } from "vitest";
 
 const text = (name: string, foreground: string, background: string) =>

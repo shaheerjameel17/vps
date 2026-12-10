@@ -1,5 +1,6 @@
 // Components / Label chip (PLT-61). Named Label chip because Label is the field label.
-import { LabelChip, labelChipColors } from "@vps/ui";
+import { LabelChip } from "@vps/ui";
+import { labelChipColors } from "@vps/ui/internal";
 import { stylesheetOf } from "./component-data";
 import { SpecimenRow, SurfaceMatrix, UsagePage } from "./component-page";
 

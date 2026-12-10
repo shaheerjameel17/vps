@@ -17,7 +17,6 @@ import { ChevronDown, ChevronRight, Icon, Plus, Search } from "../icons";
 import { IconButton } from "./Button";
 import { commandPaletteShortcut } from "./commandPaletteShortcut";
 import { MenuTrigger, type MenuTriggerProps } from "./Menu";
-import type { Platform } from "./shortcut";
 import "./Sidebar.css";
 
 export interface SidebarProps {
@@ -69,8 +68,6 @@ export interface SidebarSwitcherProps extends Pick<
   newLabel?: string;
   /** The "new" button's tooltip keycaps. It is PRD-008's create key, C. */
   newShortcut?: string;
-  /** Overrides the detected platform for Mod in the tooltips, for docs and tests. */
-  platform?: Platform;
 }
 
 /**
@@ -90,7 +87,6 @@ export function SidebarSwitcher({
   onNew,
   newLabel = "New",
   newShortcut = "C",
-  platform,
   ...menu
 }: SidebarSwitcherProps) {
   const switcher = (
@@ -123,7 +119,6 @@ export function SidebarSwitcher({
           icon={Search}
           label={searchLabel}
           shortcut={searchShortcut}
-          platform={platform}
           onPress={onSearch}
           variant="ghost"
           size="sm"
@@ -134,7 +129,6 @@ export function SidebarSwitcher({
           icon={Plus}
           label={newLabel}
           shortcut={newShortcut}
-          platform={platform}
           onPress={onNew}
           variant="secondary"
           size="sm"

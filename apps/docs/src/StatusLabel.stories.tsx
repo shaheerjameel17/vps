@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { StatusLabel, statusLabelTones } from "@vps/ui";
+import { StatusLabel } from "@vps/ui";
+import { statusLabelTones } from "@vps/ui/internal";
 import { expect, within } from "storybook/test";
 import { StatusLabelPage, StatusLabelSurfaceMatrix } from "./StatusLabel";
 

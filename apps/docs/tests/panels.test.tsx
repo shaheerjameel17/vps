@@ -4,18 +4,20 @@
 // the stories' play functions in a browser (ADR-013 §4); the axe run covers every story in all
 // four appearance combinations.
 import {
-  contrastRatio,
-  markContrastMinimum,
   PanelSection,
   PanelStack,
   PanelToggle,
   PeekPanel,
-  peekKeys,
   resolvedThemes,
   SidePanel,
   SidePanelProvider,
-  textContrastMinimum,
 } from "@vps/ui";
+import {
+  contrastRatio,
+  markContrastMinimum,
+  peekKeys,
+  textContrastMinimum,
+} from "@vps/ui/internal";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";

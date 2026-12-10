@@ -6,15 +6,10 @@ import { cleanup, render, screen } from "@testing-library/react";
 import {
   Board,
   BoardCard,
-  boardCardDescription,
   BoardColumn,
   DateChip,
   DateCell,
   DurationCell,
-  formatChipDate,
-  formatDuration,
-  formatFullTime,
-  formatRelativeTime,
   InboxItem,
   InboxList,
   parseBusinessDate,
@@ -27,10 +22,18 @@ import {
   type BusinessDate,
   type Instant,
 } from "@vps/ui";
+import {
+  boardCardDescription,
+  formatChipDate,
+  formatDuration,
+  formatFullTime,
+  formatRelativeTime,
+} from "@vps/ui/internal";
 import { type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { day } from "../src/day";
+import { provided } from "./provided";
 
 const today = day("2026-12-09");
 let warn: ReturnType<typeof vi.spyOn>;
@@ -144,11 +147,14 @@ describe("PLT-86 board registration (A-06)", () => {
 describe("PLT-86 business dates (A-07)", () => {
   it("renders a card with a timestamp due date as No date, and does not throw", () => {
     render(
-      <Board aria-label="Tasks">
-        <BoardColumn status="todo">
-          {card("a", { dueDate: sent("2026-12-10T09:00:00Z"), today })}
-        </BoardColumn>
-      </Board>,
+      provided(
+        <Board aria-label="Tasks">
+          <BoardColumn status="todo">
+            {card("a", { dueDate: sent("2026-12-10T09:00:00Z") })}
+          </BoardColumn>
+        </Board>,
+        { today },
+      ),
     );
     const row = screen.getByRole("row");
     expect(row.querySelector(".vps-date-chip[data-invalid]")?.textContent).toBe(
@@ -198,7 +204,7 @@ describe("PLT-86 business dates (A-07)", () => {
   it.each(invalid)("shows No date for %s", (_what, value) => {
     const markup = renderToStaticMarkup(
       <>
-        <DateChip date={sent(value)} today={today} />
+        <DateChip date={sent(value)} />
         <DateChip date={sent(value)} onPress={() => undefined} />
         <Table aria-label="Dates">
           <TableHeader>
@@ -219,12 +225,10 @@ describe("PLT-86 business dates (A-07)", () => {
     expect(markup).not.toContain("data-tone");
     expect(markup).not.toContain("<time");
     expect(
-      boardCardDescription({
-        status: "todo",
-        dueDate: sent(value),
-        createdOn: sent(value),
-        today,
-      }),
+      boardCardDescription(
+        { status: "todo", dueDate: sent(value), createdOn: sent(value) },
+        { today },
+      ),
     ).toBe("Todo. No date. No date");
   });
 
@@ -246,7 +250,7 @@ describe("PLT-86 business dates (A-07)", () => {
   it("keeps a good date when today is bad", () => {
     expect(formatChipDate(day("2026-12-11"), sent("tomorrow"))).toMatch(/^11 Dec/);
     expect(() =>
-      render(<DateChip date={day("2026-12-11")} today={sent("never")} />),
+      render(provided(<DateChip date={day("2026-12-11")} />, { today: sent("never") })),
     ).not.toThrow();
   });
 

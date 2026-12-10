@@ -23,7 +23,6 @@ import {
 } from "./calloutTone";
 import type { CalloutAction } from "./InlineAlert";
 import { AboveModals } from "./modalLayer";
-import type { Platform } from "./shortcut";
 import "./Toast.css";
 import {
   defaultToastMaxVisible,
@@ -101,11 +100,10 @@ interface BodyProps {
   description?: ReactNode;
   action?: CalloutAction;
   onDismiss: () => void;
-  platform?: Platform;
 }
 
 /** The icon, the words, the action and the close button. */
-function Body({ tone, title, description, action, onDismiss, platform }: BodyProps) {
+function Body({ tone, title, description, action, onDismiss }: BodyProps) {
   return (
     <>
       <CalloutIcon tone={tone} />
@@ -129,27 +127,12 @@ function Body({ tone, title, description, action, onDismiss, platform }: BodyPro
           </div>
         ) : null}
       </div>
-      <IconButton
-        icon={X}
-        label="Close"
-        platform={platform}
-        onPress={onDismiss}
-        variant="ghost"
-        size="sm"
-      />
+      <IconButton icon={X} label="Close" onPress={onDismiss} variant="ghost" size="sm" />
     </>
   );
 }
 
-function Item({
-  toast,
-  queue,
-  platform,
-}: {
-  toast: QueuedToast<ToastContent>;
-  queue: ToastQueue;
-  platform?: Platform;
-}) {
+function Item({ toast, queue }: { toast: QueuedToast<ToastContent>; queue: ToastQueue }) {
   const { tone, title, description, action } = toast.content;
   const element = useRef<HTMLDivElement>(null);
 
@@ -183,7 +166,6 @@ function Item({
           }
         }
         onDismiss={() => queue.close(toast.key)}
-        platform={platform}
       />
     </AriaToast>
   );
@@ -216,21 +198,19 @@ function Announcer({ queue }: { queue: ToastQueue }) {
 export interface ToastRegionProps {
   /** The queue made by createToastQueue. */
   queue: ToastQueue;
-  /** Overrides the detected platform in the close button's tooltip, for docs and tests. */
-  platform?: Platform;
 }
 
 /**
  * Where toasts appear: once, near the root of the app. It is drawn in the body, above modals,
  * and stays usable while one is open. F6 moves to it; closing its last toast moves focus back.
  */
-export function ToastRegion({ queue, platform }: ToastRegionProps) {
+export function ToastRegion({ queue }: ToastRegionProps) {
   return (
     <>
       <Announcer queue={queue} />
       <AboveModals>
         <AriaToastRegion queue={internalsOf(queue).aria} className="vps-toast-region">
-          {({ toast }) => <Item toast={toast} queue={queue} platform={platform} />}
+          {({ toast }) => <Item toast={toast} queue={queue} />}
         </AriaToastRegion>
       </AboveModals>
     </>

@@ -5,8 +5,8 @@ import {
   contrastRatio,
   exemptContrastPairs,
   luminance,
-  tokenNames,
-} from "../src/index";
+} from "../src/contrast";
+import { tokenNames } from "../src/index";
 
 const ids = (pairs: readonly { foreground: string; background: string }[]) =>
   pairs.map((p) => `${p.foreground} on ${p.background}`);
