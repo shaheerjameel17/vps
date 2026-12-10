@@ -10,5 +10,5 @@ With [mise](https://mise.jdx.dev) installed:
 
 ```bash
 mise install
-pnpm install
+mise exec -- pnpm install
 ```

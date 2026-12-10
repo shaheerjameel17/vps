@@ -26,8 +26,8 @@ How-to only. The rules for names, values and use are in Linear ENG-006.
 
 1. Check that ENG-006 defines it. If it does not, stop: the document changes first.
 2. Add it to the file for its layer. A semantic entry needs both `light` and `dark`.
-3. Run `pnpm --filter @vps/ui tokens:build`.
-4. Run `pnpm check && pnpm test`, and commit the JSON with the generated files.
+3. Run `mise exec -- pnpm --filter @vps/ui tokens:build`.
+4. Run `mise exec -- pnpm check && mise exec -- pnpm test`, and commit the JSON with the generated files.
 
 Never edit anything in `src/tokens/generated/`.
 
