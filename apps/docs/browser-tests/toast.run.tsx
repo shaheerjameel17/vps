@@ -80,6 +80,10 @@ const closeButtonOf = (element: HTMLElement) =>
 
 const nearly = toastTimeout - 100;
 
+// Vitest moves its clock on a little during each real pointer or keyboard action, by more
+// on a slow machine, so a time measured across one is not exact.
+const slack = toastTimeout / 4;
+
 describe("timeout", () => {
   it("removes an ordinary toast after toast.timeout, and not before", async () => {
     await add("Export started");
@@ -107,9 +111,11 @@ describe("pause", () => {
     await expectToasts("Export started");
 
     await userEvent.unhover(toast("Export started"));
-    await pass(toastTimeout / 2 - 100);
+    // Half the time is left. A clock that started again would still show the toast after
+    // the second step.
+    await pass(toastTimeout / 2 - slack);
     await expectToasts("Export started");
-    await pass(200);
+    await pass(slack + 100);
     await expectToasts();
   });
 
