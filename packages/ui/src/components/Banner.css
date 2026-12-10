@@ -1,0 +1,30 @@
+/*
+ * Banner (ENG-006 §6, §13.3; PLT-82): the full width of its page or panel, square, with a
+ * hairline under it. The message and the action share a line and wrap when there is no room.
+ */
+.vps-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-16);
+  border-block-end: var(--border-width-default) solid var(--color-border-subtle);
+}
+.vps-banner__content {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-16);
+  row-gap: var(--space-8);
+  min-inline-size: 0;
+}
+.vps-banner__message {
+  flex: 1;
+  min-inline-size: var(--size-column-label);
+  padding-block: calc((var(--size-control-sm) - var(--type-body-line-height)) / 2);
+  overflow-wrap: anywhere;
+}
+/* The icon and the dismiss button line up with the first line when the action wraps. */
+.vps-banner > .vps-callout__icon {
+  block-size: var(--size-control-sm);
+}

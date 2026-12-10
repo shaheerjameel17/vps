@@ -23,6 +23,14 @@ const changed = () => {
 /** The modal an overlay's trigger is in: null on the page itself. */
 const ModalContext = createContext<string | null>(null);
 
+/** Where a trigger is when it is drawn above every modal, so nothing covers it. */
+const aboveModals = "above-modals";
+
+/** Wraps what stays usable over a modal, such as toasts (PLT-82): their tooltips still open. */
+export function AboveModals({ children }: PropsWithChildren) {
+  return <ModalContext.Provider value={aboveModals}>{children}</ModalContext.Provider>;
+}
+
 /** Wraps a modal's content for as long as it is on screen. */
 export function ModalLayer({ children }: PropsWithChildren) {
   const id = useId();
@@ -53,7 +61,7 @@ export function useCoverableOpenState(
 
   const isCovered = useCallback(() => {
     const top = openModals.at(-1);
-    return top !== undefined && top !== home;
+    return home !== aboveModals && top !== undefined && top !== home;
   }, [home]);
 
   const setOpen = useCallback(

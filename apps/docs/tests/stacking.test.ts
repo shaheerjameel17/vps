@@ -69,6 +69,7 @@ describe("PLT-81 overlay stacking", () => {
     ["Dialog.css", "var(--z-modal)"],
     ["CommandPalette.css", "var(--z-modal)"],
     ["PeekPanel.css", "var(--z-panel)"],
+    ["Toast.css", "var(--z-toast)"],
   ])("%s takes its layer", (name, value) => {
     expect(declared(read(name))).toEqual([value]);
   });

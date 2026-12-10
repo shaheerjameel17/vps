@@ -30,7 +30,8 @@ export const size = {
     "palette": "var(--size-overlay-palette)",
     "dialog-sm": "var(--size-overlay-dialog-sm)",
     "dialog-md": "var(--size-overlay-dialog-md)",
-    "dialog-lg": "var(--size-overlay-dialog-lg)"
+    "dialog-lg": "var(--size-overlay-dialog-lg)",
+    "toast": "var(--size-overlay-toast)"
   },
   "panel": {
     "peek": "var(--size-panel-peek)",
@@ -220,6 +221,11 @@ export const z = {
   "popover": "var(--z-popover)",
   "toast": "var(--z-toast)",
   "tooltip": "var(--z-tooltip)"
+} as const;
+
+// prettier-ignore
+export const toast = {
+  "timeout": "var(--toast-timeout)"
 } as const;
 
 // prettier-ignore
@@ -459,6 +465,7 @@ export const tokenNames = [
   "size.overlay.dialog-sm",
   "size.overlay.dialog-md",
   "size.overlay.dialog-lg",
+  "size.overlay.toast",
   "size.panel.peek",
   "size.nav.sidebar",
   "size.nav.rail",
@@ -474,6 +481,7 @@ export const tokenNames = [
   "z.popover",
   "z.toast",
   "z.tooltip",
+  "toast.timeout",
   "type.display.family",
   "type.display.weight",
   "type.display.variant-numeric",
@@ -643,6 +651,7 @@ export type IconTokenName = Extract<TokenName, `icon.${string}`>;
 export type TypeTokenName = Extract<TokenName, `type.${string}`>;
 export type MotionTokenName = Extract<TokenName, `motion.${string}`>;
 export type ZTokenName = Extract<TokenName, `z.${string}`>;
+export type ToastTokenName = Extract<TokenName, `toast.${string}`>;
 export type ColorTokenName = Extract<TokenName, `color.${string}`>;
 export type ElevationTokenName = Extract<TokenName, `elevation.${string}`>;
 export type ThemeName = "light" | "dark";
@@ -873,6 +882,7 @@ export const resolvedThemes = {
     "size.overlay.dialog-sm": "400px",
     "size.overlay.dialog-md": "560px",
     "size.overlay.dialog-lg": "720px",
+    "size.overlay.toast": "360px",
     "size.panel.peek": "480px",
     "size.nav.sidebar": "240px",
     "size.nav.rail": "56px",
@@ -888,6 +898,7 @@ export const resolvedThemes = {
     "z.popover": "200",
     "z.toast": "300",
     "z.tooltip": "400",
+    "toast.timeout": "6000ms",
     "type.display.family": "\"Geist\"",
     "type.display.weight": "600",
     "type.display.variant-numeric": "normal",
@@ -1269,6 +1280,7 @@ export const resolvedThemes = {
     "size.overlay.dialog-sm": "400px",
     "size.overlay.dialog-md": "560px",
     "size.overlay.dialog-lg": "720px",
+    "size.overlay.toast": "360px",
     "size.panel.peek": "480px",
     "size.nav.sidebar": "240px",
     "size.nav.rail": "56px",
@@ -1284,6 +1296,7 @@ export const resolvedThemes = {
     "z.popover": "200",
     "z.toast": "300",
     "z.tooltip": "400",
+    "toast.timeout": "6000ms",
     "type.display.family": "\"Geist\"",
     "type.display.weight": "600",
     "type.display.variant-numeric": "normal",

@@ -1,0 +1,17 @@
+/*
+ * Inline alert (ENG-006 §6, §14.2; PLT-82): a tinted card in the content. Colours and the
+ * icon are in callout.css.
+ */
+.vps-inline-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-card);
+}
+.vps-inline-alert__content {
+  display: grid;
+  flex: 1;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}

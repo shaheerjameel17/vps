@@ -217,6 +217,18 @@ const palettePairs = [
   text("sidebar new button on canvas", "text.primary", "bg.canvas"),
 ] as const;
 
+// PLT-82. The callouts: title and body are text.primary on every tint, the tone icon takes the
+// tone's icon colour, the ghost dismiss button text.secondary, and the focus ring of a button
+// or a toast is drawn on the tint or beside it. The action button has its own surface fill.
+const calloutPairs = (["info", "success", "warning", "danger"] as const).flatMap(
+  (tone) => [
+    text(`callout text on ${tone}`, "text.primary", `status.${tone}.bg`),
+    mark(`${tone} callout icon`, `status.${tone}.icon`, `status.${tone}.bg`),
+    mark(`dismiss icon on ${tone}`, "text.secondary", `status.${tone}.bg`),
+    mark(`focus ring on ${tone}`, "focus.ring", `status.${tone}.bg`),
+  ],
+);
+
 // PLT-69. Avatar initials take text.primary on each categorical tint; a row's text, meta and
 // glyphs sit on the surface and each of its states; the current row and the checked row keep
 // a stroke at 3:1; the band's label, count and chevron sit on the band fills. Disabled text is
@@ -405,6 +417,7 @@ const pairs = [
   ...propertyPairs,
   ...tablePairs,
   ...boardPairs,
+  ...calloutPairs,
 ] as const;
 
 describe.each(["light", "dark"] as const)(

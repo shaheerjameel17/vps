@@ -1,0 +1,76 @@
+/*
+ * Toast (ENG-006 §5, §6, §8, §13.3; PLT-82). A tinted card with a hairline and elevation 2,
+ * since it floats; the tint is opaque. The region sits in the corner at the end of the
+ * window, at z.toast: above modals and popovers, below tooltips. A toast enters with
+ * motion.base and leaves at once. With reduced motion there is no movement, opacity only.
+ */
+.vps-toast-region {
+  position: fixed;
+  inset-block-end: var(--space-16);
+  inset-inline-end: var(--space-16);
+  z-index: var(--z-toast);
+  inline-size: var(--size-overlay-toast);
+  max-inline-size: calc(100% - var(--space-16) * 2);
+  outline: none;
+}
+.vps-toast-region[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-card);
+}
+.vps-toast-region ol {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vps-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-2);
+  outline: none;
+  animation: vps-toast-in var(--motion-base) var(--motion-easing-standard);
+}
+.vps-toast[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+.vps-toast__content {
+  display: grid;
+  flex: 1;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}
+
+/* In the page, not over it: the same card at the same width, without the entrance. */
+.vps-toast[data-static] {
+  box-sizing: border-box;
+  inline-size: var(--size-overlay-toast);
+  max-inline-size: 100%;
+  animation: none;
+}
+
+@keyframes vps-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-8));
+  }
+}
+@keyframes vps-toast-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: no movement, opacity only, within the fast token (ENG-006 §5). */
+@media (prefers-reduced-motion: reduce) {
+  .vps-toast:not([data-static]) {
+    animation: vps-toast-fade-in var(--motion-fast) var(--motion-easing-standard);
+  }
+}
