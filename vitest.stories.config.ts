@@ -11,6 +11,9 @@ export default defineConfig({
     setupFiles: ["story-tests/setup.ts"],
     // The component and token CSS, so that visibility and computed styles are real.
     css: true,
+    // Two files at a time on CI's two-core runners (Vitest defaults to 1 worker on 2 cores),
+    // matching vitest.browser.config.ts (Linear PLT-89 C3).
+    ...(process.env.CI ? { maxWorkers: 2 } : {}),
     testTimeout: 20_000,
     reporters: ["default", "./story-tests/totals-reporter.ts"],
   },

@@ -1,18 +1,21 @@
 # Production deploy of the docs site from main to https://vulto-docs.pages.dev
-# (Linear PLT-67, ADR-012). PR previews are in docs-preview.yml. No job here is a
-# required check.
+# (Linear PLT-67, PLT-89 C1/C2, audit A-19, ADR-012).
+# Runs only after the "CI" workflow succeeds on the current tip of main (workflow_run),
+# or via manual workflow_dispatch (defaulting to dry_run: true).
+# Deploys on every successful main CI (no path filter; ~1 min, guarantees production
+# always reflects the latest green main commit). No job here is a required check.
 name: Docs production
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - apps/docs/**
-      - packages/ui/**
-      - .github/workflows/docs-preview.yml
-      - .github/workflows/docs-production.yml
-      - pnpm-lock.yaml
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and run the deploy gate without calling wrangler deploy"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -23,48 +26,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # A job-level "if" cannot read secrets, so this job reports whether both exist.
-  # A production deploy that silently does nothing would leave the site stale behind
-  # a green run, so missing secrets or a run from another branch fail here.
-  secrets:
-    name: production secrets
+  # Evaluates the deploy gate (push to main, CI conclusion == success, head_sha == tip of main,
+  # Cloudflare secrets available). Fails loudly on misconfiguration (wrong branch on dispatch,
+  # missing secrets); skips cleanly on PR/non-main/failed/stale CI runs.
+  gate:
+    name: production gate
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
-      available: ${{ steps.look.outputs.available }}
+      deploy: ${{ steps.decide.outputs.deploy }}
+      dry_run: ${{ steps.decide.outputs.dry_run }}
+      commit_sha: ${{ steps.decide.outputs.commit_sha }}
+      reason: ${{ steps.decide.outputs.reason }}
     steps:
-      - name: Deploy only from main
-        env:
-          REF: ${{ github.ref }}
-        run: |
-          if [ "$REF" != "refs/heads/main" ]; then
-            echo "::error title=Docs production not deployed::This workflow deploys only from main, not from $REF."
-            exit 1
-          fi
-
-      - name: Look for the Cloudflare secrets
-        id: look
-        env:
-          AVAILABLE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
-        run: |
-          echo "available=$AVAILABLE" >> "$GITHUB_OUTPUT"
-          if [ "$AVAILABLE" != "true" ]; then
-            echo "::error title=Docs production not deployed::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not available to this run."
-            exit 1
-          fi
-
-  deploy:
-    name: docs production
-    needs: secrets
-    if: needs.secrets.outputs.available == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    env:
-      PROJECT: vulto-docs
-      PRODUCTION_URL: https://vulto-docs.pages.dev
-      WRANGLER_SEND_METRICS: "false"
-      WRANGLER_SEND_ERROR_REPORTS: "false"
-    steps:
+      # Always check out the trusted default ref in the gate job so should-deploy.mjs
+      # is never executed from an untrusted PR commit on workflow_run.
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -72,6 +48,48 @@ jobs:
 
       - name: Install toolchain from mise.toml
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      - name: Evaluate deploy gate
+        id: decide
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SECRETS_AVAILABLE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+        run: node scripts/ci/should-deploy.mjs
+
+  deploy:
+    name: docs production
+    needs: gate
+    if: needs.gate.outputs.deploy == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PROJECT: vulto-docs
+      PRODUCTION_URL: https://vulto-docs.pages.dev
+      COMMIT_SHA: ${{ needs.gate.outputs.commit_sha }}
+      DRY_RUN: ${{ needs.gate.outputs.dry_run }}
+      WRANGLER_SEND_METRICS: "false"
+      WRANGLER_SEND_ERROR_REPORTS: "false"
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.gate.outputs.commit_sha }}
+          persist-credentials: false
+
+      - name: Install toolchain from mise.toml
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      - name: Locate pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -101,7 +119,19 @@ jobs:
             exit 1
           fi
 
+      - name: Dry run summary
+        if: env.DRY_RUN == 'true'
+        shell: bash
+        run: |
+          echo "Dry run: would deploy apps/docs/dist for commit ${COMMIT_SHA:0:7} to $PROJECT ($PRODUCTION_URL) on branch main."
+          {
+            echo "**Docs production (dry run):** would deploy \`${COMMIT_SHA:0:7}\` to $PRODUCTION_URL"
+            echo ""
+            echo "No deployment was performed (\`dry_run: true\`)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Deploy to production
+        if: env.DRY_RUN != 'true'
         shell: bash
         working-directory: apps/docs
         env:
@@ -112,10 +142,11 @@ jobs:
           pnpm exec wrangler pages deploy dist \
             --project-name="$PROJECT" \
             --branch=main \
-            --commit-hash="$GITHUB_SHA" \
-            --commit-message="main ${GITHUB_SHA:0:7}"
+            --commit-hash="$COMMIT_SHA" \
+            --commit-message="main ${COMMIT_SHA:0:7}"
 
       - name: Confirm the deployment is production and write the summary
+        if: env.DRY_RUN != 'true'
         shell: bash
         env:
           OUTPUT: ${{ runner.temp }}/wrangler-output.ndjson
@@ -131,5 +162,5 @@ jobs:
           {
             echo "**Docs production:** $PRODUCTION_URL"
             echo ""
-            echo "Commit \`${GITHUB_SHA:0:7}\` · [this deployment]($deployment)"
+            echo "Commit \`${COMMIT_SHA:0:7}\` · [this deployment]($deployment)"
           } >> "$GITHUB_STEP_SUMMARY"
