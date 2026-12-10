@@ -237,6 +237,36 @@ export const ConfirmPending: Story = {
   },
 };
 
+const failing = fn(() =>
+  Promise.reject(new Error("Could not delete project. Try again.")),
+);
+
+/** A rejecting action keeps the dialog open, clears pending, and shows an alert inside it. */
+export const ConfirmError: Story = {
+  name: "Confirm error",
+  parameters: { layout: "padded" },
+  render: () => <DeleteProjectDialog onAction={failing} />,
+  play: async ({ canvasElement }) => {
+    failing.mockClear();
+    const trigger = within(canvasElement).getByRole("button", {
+      name: "Delete project…",
+    });
+    await userEvent.click(trigger);
+    const dialog = await body().findByRole("alertdialog", { name: "Delete project?" });
+    const action = within(dialog).getByRole("button", { name: "Delete project" });
+    await userEvent.click(action);
+    const alert = await within(dialog).findByRole("alert");
+    await expect(alert).toHaveTextContent("Could not delete project. Try again.");
+    await expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeEnabled();
+    await expect(action).not.toHaveAttribute("aria-disabled", "true");
+    await expect(dialog).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await gone("alertdialog");
+    await waitFor(() => expect(trigger).toHaveFocus());
+    document.querySelector("[data-live-announcer]")?.remove();
+  },
+};
+
 const focusables = [
   ["Filter", "Show only open items"],
   ["More actions", "More actions"],

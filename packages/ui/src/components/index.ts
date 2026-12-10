@@ -134,6 +134,7 @@ export { Board, BoardCard, BoardColumn } from "./Board";
 export type { BoardCardProps, BoardColumnProps, BoardProps } from "./Board";
 export { ConfirmDialog, Dialog } from "./Dialog";
 export type { ConfirmDialogProps, DialogProps, DialogRender, DialogSize } from "./Dialog";
+export { useIsModalOpen } from "./modalLayer";
 export type { CalloutRaisedBy, CalloutTone } from "./calloutTone";
 export { InlineAlert } from "./InlineAlert";
 export type { CalloutAction, InlineAlertProps } from "./InlineAlert";

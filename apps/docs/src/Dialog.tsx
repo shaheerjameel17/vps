@@ -103,8 +103,12 @@ export function EditTaskDialog({
 /** The destructive confirm, opened from its own button. */
 export function DeleteProjectDialog({
   onAction,
+  onError,
+  children,
 }: {
   onAction: ConfirmDialogProps["onAction"];
+  onError?: ConfirmDialogProps["onError"];
+  children?: ConfirmDialogProps["children"];
 }) {
   return (
     <ConfirmDialog
@@ -112,8 +116,11 @@ export function DeleteProjectDialog({
       description="Harbour audit and its 42 tasks will be removed. This cannot be undone."
       actionLabel="Delete project"
       onAction={onAction}
+      onError={onError}
       trigger={<Button variant="danger">Delete project…</Button>}
-    />
+    >
+      {children}
+    </ConfirmDialog>
   );
 }
 
@@ -269,7 +276,7 @@ export function DialogPage() {
         "The page behind is hidden from assistive technology and does not scroll.",
         "A press on the scrim closes a dialog, never a confirm.",
         "With reduced motion the panel fades and does not move.",
-        "Tooltips and popovers left open on the page close when a dialog opens.",
+        "Uncontrolled tooltips, menus and popovers left open on the page close when a dialog opens. Controlled overlays must close themselves (ENG-006 §19.4; useIsModalOpen reports when any modal is open).",
       ]}
       doItems={[
         "Name the action on the button: Delete project, not OK.",

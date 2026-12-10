@@ -1,7 +1,7 @@
 // The toast contract (Linear PLT-80, audit A-11; ENG-006 §19.4, §19.5). ToastRegion rests
 // on React Aria's UNSTABLE toast parts, so what the product relies on is held here, with a
 // real pointer and keyboard. The clock is Vitest's, so no test waits out the timeout.
-import { createToastQueue, ToastRegion, type ToastQueue } from "@vps/ui";
+import { createToastQueue, Dialog, ToastRegion, type ToastQueue } from "@vps/ui";
 import { toastTimeout } from "@vps/ui/internal";
 import { createRoot, type Root } from "react-dom/client";
 import { userEvent } from "vitest/browser";
@@ -192,5 +192,50 @@ describe("queue order", () => {
     await expectToasts("One");
     await pass(300);
     await expectToasts();
+  });
+
+  it("announces queued toasts only when they become visible (A-11)", async () => {
+    const log = document.querySelector("[role='log']") as HTMLElement;
+    const logTexts = () => [...log.children].map((node) => node.textContent);
+
+    queue.add({ tone: "danger", title: "One" });
+    queue.add({ tone: "danger", title: "Two" });
+    queue.add({ tone: "danger", title: "Three" });
+    queue.add({ tone: "danger", title: "Four" });
+    queue.add({ tone: "danger", title: "Five" });
+
+    await expectToasts("Five", "Four", "Three");
+    await until(() =>
+      expect(logTexts()).toEqual(["Error: Three.", "Error: Four.", "Error: Five."]),
+    );
+
+    await userEvent.click(closeButtonOf(toast("Five")));
+    await expectToasts("Four", "Three", "Two");
+    await until(() =>
+      expect(logTexts()).toEqual(["Error: Three.", "Error: Four.", "Error: Two."]),
+    );
+  });
+});
+
+describe("over a modal", () => {
+  it("stays clickable and audible above an open dialog", async () => {
+    root.render(
+      <>
+        <Dialog defaultOpen title="Edit rates">
+          Rates body
+        </Dialog>
+        <ToastRegion queue={queue} />
+      </>,
+    );
+    await until(() => expect(document.querySelector("[role='dialog']")).not.toBeNull());
+    await add("Rates saved");
+    const shown = toast("Rates saved");
+    const region = shown.closest(".vps-toast-region") as HTMLElement;
+    const log = document.querySelector("[role='log']") as HTMLElement;
+    expect(region.closest("[inert], [aria-hidden='true']")).toBeNull();
+    expect(log.closest("[inert], [aria-hidden='true']")).toBeNull();
+    await userEvent.click(closeButtonOf(shown));
+    await expectToasts();
+    expect(document.querySelector("[role='dialog']")).not.toBeNull();
   });
 });

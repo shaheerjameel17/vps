@@ -15,6 +15,7 @@ import {
 } from "react-aria-components";
 import { X } from "../icons";
 import { Button, IconButton } from "./Button";
+import { InlineAlert } from "./InlineAlert";
 import { ModalLayer } from "./modalLayer";
 import { useIsScrollable } from "./useIsScrollable";
 
@@ -133,8 +134,7 @@ function Shell({
       isKeyboardDismissDisabled={isKeyboardDismissDisabled}
       className="vps-dialog__overlay"
     >
-      {/* data-ismodal is what isAnotherModalOpen reads; React Aria does not write it. */}
-      <Modal className="vps-dialog" data-size={size} data-ismodal="true">
+      <Modal className="vps-dialog" data-size={size}>
         <ModalLayer>
           <AriaDialog
             role={role}
@@ -214,46 +214,90 @@ export interface ConfirmDialogProps extends DialogStateProps {
   actionLabel: string;
   cancelLabel?: string;
   /**
-   * The destructive action. The dialog closes when it is done. While a returned promise is
-   * pending the button shows that it is busy and the dialog cannot be left; if the promise
-   * rejects, the dialog stays open and the error is the caller's.
+   * The destructive action. The dialog closes when it is done. While a returned promise or
+   * thenable is pending the button shows that it is busy and the dialog cannot be left. If
+   * it rejects or throws, the dialog stays open, the button leaves its pending state, and no
+   * unhandled rejection is raised. By default the error is shown inside the dialog as a
+   * danger `InlineAlert` (`role="alert"`, ENG-006 §19.5); pass `onError` to render it
+   * yourself instead.
    */
   onAction: () => unknown;
-  /** Anything more to show under the description, such as an error. */
+  /**
+   * Called when `onAction` rejects or throws. When provided, the caller renders the error
+   * (for example in `children`) instead of the built-in `InlineAlert`.
+   */
+  onError?: (error: unknown) => void;
+  /** Anything more to show under the description, such as a caller-rendered error. */
   children?: ReactNode;
+}
+
+function isThenable(value: unknown): value is PromiseLike<unknown> {
+  return (
+    (typeof value === "object" || typeof value === "function") &&
+    value !== null &&
+    typeof (value as { then?: unknown }).then === "function"
+  );
+}
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error && error.message.trim().length > 0) return error.message;
+  if (typeof error === "string" && error.trim().length > 0) return error;
+  return "Something went wrong. Try again.";
 }
 
 function ConfirmActions({
   actionLabel,
   cancelLabel,
   onAction,
+  onError,
   isPending,
   onPendingChange,
+  onFailureChange,
   close,
 }: {
   actionLabel: string;
   cancelLabel: string;
   onAction: ConfirmDialogProps["onAction"];
+  onError?: ConfirmDialogProps["onError"];
   isPending: boolean;
   onPendingChange: (isPending: boolean) => void;
+  onFailureChange: (failure: { error: unknown } | null) => void;
   close: () => void;
 }) {
   const act = async () => {
-    const result = onAction();
-    // Only an action that takes time shows as busy, and is announced as busy.
-    if (result instanceof Promise) {
-      onPendingChange(true);
-      try {
-        await result;
-      } finally {
-        onPendingChange(false);
+    onFailureChange(null);
+    try {
+      const result = onAction();
+      // Only an action that takes time shows as busy, and is announced as busy.
+      if (isThenable(result)) {
+        onPendingChange(true);
+        try {
+          await result;
+        } finally {
+          onPendingChange(false);
+        }
+      }
+      onFailureChange(null);
+      close();
+    } catch (caught) {
+      onPendingChange(false);
+      if (onError) {
+        onError(caught);
+      } else {
+        onFailureChange({ error: caught });
       }
     }
-    close();
   };
   return (
     <>
-      <Button autoFocus onPress={close} isDisabled={isPending}>
+      <Button
+        autoFocus
+        onPress={() => {
+          onFailureChange(null);
+          close();
+        }}
+        isDisabled={isPending}
+      >
         {cancelLabel}
       </Button>
       <Button
@@ -276,14 +320,38 @@ export function ConfirmDialog({
   actionLabel,
   cancelLabel = "Cancel",
   onAction,
+  onError,
+  onOpenChange,
   children,
   ...state
 }: ConfirmDialogProps) {
   const descriptionId = useId();
   const [isPending, setPending] = useState(false);
+  const [failure, setFailure] = useState<{ error: unknown } | null>(null);
+  const handleOpenChange = (next: boolean) => {
+    if (!next) setFailure(null);
+    onOpenChange?.(next);
+  };
+  const alert = failure ? (
+    <InlineAlert
+      tone="danger"
+      raisedBy="action"
+      description={errorMessage(failure.error)}
+    />
+  ) : null;
+  const body =
+    alert && children ? (
+      <div className="vps-dialog__stack">
+        {alert}
+        {children}
+      </div>
+    ) : (
+      (alert ?? children)
+    );
   return (
     <Shell
       {...state}
+      onOpenChange={handleOpenChange}
       role="alertdialog"
       size="sm"
       isDismissable={false}
@@ -300,13 +368,15 @@ export function ConfirmDialog({
               actionLabel={actionLabel}
               cancelLabel={cancelLabel}
               onAction={onAction}
+              onError={onError}
               isPending={isPending}
               onPendingChange={setPending}
+              onFailureChange={setFailure}
               close={close}
             />
           }
         >
-          {children}
+          {body}
         </Frame>
       )}
     </Shell>

@@ -1,9 +1,17 @@
-// Toast (Linear ENG-006 §6, §8, §13.3; ADR-013; PLT-82): a tinted callout that appears over
-// the page without taking focus. React Aria Components gives the region landmark (F6), the
-// focus handling and the pause while hovered or focused; its toast parts are UNSTABLE, so
-// they stay in this file, which exports none of them (ENG-006 §19.7). The announcement is
-// ours, because ENG-006 §8 asks for a polite one.
-import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
+// Toast (Linear ENG-006 §6, §8, §13.3, §19.5; ADR-013; PLT-82; PLT-88, audit A-11): a tinted
+// callout that appears over the page without taking focus. React Aria Components 1.23.0 gives
+// the region landmark (F6), focus handling and pause while hovered or focused; its toast parts
+// are still UNSTABLE, so they stay confined to this file, which exports none of them
+// (ENG-006 §19.7). Announcements are derived from `visibleToasts` so queued toasts behind
+// `maxVisible` are not announced until they become visible.
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   Text,
   UNSTABLE_Toast as AriaToast,
@@ -35,9 +43,6 @@ import {
 /** What ToastRegion reads from a queue. It never leaves this file. */
 interface ToastInternals {
   aria: AriaToastQueue<ToastContent>;
-  /** What is still to be heard: one entry for each toast that has not left. */
-  announcements: () => readonly ToastAnnouncement[];
-  subscribe: (onChange: () => void) => () => void;
 }
 
 const internals = new WeakMap<ToastQueue, ToastInternals>();
@@ -53,42 +58,21 @@ export function createToastQueue({
   maxVisible = defaultToastMaxVisible,
 }: { maxVisible?: number } = {}): ToastQueue {
   const aria = new AriaToastQueue<ToastContent>({ maxVisibleToasts: maxVisible });
-  const listeners = new Set<() => void>();
-  let announcements: readonly ToastAnnouncement[] = [];
-  const announce = (next: readonly ToastAnnouncement[]) => {
-    announcements = next;
-    for (const listener of listeners) listener();
-  };
 
   const queue: ToastQueue = {
     add({ tone = defaultCalloutTone, onDismiss, ...rest }) {
       const content = { tone, ...rest };
-      const key: string = aria.add(content, {
+      return aria.add(content, {
         timeout: toastStays(content) ? undefined : toastTimeout,
-        onClose: () => {
-          announce(announcements.filter((entry) => entry.key !== key));
-          onDismiss?.();
-        },
+        onClose: onDismiss,
       });
-      announce([...announcements, { key, message: toastAnnouncement(content) }]);
-      return key;
     },
     close: (key) => aria.close(key),
     clear() {
       aria.clear();
-      announce([]);
     },
   };
-  internals.set(queue, {
-    aria,
-    announcements: () => announcements,
-    subscribe: (onChange) => {
-      listeners.add(onChange);
-      return () => {
-        listeners.delete(onChange);
-      };
-    },
-  });
+  internals.set(queue, { aria });
   return queue;
 }
 
@@ -134,14 +118,20 @@ function Item({ toast, queue }: { toast: QueuedToast<ToastContent>; queue: Toast
   const { tone, title, description, action } = toast.content;
   const element = useRef<HTMLDivElement>(null);
 
-  // React Aria starts a new toast's clock even while the region is held by the pointer or
-  // focus, and only stops it when either next moves. This runs after that start.
+  // React Aria 1.23.0's UNSTABLE_ToastRegion only pauses timers on hover/focus transitions,
+  // so a toast mounting into an already-hovered or focused region starts its own clock.
+  // Calling the queue's supported `pauseAll()` avoids reaching into `toast.timer` internals;
+  // UNSTABLE_ usage remains confined to this file and is guarded by browser contract tests.
   useEffect(() => {
     const region = element.current?.closest(".vps-toast-region");
-    if (region?.matches(":hover") || region?.contains(document.activeElement)) {
-      toast.timer?.pause();
+    if (
+      region?.hasAttribute("data-hovered") ||
+      region?.matches(":hover") ||
+      region?.contains(document.activeElement)
+    ) {
+      internalsOf(queue).aria.pauseAll();
     }
-  }, [toast]);
+  }, [queue, toast]);
 
   return (
     <AriaToast
@@ -170,12 +160,49 @@ function Item({ toast, queue }: { toast: QueuedToast<ToastContent>; queue: Toast
 }
 
 /**
+ * Keeps currently visible announcements in append-only order so newly visible toasts are
+ * always appended at the end of the polite log and existing DOM nodes never move.
+ */
+function reconcileAnnouncements(
+  previous: readonly ToastAnnouncement[],
+  visible: readonly QueuedToast<ToastContent>[],
+): readonly ToastAnnouncement[] {
+  const visibleKeys = new Set(visible.map((entry) => entry.key));
+  const kept = previous.filter((entry) => visibleKeys.has(entry.key));
+  const keptKeys = new Set(kept.map((entry) => entry.key));
+  const added: ToastAnnouncement[] = [];
+  // Append newly visible toasts oldest-first so a batch announces in arrival order.
+  for (let index = visible.length - 1; index >= 0; index -= 1) {
+    const entry = visible[index];
+    if (entry && !keptKeys.has(entry.key)) {
+      added.push({ key: entry.key, message: toastAnnouncement(entry.content) });
+    }
+  }
+  if (added.length === 0 && kept.length === previous.length) return previous;
+  return [...kept, ...added];
+}
+
+/**
  * A polite live region that is on the page before any toast, so that each one is heard as it
- * arrives. It is marked as an announcer, which React Aria leaves audible under a modal.
+ * becomes visible (never while waiting behind `maxVisible`). It is marked as an announcer,
+ * which React Aria leaves audible under a modal.
  */
 function Announcer({ queue }: { queue: ToastQueue }) {
-  const { announcements, subscribe } = internalsOf(queue);
-  const entries = useSyncExternalStore(subscribe, announcements, announcements);
+  const { aria } = internalsOf(queue);
+  const subscribe = useCallback(
+    (onChange: () => void) => aria.subscribe(onChange),
+    [aria],
+  );
+  const getVisible = useCallback(() => aria.visibleToasts, [aria]);
+  const visible = useSyncExternalStore(subscribe, getVisible, getVisible);
+  const [entries, setEntries] = useState<readonly ToastAnnouncement[]>(() =>
+    reconcileAnnouncements([], visible),
+  );
+
+  useEffect(() => {
+    setEntries((previous) => reconcileAnnouncements(previous, visible));
+  }, [visible]);
+
   return (
     <VisuallyHidden>
       <div

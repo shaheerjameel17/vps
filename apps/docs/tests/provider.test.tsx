@@ -113,6 +113,7 @@ describe("public surface", () => {
     "createToastQueue",
     "parseBusinessDate",
     "useCommandPaletteShortcut",
+    "useIsModalOpen",
   ];
   const vocabularies = [
     "priorities",

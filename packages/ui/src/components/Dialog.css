@@ -110,6 +110,10 @@
 .vps-dialog__body[data-empty] {
   padding-block: 0;
 }
+.vps-dialog__stack {
+  display: grid;
+  gap: var(--space-12);
+}
 .vps-dialog__body:focus-visible {
   outline: var(--focus-ring);
   outline-offset: calc(var(--focus-ring-offset) * -1);

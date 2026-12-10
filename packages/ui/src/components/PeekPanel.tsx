@@ -21,7 +21,7 @@ import {
 import { Breadcrumb, Breadcrumbs, Link } from "react-aria-components";
 import { ChevronLeft, ChevronRight, Icon, X } from "../icons";
 import { IconButton } from "./Button";
-import { isAnotherModalOpen } from "./commandPaletteShortcut";
+import { hasOpenModal, useIsModalOpen } from "./modalLayer";
 
 /** The list keys of PRD-008 §5 that step through items, and the key that closes. */
 export const peekKeys = { previous: "K", next: "J", close: "Esc" } as const;
@@ -148,8 +148,10 @@ export function PeekPanel({
     keys.current = { close, onPrevious, onNext, isPreviousDisabled, isNextDisabled };
   });
 
+  const modalOpen = useIsModalOpen();
+
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open || modalOpen) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing) return;
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -157,7 +159,7 @@ export function PeekPanel({
       // An overlay of its own (a menu, a list box, another dialog) has these keys.
       const overlay = target.closest('[role="menu"], [role="listbox"], [role="dialog"]');
       if (overlay && overlay !== panelRef.current) return;
-      if (isAnotherModalOpen()) return;
+      if (hasOpenModal()) return;
       const key = event.key.toUpperCase();
       const latest = keys.current;
       if (event.key === "Escape") {
@@ -173,7 +175,7 @@ export function PeekPanel({
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open, step]);
+  }, [open, modalOpen, step]);
 
   if (!open) return null;
 
