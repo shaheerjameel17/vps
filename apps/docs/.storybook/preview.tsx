@@ -1,6 +1,5 @@
 import { DocsContainer, type DocsContainerProps } from "@storybook/addon-docs/blocks";
 import type { Preview } from "@storybook/react-vite";
-import "@vps/ui/tokens.css";
 import { type PropsWithChildren, useSyncExternalStore } from "react";
 import { GLOBALS_UPDATED, SET_GLOBALS } from "storybook/internal/core-events";
 import { addons } from "storybook/preview-api";
@@ -8,6 +7,9 @@ import { DocsProvider } from "../src/DocsProvider";
 import { pageLevelRules } from "./a11y";
 import { applyAppearance, initialAppearance, readAppearance } from "./appearance";
 import "./preview.css";
+// The product's one stylesheet, imported once, as the prototype does it (PLT-87). After
+// preview.css, so that a component's rules win over the page's at the same specificity.
+import "@vps/ui/styles.css";
 import { themes } from "./theme";
 
 const root = document.documentElement;

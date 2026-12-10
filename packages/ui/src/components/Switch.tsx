@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { SwitchButton, SwitchField } from "react-aria-components";
 import type { ValidationBehavior, ValidationResult } from "../types";
 import { Description, FieldError } from "./Field";
-import "./Switch.css";
 
 export interface SwitchProps {
   isSelected?: boolean;

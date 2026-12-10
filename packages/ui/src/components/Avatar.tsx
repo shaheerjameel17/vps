@@ -6,7 +6,6 @@
 import { useEffect, useRef, useState } from "react";
 import { color } from "../tokens/generated/tokens";
 import type { Person } from "../types";
-import "./Avatar.css";
 
 /**
  * The sizes of PLT-30: 16, 20, 24 and 32. ENG-006 holds only `size.avatar.row` (20), so the

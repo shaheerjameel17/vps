@@ -22,7 +22,6 @@ import { Breadcrumb, Breadcrumbs, Link } from "react-aria-components";
 import { ChevronLeft, ChevronRight, Icon, X } from "../icons";
 import { IconButton } from "./Button";
 import { isAnotherModalOpen } from "./commandPaletteShortcut";
-import "./PeekPanel.css";
 
 /** The list keys of PRD-008 §5 that step through items, and the key that closes. */
 export const peekKeys = { previous: "K", next: "J", close: "Esc" } as const;

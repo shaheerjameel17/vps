@@ -18,7 +18,6 @@ import {
 } from "react-aria-components";
 import type { Key, Selection } from "../types";
 import { CheckboxMark } from "./Checkbox";
-import "./List.css";
 import { ariaSelection, enabledKeysIn, keyOf, selectedSet } from "./selection";
 
 export type ListSelectionMode = "none" | "multiple";

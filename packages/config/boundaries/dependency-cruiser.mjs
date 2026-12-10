@@ -61,7 +61,8 @@ export default {
       comment:
         "@vps/ui/internal holds docs and test helpers; only apps/docs may import it (PLT-85).",
       from: { pathNot: "^apps/docs/" },
-      to: { path: "^packages/ui/src/internal\\.ts$" },
+      // The source, and the built declarations that "@vps/ui/internal" resolves to.
+      to: { path: "^packages/ui/(src/internal\\.ts|dist/internal\\.(d\\.ts|js))$" },
     },
     {
       name: "api-client-contracts-only",
@@ -92,7 +93,15 @@ export default {
       conditionNames: ["types", "import", "require", "node", "default"],
     },
     exclude: {
-      path: "^packages/config/boundaries/fixtures/|^(apps|packages|server)/[^/]+/(dist|coverage)/",
+      // The built entries of @vps/ui stay in the graph: an import of the package resolves
+      // to them, and the rules have to see it (PLT-87).
+      path: [
+        "^packages/config/boundaries/fixtures/",
+        "^(apps|server)/[^/]+/(dist|coverage)/",
+        "^packages/(?!ui/)[^/]+/(dist|coverage)/",
+        "^packages/ui/coverage/",
+        "^packages/ui/dist/(?!(index|internal)\\.d\\.ts$)",
+      ],
     },
   },
 };

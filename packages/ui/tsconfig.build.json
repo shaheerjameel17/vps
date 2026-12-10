@@ -1,0 +1,12 @@
+{
+  // The declarations of dist (Linear PLT-87). tsconfig.json type checks; this one emits.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "declaration": true,
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src"]
+}

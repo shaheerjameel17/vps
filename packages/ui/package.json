@@ -3,13 +3,29 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./internal": "./src/internal.ts",
-    "./tokens": "./src/tokens/generated/tokens.ts",
-    "./tokens.css": "./src/tokens/generated/tokens.css"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./internal": {
+      "types": "./dist/internal.d.ts",
+      "default": "./dist/internal.js"
+    },
+    "./styles.css": "./dist/styles.css"
   },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
   "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "dev": "pnpm run \"/^dev:/\"",
+    "dev:js": "vite build --watch",
+    "dev:types": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "typecheck": "tsc -p tsconfig.json",
     "tokens:build": "node scripts/build-tokens.ts",
     "tokens:check": "node scripts/build-tokens.ts --check"
@@ -17,7 +33,8 @@
   "devDependencies": {
     "@types/react": "19.3.3",
     "@vps/config": "workspace:*",
-    "react": "19.3.1"
+    "react": "19.3.1",
+    "vite": "8.4.1"
   },
   "dependencies": {
     "lucide-react": "1.88.0",

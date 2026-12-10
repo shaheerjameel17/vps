@@ -18,7 +18,6 @@ import {
 import { Check, ChevronRight, Icon } from "../icons";
 import type { Key, Placement, Selection } from "../types";
 import { Keycap } from "./Keycap";
-import "./Menu.css";
 import { useCoverableOpenState } from "./modalLayer";
 import { Popover, popoverOffset, submenuAlignment } from "./Popover";
 import { ariaSelection, enabledKeysIn, firstKey, keyOf, selectedSet } from "./selection";

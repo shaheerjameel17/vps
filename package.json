@@ -10,15 +10,16 @@
     "prepare": "simple-git-hooks",
     "check": "turbo run typecheck tokens:check //#typecheck:root //#lint //#boundaries",
     "test": "turbo run //#test:unit",
-    "test:stories": "vitest run --config vitest.stories.config.ts",
-    "test:browser": "vitest run --config vitest.browser.config.ts",
+    "test:stories": "turbo run build --filter=@vps/ui && vitest run --config vitest.stories.config.ts",
+    "test:browser": "turbo run build --filter=@vps/ui && vitest run --config vitest.browser.config.ts",
     "typecheck:root": "tsc -p tsconfig.json",
     "lint": "eslint . && prettier --check .",
     "boundaries": "depcruise --config packages/config/boundaries/dependency-cruiser.mjs --output-type err-long \"{apps,packages,server}\"",
     "boundaries:fixture": "cd packages/config/boundaries/fixtures/forbidden && depcruise --config ../../dependency-cruiser.mjs --output-type err-long server",
     "test:unit": "vitest run",
-    "docs:dev": "pnpm --filter @vps/docs dev",
-    "docs:build": "turbo run build --filter=@vps/docs"
+    "docs:dev": "turbo run build --filter=@vps/ui && pnpm --parallel --filter @vps/ui --filter @vps/docs run dev",
+    "docs:build": "turbo run build --filter=@vps/docs",
+    "size": "turbo run build --filter=@vps/ui && node packages/ui/scripts/size.mjs"
   },
   "devDependencies": {
     "@vitest/browser": "5.1.2",

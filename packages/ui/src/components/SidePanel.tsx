@@ -16,7 +16,6 @@ import {
 import { PanelRight } from "../icons";
 import { IconButton, type ButtonSize, type ButtonVariant } from "./Button";
 import { PanelStack } from "./PanelSection";
-import "./SidePanel.css";
 import type { Placement } from "../types";
 
 interface SidePanelState {

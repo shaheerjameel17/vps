@@ -7,7 +7,6 @@ import type { ReactNode } from "react";
 import { Button as AriaButton, ProgressBar } from "react-aria-components";
 import { Icon, type IconSize } from "../icons";
 import type { Placement } from "../types";
-import "./Button.css";
 import { OpenTooltipsContext } from "./OpenTooltips";
 import { SpinnerGlyph } from "./Spinner";
 import { Tooltip } from "./Tooltip";

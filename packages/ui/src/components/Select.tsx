@@ -15,9 +15,7 @@ import { Check, ChevronDown, Icon } from "../icons";
 import type { Key, ValidationBehavior, ValidationResult } from "../types";
 import { Description, FieldError, Label } from "./Field";
 import { useCoverableOpenState } from "./modalLayer";
-import "./Field.css";
 import { Popover } from "./Popover";
-import "./Select.css";
 import { keyOrNull } from "./selection";
 
 export interface SelectOption {

@@ -17,7 +17,6 @@ import { ChevronDown, ChevronRight, Icon, Plus, Search } from "../icons";
 import { IconButton } from "./Button";
 import { commandPaletteShortcut } from "./commandPaletteShortcut";
 import { MenuTrigger, type MenuTriggerProps } from "./Menu";
-import "./Sidebar.css";
 
 export interface SidebarProps {
   /** Names the landmark for assistive technology: "Primary". Required: a page can have more than one nav. */

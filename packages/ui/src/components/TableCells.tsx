@@ -19,7 +19,6 @@ import { LabelChip } from "./LabelChip";
 import { emptyValueMark, emptyValueName } from "./PropertyRow";
 import { StatusLabel, type StatusLabelTone } from "./StatusLabel";
 import { TableCell, type TableAlign } from "./Table";
-import "./TableCells.css";
 
 /** A value that is not set: the mark for the eye, and "None" for a screen reader. */
 export function EmptyCellValue() {

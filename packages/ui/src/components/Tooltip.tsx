@@ -6,7 +6,6 @@ import { Tooltip as AriaTooltip, TooltipTrigger } from "react-aria-components";
 import type { Placement } from "../types";
 import { Keycap } from "./Keycap";
 import { useCoverableOpenState } from "./modalLayer";
-import "./Tooltip.css";
 
 /**
  * Milliseconds before hover opens a tooltip. Keyboard focus opens it at once, and so

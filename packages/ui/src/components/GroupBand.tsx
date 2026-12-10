@@ -13,7 +13,6 @@ import {
 } from "react-aria-components";
 import { ChevronDown, ChevronRight, Icon } from "../icons";
 import type { HeadingLevel } from "../types";
-import "./GroupBand.css";
 
 export interface GroupBandProps {
   /** The group's name: "In progress". It is the toggle's accessible name, with the count. */

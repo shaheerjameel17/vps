@@ -4,7 +4,6 @@
 import type { ReactNode } from "react";
 import { X } from "../icons";
 import { Button, IconButton } from "./Button";
-import "./callout.css";
 import {
   CalloutIcon,
   CalloutToneWord,
@@ -13,7 +12,6 @@ import {
   type CalloutRaisedBy,
   type CalloutTone,
 } from "./calloutTone";
-import "./InlineAlert.css";
 
 export interface CalloutAction {
   label: string;

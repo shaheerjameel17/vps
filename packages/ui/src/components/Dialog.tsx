@@ -15,7 +15,6 @@ import {
 } from "react-aria-components";
 import { X } from "../icons";
 import { Button, IconButton } from "./Button";
-import "./Dialog.css";
 import { ModalLayer } from "./modalLayer";
 import { useIsScrollable } from "./useIsScrollable";
 

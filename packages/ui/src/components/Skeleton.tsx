@@ -2,7 +2,6 @@
 // loading state and by Loading state. A row is as high as the row it stands in for, which it
 // takes from the density tokens. Everything here is decorative.
 import { loadingText } from "./loadingText";
-import "./Skeleton.css";
 
 export type SkeletonShape = "list" | "table";
 

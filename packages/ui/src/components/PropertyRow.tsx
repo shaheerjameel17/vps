@@ -11,7 +11,6 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import type { Key } from "../types";
-import "./PropertyRow.css";
 import { MenuItem, MenuTrigger } from "./Menu";
 
 export interface PropertyOption {
