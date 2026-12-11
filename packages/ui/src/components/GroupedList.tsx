@@ -1,0 +1,202 @@
+// List with group bands (Linear ENG-006 §13.4, §14.2, §15.3, §16.1, §16.8, §19.5, §19.7;
+// ADR-013; PLT-51, PLT-69). Assembles List, GroupBand, ListRow, the inset bulk action bar,
+// keyboard traversal across both bands and rows, and polite selection announcements via the
+// persistent announcer.
+//
+// Row press/Enter and checkbox/Space follow the PLT-69 decision (React Aria GridList toggle
+// selection behaviour stays; PLT-72 tracks any future change).
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { X } from "../icons";
+import type { Key, Selection } from "../types";
+import { Announcement } from "./Announcement";
+import { Button } from "./Button";
+import { List, type ListSelectionMode } from "./List";
+
+function toKeySet(selection: Selection | undefined): Set<string> {
+  if (!selection || selection === "all") return new Set();
+  return new Set(selection);
+}
+
+function defaultFormatSelectedCount(count: number): string {
+  return `${count} selected`;
+}
+
+function defaultFormatSelectionAnnouncement(count: number): string {
+  if (count === 0) return "Selection cleared";
+  if (count === 1) return "1 item selected";
+  return `${count} items selected`;
+}
+
+export interface GroupedListProps {
+  /** Names the list for assistive technology: "Tasks". Required. */
+  "aria-label": string;
+  /** `multiple` (default) shows checkboxes and enables the bulk bar; `none` hides them. */
+  selectionMode?: ListSelectionMode;
+  /** Controlled keys of the checked rows (§19.7). */
+  selectedKeys?: Selection;
+  /** Uncontrolled initial checked rows. */
+  defaultSelectedKeys?: Selection;
+  /** Hears the keys of every checked row (§19.7). */
+  onSelectionChange?: (keys: Set<string>) => void;
+  /** Rows that cannot be checked or opened. */
+  disabledKeys?: Iterable<Key>;
+  /** Opens a row on Enter or press (§19.7). */
+  onAction?: (key: Key) => void;
+  /** What to show when the list has no rows. */
+  renderEmptyState?: () => ReactNode;
+  /** Actions rendered inside the bulk bar when one or more rows are checked. */
+  bulkActions?: ReactNode;
+  /** Accessible name of the bulk action bar (`role="toolbar"`). */
+  bulkBarLabel?: string;
+  /** Visible label of the Clear button inside the bulk bar. */
+  clearSelectionLabel?: string;
+  /** Formats the visible selected count inside the bulk bar. */
+  formatSelectedCount?: (count: number) => string;
+  /** Formats the polite live-region announcement when the selection changes. */
+  formatSelectionAnnouncement?: (count: number) => string;
+  /** `GroupBand`s holding `ListRow`s. */
+  children: ReactNode;
+}
+
+export function GroupedList({
+  "aria-label": ariaLabel,
+  selectionMode = "multiple",
+  selectedKeys,
+  defaultSelectedKeys,
+  onSelectionChange,
+  disabledKeys,
+  onAction,
+  renderEmptyState,
+  bulkActions,
+  bulkBarLabel = "Bulk actions",
+  clearSelectionLabel = "Clear",
+  formatSelectedCount = defaultFormatSelectedCount,
+  formatSelectionAnnouncement = defaultFormatSelectionAnnouncement,
+  children,
+}: GroupedListProps) {
+  const isControlled = selectedKeys !== undefined;
+  const [uncontrolledKeys, setUncontrolledKeys] = useState<Set<string>>(() =>
+    toKeySet(defaultSelectedKeys),
+  );
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const effectiveKeys: Selection = isControlled ? selectedKeys : uncontrolledKeys;
+  const selectedCount =
+    effectiveKeys === "all"
+      ? (containerRef.current?.querySelectorAll(".vps-list-row:not([data-disabled])")
+          .length ?? 0)
+      : toKeySet(effectiveKeys).size;
+
+  const prevCountRef = useRef<number>(selectedCount);
+  const [announcement, setAnnouncement] = useState("");
+
+  useEffect(() => {
+    if (selectedCount === prevCountRef.current) return;
+    prevCountRef.current = selectedCount;
+    setAnnouncement(formatSelectionAnnouncement(selectedCount));
+  }, [selectedCount, formatSelectionAnnouncement]);
+
+  const handleSelectionChange = (next: Set<string>) => {
+    if (!isControlled) setUncontrolledKeys(next);
+    onSelectionChange?.(next);
+  };
+
+  const handleClear = () => {
+    const empty = new Set<string>();
+    if (!isControlled) setUncontrolledKeys(empty);
+    onSelectionChange?.(empty);
+  };
+
+  // Traverse both GroupBand headers and enabled ListRows with ArrowUp, ArrowDown, Home, End.
+  // Shift+Arrow stays untouched so GridList's range selection continues to work.
+  const handleKeyDownCapture = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (
+      event.key !== "ArrowDown" &&
+      event.key !== "ArrowUp" &&
+      event.key !== "Home" &&
+      event.key !== "End"
+    ) {
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    const container = containerRef.current;
+    if (!target || !container) return;
+    if (
+      !target.classList.contains("vps-group-band") &&
+      !target.classList.contains("vps-list-row")
+    ) {
+      return;
+    }
+    const stops = [
+      ...container.querySelectorAll<HTMLElement>(
+        ".vps-group-band, .vps-list-row:not([data-disabled])",
+      ),
+    ];
+    const index = stops.indexOf(target);
+    if (index === -1 || stops.length === 0) return;
+
+    let nextIndex = index;
+    if (event.key === "ArrowDown") {
+      nextIndex = Math.min(stops.length - 1, index + 1);
+    } else if (event.key === "ArrowUp") {
+      nextIndex = Math.max(0, index - 1);
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = stops.length - 1;
+    }
+    const nextStop = stops[nextIndex];
+    if (nextStop && nextStop !== target) {
+      event.preventDefault();
+      event.stopPropagation();
+      nextStop.focus();
+    }
+  };
+
+  const showBulkBar = selectionMode !== "none" && selectedCount > 0;
+
+  return (
+    <div className="vps-grouped-list">
+      {showBulkBar ? (
+        <div
+          role="toolbar"
+          aria-label={bulkBarLabel}
+          className="vps-grouped-list__bulk-bar"
+        >
+          <div className="vps-grouped-list__bulk-status">
+            <span className="vps-grouped-list__bulk-count">
+              {formatSelectedCount(selectedCount)}
+            </span>
+            <Button variant="ghost" size="sm" iconStart={X} onPress={handleClear}>
+              {clearSelectionLabel}
+            </Button>
+          </div>
+          {bulkActions ? (
+            <div className="vps-grouped-list__bulk-actions">{bulkActions}</div>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div
+        ref={containerRef}
+        className="vps-grouped-list__body"
+        onKeyDownCapture={handleKeyDownCapture}
+      >
+        <List
+          aria-label={ariaLabel}
+          selectionMode={selectionMode}
+          selectedKeys={effectiveKeys}
+          onSelectionChange={handleSelectionChange}
+          disabledKeys={disabledKeys}
+          onAction={onAction}
+          renderEmptyState={renderEmptyState}
+        >
+          {children}
+        </List>
+      </div>
+
+      {announcement ? <Announcement text={announcement} /> : null}
+    </div>
+  );
+}

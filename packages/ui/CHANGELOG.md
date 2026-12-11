@@ -7,6 +7,19 @@ Breaking changes are marked **BREAKING**.
 
 ### Added
 
+- **`ViewToolbar` (`PLT-51`, `PLT-35`):** view toolbar pattern for `PageHeader`'s `tabBarActions`
+  slot, holding circle icon buttons for filter (menu or popover), display options, insights
+  (`aria-pressed`), and side panel toggle (`aria-pressed`). Collapses secondary toggles into a
+  "More view options" overflow menu below `size.overlay.dialog-sm` (400 px) so narrow widths never
+  overflow.
+- **`DisplayOptions` (`PLT-51`, `PLT-35`):** Display options popover pattern with a minimal
+  segmented List / Board / Timeline layout switcher (pending `PLT-62`), grouping, sub-grouping,
+  and ordering selects, boolean switches, and selectable display-property pills with a non-colour
+  check cue.
+- **`GroupedList` (`PLT-51`):** list with collapsible `GroupBand` headers (adding `ArrowLeft` /
+  `ArrowRight` expand/collapse, mirrored in RTL), `ListRow`s with neutral current highlight, an
+  inset bulk action bar with count, actions, and Clear button, arrow/Home/End traversal across
+  both bands and rows, and polite selection announcements via the persistent live announcer.
 - **`AppShell` and `AppShellSidebarToggle` (`PLT-50`):** application shell pattern with a
   skip-to-content link, docked sidebar navigation on `bg.canvas`, and an inset content panel
   (`space.8` inset, `radius.panel`, `border.subtle` hairline, `elevation.1`) holding an optional
