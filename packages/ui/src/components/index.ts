@@ -148,6 +148,8 @@ export type {
 } from "./SidePanel";
 export { PeekPanel } from "./PeekPanel";
 export type { PeekBreadcrumbItem, PeekPanelProps } from "./PeekPanel";
+export { usePeekList } from "./usePeekList";
+export type { UsePeekListOptions, UsePeekListResult } from "./usePeekList";
 export { Board, BoardCard, BoardColumn } from "./Board";
 export type { BoardCardProps, BoardColumnProps, BoardProps } from "./Board";
 export { ConfirmDialog, Dialog } from "./Dialog";
@@ -179,7 +181,11 @@ export type {
   AppShellSidebarToggleProps,
 } from "./AppShell";
 export { Breadcrumb } from "./Breadcrumb";
-export type { BreadcrumbItem, BreadcrumbProps } from "./Breadcrumb";
+export type {
+  BreadcrumbCurrentKind,
+  BreadcrumbItem,
+  BreadcrumbProps,
+} from "./Breadcrumb";
 export { PageHeader } from "./PageHeader";
 export type { PageHeaderBreadcrumbItem, PageHeaderProps } from "./PageHeader";
 export { DisplayOptions } from "./DisplayOptions";

@@ -158,9 +158,9 @@ describe("Peek panel markup", () => {
     expect(html).not.toContain("scrim");
   });
 
-  it("has a breadcrumb nav with the current item as aria-current", () => {
-    expect(attribute(tag(html, /^<nav/), "aria-label")).toBe("Breadcrumb");
-    const current = tag(html, /aria-current="page"/);
+  it("has a breadcrumb nav with the current item as aria-current='location'", () => {
+    expect(attribute(tag(html, /^<nav/), "aria-label")).toBe("Peek breadcrumb");
+    const current = tag(html, /aria-current="location"/);
     expect(current).toContain("vps-breadcrumb__link");
     expect(html.match(/aria-current/g)).toHaveLength(1);
     expect(tag(html, /href="#a"/)).toContain("vps-breadcrumb__link");

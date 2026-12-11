@@ -20,16 +20,25 @@ export interface BreadcrumbItem {
   onAction?: () => void;
 }
 
+export type BreadcrumbCurrentKind = "page" | "location";
+
 export interface BreadcrumbProps {
   /** Ancestors first, the current page last. */
   items: readonly BreadcrumbItem[];
   /** Accessible name of the breadcrumb `nav` landmark. */
   label?: string;
+  /** How the final crumb's `aria-current` is marked: `"page"` (default) or `"location"` (peek). */
+  currentKind?: BreadcrumbCurrentKind;
   /** Optional layout class applied to the outer `<nav>`. */
   className?: string;
 }
 
-export function Breadcrumb({ items, label = "Breadcrumb", className }: BreadcrumbProps) {
+export function Breadcrumb({
+  items,
+  label = "Breadcrumb",
+  currentKind = "page",
+  className,
+}: BreadcrumbProps) {
   return (
     <nav
       className={className ? `vps-breadcrumb ${className}` : "vps-breadcrumb"}
@@ -49,7 +58,7 @@ export function Breadcrumb({ items, label = "Breadcrumb", className }: Breadcrum
                   onPress={
                     isCurrent || !item.onAction ? undefined : () => item.onAction?.()
                   }
-                  aria-current={isCurrent ? "page" : undefined}
+                  aria-current={isCurrent ? currentKind : undefined}
                 >
                   <span className="vps-breadcrumb__text" title={item.label}>
                     {item.label}

@@ -29,11 +29,11 @@ import {
   taskStatusLabels,
   Trash2,
   type,
-  type Key,
+  usePeekList,
   type PeekBreadcrumbItem,
 } from "@vps/ui";
 import { formatRelativeTime } from "@vps/ui/internal";
-import { useRef, useState, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { stylesheetOf } from "./component-data";
 import { SpecimenRow, UsagePage } from "./component-page";
 import { docsNow } from "./day";
@@ -151,28 +151,28 @@ export function ListWithPeekDemo({
   narrow?: boolean;
   withShell?: boolean;
 }) {
-  const [peekIndex, setPeekIndex] = useState<number | null>(initialPeekIndex);
-  const listContainerRef = useRef<HTMLDivElement>(null);
+  const [currentKey, setCurrentKey] = useState<string | null>(() =>
+    initialPeekIndex !== null ? (tasks[initialPeekIndex]?.id ?? null) : null,
+  );
+  const taskKeys = useMemo(() => tasks.map((item) => item.id), [tasks]);
+  const peek = usePeekList({
+    keys: taskKeys,
+    currentKey,
+    onCurrentKeyChange: setCurrentKey,
+  });
 
-  const currentTask = peekIndex !== null ? tasks[peekIndex] : undefined;
-
-  const findRowElement = (index: number | null): HTMLElement | null => {
-    if (index === null) return null;
-    const rows = listContainerRef.current?.querySelectorAll<HTMLElement>(
-      '.vps-list-row[role="row"]',
-    );
-    return rows?.[index] ?? null;
-  };
-
-  const handleRowAction = (key: Key) => {
-    const idx = tasks.findIndex((item) => item.id === key);
-    if (idx !== -1) setPeekIndex(idx);
-  };
+  const currentTask =
+    currentKey !== null ? tasks.find((item) => item.id === currentKey) : undefined;
 
   const stage = (
     <div style={local.stage}>
-      <div ref={listContainerRef} style={local.listPane}>
-        <List aria-label="Project tasks" selectionMode="none" onAction={handleRowAction}>
+      <div ref={peek.listRef} style={local.listPane}>
+        <List
+          aria-label="Project tasks"
+          selectionMode="none"
+          onAction={peek.onAction}
+          onFocusedKeyChange={peek.onFocusedKeyChange}
+        >
           {tasks.map((task) => (
             <ListRow
               key={task.id}
@@ -201,22 +201,16 @@ export function ListWithPeekDemo({
         <PeekPanel
           isOpen
           onOpenChange={(open) => {
-            if (!open) setPeekIndex(null);
+            if (!open) setCurrentKey(null);
           }}
           breadcrumb={peekBreadcrumbFor(currentTask)}
           breadcrumbLabel={peekBreadcrumbLabel}
           aria-label={currentTask.title}
-          onPrevious={() =>
-            setPeekIndex((index) => (index !== null && index > 0 ? index - 1 : index))
-          }
-          onNext={() =>
-            setPeekIndex((index) =>
-              index !== null && index < tasks.length - 1 ? index + 1 : index,
-            )
-          }
-          isPreviousDisabled={peekIndex === null || peekIndex <= 0}
-          isNextDisabled={peekIndex === null || peekIndex >= tasks.length - 1}
-          returnFocus={() => findRowElement(peekIndex)}
+          onPrevious={peek.onPrevious}
+          onNext={peek.onNext}
+          isPreviousDisabled={peek.isPreviousDisabled}
+          isNextDisabled={peek.isNextDisabled}
+          returnFocus={peek.returnFocus}
           actions={
             <>
               <IconButton
@@ -353,9 +347,9 @@ export function PeekPatternPage() {
     <UsagePage
       title="Peek"
       summary="A non-modal, inline-end docked card built on PeekPanel that lets you inspect an object without leaving the list. No scrim, no focus trap: the list behind stays interactive, J/K step through items, and Escape closes and returns focus to the current row."
-      links="ENG-006 §7, §13.4, §14.2, §15.2, §16.4, §19.5, §19.7 · ADR-013 · PLT-53"
+      links="ENG-006 §7, §13.4, §14.2, §15.2, §16.4, §19.5, §19.7, §20.3 · ADR-013 · PLT-53, PLT-106"
       outerLandmark={false}
-      purposeNote="Inspect a task from a list without losing place. Click or press Enter on any row to open or update Peek; step with J/K or the header arrows; press Escape to close and return focus to the current row."
+      purposeNote="Inspect a task from a list without losing place. Wire List, GroupedList, Table or Board with usePeekList (and onFocusedKeyChange) so Enter opens Peek, J/K or arrow keys move through items with focus-follow, and Escape closes and returns focus to the current row."
       purpose={<ListWithPeekDemo />}
       anatomy={[
         [
@@ -402,11 +396,15 @@ export function PeekPatternPage() {
         ],
         [
           "J / Next button",
-          "Steps to the next item and updates the current row in the list.",
+          "Steps to the next item and moves list focus to the new row when focus is in the list (bypassing type-ahead).",
         ],
         [
           "K / Previous button",
-          "Steps to the previous item and updates the current row in the list.",
+          "Steps to the previous item and moves list focus to the new row when focus is in the list (bypassing type-ahead).",
+        ],
+        [
+          "ArrowUp / ArrowDown",
+          "Moves row focus in the list and updates the open Peek via onFocusedKeyChange / usePeekList.",
         ],
         [
           "Tab / Shift+Tab",

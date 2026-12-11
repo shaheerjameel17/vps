@@ -67,14 +67,14 @@ export const TaskPeekStory: Story = {
     const peek = await view.findByRole("dialog", { name });
     await expect(peek).toHaveAttribute("aria-modal", "false");
 
-    const crumbs = within(peek).getByRole("navigation", { name: "Breadcrumb" });
+    const crumbs = within(peek).getByRole("navigation", { name: "Peek breadcrumb" });
     // The breadcrumb's collection draws its items a pass after the panel.
     await expect(
       await within(crumbs).findByRole("link", { name: "Harbour audit" }),
     ).toHaveAttribute("href", "#harbour");
     await expect(within(crumbs).getByRole("link", { name })).toHaveAttribute(
       "aria-current",
-      "page",
+      "location",
     );
     await expect(within(peek).getByRole("button", { name: "Previous" })).toBeDisabled();
 

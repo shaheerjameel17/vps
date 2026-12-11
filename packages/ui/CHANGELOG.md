@@ -7,6 +7,11 @@ Breaking changes are marked **BREAKING**.
 
 ### Fixed
 
+- **Peek and list keyboard contract (`PLT-106`, `ENG-006` §7, §19.7, §20.3; `PRD-008` §5; audit `A-08`, `A-33`):**
+  - `PeekPanel`: `J` and `K` stepping now intercepts in the capture phase on `document` (while preserving `isTyping`, modal, and inner-overlay guards) so React Aria type-ahead on `List`, `GroupedList`, `Table`, and `Board` rows starting with `J` or `K` no longer swallows the step.
+  - `PeekPanel`: `Escape` now ignores text fields outside the peek panel so pressing `Escape` in a filter field does not close the peek.
+  - `PeekPanel`: default `breadcrumbLabel` is now `"Peek breadcrumb"` (distinct from `PageHeader`'s `"Breadcrumb"`), and its breadcrumb marks the last crumb `aria-current="location"`.
+
 - **Calendar accessibility (`PLT-107`, audit `A-07`, `A-22`):**
   - `DatePicker` & `DateRangePicker`: appended holiday names (and `"holiday"` fallback when unnamed), `"non-working day"`, `"today"`, and `"unavailable"` to the calendar cell's computed `aria-label` so screen readers announce them alongside the date and selection state.
   - `DatePicker` & `DateRangePicker`: removed the Compact `sm` trigger size reduction so every interactive target (trigger, calendar navigation buttons, day cells, and presets) meets the ≥24 px WCAG 2.5.8 minimum in both Compact and Comfortable densities without enlarging the visible glyph.
@@ -19,6 +24,10 @@ Breaking changes are marked **BREAKING**.
 
 ### Added
 
+- **`onFocusedKeyChange`, `usePeekList`, and `Breadcrumb` `currentKind` (`PLT-106`, `ENG-006` §7, §19.7, §20.3; audit `A-08`, `A-33`):**
+  - Added `onFocusedKeyChange?: (key: Key | null) => void` to `List`, `GroupedList`, `Table`, and `Board` so an open peek can follow arrow-key row focus movement.
+  - Added and exported `usePeekList` (with `UsePeekListOptions` and `UsePeekListResult`) from `@vps/ui` to coordinate `onAction`, `onFocusedKeyChange`, `onPrevious`/`onNext` focus-follow, and `returnFocus` across collections.
+  - Added `currentKind?: "page" | "location"` (`BreadcrumbCurrentKind`) to `Breadcrumb` (default `"page"`).
 - **`Combobox` and `MultiSelect` async search and chip keyboard model (`PLT-103`, audit `A-03`, `A-21`):**
   - `Combobox` and `MultiSelect` now skip client-side filtering when `inputValue` is controlled (`items` rendered as returned by the server), announce `"Loading <loadingLabel>"` through the persistent live region while `isPending`, and never flash `"No results"` while pending.
   - `MultiSelect` preserves selected chips across server-side search narrowing via an internal seen-items cache and an optional `getItem(key)` resolver prop.

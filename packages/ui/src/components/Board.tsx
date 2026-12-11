@@ -56,7 +56,7 @@ import { DateChip, dateChipName, dateChipTone, formatChipDate } from "./DateChip
 import { formatDuration } from "./duration";
 import { LabelChip } from "./LabelChip";
 import { MenuTrigger } from "./Menu";
-import { keyOf } from "./selection";
+import { keyOf, rowKeyFromTarget } from "./selection";
 
 interface BoardContextValue {
   /** The registration key of the column whose card is the board's tab stop. */
@@ -142,6 +142,8 @@ export interface BoardProps<T extends object = object> {
   "aria-label": string;
   /** Opens a card: runs on a press and on Enter, with the card's key. */
   onAction?: (key: Key) => void;
+  /** Hears the key of the card that currently holds focus, or `null` when focus leaves. */
+  onFocusedKeyChange?: (key: Key | null) => void;
   /** The data, when the columns are made by a function. Each needs an `id`. */
   items?: Iterable<T>;
   /** `BoardColumn`s, or a function that makes one from each of `items`. */
@@ -156,6 +158,7 @@ export interface BoardProps<T extends object = object> {
 export function Board<T extends object>({
   "aria-label": label,
   onAction,
+  onFocusedKeyChange,
   items,
   children,
 }: BoardProps<T>) {
@@ -163,6 +166,7 @@ export function Board<T extends object>({
   const [occupied, addColumn] = useRegistry<Element>();
   const [focusedColumn, setFocusedColumn] = useState<string>();
   const [firstColumn, setFirstColumn] = useState<string>();
+  const lastFocusedKey = useRef<Key | null>(null);
   const { direction } = useLocale();
   // After every render, as columns can change places without joining or leaving.
   useLayoutEffect(() => setFirstColumn(firstInDocument(occupied)));
@@ -170,6 +174,12 @@ export function Board<T extends object>({
     focusedColumn !== undefined && occupied.has(focusedColumn)
       ? focusedColumn
       : firstColumn;
+
+  const reportFocusedKey = (key: Key | null) => {
+    if (key === lastFocusedKey.current) return;
+    lastFocusedKey.current = key;
+    onFocusedKeyChange?.(key);
+  };
 
   const onKeyDownCapture = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -186,10 +196,20 @@ export function Board<T extends object>({
 
   const onFocusCapture = (event: FocusEvent<HTMLDivElement>) => {
     const { target } = event;
+    if (onFocusedKeyChange) {
+      reportFocusedKey(rowKeyFromTarget(target, '[role="row"]'));
+    }
     if (target.getAttribute("role") !== "row") return;
     const column = target.closest("[data-board-column]");
     for (const [key, element] of occupied) {
       if (element === column) setFocusedColumn(key);
+    }
+  };
+
+  const onBlurCapture = (event: FocusEvent<HTMLDivElement>) => {
+    if (!onFocusedKeyChange) return;
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      reportFocusedKey(null);
     }
   };
 
@@ -208,6 +228,7 @@ export function Board<T extends object>({
         aria-label={label}
         onKeyDownCapture={onKeyDownCapture}
         onFocusCapture={onFocusCapture}
+        onBlurCapture={onBlurCapture}
       >
         {columns}
       </div>
