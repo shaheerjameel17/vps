@@ -15,19 +15,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Dialog as AriaDialog, Modal, ModalOverlay } from "react-aria-components";
 import { PanelLeft, X } from "../icons";
-import { sizeNavSidebar, sizeOverlayDialogMd } from "../tokens/generated/numbers";
+import { appShellCollapseWidth } from "./breakpoints";
 import type { Placement } from "../types";
 import { IconButton, type ButtonSize, type ButtonVariant } from "./Button";
-import { ModalLayer } from "./modalLayer";
 
-/**
- * Width below which the docked sidebar collapses into a modal overlay drawer: enough room
- * for the 240 px sidebar beside a 560 px content panel before collapsing. ENG-006 is silent
- * on an exact desktop-to-overlay breakpoint; see the PLT-50 PR gaps list.
- */
-export const appShellCollapseWidth = sizeNavSidebar + sizeOverlayDialogMd;
+export { appShellCollapseWidth };
 
 /** Programmatically focusable target for the skip-to-content link. */
 const focusableByScript = -1;
@@ -130,6 +123,7 @@ export function AppShell({
   const shellRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const sidebarRef = useRef<HTMLDivElement>(null);
   const wasOpenRef = useRef(false);
   const mainId = useId();
   const drawerId = useId();
@@ -176,12 +170,26 @@ export function AppShell({
     if (open) {
       const active = document.activeElement;
       openerRef.current = active instanceof HTMLElement ? active : null;
+      const closeButton = sidebarRef.current?.querySelector<HTMLElement>("button");
+      closeButton?.focus();
     } else {
       const opener = openerRef.current;
       openerRef.current = null;
       if (opener?.isConnected) opener.focus();
     }
   }, [open]);
+
+  useEffect(() => {
+    if (!isOverlay || !open) return undefined;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        setSidebarOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => document.removeEventListener("keydown", onKeyDown, true);
+  }, [isOverlay, open, setSidebarOpen]);
 
   const handleSkip = (event: React.MouseEvent<HTMLAnchorElement>) => {
     const target = mainRef.current;
@@ -205,14 +213,51 @@ export function AppShell({
         ref={shellRef}
         className="vps-app-shell"
         data-sidebar-mode={isOverlay ? "overlay" : "docked"}
+        data-sidebar-open={open ? "true" : undefined}
       >
-        <a href={`#${mainId}`} className="vps-app-shell__skip" onClick={handleSkip}>
+        <a
+          href={`#${mainId}`}
+          className="vps-app-shell__skip"
+          onClick={handleSkip}
+          inert={open ? true : undefined}
+        >
           {skipLabel}
         </a>
 
-        {isOverlay ? null : <div className="vps-app-shell__sidebar">{sidebar}</div>}
+        {isOverlay && open ? (
+          <div
+            className="vps-app-shell__drawer-overlay"
+            aria-hidden="true"
+            onClick={() => setSidebarOpen(false)}
+          />
+        ) : null}
 
-        <div className="vps-app-shell__content-wrap">
+        <div
+          ref={sidebarRef}
+          id={isOverlay ? drawerId : undefined}
+          role={isOverlay && open ? "dialog" : undefined}
+          aria-modal={isOverlay && open ? true : undefined}
+          aria-label={isOverlay && open ? sidebarDrawerLabel : undefined}
+          aria-hidden={isOverlay && !open ? true : undefined}
+          inert={isOverlay && !open ? true : undefined}
+          className="vps-app-shell__sidebar"
+        >
+          {isOverlay && open ? (
+            <div className="vps-app-shell__drawer-close">
+              <IconButton
+                icon={X}
+                label="Close navigation"
+                shortcut="Esc"
+                onPress={() => setSidebarOpen(false)}
+                variant="ghost"
+                size="sm"
+              />
+            </div>
+          ) : null}
+          <div className="vps-app-shell__sidebar-host">{sidebar}</div>
+        </div>
+
+        <div className="vps-app-shell__content-wrap" inert={open ? true : undefined}>
           <div className="vps-app-shell__panel">
             {header ? <div className="vps-app-shell__header">{header}</div> : null}
             <main
@@ -226,41 +271,6 @@ export function AppShell({
             </main>
           </div>
         </div>
-
-        {isOverlay ? (
-          <ModalOverlay
-            isOpen={open}
-            onOpenChange={setSidebarOpen}
-            isDismissable
-            className="vps-app-shell__drawer-overlay"
-          >
-            <Modal className="vps-app-shell__drawer-modal">
-              <ModalLayer>
-                <AriaDialog
-                  id={drawerId}
-                  aria-label={sidebarDrawerLabel}
-                  className="vps-app-shell__drawer"
-                >
-                  {({ close }) => (
-                    <>
-                      <div className="vps-app-shell__drawer-close">
-                        <IconButton
-                          icon={X}
-                          label="Close navigation"
-                          shortcut="Esc"
-                          onPress={close}
-                          variant="ghost"
-                          size="sm"
-                        />
-                      </div>
-                      <div className="vps-app-shell__drawer-body">{sidebar}</div>
-                    </>
-                  )}
-                </AriaDialog>
-              </ModalLayer>
-            </Modal>
-          </ModalOverlay>
-        ) : null}
       </div>
     </AppShellContext>
   );

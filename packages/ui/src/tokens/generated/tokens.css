@@ -166,6 +166,7 @@
   --size-avatar-md: 24px;
   --size-avatar-lg: 32px;
   --size-label: 22px;
+  --size-topbar: 44px;
   --size-switch: 40px;
   --size-keycap: 20px;
   --size-property-label: 120px;
@@ -238,6 +239,7 @@
   --size-column-number: 104px;
   --size-column-label: 220px;
   --size-column-board: 280px;
+  --size-column-reading: 760px;
   --z-base: 0;
   --z-raised: 1;
   --z-sticky: 2;
@@ -459,7 +461,7 @@
   --color-status-danger-hover: var(--color-red-900);
   --color-status-danger-pressed: var(--color-red-800);
   --color-data-util-low: var(--color-blue-800);
-  --color-data-util-mid: var(--color-blue-450);
+  --color-data-util-mid: var(--color-blue-500);
   --color-data-util-high: var(--color-blue-300);
   --color-data-util-over: var(--color-red-300);
   --color-data-alloc-committed: var(--color-blue-300);

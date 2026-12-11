@@ -7,26 +7,18 @@
 //      inline start and view controls (circle icon buttons) on the inline end.
 // Both bars pad space.20 at inline-start and space.8 at inline-end (§15.3).
 import { useContext, useState, type ReactNode } from "react";
-import { Breadcrumb, Breadcrumbs, Link, ToggleButton } from "react-aria-components";
-import { ChevronRight, Ellipsis, Icon, Star } from "../icons";
+import { ToggleButton } from "react-aria-components";
+import { Ellipsis, Icon, Star } from "../icons";
 import type { Key } from "../types";
 import { AppShellSidebarToggle } from "./AppShell";
+import { Breadcrumb, type BreadcrumbItem } from "./Breadcrumb";
 import { IconButton } from "./Button";
 import { MenuTrigger } from "./Menu";
 import { OpenTooltipsContext } from "./OpenTooltips";
 import { Tabs, type TabItem } from "./Tabs";
 import { Tooltip } from "./Tooltip";
 
-export interface PageHeaderBreadcrumbItem {
-  /** Optional stable key for the item. */
-  id?: Key;
-  /** Visible text of the crumb. */
-  label: string;
-  /** Destination for ancestor crumbs. The last item is the current page and needs none. */
-  href?: string;
-  /** Runs when an ancestor crumb is activated without navigating via `href`. */
-  onAction?: () => void;
-}
+export type PageHeaderBreadcrumbItem = BreadcrumbItem;
 
 export interface PageHeaderProps {
   /** Ancestors first, the current page last. Rendered as a labelled breadcrumb `nav`. */
@@ -107,40 +99,11 @@ export function PageHeader({
       <div className="vps-page-header__top">
         <div className="vps-page-header__lead">
           <AppShellSidebarToggle />
-          <nav className="vps-page-header__breadcrumb" aria-label={breadcrumbLabel}>
-            <Breadcrumbs className="vps-page-header__crumbs">
-              {breadcrumb.map((item, index) => (
-                <Breadcrumb
-                  key={item.id ?? `${index}-${item.label}`}
-                  className="vps-page-header__crumb"
-                >
-                  {({ isCurrent }) => (
-                    <>
-                      <Link
-                        className="vps-page-header__link"
-                        href={isCurrent ? undefined : item.href}
-                        onPress={
-                          isCurrent || !item.onAction
-                            ? undefined
-                            : () => item.onAction?.()
-                        }
-                        aria-current={isCurrent ? "page" : undefined}
-                      >
-                        <span className="vps-page-header__crumb-text" title={item.label}>
-                          {item.label}
-                        </span>
-                      </Link>
-                      {isCurrent ? null : (
-                        <span className="vps-page-header__separator" aria-hidden="true">
-                          <Icon icon={ChevronRight} size="sm" color="inherit" />
-                        </span>
-                      )}
-                    </>
-                  )}
-                </Breadcrumb>
-              ))}
-            </Breadcrumbs>
-          </nav>
+          <Breadcrumb
+            items={breadcrumb}
+            label={breadcrumbLabel}
+            className="vps-page-header__breadcrumb"
+          />
 
           {showFavourite ? (
             <Tooltip

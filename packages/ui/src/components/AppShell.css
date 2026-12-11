@@ -55,9 +55,39 @@
 
 .vps-app-shell__sidebar {
   display: flex;
+  flex-direction: column;
   flex: none;
   min-block-size: 0;
   align-self: stretch;
+}
+
+.vps-app-shell[data-sidebar-mode="overlay"] .vps-app-shell__sidebar {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: var(--z-modal);
+  inline-size: var(--size-nav-sidebar);
+  max-inline-size: 100%;
+  background: var(--color-bg-canvas);
+  border-inline-end: var(--border-width-default) solid var(--color-border-default);
+  box-shadow: var(--elevation-3);
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-100%);
+}
+
+.vps-app-shell[data-sidebar-mode="overlay"][data-sidebar-open="true"]
+  .vps-app-shell__sidebar {
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+
+.vps-app-shell__sidebar-host {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
 }
 
 /* Inset wrapper: space.8 from top, inline-end and bottom beside the sidebar (§14.2). */

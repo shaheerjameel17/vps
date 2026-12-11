@@ -29,6 +29,9 @@ export const contrastPairs: readonly ContrastPair[] = [
   pair("text.muted", "bg.pressed", textContrastMinimum),
   pair("text.link", "bg.surface", textContrastMinimum),
   pair("accent.on", "accent.default", textContrastMinimum),
+  pair("text.primary", "data.util.low", textContrastMinimum),
+  pair("text.primary", "data.util.mid", textContrastMinimum),
+  pair("text.inverse", "data.util.high", textContrastMinimum),
   ...["neutral", "info", "success", "attention", "warning", "danger"].map((status) =>
     pair(`status.${status}.text`, `status.${status}.bg`, textContrastMinimum),
   ),

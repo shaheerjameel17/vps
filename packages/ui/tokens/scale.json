@@ -93,6 +93,10 @@
       "type": "dimension",
       "value": 22
     },
+    "size/topbar": {
+      "type": "dimension",
+      "value": 44
+    },
     "size/switch": {
       "type": "dimension",
       "value": 40
@@ -380,6 +384,10 @@
     "size/column/board": {
       "type": "dimension",
       "value": 280
+    },
+    "size/column/reading": {
+      "type": "dimension",
+      "value": 760
     },
     "z/base": {
       "type": "number",

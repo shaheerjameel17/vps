@@ -18,19 +18,15 @@ import {
   type FocusEvent,
   type ReactNode,
 } from "react";
-import { Breadcrumb, Breadcrumbs, Link } from "react-aria-components";
-import { ChevronLeft, ChevronRight, Icon, X } from "../icons";
+import { ChevronLeft, ChevronRight, X } from "../icons";
+import { Breadcrumb, type BreadcrumbItem } from "./Breadcrumb";
 import { IconButton } from "./Button";
 import { hasOpenModal, useIsModalOpen } from "./modalLayer";
 
 /** The list keys of PRD-008 §5 that step through items, and the key that closes. */
 export const peekKeys = { previous: "K", next: "J", close: "Esc" } as const;
 
-export interface PeekBreadcrumbItem {
-  label: string;
-  /** Where an ancestor goes. The last item is the current one and needs none. */
-  href?: string;
-}
+export type PeekBreadcrumbItem = BreadcrumbItem;
 
 export interface PeekPanelProps {
   /** Ancestors first, the item shown last: "Harbour audit", then the task. */
@@ -201,31 +197,11 @@ export function PeekPanel({
       onBlur={onBlur}
     >
       <div className="vps-peek__header">
-        <nav className="vps-peek__breadcrumb" aria-label={breadcrumbLabel}>
-          <Breadcrumbs className="vps-peek__crumbs">
-            {breadcrumb.map((item, index) => (
-              <Breadcrumb key={index} className="vps-peek__crumb">
-                {({ isCurrent }) => (
-                  <>
-                    <Link
-                      className="vps-peek__link"
-                      href={isCurrent ? undefined : item.href}
-                    >
-                      <span className="vps-peek__crumb-text" title={item.label}>
-                        {item.label}
-                      </span>
-                    </Link>
-                    {isCurrent ? null : (
-                      <span className="vps-peek__separator" aria-hidden="true">
-                        <Icon icon={ChevronRight} size="sm" color="inherit" />
-                      </span>
-                    )}
-                  </>
-                )}
-              </Breadcrumb>
-            ))}
-          </Breadcrumbs>
-        </nav>
+        <Breadcrumb
+          items={breadcrumb}
+          label={breadcrumbLabel}
+          className="vps-peek__breadcrumb"
+        />
         <div className="vps-peek__controls">
           {stepping ? (
             <>

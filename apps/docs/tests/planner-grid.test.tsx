@@ -329,6 +329,9 @@ describe("PLT-95 PlannerGrid semantics, states and keyboard navigation", () => {
     const dialog = await screen.findByRole("dialog", {
       name: "Vulto Studio, W4 details",
     });
+    expect(
+      dialog.closest(".vps-planner__popover")?.getAttribute("aria-labelledby"),
+    ).toBeNull();
     expect(dialog.textContent).toContain("Capacity 32 h");
     expect(dialog.textContent).toContain("VLT-STD");
     expect(dialog.textContent).toContain("MRK-ERP");

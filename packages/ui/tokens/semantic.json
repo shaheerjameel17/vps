@@ -229,7 +229,7 @@
     },
     "color/data/util/mid": {
       "light": "{blue.400}",
-      "dark": "{blue.450}"
+      "dark": "{blue.500}"
     },
     "color/data/util/high": {
       "light": "{blue.700}",

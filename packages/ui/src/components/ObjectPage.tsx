@@ -4,15 +4,10 @@
 // 320 px). Hiding the panel via `isPanelOpen={false}` keeps the reading column centred. Below
 // `objectPageStackWidth` (720 px) the panel stacks beneath the reading column.
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { sizeOverlayDialogLg } from "../tokens/generated/numbers";
+import { objectPageStackWidth } from "./breakpoints";
 import type { HeadingLevel } from "../types";
 
-/**
- * Container inline-size threshold (720 px = `size.overlay.dialog-lg` = 320 px panel + 400 px
- * minimum reading column) below which the properties panel stacks below the reading column.
- * ENG-006 is silent on the narrow-width behaviour; see the PLT-53 PR gaps list.
- */
-export const objectPageStackWidth = sizeOverlayDialogLg;
+export { objectPageStackWidth };
 
 export type ObjectPagePanelLayout = "auto" | "side" | "stacked";
 

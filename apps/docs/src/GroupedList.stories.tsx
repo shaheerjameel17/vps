@@ -119,8 +119,19 @@ export const KeyboardWalkthrough: Story = {
       expect(announcer?.textContent).toBe("1 item selected");
     });
 
-    // Clear button in bulk bar clears selection and announces politely.
+    // Roving focus in the bulk bar: ArrowRight / ArrowLeft move across toolbar buttons.
+    const bulkButtons = within(bulkBar).getAllByRole("button");
     const clearBtn = within(bulkBar).getByRole("button", { name: "Clear" });
+    if (bulkButtons.length > 1) {
+      clearBtn.focus();
+      await expect(clearBtn).toHaveFocus();
+      await userEvent.keyboard("{ArrowRight}");
+      await expect(bulkButtons[1]).toHaveFocus();
+      await userEvent.keyboard("{ArrowLeft}");
+      await expect(clearBtn).toHaveFocus();
+    }
+
+    // Clear button in bulk bar clears selection and announces politely.
     await userEvent.click(clearBtn);
     await waitFor(() =>
       expect(

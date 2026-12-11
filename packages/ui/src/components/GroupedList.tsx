@@ -5,16 +5,45 @@
 //
 // Row press/Enter and checkbox/Space follow the PLT-69 decision (React Aria GridList toggle
 // selection behaviour stays; PLT-72 tracks any future change).
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  Children,
+  isValidElement,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { Toolbar } from "react-aria-components";
 import { X } from "../icons";
 import type { Key, Selection } from "../types";
 import { Announcement } from "./Announcement";
 import { Button } from "./Button";
-import { List, type ListSelectionMode } from "./List";
+import { List, ListRow, type ListRowProps, type ListSelectionMode } from "./List";
 
 function toKeySet(selection: Selection | undefined): Set<string> {
   if (!selection || selection === "all") return new Set();
   return new Set(selection);
+}
+
+function countSelectableRows(children: ReactNode, disabled: Set<string>): number {
+  let count = 0;
+  for (const child of Children.toArray(children)) {
+    if (!isValidElement(child)) continue;
+    if (child.type === ListRow) {
+      const props = child.props as Partial<ListRowProps>;
+      const id = props.id !== undefined ? String(props.id) : "";
+      if (!props.isDisabled && (!id || !disabled.has(id))) {
+        count += 1;
+      }
+      continue;
+    }
+    const nested = (child.props as { children?: ReactNode } | null)?.children;
+    if (nested !== undefined) {
+      count += countSelectableRows(nested, disabled);
+    }
+  }
+  return count;
 }
 
 function defaultFormatSelectedCount(count: number): string {
@@ -81,10 +110,10 @@ export function GroupedList({
   const containerRef = useRef<HTMLDivElement>(null);
 
   const effectiveKeys: Selection = isControlled ? selectedKeys : uncontrolledKeys;
+  const disabledSet = new Set(disabledKeys ? [...disabledKeys].map(String) : []);
   const selectedCount =
     effectiveKeys === "all"
-      ? (containerRef.current?.querySelectorAll(".vps-list-row:not([data-disabled])")
-          .length ?? 0)
+      ? countSelectableRows(children, disabledSet)
       : toKeySet(effectiveKeys).size;
 
   const prevCountRef = useRef<number>(selectedCount);
@@ -159,11 +188,7 @@ export function GroupedList({
   return (
     <div className="vps-grouped-list">
       {showBulkBar ? (
-        <div
-          role="toolbar"
-          aria-label={bulkBarLabel}
-          className="vps-grouped-list__bulk-bar"
-        >
+        <Toolbar aria-label={bulkBarLabel} className="vps-grouped-list__bulk-bar">
           <div className="vps-grouped-list__bulk-status">
             <span className="vps-grouped-list__bulk-count">
               {formatSelectedCount(selectedCount)}
@@ -175,7 +200,7 @@ export function GroupedList({
           {bulkActions ? (
             <div className="vps-grouped-list__bulk-actions">{bulkActions}</div>
           ) : null}
-        </div>
+        </Toolbar>
       ) : null}
 
       <div

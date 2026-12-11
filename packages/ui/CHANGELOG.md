@@ -7,6 +7,16 @@ Breaking changes are marked **BREAKING**.
 
 ### Added
 
+- **`Breadcrumb` (`PLT-94`):** extracted shared breadcrumb navigation component (`items`, `label`, `className`) from `PageHeader` and `PeekPanel` using React Aria `Breadcrumbs`/`Breadcrumb` with `aria-current="page"` on the final item and RTL-mirrored separators.
+- **Tokens (`PLT-94`):** added `size/topbar` (`44px`, used by `PageHeader` in place of `size.touch`) and `size/column/reading` (`760px`, used by `ObjectPage` in place of `size.overlay.dialog-lg + space.40`); documented `appShellCollapseWidth` (`800`), `objectPageStackWidth` (`720`), and `viewToolbarCollapseWidth` (`400`) together in `breakpoints.ts`.
+
+### Changed
+
+- **Dark `color/data/util/mid` (`PLT-94`):** updated Dark `data/util/mid` from `blue.450` (`#4A6BD7`) to `blue.500` (`#3557CC`) so `text.primary` meets 4.5:1 contrast (`5.11:1` Dark, `4.83:1` Light), and switched `PlannerGrid` 50–89% cells and swatches back to `data.util.mid` + `text.primary`.
+- **`ViewToolbar` and `GroupedList` bulk bar (`PLT-94`):** replaced hand-rolled `role="toolbar"` containers with React Aria `Toolbar` for roving focus and `ArrowLeft`/`ArrowRight` keyboard navigation; `GroupedList` now computes `"all"` selection count from data/children rather than DOM rows.
+- **`AppShell` (`PLT-94`):** keeps a single mounted sidebar instance across the `800px` collapse threshold so local state and scroll position survive viewport resizing.
+- **Persistent announcer (`PLT-94`):** clears stale messages when the announcing `Announcement` component unmounts and queues same-tick announcements sequentially instead of dropping earlier ones.
+
 - **`DatePicker` and `DateRangePicker` (`PLT-99`):** segmented date and date-range inputs paired
   with Monday-first calendar popovers using `BusinessDate` (`YYYY-MM-DD`) and `{ start, end }`
   values, supporting `minValue`, `maxValue`, `isDateUnavailable`, `holidays` and `isNonWorkingDay`

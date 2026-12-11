@@ -7,7 +7,7 @@
 // (insights and panel toggle) collapse into a "More view options" overflow menu so the
 // toolbar never overflows while filter and display options stay one click away.
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { ToggleButton } from "react-aria-components";
+import { ToggleButton, Toolbar } from "react-aria-components";
 import {
   ChartColumn,
   Ellipsis,
@@ -16,7 +16,7 @@ import {
   PanelRight,
   type IconSize,
 } from "../icons";
-import { sizeOverlayDialogSm } from "../tokens/generated/numbers";
+import { viewToolbarCollapseWidth } from "./breakpoints";
 import type { Key } from "../types";
 import { IconButton, type ButtonSize } from "./Button";
 import { DisplayOptions, type DisplayOptionsProps } from "./DisplayOptions";
@@ -25,8 +25,7 @@ import { OpenTooltipsContext } from "./OpenTooltips";
 import { PopoverTrigger } from "./Popover";
 import { Tooltip } from "./Tooltip";
 
-/** Container inline-size threshold (400 px, `size.overlay.dialog-sm`) below which secondary toggles collapse. */
-export const viewToolbarCollapseWidth = sizeOverlayDialogSm;
+export { viewToolbarCollapseWidth };
 
 export type ViewToolbarCollapseMode = "auto" | "never" | "always";
 
@@ -208,9 +207,8 @@ export function ViewToolbar({
   };
 
   return (
-    <div
+    <Toolbar
       ref={toolbarRef}
-      role="toolbar"
       aria-label={label}
       className="vps-view-toolbar"
       data-collapsed={isCollapsed && hasSecondary ? "" : undefined}
@@ -329,6 +327,6 @@ export function ViewToolbar({
           ) : null}
         </MenuTrigger>
       ) : null}
-    </div>
+    </Toolbar>
   );
 }

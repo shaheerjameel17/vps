@@ -3,12 +3,12 @@
 Storybook for `@vps/ui`. The design rules are in Linear ENG-006.
 
 ```bash
-pnpm docs:dev     # http://localhost:6006
-pnpm docs:build   # static site in apps/docs/dist
+mise exec -- pnpm docs:dev     # http://localhost:6006
+mise exec -- pnpm docs:build   # static site in apps/docs/dist
 ```
 
 The site uses `@vps/ui` as the product does: the built `dist` and one import of
-`@vps/ui/styles.css`. `pnpm docs:dev` builds the package, then rebuilds it as you edit
+`@vps/ui/styles.css`. `mise exec -- pnpm docs:dev` builds the package, then rebuilds it as you edit
 (`packages/ui/README.md`).
 
 The toolbar sets `data-theme` and `data-density`. The choice is kept in the URL, so it
@@ -19,7 +19,7 @@ every Storybook upgrade.
 
 ## Story tests
 
-`pnpm test:stories` renders every story in jsdom in all four theme and density
+`mise exec -- pnpm test:stories` renders every story in jsdom in all four theme and density
 combinations, runs its play function and checks it with axe; `ci` runs it on every pull
 request. The runner is in `story-tests/`, and the axe rules that are off are listed once, in
 `.storybook/a11y.ts`.
@@ -31,7 +31,7 @@ runs in the browser tests instead. Do not use the tag to get past a real failure
 
 ## Browser tests
 
-`pnpm test:browser` runs the same stories in a headless Chromium, in all four theme and
+`mise exec -- pnpm test:browser` runs the same stories in a headless Chromium, in all four theme and
 density combinations; `ci.yml` runs it on every pull request in the `browser` job. It runs:
 
 - the play functions tagged `ci-skip-jsdom`, and only those;

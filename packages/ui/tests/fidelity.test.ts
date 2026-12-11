@@ -4,6 +4,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { resolvedDensities, resolvedThemes } from "../src/index";
+import {
+  sizeOverlayDialogSm,
+  sizeStateText,
+  sizeSwitch,
+} from "../src/tokens/generated/numbers";
 import { densities, themes, type Theme } from "../scripts/tokens-lib.ts";
 import { cascade } from "./css.ts";
 
@@ -98,6 +103,9 @@ const differences = {
     "motion/spin",
     "color/status/danger/hover",
     "color/status/danger/pressed",
+    // PLT-94: top bar height and reading column width (ENG-006 r21 candidates).
+    "size/topbar",
+    "size/column/reading",
   ]),
   // ENG-006@r20 §19.3 value changes in Light.
   primitives: new Map([["categorical/9/fg", "#428F0B"]]),
@@ -106,6 +114,8 @@ const differences = {
     ["color/data/cat/9/fg", "#428F0B"],
     ["color/data/cat/9/border", "#428F0B"],
   ]),
+  // PLT-94: Dark data/util/mid darkened to blue.500 so text.primary meets 4.5:1 (5.11:1).
+  semanticDark: new Map([["color/data/util/mid", "#3557CC"]]),
 };
 
 /** One canonical spelling for a value from either side. */
@@ -166,7 +176,11 @@ describe("ENG-006 §17 fidelity to the frozen Figma v2.1 export", () => {
   it("has all 100 semantic variables with identical values in light and dark", () => {
     for (const [name = "", light = "", dark = ""] of rows("Semantic")) {
       expectBoth("light", name, differences.semanticLight.get(name) ?? follow(light));
-      expectBoth("dark", name, follow(dark === "=" ? light : dark));
+      expectBoth(
+        "dark",
+        name,
+        differences.semanticDark.get(name) ?? follow(dark === "=" ? light : dark),
+      );
     }
   });
 
@@ -258,6 +272,31 @@ describe("ENG-006 §17 fidelity to the frozen Figma v2.1 export", () => {
         style === "mono" ? '"Geist Mono"' : '"Geist"',
         style === "numeric" ? "tabular-nums" : "normal",
       ]);
+    }
+  });
+});
+
+describe("ENG-006 §19.2 token alias parity", () => {
+  it("keeps size/table/header equal to size/row/dense in both densities", () => {
+    for (const density of densities) {
+      expect(resolvedDensities[density]["size.table.header"]).toBe(
+        resolvedDensities[density]["size.row.dense"],
+      );
+    }
+  });
+
+  it("keeps size/state-text equal to size/overlay/dialog-sm", () => {
+    expect(resolvedThemes.light["size.state-text"]).toBe(
+      resolvedThemes.light["size.overlay.dialog-sm"],
+    );
+    expect(sizeStateText).toBe(sizeOverlayDialogSm);
+  });
+
+  it("keeps size/switch equal to twice size/icon/lg", () => {
+    for (const density of densities) {
+      const iconLg = Number.parseFloat(resolvedDensities[density]["size.icon.lg"]);
+      expect(sizeSwitch).toBe(iconLg * 2);
+      expect(resolvedThemes.light["size.switch"]).toBe(`${iconLg * 2}px`);
     }
   });
 });
