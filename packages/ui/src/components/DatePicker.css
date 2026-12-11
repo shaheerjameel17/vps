@@ -1,0 +1,259 @@
+/*
+ * DatePicker and shared Calendar styles (Linear ENG-006 §6, §8, §14.1, §14.3, §19.2;
+ * PLT-99). Reuses .vps-field, .vps-control, and .vps-popover. Logical properties only
+ * for RTL.
+ */
+.vps-date-picker__box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  block-size: var(--size-control-md);
+  padding-inline: var(--space-8) var(--space-4);
+}
+.vps-date-picker__box[data-size="sm"] {
+  block-size: var(--size-control-sm);
+}
+.vps-field[data-open] .vps-date-picker__box {
+  border-color: var(--color-border-strong);
+}
+.vps-date-picker__box[data-focus-within] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: 0 0 0 var(--space-4) var(--color-focus-halo);
+}
+
+.vps-date-picker__segments {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-inline-size: 0;
+  font-variant-numeric: var(--type-numeric-variant-numeric);
+}
+
+.vps-date-picker__segment {
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-mark);
+  outline: none;
+  caret-color: transparent;
+}
+.vps-date-picker__segment[data-placeholder] {
+  color: var(--color-text-muted);
+}
+.vps-date-picker__segment[data-type="literal"] {
+  padding-inline: 0;
+  color: var(--color-text-muted);
+}
+.vps-date-picker__segment[data-focused] {
+  background: var(--color-accent-default);
+  color: var(--color-accent-on);
+}
+.vps-date-picker__segment[data-disabled] {
+  color: var(--color-text-disabled);
+}
+
+.vps-date-picker__trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  block-size: var(--size-control-sm);
+  inline-size: var(--size-control-sm);
+  padding: 0;
+  color: var(--color-icon-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  outline: none;
+}
+.vps-date-picker__box[data-size="sm"] .vps-date-picker__trigger {
+  block-size: calc(var(--size-control-sm) - var(--space-4));
+  inline-size: calc(var(--size-control-sm) - var(--space-4));
+}
+.vps-date-picker__trigger[data-hovered] {
+  color: var(--color-icon-default);
+  background: var(--color-bg-hover);
+}
+.vps-date-picker__trigger[data-pressed] {
+  color: var(--color-icon-default);
+  background: var(--color-bg-pressed);
+}
+.vps-date-picker__trigger[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+.vps-date-picker__trigger[data-disabled] {
+  color: var(--color-text-disabled);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.vps-date-picker__popover {
+  padding: var(--space-8);
+}
+
+.vps-date-picker__dialog {
+  outline: none;
+}
+
+.vps-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.vps-calendar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.vps-calendar__heading {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--type-subtitle-family);
+  font-size: var(--type-subtitle-size);
+  line-height: var(--type-subtitle-line-height);
+  font-weight: var(--type-subtitle-weight);
+}
+
+.vps-calendar__nav {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  block-size: var(--size-control-sm);
+  inline-size: var(--size-control-sm);
+  padding: 0;
+  color: var(--color-icon-default);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  outline: none;
+}
+.vps-calendar__nav[data-hovered] {
+  background: var(--color-bg-hover);
+}
+.vps-calendar__nav[data-pressed] {
+  background: var(--color-bg-pressed);
+}
+.vps-calendar__nav[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+.vps-calendar__nav[data-disabled] {
+  color: var(--color-text-disabled);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.vps-calendar__grid {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.vps-calendar__weekday {
+  padding-block: var(--space-4);
+  color: var(--color-text-muted);
+  font-family: var(--type-caption-family);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--type-caption-weight);
+  text-align: center;
+}
+
+.vps-calendar__cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--size-control-md);
+  block-size: var(--size-control-md);
+  color: var(--color-text-primary);
+  border: var(--border-width-default) solid transparent;
+  border-radius: var(--radius-control);
+  font-family: var(--type-numeric-family);
+  font-size: var(--type-numeric-size);
+  line-height: var(--type-numeric-line-height);
+  font-weight: var(--type-numeric-weight);
+  font-variant-numeric: var(--type-numeric-variant-numeric);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+.vps-calendar__cell[data-outside-month] {
+  color: var(--color-text-muted);
+}
+.vps-calendar__cell[data-hovered] {
+  background: var(--color-bg-hover);
+}
+.vps-calendar__cell[data-pressed] {
+  background: var(--color-bg-pressed);
+}
+.vps-calendar__cell[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+.vps-calendar__cell[data-today],
+.vps-calendar__cell[data-vulto-today] {
+  font-weight: var(--type-weight-semibold);
+  border-color: var(--color-border-strong);
+}
+.vps-calendar__cell[data-selected] {
+  background: var(--color-accent-default);
+  color: var(--color-accent-on);
+  border-color: transparent;
+}
+.vps-calendar__cell[data-invalid][data-selected] {
+  background: var(--color-status-danger-text);
+  color: var(--color-text-inverse);
+}
+.vps-calendar__cell[data-disabled],
+.vps-calendar__cell[data-unavailable] {
+  color: var(--color-text-disabled);
+  background: transparent;
+  cursor: not-allowed;
+}
+.vps-calendar__cell[data-unavailable] .vps-calendar__day {
+  text-decoration: line-through;
+}
+
+/* Non-colour cue for holidays (filled dot) and non-working days (hollow mark). */
+.vps-calendar__cue {
+  position: absolute;
+  inset-block-end: var(--space-2);
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+  box-sizing: border-box;
+}
+.vps-calendar__cue[data-kind="holiday"] {
+  border-radius: var(--radius-pill);
+  background: var(--color-status-attention-icon);
+}
+.vps-calendar__cue[data-kind="non-working"] {
+  border-radius: var(--radius-mark);
+  border: var(--border-width-default) solid var(--color-icon-muted);
+  background: transparent;
+}
+.vps-calendar__cell[data-selected] .vps-calendar__cue[data-kind="holiday"] {
+  background: var(--color-accent-on);
+}
+.vps-calendar__cell[data-selected] .vps-calendar__cue[data-kind="non-working"] {
+  border-color: var(--color-accent-on);
+}
+
+.vps-calendar__sr {
+  position: absolute;
+  inline-size: var(--border-width-default);
+  block-size: var(--border-width-default);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

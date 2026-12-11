@@ -7,6 +7,11 @@ Breaking changes are marked **BREAKING**.
 
 ### Added
 
+- **`DatePicker` and `DateRangePicker` (`PLT-99`):** segmented date and date-range inputs paired
+  with Monday-first calendar popovers using `BusinessDate` (`YYYY-MM-DD`) and `{ start, end }`
+  values, supporting `minValue`, `maxValue`, `isDateUnavailable`, `holidays` and `isNonWorkingDay`
+  non-colour cues with accessible descriptions, `DateRangePicker` `presets`, `"sm" | "md"`
+  sizes, and modal-layer overlay coordination.
 - **`Combobox` (`PLT-98`):** searchable single-selection picker (`items`, `selectedKey`,
   `defaultSelectedKey`, `onSelectionChange`, `inputValue`, `onInputChange`, `isLoading`,
   `renderEmptyState`) with plain-text, person (`Avatar` + name + optional email), and project

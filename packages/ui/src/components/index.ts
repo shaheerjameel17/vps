@@ -26,6 +26,10 @@ export { TextArea, TextField } from "./TextField";
 export type { TextAreaProps, TextFieldProps } from "./TextField";
 export { DurationField } from "./DurationField";
 export type { DurationFieldProps } from "./DurationField";
+export { DatePicker } from "./DatePicker";
+export type { DateHoliday, DatePickerProps, DatePickerSize } from "./DatePicker";
+export { DateRangePicker } from "./DateRangePicker";
+export type { DateRange, DateRangePickerProps, DateRangePreset } from "./DateRangePicker";
 export { SegmentedControl } from "./SegmentedControl";
 export type {
   SegmentedControlItem,
