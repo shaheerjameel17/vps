@@ -89,7 +89,8 @@
 
 /* Focus: the 2 px ring with its offset, plus the halo on fields (§5). */
 .vps-control[data-focus-visible],
-.vps-control[data-focused] {
+.vps-control[data-focused],
+.vps-control[data-focus-within] {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
   box-shadow: 0 0 0 var(--space-4) var(--color-focus-halo);

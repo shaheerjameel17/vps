@@ -29,8 +29,8 @@
 }
 
 .vps-multi-select__overflow {
-  color: var(--color-text-primary);
-  background: var(--color-bg-subtle);
+  --vps-chip-text: var(--color-text-primary);
+  --vps-chip-bg: var(--color-bg-subtle);
   cursor: pointer;
 }
 

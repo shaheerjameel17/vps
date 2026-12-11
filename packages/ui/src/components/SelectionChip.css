@@ -47,11 +47,13 @@
   }
 }
 
-.vps-selection-chip[data-hovered] {
+.vps-selection-chip[data-hovered],
+button.vps-selection-chip:hover:not(:disabled) {
   --vps-chip-text: var(--color-text-primary);
   --vps-chip-bg: var(--color-bg-hover);
 }
-.vps-selection-chip[data-pressed] {
+.vps-selection-chip[data-pressed],
+button.vps-selection-chip:active:not(:disabled) {
   --vps-chip-text: var(--color-text-primary);
   --vps-chip-bg: var(--color-bg-pressed);
 }
@@ -69,7 +71,8 @@
   --vps-chip-border: var(--color-accent-border);
 }
 
-.vps-selection-chip[data-focus-visible] {
+.vps-selection-chip[data-focus-visible],
+button.vps-selection-chip:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
@@ -101,15 +104,18 @@
   cursor: pointer;
   outline: none;
 }
-.vps-selection-chip__remove[data-hovered] {
+.vps-selection-chip__remove[data-hovered],
+.vps-selection-chip__remove:hover:not(:disabled) {
   color: var(--color-icon-default);
   background: var(--color-bg-hover);
 }
-.vps-selection-chip__remove[data-pressed] {
+.vps-selection-chip__remove[data-pressed],
+.vps-selection-chip__remove:active:not(:disabled) {
   color: var(--color-icon-default);
   background: var(--color-bg-pressed);
 }
-.vps-selection-chip__remove[data-focus-visible] {
+.vps-selection-chip__remove[data-focus-visible],
+.vps-selection-chip__remove:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
 }

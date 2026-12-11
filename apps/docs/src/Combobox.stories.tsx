@@ -1,5 +1,6 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
-import { Combobox } from "@vps/ui";
+import { Button, Combobox, Dialog } from "@vps/ui";
+import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   ComboboxPage,
@@ -134,5 +135,68 @@ export const KeyboardAndAnnouncement: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(args.onSelectionChange).toHaveBeenCalledWith(null));
     await expect(input).toHaveValue("");
+  },
+};
+
+export const InsideDialog: Story = {
+  parameters: { layout: "padded" },
+  render: function DialogStory(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onPress={() => setOpen(true)}>Assign owner</Button>
+        <Dialog isOpen={open} onOpenChange={setOpen} title="Assign owner">
+          <Combobox
+            label="Owner"
+            placeholder="Search people…"
+            items={personItems}
+            onSelectionChange={args.onSelectionChange}
+          />
+        </Dialog>
+      </>
+    );
+  },
+  play: async ({ canvasElement, args }) => {
+    const view = within(canvasElement);
+    await userEvent.click(view.getByRole("button", { name: "Assign owner" }));
+    const dialog = await within(document.body).findByRole("dialog", {
+      name: "Assign owner",
+    });
+
+    const input = within(dialog).getByRole("combobox", { name: /Owner/ });
+    await userEvent.click(input);
+    await expect(input).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    const list = await within(document.body).findByRole("listbox");
+    await expect(list).toBeInTheDocument();
+
+    // First Escape closes the popover, leaving the dialog open.
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(within(document.body).queryByRole("listbox")).toBeNull());
+    await expect(
+      within(document.body).getByRole("dialog", { name: "Assign owner" }),
+    ).toBeInTheDocument();
+
+    // Reopen, pick a value, then close the dialog with Escape.
+    await userEvent.type(input, "ananya");
+    await within(document.body).findByRole("listbox");
+    await waitFor(() => {
+      const region = document.querySelector(".vps-announcer");
+      expect(region?.textContent).toContain("1 result available");
+    });
+    input.focus();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await waitFor(() => expect(args.onSelectionChange).toHaveBeenCalledWith("ananya"));
+    await waitFor(() => expect(within(document.body).queryByRole("listbox")).toBeNull());
+
+    // Second Escape on Combobox clears if non-empty, then Escape closes Dialog.
+    input.focus();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(
+        within(document.body).queryByRole("dialog", { name: "Assign owner" }),
+      ).toBeNull(),
+    );
   },
 };

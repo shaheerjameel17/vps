@@ -14,6 +14,7 @@ import {
 import {
   Button as AriaButton,
   ComboBox as AriaComboBox,
+  Group,
   Input,
   useFilter,
 } from "react-aria-components";
@@ -215,7 +216,7 @@ export function MultiSelect({
       onInputChange={handleInputChange}
     >
       <Label>{label}</Label>
-      <div ref={boxRef} className="vps-control vps-multi-select__box">
+      <Group ref={boxRef} className="vps-control vps-multi-select__box">
         <div className="vps-multi-select__chips">
           {visibleItems.map((item) => (
             <span
@@ -283,7 +284,7 @@ export function MultiSelect({
             <Icon icon={ChevronDown} size="md" color="inherit" />
           </AriaButton>
         </span>
-      </div>
+      </Group>
       {description ? <Description>{description}</Description> : null}
       <FieldError>{errorMessage}</FieldError>
       <ComboboxAnnouncer isPending={isPending} />
