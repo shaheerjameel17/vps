@@ -1,13 +1,28 @@
 // @vitest-environment jsdom
 // Component tests for Combobox and MultiSelect (Linear PLT-98; ENG-006 §6, §19.2, §19.5, §19.7).
-import { Combobox, MultiSelect, type ComboboxItem } from "@vps/ui";
+import { Combobox, Dialog, MultiSelect, type ComboboxItem } from "@vps/ui";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { provided } from "./provided";
 
-afterEach(cleanup);
+beforeEach(() => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  document.documentElement.removeAttribute("data-modal-open");
+});
 
 const componentsDirectory = existsSync(resolve("packages/ui/src/components"))
   ? resolve("packages/ui/src/components")
@@ -190,5 +205,102 @@ describe("PLT-98 MultiSelect", () => {
 
     fireEvent.click(overflow);
     expect(screen.getByRole("button", { name: "Remove Cobalt Migration" })).toBeTruthy();
+  });
+});
+
+describe("PLT-102 Combobox and MultiSelect modal layering (A-01)", () => {
+  it("keeps Combobox popover open inside a Dialog and selects an item", async () => {
+    const onSelectionChange = vi.fn();
+    render(
+      provided(
+        <Dialog defaultOpen title="Assign owner">
+          <Combobox label="Owner" items={people} onSelectionChange={onSelectionChange} />
+        </Dialog>,
+      ),
+    );
+
+    const input = screen.getByRole("combobox", { name: "Owner" }) as HTMLInputElement;
+    fireEvent.focus(input);
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.change(input, { target: { value: "ananya" } });
+
+    const option = await screen.findByRole("option", { name: /Ananya Rao/ });
+    expect(option).toBeTruthy();
+
+    fireEvent.click(option);
+    expect(onSelectionChange).toHaveBeenCalledWith("ananya");
+
+    // Also verify keyboard selection (ArrowDown + Enter) works inside Dialog.
+    fireEvent.focus(input);
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    await screen.findByRole("listbox");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(onSelectionChange).toHaveBeenCalledWith("tariq");
+  });
+
+  it("keeps MultiSelect popover open inside a Dialog and selects an item", async () => {
+    const onSelectionChange = vi.fn();
+    render(
+      provided(
+        <Dialog defaultOpen title="Edit assignees">
+          <MultiSelect
+            label="Assignees"
+            items={people}
+            onSelectionChange={onSelectionChange}
+          />
+        </Dialog>,
+      ),
+    );
+
+    const input = screen.getByRole("combobox", { name: "Assignees" }) as HTMLInputElement;
+    fireEvent.focus(input);
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.change(input, { target: { value: "ananya" } });
+
+    const option = await screen.findByRole("option", { name: /Ananya Rao/ });
+    expect(option).toBeTruthy();
+
+    fireEvent.click(option);
+    expect(onSelectionChange).toHaveBeenCalledTimes(1);
+    const firstCall = onSelectionChange.mock.calls[0]?.[0];
+    expect(firstCall).toBeInstanceOf(Set);
+    expect([...firstCall]).toEqual(["ananya"]);
+    expect(screen.getByRole("button", { name: "Remove Ananya Rao" })).toBeTruthy();
+
+    // Keyboard selection inside Dialog as well.
+    fireEvent.change(input, { target: { value: "tariq" } });
+    await screen.findByRole("option", { name: /Tariq Mansoor/ });
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(screen.getByRole("button", { name: "Remove Tariq Mansoor" })).toBeTruthy();
+  });
+
+  it("closes a page-level Combobox popover when a Dialog opens above it", async () => {
+    const { rerender } = render(
+      provided(
+        <>
+          <Combobox label="Page owner" items={people} defaultOpen />
+          <Dialog isOpen={false} onOpenChange={() => {}} title="Modal">
+            <p>Body</p>
+          </Dialog>
+        </>,
+      ),
+    );
+
+    expect(await screen.findByRole("listbox")).toBeTruthy();
+
+    rerender(
+      provided(
+        <>
+          <Combobox label="Page owner" items={people} defaultOpen />
+          <Dialog isOpen={true} onOpenChange={() => {}} title="Modal">
+            <p>Body</p>
+          </Dialog>
+        </>,
+      ),
+    );
+
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
   });
 });

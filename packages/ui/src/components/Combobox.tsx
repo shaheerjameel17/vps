@@ -6,6 +6,7 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   Button as AriaButton,
   ComboBox as AriaComboBox,
+  Group,
   Input,
 } from "react-aria-components";
 import { ChevronDown, Icon, X } from "../icons";
@@ -149,7 +150,7 @@ export function Combobox({
       }
     >
       <Label>{label}</Label>
-      <div className="vps-control vps-combobox__box">
+      <Group className="vps-control vps-combobox__box">
         <Input
           ref={inputRef}
           className="vps-combobox__input"
@@ -171,7 +172,7 @@ export function Combobox({
             <Icon icon={ChevronDown} size="md" color="inherit" />
           </AriaButton>
         </span>
-      </div>
+      </Group>
       {description ? <Description>{description}</Description> : null}
       <FieldError>{errorMessage}</FieldError>
       <ComboboxAnnouncer isPending={isPending} />

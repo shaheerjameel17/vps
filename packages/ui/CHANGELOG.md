@@ -131,6 +131,11 @@ Breaking changes are marked **BREAKING**.
   mounting a new live region per message. Repeated identical messages clear and insert a fresh
   child node so screen readers announce them again.
 
+### Fixed
+
+- **`Combobox` and `MultiSelect` inside modals (`PLT-102`):** `ComboboxAnnouncer` now uses `useCoverableOpenState` instead of `useIsModalOpen()`, so popovers stay open inside their own `Dialog` while still closing when a modal opens above their layer.
+- **`Combobox`, `MultiSelect`, and chip button focus indicators (`PLT-102`):** wrapped `Combobox` and `MultiSelect` field boxes in React Aria `Group` with `.vps-control[data-focus-within]`, and added `:hover`, `:active`, and `:focus-visible` rules for `MultiSelect` chip remove buttons and the `"+N"` overflow button.
+
 ### Internal
 
 - **Bundle size budgets (`PLT-89`, `PLT-91`):** added `packages/ui/size-limit.json` and `pnpm size`

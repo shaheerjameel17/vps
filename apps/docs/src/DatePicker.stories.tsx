@@ -138,6 +138,13 @@ export const InsideDialog: Story = {
     await waitFor(() => expect(within(document.body).queryByRole("grid")).toBeNull());
     await waitFor(() => expect(trigger).toHaveFocus());
 
+    // Reopen and pick a day.
+    await userEvent.keyboard("{Enter}");
+    await within(document.body).findByRole("grid");
+    await userEvent.keyboard("{ArrowRight}{Enter}");
+    await waitFor(() => expect(within(document.body).queryByRole("grid")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+
     await userEvent.keyboard("{Escape}");
     await waitFor(() =>
       expect(

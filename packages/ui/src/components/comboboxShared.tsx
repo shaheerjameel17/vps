@@ -16,7 +16,7 @@ import { Avatar } from "./Avatar";
 import { EmptyState } from "./EmptyState";
 import type { LabelChipColor } from "./LabelChip";
 import { LoadingState } from "./LoadingState";
-import { useIsModalOpen } from "./modalLayer";
+import { useCoverableOpenState } from "./modalLayer";
 import { Popover } from "./Popover";
 import { Spinner } from "./Spinner";
 
@@ -87,17 +87,17 @@ export function ComboboxItemContent({
 /**
  * Announces the current result count politely through the persistent live region whenever
  * the popover is open and not loading (ENG-006 §19.5), and closes the popover when a
- * modal opens (ENG-006 §19.4).
+ * modal opens above its layer (ENG-006 §19.4).
  */
 export function ComboboxAnnouncer({ isPending }: { isPending?: boolean }) {
   const state = useContext(ComboBoxStateContext);
-  const modalOpen = useIsModalOpen();
+  const [, , covered] = useCoverableOpenState(undefined, false, undefined);
 
   useEffect(() => {
-    if (modalOpen && state?.isOpen) {
+    if (covered && state?.isOpen) {
       state.close();
     }
-  }, [modalOpen, state]);
+  }, [covered, state]);
 
   if (!state || !state.isOpen || isPending) return null;
   const count = state.collection.size;

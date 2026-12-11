@@ -1,5 +1,6 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
-import { MultiSelect } from "@vps/ui";
+import { Button, Dialog, MultiSelect } from "@vps/ui";
+import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { personItems, projectItems } from "./Combobox";
 import { FieldFrame } from "./component-page";
@@ -127,7 +128,11 @@ export const KeyboardAndAnnouncement: Story = {
       expect(region?.textContent).toContain("1 result available");
     });
 
-    await userEvent.keyboard("{ArrowDown}{Enter}");
+    input.focus();
+    const option = await within(document.body).findByRole("option", {
+      name: /Ananya Rao/,
+    });
+    await userEvent.click(option);
     await waitFor(() => expect(args.onSelectionChange).toHaveBeenCalled());
     const lastCall = (args.onSelectionChange as ReturnType<typeof fn>).mock.calls.at(
       -1,
@@ -150,5 +155,66 @@ export const KeyboardAndAnnouncement: Story = {
     await waitFor(() => {
       expect(view.queryByRole("button", { name: "Remove Ananya Rao" })).toBeNull();
     });
+  },
+};
+
+export const InsideDialog: Story = {
+  parameters: { layout: "padded" },
+  render: function DialogStory(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onPress={() => setOpen(true)}>Edit assignees</Button>
+        <Dialog isOpen={open} onOpenChange={setOpen} title="Edit assignees">
+          <MultiSelect
+            label="Assignees"
+            placeholder="Add assignees…"
+            items={personItems}
+            onSelectionChange={args.onSelectionChange}
+          />
+        </Dialog>
+      </>
+    );
+  },
+  play: async ({ canvasElement, args }) => {
+    const view = within(canvasElement);
+    await userEvent.click(view.getByRole("button", { name: "Edit assignees" }));
+    const dialog = await within(document.body).findByRole("dialog", {
+      name: "Edit assignees",
+    });
+
+    const input = within(dialog).getByRole("combobox", { name: /Assignees/ });
+    input.focus();
+    await expect(input).toHaveFocus();
+    await userEvent.type(input, "ananya");
+    const list = await within(document.body).findByRole("listbox");
+    await expect(list).toBeInTheDocument();
+    await waitFor(() => {
+      const region = document.querySelector(".vps-announcer");
+      expect(region?.textContent).toContain("1 result available");
+    });
+
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await waitFor(() => expect(args.onSelectionChange).toHaveBeenCalled());
+    await expect(within(document.body).getByRole("listbox")).toBeInTheDocument();
+
+    // Clear filter text, then first Escape closes the popover, leaving the dialog open.
+    await userEvent.clear(input);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(within(document.body).queryByRole("listbox")).toBeNull());
+    await expect(
+      within(dialog).getByRole("button", { name: "Remove Ananya Rao" }),
+    ).toBeInTheDocument();
+    await expect(
+      within(document.body).getByRole("dialog", { name: "Edit assignees" }),
+    ).toBeInTheDocument();
+
+    // Second Escape closes the dialog.
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(
+        within(document.body).queryByRole("dialog", { name: "Edit assignees" }),
+      ).toBeNull(),
+    );
   },
 };
