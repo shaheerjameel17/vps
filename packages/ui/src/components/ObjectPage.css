@@ -1,0 +1,208 @@
+/*
+ * Object page (ENG-006 §7, §13.4, §14.2, §15.2, §15.3, §16.6, §19.5; PLT-53).
+ * Centred reading column (max 760 px = size.overlay.dialog-lg + space.40) beside an inline-end
+ * properties panel (size.panel.properties, 320 px). Logical properties only for RTL.
+ */
+.vps-object-page {
+  display: flex;
+  flex-direction: row;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-block-size: 0;
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+}
+
+.vps-object-page__main {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding-block: var(--space-24);
+  padding-inline: var(--space-24);
+  overflow-y: auto;
+}
+
+.vps-object-page__reading {
+  box-sizing: border-box;
+  width: 100%;
+  max-inline-size: calc(var(--size-overlay-dialog-lg) + var(--space-40));
+}
+
+.vps-object-page__header {
+  display: flex;
+  flex-direction: column;
+}
+
+.vps-object-page__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin-block-end: var(--space-8);
+}
+
+.vps-object-page__title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--type-title-lg-family);
+  font-size: var(--type-title-lg-size);
+  line-height: var(--type-title-lg-line-height);
+  font-weight: var(--type-title-lg-weight);
+  font-variant-numeric: var(--type-title-lg-variant-numeric);
+}
+
+/* ENG-006 §15.2 & §15.3: reading text 15/24, 8 px below title. */
+.vps-object-page__description {
+  margin-block-start: var(--space-8);
+  color: var(--color-text-primary);
+  font-family: var(--type-reading-family);
+  font-size: var(--type-reading-size);
+  line-height: var(--type-reading-line-height);
+  font-weight: var(--type-reading-weight);
+  font-variant-numeric: var(--type-reading-variant-numeric);
+}
+
+.vps-object-page__description > p {
+  margin: 0;
+}
+
+.vps-object-page__description > p + p {
+  margin-block-start: var(--space-12);
+}
+
+/* ENG-006 §15.3: 32 px from description to first section, and 32 px between sections. */
+.vps-object-page__sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+  margin-block-start: var(--space-32);
+}
+
+/* ENG-006 §15.3: 12 px from section heading to content. */
+.vps-object-page__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.vps-object-page__section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.vps-object-page__section-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--type-subtitle-family);
+  font-size: var(--type-subtitle-size);
+  line-height: var(--type-subtitle-line-height);
+  font-weight: var(--type-subtitle-weight);
+  font-variant-numeric: var(--type-subtitle-variant-numeric);
+}
+
+.vps-object-page__section-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.vps-object-page__section-body {
+  min-inline-size: 0;
+}
+
+/* Inline-end properties panel (320 px, size.panel.properties). */
+.vps-object-page__panel {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  min-block-size: 0;
+  inline-size: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  background: var(--color-bg-canvas);
+  border-inline-start: 0 solid transparent;
+  transition:
+    inline-size var(--motion-fast) var(--motion-easing-exit),
+    opacity var(--motion-fast) var(--motion-easing-exit),
+    visibility var(--motion-instant) linear var(--motion-fast);
+}
+
+.vps-object-page__panel[data-open] {
+  inline-size: var(--size-panel-properties);
+  opacity: 1;
+  visibility: visible;
+  border-inline-start: var(--border-width-default) solid var(--color-border-subtle);
+  transition:
+    inline-size var(--motion-fast) var(--motion-easing-standard),
+    opacity var(--motion-fast) var(--motion-easing-standard),
+    visibility var(--motion-instant);
+}
+
+.vps-object-page__panel-inner {
+  box-sizing: border-box;
+  flex: none;
+  inline-size: var(--size-panel-properties);
+  min-block-size: 0;
+  padding: var(--space-8);
+  overflow-y: auto;
+}
+
+/* Narrow widths (< 720 px): stack the properties panel below the reading column. */
+.vps-object-page[data-panel-layout="stacked"] {
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.vps-object-page[data-panel-layout="stacked"] .vps-object-page__main {
+  flex: none;
+  overflow-y: visible;
+  padding-inline: var(--space-16);
+}
+
+.vps-object-page[data-panel-layout="stacked"] .vps-object-page__panel {
+  display: none;
+  width: 100%;
+  border-inline-start: 0 solid transparent;
+  transition: none;
+}
+
+.vps-object-page[data-panel-layout="stacked"] .vps-object-page__panel[data-open] {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  overflow: visible;
+  border-inline-start: 0 solid transparent;
+  border-block-start: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+.vps-object-page[data-panel-layout="stacked"] .vps-object-page__panel-inner {
+  width: 100%;
+  max-inline-size: calc(var(--size-overlay-dialog-lg) + var(--space-40));
+  padding-block: var(--space-16);
+  padding-inline: var(--space-16);
+  overflow-y: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-object-page__panel {
+    transition:
+      inline-size var(--motion-instant) linear var(--motion-fast),
+      opacity var(--motion-fast) var(--motion-easing-exit),
+      visibility var(--motion-instant) linear var(--motion-fast);
+  }
+  .vps-object-page__panel[data-open] {
+    transition:
+      inline-size var(--motion-instant),
+      opacity var(--motion-fast) var(--motion-easing-standard),
+      visibility var(--motion-instant);
+  }
+}
