@@ -119,4 +119,5 @@ export { defaultToastMaxVisible, toastTimeout } from "./components/toastQueue";
 export { appShellCollapseWidth } from "./components/AppShell";
 export { defaultDisplayLayouts, DisplayOptionsPanel } from "./components/DisplayOptions";
 export { viewToolbarCollapseWidth } from "./components/ViewToolbar";
+export { objectPageStackWidth } from "./components/ObjectPage";
 export { usePlatform } from "./components/VultoProvider";

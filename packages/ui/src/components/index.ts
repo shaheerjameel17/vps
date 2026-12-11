@@ -184,3 +184,9 @@ export type {
   PlannerRowGroup,
   PlannerWeek,
 } from "./PlannerGrid";
+export { ObjectPage, ObjectPageSection } from "./ObjectPage";
+export type {
+  ObjectPagePanelLayout,
+  ObjectPageProps,
+  ObjectPageSectionProps,
+} from "./ObjectPage";

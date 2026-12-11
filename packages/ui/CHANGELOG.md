@@ -7,6 +7,13 @@ Breaking changes are marked **BREAKING**.
 
 ### Added
 
+- **`ObjectPage` and `ObjectPageSection` (`PLT-53`):** object page layout pattern with a centred
+  reading column (max 760 px using `size.overlay.dialog-lg + space.40`), `type/reading` description
+  and §15.3 spacing rhythm (title → description 8 px, description → first section 32 px, between
+  sections 32 px, heading → content 12 px), and an inline-end complementary properties panel
+  (`size.panel.properties`, 320 px) that hides cleanly via `isPanelOpen` while keeping the reading
+  column centred, and stacks below the reading column below 720 px (`panelLayout="auto"`).
+  Logical CSS properties only for RTL.
 - **`PlannerGrid` (`PLT-95`):** Planner grid pattern with weekly columns (`size.cell.week`),
   sticky name column (`Avatar` + truncated name/subtitle) and sticky week capacity headers,
   dense rows (flat or grouped with counts, plus unfilled staffing-need rows and optional team
