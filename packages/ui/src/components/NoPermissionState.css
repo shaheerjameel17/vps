@@ -1,0 +1,19 @@
+/* The secondary link of a no-permission state. The layout is StateBlock.css's. */
+.vps-no-permission-state__link {
+  color: var(--color-text-link);
+  border-radius: var(--radius-mark);
+  text-decoration: underline;
+  cursor: pointer;
+  outline: none;
+}
+.vps-no-permission-state__link[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+@media (pointer: coarse) {
+  .vps-no-permission-state__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--size-touch);
+  }
+}

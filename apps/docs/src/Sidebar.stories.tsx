@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
+  CircleHelp,
   FolderKanban,
   Inbox,
   ListTodo,
   MenuItem,
   Plus,
+  Settings,
   Sidebar,
   SidebarItem,
   SidebarSection,
@@ -337,5 +339,43 @@ export const SearchOpensPalette: Story = {
     await userEvent.click(view.getByRole("button", { name: "New" }));
     await expect(view.getByTestId("created")).toHaveTextContent("pressed 1 times");
     await expect(view.getByTestId("open-state")).toHaveTextContent("Closed.");
+  },
+};
+
+/** Optional footer pinned below the navigation list (user/profile or help links). */
+export const WithFooter: Story = {
+  ...noFrame,
+  parameters: { layout: "padded" },
+  render: () => (
+    <SidebarFrame>
+      <Sidebar
+        aria-label="Primary"
+        header={
+          <SidebarSwitcher label="Vulto Professional Services" mark="VP">
+            <MenuItem id="settings">Workspace settings</MenuItem>
+          </SidebarSwitcher>
+        }
+        footer={
+          <ul className="vps-sidebar__list">
+            <SidebarItem href="#/settings" label="Workspace settings" icon={Settings} />
+            <SidebarItem href="#/help" label="Help & docs" icon={CircleHelp} />
+          </ul>
+        }
+      >
+        <SidebarItem href="#/inbox" label="Inbox" icon={Inbox} count={3} />
+        <SidebarItem href="#/tasks" label="My tasks" icon={ListTodo} isCurrent />
+        <SidebarSection title="Delivery">
+          <SidebarItem href="#/projects" label="Projects" icon={FolderKanban} />
+        </SidebarSection>
+      </Sidebar>
+    </SidebarFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    const nav = view.getByRole("navigation", { name: "Primary" });
+    await expect(
+      within(nav).getByRole("link", { name: "Workspace settings" }),
+    ).toBeVisible();
+    await expect(within(nav).getByRole("link", { name: "Help & docs" })).toBeVisible();
   },
 };

@@ -12,6 +12,7 @@ import {
 import { resolvedThemes } from "@vps/ui/internal";
 import {
   contrastRatio,
+  defaultDisplayLayouts,
   DisplayOptionsPanel,
   markContrastMinimum,
   textContrastMinimum,
@@ -136,7 +137,7 @@ describe("PLT-51 DisplayOptions markup", () => {
     expect(html).toContain('aria-label="Layout"');
     expect(html).toContain("List");
     expect(html).toContain("Board");
-    expect(html).toContain("Timeline");
+    expect(html).not.toContain("Timeline");
     expect(html).toContain("Grouping");
     expect(html).toContain("Sub-grouping");
     expect(html).toContain("Ordering");
@@ -145,6 +146,25 @@ describe("PLT-51 DisplayOptions markup", () => {
     expect(html).toContain("Show sub-tasks");
     expect(html).toContain("Display properties");
     expect(html).toContain("Reset to defaults");
+  });
+
+  it("defaults layouts to List and Board (without Timeline) and allows overriding via layouts prop", () => {
+    expect(defaultDisplayLayouts.map((layout) => layout.id)).toEqual(["list", "board"]);
+
+    const customHtml = renderToStaticMarkup(
+      provided(
+        <DisplayOptionsPanel
+          layouts={[
+            { id: "list", label: "List" },
+            { id: "table", label: "Table" },
+          ]}
+          defaultSelectedLayoutKey="list"
+        />,
+      ),
+    );
+    expect(customHtml).toContain("List");
+    expect(customHtml).toContain("Table");
+    expect(customHtml).not.toContain("Board");
   });
 });
 

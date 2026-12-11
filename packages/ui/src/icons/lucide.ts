@@ -45,6 +45,7 @@ import {
   ListFilter as RawListFilter,
   ListTodo as RawListTodo,
   LoaderCircle as RawLoaderCircle,
+  Lock as RawLock,
   MessageSquare as RawMessageSquare,
   MessageSquarePlus as RawMessageSquarePlus,
   Package as RawPackage,
@@ -115,6 +116,7 @@ export const Link: RegistryIcon = RawLink as unknown as RegistryIcon;
 export const ListFilter: RegistryIcon = RawListFilter as unknown as RegistryIcon;
 export const ListTodo: RegistryIcon = RawListTodo as unknown as RegistryIcon;
 export const LoaderCircle: RegistryIcon = RawLoaderCircle as unknown as RegistryIcon;
+export const Lock: RegistryIcon = RawLock as unknown as RegistryIcon;
 export const MessageSquare: RegistryIcon = RawMessageSquare as unknown as RegistryIcon;
 export const MessageSquarePlus: RegistryIcon =
   RawMessageSquarePlus as unknown as RegistryIcon;

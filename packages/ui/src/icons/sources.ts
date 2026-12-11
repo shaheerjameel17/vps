@@ -75,4 +75,5 @@ export const iconSources = {
   Circle: `${status}: neutral`,
   Ban: "ENG-006 §3.2 warning: blocked",
   LoaderCircle: "PRD-008 §6 loading state",
+  Lock: "ENG-006 §7 no permission state (PLT-108)",
 } as const;

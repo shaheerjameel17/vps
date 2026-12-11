@@ -17,6 +17,7 @@ import {
   ListRow,
   ListTodo,
   LoadingState,
+  NoPermissionState,
   PanelSection,
   PanelStack,
   PriorityIcon,
@@ -461,6 +462,45 @@ export function FourStatesSurface({
       );
     }
 
+    if (currentState === "no_permission") {
+      if (surface === "list") {
+        return (
+          <NoPermissionState
+            size="page"
+            headingLevel={headingLevel}
+            title="You don't have access to Vulto Studio tasks"
+            description="Ask a workspace admin or the project owner to grant you access."
+            action={
+              onCreate ? { label: "Request access", onAction: handleCreate } : undefined
+            }
+          />
+        );
+      }
+      if (surface === "board") {
+        return (
+          <NoPermissionState
+            size="page"
+            headingLevel={headingLevel}
+            title="You don't have access to this board"
+            description="Ask a project manager to add you to the Vulto Studio board."
+            action={
+              onCreate ? { label: "Request access", onAction: handleCreate } : undefined
+            }
+          />
+        );
+      }
+      return (
+        <NoPermissionState
+          size="inline"
+          title="Properties are restricted"
+          description="Ask a workspace admin for viewer access."
+          action={
+            onCreate ? { label: "Request access", onAction: handleCreate } : undefined
+          }
+        />
+      );
+    }
+
     if (surface === "list") {
       return (
         <div ref={contentRef} role="group" aria-label={surfaceRegionLabel("list")}>
@@ -514,7 +554,8 @@ export function FourStatesSurface({
                 key === "populated" ||
                 key === "loading" ||
                 key === "empty" ||
-                key === "error"
+                key === "error" ||
+                key === "no_permission"
               ) {
                 updateState(key);
               }
@@ -587,9 +628,9 @@ export function FourStatesPage() {
   return (
     <UsagePage
       title="Four states"
-      summary="Loading, empty, error and populated states composed across list, board and panel surfaces using LoadingState, EmptyState and ErrorState with Vulto Studio fixtures (ENG-006 §6, §7, §8, §19.4, §19.5)."
-      links="ENG-006 §6, §7, §8, §19.4, §19.5, §19.7 · ADR-013 · PLT-83 · PLT-96"
-      purposeNote="Switch any surface between Populated, Loading, Empty and Error using the tabs below. In Empty, toggle 'Can create' to compare the actionable and read-only permission variants. In Error, the first Retry fails (triggering role='alert' while keeping focus on Retry) and the second succeeds (moving focus to the loaded content)."
+      summary="Loading, empty, error, no permission and populated states composed across list, board and panel surfaces using LoadingState, EmptyState, ErrorState and NoPermissionState with Vulto Studio fixtures (ENG-006 §6, §7, §8, §19.4, §19.5, §20.4)."
+      links="ENG-006 §6, §7, §8, §19.4, §19.5, §19.7, §20.4 · ADR-013 · PLT-83 · PLT-96 · PLT-108"
+      purposeNote="Switch any surface between Populated, Loading, Empty, Error and No permission using the tabs below. In Empty, toggle 'Can create' to compare the actionable and read-only permission variants. In Error, the first Retry fails (triggering role='alert' while keeping focus on Retry) and the second succeeds (moving focus to the loaded content)."
       purpose={<AllFourStatesShowcase />}
       anatomy={[
         [
@@ -607,6 +648,10 @@ export function FourStatesPage() {
         [
           "Error",
           "ErrorState with Retry and optional Technical details disclosure. No live role on initial page load; role='alert' only when raised by user action or a failed retry (ENG-006 §19.5).",
+        ],
+        [
+          "No permission",
+          "NoPermissionState with Lock icon, title (what cannot be seen), description (who to ask), and optional Request access action. No Retry button; static content announced once via the persistent status region (ENG-006 §7, §20.4).",
         ],
       ]}
       variantsNote="All three surfaces in their read-only empty state (no create permission), narrow container widths, and right-to-left layout."
@@ -637,6 +682,9 @@ export function FourStatesPage() {
           </SpecimenRow>
           <SpecimenRow label="Panel — Error">
             <FourStatesSurface surface="panel" state="error" />
+          </SpecimenRow>
+          <SpecimenRow label="List — No permission">
+            <FourStatesSurface surface="list" state="no_permission" />
           </SpecimenRow>
         </div>
       }
@@ -681,6 +729,7 @@ export function FourStatesPage() {
         stylesheetOf("Spinner"),
         stylesheetOf("EmptyState"),
         stylesheetOf("ErrorState"),
+        stylesheetOf("NoPermissionState"),
         stylesheetOf("StateBlock"),
         stylesheetOf("GroupedList"),
         stylesheetOf("Board"),

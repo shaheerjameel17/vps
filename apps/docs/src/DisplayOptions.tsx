@@ -117,7 +117,7 @@ export function DisplayOptionsPage() {
   return (
     <UsagePage
       title="Display options"
-      summary="Non-modal popover opened from the View toolbar's SlidersHorizontal button. Holds the List / Board / Timeline layout switcher, grouping, sub-grouping and ordering selects, view toggles, and selectable display-property pills (ENG-006 §16.8, PLT-35)."
+      summary="Non-modal popover opened from the View toolbar's SlidersHorizontal button. Holds the List / Board layout switcher (customizable via layouts), grouping, sub-grouping and ordering selects, view toggles, and selectable display-property pills (ENG-006 §16.8, §20.4, PLT-35)."
       links="ENG-006 §14.3, §16.8, §19.4, §19.5, §19.7 · ADR-013 · PLT-35 · PLT-51"
       purposeNote="Open the popover from the circle icon button; Escape closes it and returns focus to the trigger. All state is controlled with the §19.7 prop vocabulary."
       purpose={<LiveDisplayOptions />}
@@ -125,7 +125,7 @@ export function DisplayOptionsPage() {
         ["Trigger", "Circle IconButton (SlidersHorizontal) opening a non-modal Popover."],
         [
           "Layout toggle",
-          "Minimal horizontal radiogroup (List / Board / Timeline) pending PLT-62 SegmentedControl.",
+          "SegmentedControl layout switcher (List / Board by default; pass layouts to customize).",
         ],
         [
           "Grouping & ordering",
@@ -186,7 +186,7 @@ export function DisplayOptionsPage() {
         ["Enter / Space", "Opens the Display options popover from its trigger."],
         [
           "Arrow Left / Right",
-          "Switches between List, Board, and Timeline inside the layout group.",
+          "Switches between the configured layout options inside the layout group.",
         ],
         ["Tab", "Moves through layout, selects, switches, property pills, and reset."],
         ["Space", "Toggles the focused switch or display-property chip."],

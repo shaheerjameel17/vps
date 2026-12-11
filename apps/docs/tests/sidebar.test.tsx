@@ -341,3 +341,20 @@ describe("PLT-65 Sidebar exports", () => {
     }
   });
 });
+
+describe("PLT-108 Sidebar footer", () => {
+  it("renders the optional footer below the body and omits it when not provided", () => {
+    expect(markup(sidebar)).not.toContain("vps-sidebar__footer");
+
+    const withFooter = markup(
+      <Sidebar aria-label="Primary" footer={<a href="#/help">Help</a>}>
+        <SidebarItem href="#/inbox" label="Inbox" icon={Inbox} />
+      </Sidebar>,
+    );
+    const bodyIndex = withFooter.indexOf("vps-sidebar__body");
+    const footerIndex = withFooter.indexOf("vps-sidebar__footer");
+    expect(footerIndex).toBeGreaterThan(bodyIndex);
+    expect(withFooter).toContain('href="#/help"');
+    expect(rule(".vps-sidebar__footer").get("flex")).toBe("none");
+  });
+});
