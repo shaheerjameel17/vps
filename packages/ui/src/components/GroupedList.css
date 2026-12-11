@@ -1,0 +1,58 @@
+/*
+ * List with group bands (ENG-006 §14.2, §15.3, §16.1, §16.8; PLT-51).
+ * Holds the inset bulk action bar (when rows are checked) above the grouped List.
+ * Logical properties only so RTL mirrors automatically.
+ */
+.vps-grouped-list {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+}
+
+/* Bulk bar: inset 8 px from the panel edge (§15.3), hairline + elevation 1. */
+.vps-grouped-list__bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  margin-block-start: var(--space-4);
+  margin-block-end: var(--space-4);
+  margin-inline: var(--space-8);
+  padding-block: var(--space-4);
+  padding-inline: var(--space-12);
+  color: var(--color-text-primary);
+  background: var(--color-bg-overlay);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-control);
+  box-shadow: var(--elevation-1);
+}
+
+.vps-grouped-list__bulk-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.vps-grouped-list__bulk-count {
+  color: var(--color-text-primary);
+  font-family: var(--type-numeric-family);
+  font-size: var(--type-body-strong-size);
+  line-height: var(--type-body-strong-line-height);
+  font-weight: var(--type-body-strong-weight);
+  font-variant-numeric: var(--type-numeric-variant-numeric);
+}
+
+.vps-grouped-list__bulk-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.vps-grouped-list__body {
+  min-block-size: 0;
+}

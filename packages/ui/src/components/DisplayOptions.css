@@ -1,0 +1,137 @@
+/*
+ * Display options popover (ENG-006 §14.3, §16.8, §19.2, §19.4; PLT-35, PLT-51).
+ * Holds the minimal segmented layout switcher (until PLT-62 ships SegmentedControl),
+ * grouping/sub-grouping/ordering selects, view switches, and display-property pills.
+ * Logical properties only so RTL mirrors automatically.
+ */
+.vps-display-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  box-sizing: border-box;
+  inline-size: var(--size-panel-properties);
+  max-inline-size: 100%;
+  padding: var(--space-8);
+  color: var(--color-text-primary);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+
+.vps-display-options__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.vps-display-options__section + .vps-display-options__section {
+  padding-block-start: var(--space-12);
+  border-block-start: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+/* Minimal segmented layout switcher (List / Board / Timeline), pending PLT-62. */
+.vps-display-options__layout {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--color-bg-subtle);
+  border: var(--border-width-default) solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.vps-display-options__segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: var(--size-control-sm);
+  padding-block: 0;
+  padding-inline: var(--space-8);
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: var(--border-width-default) solid transparent;
+  border-radius: var(--radius-control);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  transition:
+    background-color var(--motion-fast) var(--motion-easing-standard),
+    border-color var(--motion-fast) var(--motion-easing-standard),
+    color var(--motion-fast) var(--motion-easing-standard);
+}
+
+.vps-display-options__segment[data-hovered] {
+  color: var(--color-text-primary);
+  background: var(--color-bg-hover);
+}
+
+/* Selected segment uses bg.surface + border.field (≥ 3:1 in Light and Dark) + bold weight. */
+.vps-display-options__segment[data-selected] {
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+  border-color: var(--color-border-field);
+  font-weight: var(--type-body-strong-weight);
+}
+
+.vps-display-options__segment[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+.vps-display-options__segment[data-disabled] {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.vps-display-options__selects {
+  gap: var(--space-8);
+}
+
+.vps-display-options__toggles {
+  gap: var(--space-6);
+}
+
+.vps-display-options__toggle-row {
+  display: flex;
+  align-items: center;
+}
+
+.vps-display-options__heading {
+  color: var(--color-text-secondary);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
+}
+
+.vps-display-options__properties {
+  gap: var(--space-8);
+}
+
+.vps-display-options__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-block-start: var(--space-8);
+  border-block-start: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+@media (pointer: coarse) {
+  .vps-display-options__segment {
+    min-block-size: var(--size-touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-display-options__segment {
+    transition: none;
+  }
+}

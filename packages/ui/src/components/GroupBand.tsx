@@ -51,17 +51,49 @@ export function GroupBand({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const keepFocus = useRef(false);
   // Closing a band removes the row the list had focused, and the list then takes
-  // focus itself. Give it back to the band so Enter and Space can toggle again.
+  // focus itself. Give it back to the band so Enter and Space can toggle again,
+  // without stealing focus if the user already navigated to another band or row.
   useEffect(() => {
     if (!keepFocus.current) return;
     keepFocus.current = false;
-    const frame = requestAnimationFrame(() => buttonRef.current?.focus());
+    const frame = requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (
+        !active ||
+        active === document.body ||
+        active === buttonRef.current ||
+        active.getAttribute("role") === "grid"
+      ) {
+        buttonRef.current?.focus();
+      }
+    });
     return () => cancelAnimationFrame(frame);
   }, [open]);
   const toggle = () => {
     keepFocus.current = true;
     if (isExpanded === undefined) setOpenByDefault(!open);
     onExpandedChange?.(!open);
+  };
+  const handleKeyDown = (event: {
+    key: string;
+    preventDefault: () => void;
+    stopPropagation: () => void;
+  }) => {
+    const isRtl =
+      buttonRef.current !== null &&
+      typeof getComputedStyle === "function" &&
+      getComputedStyle(buttonRef.current).direction === "rtl";
+    const collapseKey = isRtl ? "ArrowRight" : "ArrowLeft";
+    const expandKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    if (event.key === collapseKey && open) {
+      event.preventDefault();
+      event.stopPropagation();
+      toggle();
+    } else if (event.key === expandKey && !open) {
+      event.preventDefault();
+      event.stopPropagation();
+      toggle();
+    }
   };
   return (
     <GridListSection
@@ -78,6 +110,7 @@ export function GroupBand({
             aria-expanded={open}
             aria-controls={rowsId}
             onPress={toggle}
+            onKeyDown={handleKeyDown}
             // The list pulls focus back to a row when a child of the grid takes
             // it; keeping the event here lets the band hold focus for Tab and Enter.
             onFocus={(event) => event.stopPropagation()}
