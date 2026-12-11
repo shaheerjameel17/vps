@@ -81,6 +81,13 @@ export { inboxItemName, inboxKeys } from "./components/InboxItem";
 export { defaultLabelChipColor, labelChipColors } from "./components/LabelChip";
 export { loadingShapes } from "./components/LoadingState";
 export { loadingText } from "./components/loadingText";
+export {
+  computePlannerPercent,
+  formatPlannerCellLabel,
+  formatPlannerHours,
+  getPlannerHeatBand,
+  plannerCellKey,
+} from "./components/PlannerGrid";
 export { submenuOpenDelay } from "./components/Menu";
 export { peekKeys } from "./components/PeekPanel";
 export { emptyValueMark, emptyValueName } from "./components/PropertyRow";

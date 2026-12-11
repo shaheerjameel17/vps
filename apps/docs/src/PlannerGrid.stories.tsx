@@ -1,0 +1,208 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { PlannerGrid, VultoProvider } from "@vps/ui";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+  PlannerFrame,
+  PlannerGridPage,
+  stateShowcaseRows,
+  studioGroups,
+  studioWeeks,
+} from "./PlannerGrid";
+
+const meta = {
+  title: "Patterns/Planner grid",
+  component: PlannerGrid,
+  args: {
+    "aria-label": "Vulto Studio resource planner",
+    weeks: studioWeeks,
+    groups: studioGroups,
+    showTotals: true,
+    showLegend: true,
+  },
+  argTypes: {
+    showTotals: { control: "boolean" },
+    showLegend: { control: "boolean" },
+    isLoading: { control: "boolean" },
+    weeks: { control: false },
+    rows: { control: false },
+    groups: { control: false },
+    selectedKey: { control: false },
+    defaultSelectedKey: { control: false },
+    onSelectionChange: { control: false },
+    onAction: { control: false },
+    emptyState: { control: false },
+    renderCellPopover: { control: false },
+  },
+  decorators: [
+    (Story) => (
+      <VultoProvider platform="other">
+        <Story />
+      </VultoProvider>
+    ),
+  ],
+} satisfies Meta<typeof PlannerGrid>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Usage: Story = {
+  parameters: { layout: "fullscreen" },
+  render: () => <PlannerGridPage />,
+};
+
+export const Playground: Story = {
+  parameters: { layout: "padded" },
+  render: (args) => (
+    <PlannerFrame>
+      <PlannerGrid {...args} />
+    </PlannerFrame>
+  ),
+};
+
+export const AllStates: Story = {
+  name: "All cell states",
+  parameters: { layout: "padded" },
+  render: () => (
+    <PlannerFrame>
+      <PlannerGrid
+        aria-label="Planner cell states"
+        nameColumnLabel="Project"
+        weeks={studioWeeks}
+        rows={stateShowcaseRows}
+        showLegend
+      />
+    </PlannerFrame>
+  ),
+};
+
+export const Loading: Story = {
+  parameters: { layout: "padded" },
+  render: () => (
+    <PlannerFrame>
+      <PlannerGrid
+        aria-label="Loading planner"
+        weeks={studioWeeks}
+        rows={[]}
+        isLoading
+        loadingRows={4}
+      />
+    </PlannerFrame>
+  ),
+};
+
+export const NarrowScroll: Story = {
+  name: "Narrow horizontal scroll",
+  parameters: { layout: "padded" },
+  render: () => (
+    <PlannerFrame narrow>
+      <PlannerGrid
+        aria-label="Narrow resource planner"
+        weeks={studioWeeks}
+        groups={studioGroups}
+        showTotals
+      />
+    </PlannerFrame>
+  ),
+};
+
+export const RightToLeft: Story = {
+  name: "Right to left",
+  parameters: { layout: "padded" },
+  render: () => (
+    <PlannerFrame dir="rtl">
+      <PlannerGrid
+        aria-label="Right to left resource planner"
+        weeks={studioWeeks}
+        groups={studioGroups}
+        showTotals
+        showLegend
+      />
+    </PlannerFrame>
+  ),
+};
+
+export const KeyboardWalkthrough: Story = {
+  name: "Keyboard walkthrough",
+  parameters: { layout: "padded" },
+  args: {
+    onAction: fn(),
+    onSelectionChange: fn(),
+  },
+  render: (args) => (
+    <PlannerFrame>
+      <PlannerGrid
+        aria-label="Vulto Studio resource planner"
+        weeks={studioWeeks}
+        groups={studioGroups}
+        showTotals
+        showLegend
+        onAction={args.onAction}
+        onSelectionChange={args.onSelectionChange}
+      />
+    </PlannerFrame>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const view = within(canvasElement);
+    const firstCell = view.getByRole("gridcell", { name: /^Bilal Ahmed, W1,/ });
+    firstCell.focus();
+    await waitFor(() => expect(firstCell).toHaveFocus());
+
+    // ArrowRight moves to W2 (overallocated).
+    await userEvent.keyboard("{ArrowRight}");
+    const w2Cell = view.getByRole("gridcell", {
+      name: /^Bilal Ahmed, W2,.*overallocated/,
+    });
+    await waitFor(() => expect(w2Cell).toHaveFocus());
+
+    // ArrowRight moves to W3 (acknowledged), ArrowRight to W4 (32 h capacity + tentative).
+    await userEvent.keyboard("{ArrowRight}");
+    const w3Cell = view.getByRole("gridcell", {
+      name: /^Bilal Ahmed, W3,.*acknowledged/,
+    });
+    await waitFor(() => expect(w3Cell).toHaveFocus());
+
+    await userEvent.keyboard("{ArrowRight}");
+    const w4Cell = view.getByRole("gridcell", {
+      name: /^Bilal Ahmed, W4, 85% \+15% of 32 h, tentative$/,
+    });
+    await waitFor(() => expect(w4Cell).toHaveFocus());
+
+    // Enter opens the cell detail popover; Escape closes it and returns focus to W4.
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onSelectionChange).toHaveBeenCalledWith("bilal-ahmed:w4");
+    const dialog = await waitFor(() =>
+      within(document.body).getByRole("dialog", { name: "Bilal Ahmed, W4 details" }),
+    );
+    await expect(dialog).toHaveTextContent("Capacity 32 h");
+    await expect(dialog).toHaveTextContent("Vulto Studio");
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(
+        within(document.body).queryByRole("dialog", { name: "Bilal Ahmed, W4 details" }),
+      ).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(w4Cell).toHaveFocus());
+
+    // Home / End move to first and last week of the row; PageUp / PageDown jump by 4 weeks.
+    await userEvent.keyboard("{Home}");
+    await waitFor(() => expect(firstCell).toHaveFocus());
+    await userEvent.keyboard("{PageDown}");
+    const w5Cell = view.getByRole("gridcell", {
+      name: /^Bilal Ahmed, W5,.*closed week$/,
+    });
+    await waitFor(() => expect(w5Cell).toHaveFocus());
+    await userEvent.keyboard("{PageUp}");
+    await waitFor(() => expect(firstCell).toHaveFocus());
+    await userEvent.keyboard("{End}");
+    const w6Cell = view.getByRole("gridcell", { name: /^Bilal Ahmed, W6,/ });
+    await waitFor(() => expect(w6Cell).toHaveFocus());
+
+    // ArrowDown moves to the same week (W6) in the next row (Sana Tariq).
+    await userEvent.keyboard("{ArrowDown}");
+    const sanaW6 = view.getByRole("gridcell", {
+      name: /^Sana Tariq, W6, 0% of 40 h, empty$/,
+    });
+    await waitFor(() => expect(sanaW6).toHaveFocus());
+  },
+};

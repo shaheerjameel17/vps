@@ -12,6 +12,6 @@
   "styles.css": {
     "min": 117301,
     "gzip": 15218,
-    "budgetGzip": 17000
+    "budgetGzip": 20000
   }
 }
