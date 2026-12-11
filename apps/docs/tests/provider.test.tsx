@@ -116,6 +116,7 @@ describe("public surface", () => {
     "plannerCellKey",
     "useCommandPaletteShortcut",
     "useIsModalOpen",
+    "usePeekList",
   ];
   const vocabularies = [
     "priorities",

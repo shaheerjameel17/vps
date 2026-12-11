@@ -75,7 +75,7 @@ function isTyping(target: Element): boolean {
 export function PeekPanel({
   breadcrumb,
   "aria-label": ariaLabel,
-  breadcrumbLabel = "Breadcrumb",
+  breadcrumbLabel = "Peek breadcrumb",
   isOpen,
   defaultOpen = false,
   onOpenChange,
@@ -147,6 +147,32 @@ export function PeekPanel({
   const modalOpen = useIsModalOpen();
 
   useEffect(() => {
+    if (!open || modalOpen || !stepping) return undefined;
+    const onStepKeyCapture = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.repeat) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const key = event.key.toUpperCase();
+      if (key !== peekKeys.previous && key !== peekKeys.next) return;
+      const target = event.target instanceof Element ? event.target : document.body;
+      // An overlay of its own (a menu, a list box, another dialog) keeps its own type-ahead.
+      const overlay = target.closest('[role="menu"], [role="listbox"], [role="dialog"]');
+      if (overlay && overlay !== panelRef.current) return;
+      if (hasOpenModal()) return;
+      if (isTyping(target)) return;
+      const latest = keys.current;
+      event.preventDefault();
+      event.stopPropagation();
+      if (key === peekKeys.previous && !latest.isPreviousDisabled) {
+        step(latest.onPrevious);
+      } else if (key === peekKeys.next && !latest.isNextDisabled) {
+        step(latest.onNext);
+      }
+    };
+    document.addEventListener("keydown", onStepKeyCapture, true);
+    return () => document.removeEventListener("keydown", onStepKeyCapture, true);
+  }, [open, modalOpen, stepping, step]);
+
+  useEffect(() => {
     if (!open || modalOpen) return undefined;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing) return;
@@ -156,22 +182,15 @@ export function PeekPanel({
       const overlay = target.closest('[role="menu"], [role="listbox"], [role="dialog"]');
       if (overlay && overlay !== panelRef.current) return;
       if (hasOpenModal()) return;
-      const key = event.key.toUpperCase();
-      const latest = keys.current;
       if (event.key === "Escape") {
+        if (isTyping(target) && !panelRef.current?.contains(target)) return;
         event.preventDefault();
-        latest.close();
-      } else if (isTyping(target) || event.repeat) {
-        return;
-      } else if (key === peekKeys.previous && !latest.isPreviousDisabled) {
-        step(latest.onPrevious);
-      } else if (key === peekKeys.next && !latest.isNextDisabled) {
-        step(latest.onNext);
+        keys.current.close();
       }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open, modalOpen, step]);
+  }, [open, modalOpen]);
 
   if (!open) return null;
 
@@ -200,6 +219,7 @@ export function PeekPanel({
         <Breadcrumb
           items={breadcrumb}
           label={breadcrumbLabel}
+          currentKind="location"
           className="vps-peek__breadcrumb"
         />
         <div className="vps-peek__controls">

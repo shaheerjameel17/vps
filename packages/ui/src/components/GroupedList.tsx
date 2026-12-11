@@ -71,6 +71,8 @@ export interface GroupedListProps {
   disabledKeys?: Iterable<Key>;
   /** Opens a row on Enter or press (§19.7). */
   onAction?: (key: Key) => void;
+  /** Hears the key of the row that currently holds focus, or `null` when focus leaves. */
+  onFocusedKeyChange?: (key: Key | null) => void;
   /** What to show when the list has no rows. */
   renderEmptyState?: () => ReactNode;
   /** Actions rendered inside the bulk bar when one or more rows are checked. */
@@ -95,6 +97,7 @@ export function GroupedList({
   onSelectionChange,
   disabledKeys,
   onAction,
+  onFocusedKeyChange,
   renderEmptyState,
   bulkActions,
   bulkBarLabel = "Bulk actions",
@@ -215,6 +218,7 @@ export function GroupedList({
           onSelectionChange={handleSelectionChange}
           disabledKeys={disabledKeys}
           onAction={onAction}
+          onFocusedKeyChange={onFocusedKeyChange}
           renderEmptyState={renderEmptyState}
         >
           {children}

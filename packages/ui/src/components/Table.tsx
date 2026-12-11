@@ -39,7 +39,13 @@ import {
 } from "../tokens/generated/numbers";
 import type { ColumnSize, Key, Selection, SortDescriptor } from "../types";
 import { CheckboxMark } from "./Checkbox";
-import { ariaSelection, enabledKeysIn, keyOf, selectedSet } from "./selection";
+import {
+  ariaSelection,
+  enabledKeysIn,
+  keyOf,
+  selectedSet,
+  useFocusedRowKey,
+} from "./selection";
 import { defaultLoadingRowCount, SkeletonRows } from "./Skeleton";
 
 export type TableSelectionMode = "none" | "multiple";
@@ -119,6 +125,8 @@ export interface TableProps {
   disabledKeys?: Iterable<Key>;
   /** Opens a row: runs on Enter and on a press, with the row's key. */
   onAction?: (key: Key) => void;
+  /** Hears the key of the row that currently holds focus, or `null` when focus leaves. */
+  onFocusedKeyChange?: (key: Key | null) => void;
   /** The column the rows are sorted by, and which way. Sorting the rows is yours. */
   sortDescriptor?: SortDescriptor;
   /** Hears the column and direction a header press asks for. */
@@ -171,6 +179,7 @@ export function Table({
   onSelectionChange,
   disabledKeys,
   onAction,
+  onFocusedKeyChange,
   sortDescriptor,
   onSortChange,
   children,
@@ -178,6 +187,7 @@ export function Table({
 }: TableProps) {
   const container = useRef<HTMLDivElement>(null);
   const table = useRef<HTMLTableElement | HTMLDivElement>(null);
+  useFocusedRowKey(table, '.vps-table__body [role="row"]', onFocusedKeyChange);
   useScrollsWhenNeeded(container);
   // React Aria does not pass aria-busy on, so it is set on the grid element itself.
   useEffect(() => {

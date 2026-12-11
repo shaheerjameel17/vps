@@ -18,7 +18,13 @@ import {
 } from "react-aria-components";
 import type { Key, Selection } from "../types";
 import { CheckboxMark } from "./Checkbox";
-import { ariaSelection, enabledKeysIn, keyOf, selectedSet } from "./selection";
+import {
+  ariaSelection,
+  enabledKeysIn,
+  keyOf,
+  selectedSet,
+  useFocusedRowKey,
+} from "./selection";
 
 export type ListSelectionMode = "none" | "multiple";
 
@@ -34,6 +40,8 @@ export interface ListProps<T extends object> {
   disabledKeys?: Iterable<Key>;
   /** Opens a row: runs on Enter and on a press, with the row's key. */
   onAction?: (key: Key) => void;
+  /** Hears the key of the row that currently holds focus, or `null` when focus leaves. */
+  onFocusedKeyChange?: (key: Key | null) => void;
   /** What to show when there are no rows. */
   renderEmptyState?: () => ReactNode;
   /** Names the list for assistive technology: "Tasks". Required. */
@@ -59,10 +67,12 @@ export function List<T extends object>({
   onSelectionChange,
   disabledKeys,
   onAction,
+  onFocusedKeyChange,
   renderEmptyState,
   "aria-label": ariaLabel,
 }: ListProps<T>) {
   const list = useRef<HTMLDivElement>(null);
+  useFocusedRowKey(list, '.vps-list-row[role="row"]', onFocusedKeyChange);
   return (
     <GridList
       ref={list}

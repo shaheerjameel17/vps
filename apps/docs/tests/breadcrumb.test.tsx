@@ -44,4 +44,22 @@ describe("PLT-94 Breadcrumb", () => {
     fireEvent.click(screen.getByText("Q4 Platform Audit"));
     expect(currentAction).not.toHaveBeenCalled();
   });
+
+  it("supports currentKind='location' and custom landmark label", () => {
+    const html = renderToStaticMarkup(
+      provided(
+        <Breadcrumb
+          label="Peek breadcrumb"
+          currentKind="location"
+          items={[
+            { id: "project", label: "Q4 Platform Audit", href: "#project" },
+            { id: "task", label: "DEL-214" },
+          ]}
+        />,
+      ),
+    );
+    expect(html).toContain('<nav class="vps-breadcrumb" aria-label="Peek breadcrumb">');
+    expect(html).toContain('aria-current="location"');
+    expect(html).not.toContain('aria-current="page"');
+  });
 });
