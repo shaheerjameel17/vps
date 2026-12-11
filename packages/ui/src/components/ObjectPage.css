@@ -1,6 +1,6 @@
 /*
  * Object page (ENG-006 §7, §13.4, §14.2, §15.2, §15.3, §16.6, §19.5; PLT-53).
- * Centred reading column (max 760 px = size.overlay.dialog-lg + space.40) beside an inline-end
+ * Centred reading column (max size.column.reading, 760 px) beside an inline-end
  * properties panel (size.panel.properties, 320 px). Logical properties only for RTL.
  */
 .vps-object-page {
@@ -30,7 +30,7 @@
 .vps-object-page__reading {
   box-sizing: border-box;
   width: 100%;
-  max-inline-size: calc(var(--size-overlay-dialog-lg) + var(--space-40));
+  max-inline-size: var(--size-column-reading);
 }
 
 .vps-object-page__header {
@@ -186,7 +186,7 @@
 
 .vps-object-page[data-panel-layout="stacked"] .vps-object-page__panel-inner {
   width: 100%;
-  max-inline-size: calc(var(--size-overlay-dialog-lg) + var(--space-40));
+  max-inline-size: var(--size-column-reading);
   padding-block: var(--space-16);
   padding-inline: var(--space-16);
   overflow-y: visible;

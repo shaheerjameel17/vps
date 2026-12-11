@@ -1,0 +1,88 @@
+/*
+ * Breadcrumb trail (ENG-006 §13.4, §14.4, §19.5; PLT-50, PLT-94).
+ * Ancestor crumbs sit in text.muted and underline on hover; the final crumb sits in
+ * type.body-strong / text.primary and keeps priority when ancestors truncate.
+ * Logical properties only so RTL mirrors automatically.
+ */
+.vps-breadcrumb {
+  min-inline-size: 0;
+}
+
+.vps-breadcrumb__list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+
+.vps-breadcrumb__item {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+/* The current page is last and keeps priority when ancestors truncate. */
+.vps-breadcrumb__item:last-child {
+  flex-shrink: 0;
+  max-inline-size: 100%;
+}
+
+.vps-breadcrumb__link {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: var(--space-24);
+  color: var(--color-text-muted);
+  border-radius: var(--radius-mark);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.vps-breadcrumb__link[data-hovered] {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+}
+
+.vps-breadcrumb__link[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Current page title uses type.body-strong (§14.4). */
+.vps-breadcrumb__link[data-current] {
+  color: var(--color-text-primary);
+  font-family: var(--type-body-strong-family);
+  font-size: var(--type-body-strong-size);
+  line-height: var(--type-body-strong-line-height);
+  font-weight: var(--type-body-strong-weight);
+  text-decoration: none;
+  cursor: default;
+}
+
+.vps-breadcrumb__text {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vps-breadcrumb__separator {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-icon-muted);
+}
+
+/* Mirror breadcrumb chevron in RTL. */
+:dir(rtl) .vps-breadcrumb__separator {
+  transform: scaleX(-1);
+}

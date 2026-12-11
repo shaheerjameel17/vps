@@ -104,7 +104,7 @@ export const KeyboardWalkthrough: Story = {
     const breadcrumbNav = view.getByRole("navigation", { name: "Breadcrumb" });
     const currentCrumb = within(breadcrumbNav)
       .getByText("Q4 Platform Audit")
-      .closest(".vps-page-header__link");
+      .closest(".vps-breadcrumb__link");
     await expect(currentCrumb).toHaveAttribute("aria-current", "page");
 
     // Ancestor breadcrumb link is keyboard reachable.

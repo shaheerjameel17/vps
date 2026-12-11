@@ -6,8 +6,7 @@
  * Heat-map scale (WCAG AA >= 4.5:1 in both Light and Dark):
  * - empty (0%): bg.surface + text.muted
  * - low (<50%): data.util.low + text.primary (15.27:1 Light, 10.42:1 Dark)
- * - mid (50–89%): accent.default + accent.on (8.11:1 Light, 4.83:1 Dark; data.util.mid
- *   fails 4.5:1 text contrast in Dark — logged as an ENG-006 gap)
+ * - mid (50–89%): data.util.mid + text.primary (4.83:1 Light, 5.11:1 Dark)
  * - high (90–100%): data.util.high + text.inverse (10.52:1 Light, 7.65:1 Dark)
  * - over (>100%): status.danger.bg + status.danger.text (7.97:1 Light, 11.11:1 Dark)
  *   plus 1.5 px status.danger.border outline and alert/check icon
@@ -65,8 +64,8 @@
 }
 
 .vps-planner__swatch[data-band="mid"] {
-  background: var(--color-accent-default);
-  border-color: var(--color-accent-default);
+  background: var(--color-data-util-mid);
+  border-color: var(--color-data-util-mid);
 }
 
 .vps-planner__swatch[data-band="high"] {
@@ -390,8 +389,8 @@
 }
 
 .vps-planner__cell[data-band="mid"] {
-  color: var(--color-accent-on);
-  background: var(--color-accent-default);
+  color: var(--color-text-primary);
+  background: var(--color-data-util-mid);
 }
 
 .vps-planner__cell[data-band="high"] {

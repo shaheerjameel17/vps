@@ -74,8 +74,22 @@ export const KeyboardWalkthrough: Story = {
     const view = within(canvasElement);
     const toolbar = view.getByRole("toolbar", { name: "View options" });
 
-    // Filter menu opens with Enter, chooses an action, and closes.
+    // Roving focus: ArrowRight / ArrowLeft move between toolbar buttons.
     const filterBtn = within(toolbar).getByRole("button", { name: "Filter" });
+    const displayBtn = within(toolbar).getByRole("button", { name: "Display options" });
+    const insightsBtn = within(toolbar).getByRole("button", { name: "Insights" });
+    const panelBtn = within(toolbar).getByRole("button", { name: "Side panel" });
+
+    filterBtn.focus();
+    await expect(filterBtn).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(displayBtn).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(insightsBtn).toHaveFocus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(displayBtn).toHaveFocus();
+
+    // Filter menu opens with Enter, chooses an action, and closes.
     filterBtn.focus();
     await userEvent.keyboard("{Enter}");
     const menu = await waitFor(() => within(document.body).getByRole("menu"));
@@ -86,7 +100,6 @@ export const KeyboardWalkthrough: Story = {
     );
 
     // Display options popover opens with Enter and closes with Escape, returning focus.
-    const displayBtn = within(toolbar).getByRole("button", { name: "Display options" });
     displayBtn.focus();
     await userEvent.keyboard("{Enter}");
     await waitFor(() =>
@@ -103,13 +116,11 @@ export const KeyboardWalkthrough: Story = {
     await waitFor(() => expect(displayBtn).toHaveFocus());
 
     // Insights and Side panel toggle aria-pressed via Space.
-    const insightsBtn = within(toolbar).getByRole("button", { name: "Insights" });
     await expect(insightsBtn).toHaveAttribute("aria-pressed", "false");
     insightsBtn.focus();
     await userEvent.keyboard(" ");
     await expect(insightsBtn).toHaveAttribute("aria-pressed", "true");
 
-    const panelBtn = within(toolbar).getByRole("button", { name: "Side panel" });
     await expect(panelBtn).toHaveAttribute("aria-pressed", "true");
     panelBtn.focus();
     await userEvent.keyboard(" ");

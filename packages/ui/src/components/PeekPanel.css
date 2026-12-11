@@ -42,67 +42,9 @@
   flex: 1;
   min-inline-size: 0;
 }
-.vps-peek__crumbs {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  min-inline-size: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--type-body-family);
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line-height);
-  font-weight: var(--type-body-weight);
-}
-.vps-peek__crumb {
-  display: flex;
-  flex: 0 1 auto;
-  align-items: center;
-  gap: var(--space-4);
-  min-inline-size: 0;
-}
 /* The current item is the last, and keeps its room before the ancestors give theirs. */
-.vps-peek__crumb:last-child {
-  flex-shrink: 0;
+.vps-peek__breadcrumb .vps-breadcrumb__item:last-child {
   max-inline-size: 60%;
-}
-.vps-peek__link {
-  display: inline-flex;
-  min-inline-size: 0;
-  min-block-size: var(--space-24);
-  align-items: center;
-  color: var(--color-text-muted);
-  border-radius: var(--radius-mark);
-  text-decoration: none;
-  cursor: pointer;
-  outline: none;
-}
-.vps-peek__link[data-hovered] {
-  color: var(--color-text-primary);
-  text-decoration: underline;
-}
-.vps-peek__link[data-focus-visible] {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
-.vps-peek__link[data-current] {
-  color: var(--color-text-primary);
-  font-family: var(--type-body-strong-family);
-  font-weight: var(--type-body-strong-weight);
-  text-decoration: none;
-  cursor: default;
-}
-.vps-peek__crumb-text {
-  min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.vps-peek__separator {
-  display: inline-flex;
-  flex: none;
-  color: var(--color-icon-muted);
 }
 
 .vps-peek__controls {

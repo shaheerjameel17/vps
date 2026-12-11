@@ -229,4 +229,19 @@ describe("PLT-51 styles, RTL logical properties, and contrast", () => {
       ).toBeGreaterThanOrEqual(textContrastMinimum);
     }
   });
+
+  it("computes the 'all' selected count from children on initial render without DOM lag", () => {
+    const html = renderToStaticMarkup(
+      provided(
+        <GroupedList aria-label="Tasks" selectedKeys="all" disabledKeys={["b"]}>
+          <GroupBand label="Open" count={3} />
+          <ListRow id="a" title="First" />
+          <ListRow id="b" title="Disabled via key" />
+          <ListRow id="c" title="Disabled via prop" isDisabled />
+          <ListRow id="d" title="Fourth" />
+        </GroupedList>,
+      ),
+    );
+    expect(html).toContain("2 selected");
+  });
 });

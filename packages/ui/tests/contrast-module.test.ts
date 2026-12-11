@@ -44,9 +44,9 @@ describe("PLT-42 contrast module", () => {
   });
 
   it("asks 4.5:1 or 3:1 and keeps the §8 pair count", () => {
-    expect(contrastPairs).toHaveLength(25);
+    expect(contrastPairs).toHaveLength(28);
     expect(contrastPairs.filter((p) => p.minimum === 3)).toHaveLength(6);
-    expect(contrastPairs.filter((p) => p.minimum === 4.5)).toHaveLength(19);
+    expect(contrastPairs.filter((p) => p.minimum === 4.5)).toHaveLength(22);
   });
 
   it("exempts only text.disabled (§3.2)", () => {

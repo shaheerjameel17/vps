@@ -129,7 +129,7 @@ describe("PLT-50 AppShell markup and landmarks (ENG-006 §14.2, §19.5)", () => 
       ),
     );
     expect(overlayHtml).toContain('data-sidebar-mode="overlay"');
-    expect(overlayHtml).not.toContain('class="vps-app-shell__sidebar"');
+    expect(overlayHtml).toContain('aria-hidden="true"');
     expect(overlayHtml).toContain('aria-label="Open navigation"');
     expect(overlayHtml).toContain('aria-expanded="false"');
   });
@@ -167,7 +167,7 @@ describe("PLT-50 PageHeader markup and accessibility (ENG-006 §13.4, §15.3)", 
 
   it("renders a labelled breadcrumb nav with aria-current='page' on the last item", () => {
     expect(html).toContain(
-      '<nav class="vps-page-header__breadcrumb" aria-label="Breadcrumb">',
+      '<nav class="vps-breadcrumb vps-page-header__breadcrumb" aria-label="Breadcrumb">',
     );
     expect(html).toContain('href="#/clients"');
     expect(html).toContain('aria-current="page"');
@@ -222,7 +222,7 @@ describe("PLT-50 CSS tokens, spacing rhythm and logical RTL properties", () => {
 
   it("PageHeader top bar is 44 px with bottom hairline; tab bar uses size.tabbar with NO hairline (ENG-006 §15.3)", () => {
     const top = rule(headerCss, ".vps-page-header__top");
-    expect(top.get("min-block-size")).toBe("var(--size-touch)");
+    expect(top.get("min-block-size")).toBe("var(--size-topbar)");
     expect(top.get("padding-inline-start")).toBe("var(--space-20)");
     expect(top.get("padding-inline-end")).toBe("var(--space-8)");
     expect(top.get("border-block-end")).toBe(

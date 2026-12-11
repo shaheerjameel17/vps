@@ -111,7 +111,7 @@ export const AppShellWithPageHeader: Story = {
     const breadcrumb = within(header).getByRole("navigation", { name: "Breadcrumb" });
     const current = within(breadcrumb)
       .getByText("Q4 Platform Audit")
-      .closest(".vps-page-header__link");
+      .closest(".vps-breadcrumb__link");
     await expect(current).toHaveAttribute("aria-current", "page");
 
     // 4. Favourite toggle flips aria-pressed on keyboard activation.

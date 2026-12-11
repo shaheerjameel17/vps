@@ -6,16 +6,27 @@
 // again.
 import { createContext, type ReactNode, useContext, useEffect } from "react";
 
+interface QueuedAnnouncement {
+  id: number;
+  text: string;
+}
+
 interface AnnouncerStore {
   region: HTMLDivElement | null;
   refs: number;
   timer: ReturnType<typeof setTimeout> | null;
+  queue: QueuedAnnouncement[];
+  currentId: number | null;
+  nextId: number;
 }
 
 const store: AnnouncerStore = {
   region: null,
   refs: 0,
   timer: null,
+  queue: [],
+  currentId: null,
+  nextId: 0,
 };
 
 function ensureRegion(): HTMLDivElement | null {
@@ -47,9 +58,41 @@ function releaseRegion(): void {
       clearTimeout(store.timer);
       store.timer = null;
     }
+    store.queue = [];
+    store.currentId = null;
     store.region?.remove();
     store.region = null;
   }
+}
+
+function scheduleNext(): void {
+  if (store.timer !== null || store.queue.length === 0) return;
+  const region = store.region;
+  if (!region || !region.isConnected) {
+    store.queue = [];
+    return;
+  }
+  // Clear first, then insert a fresh child on the next macrotask so that even an identical
+  // repeated message produces a live-region mutation that screen readers announce again.
+  region.textContent = "";
+  store.timer = setTimeout(() => {
+    store.timer = null;
+    const next = store.queue.shift();
+    if (!next) return;
+    if (region.isConnected) {
+      const node = document.createElement("span");
+      node.textContent = next.text;
+      region.replaceChildren(node);
+      store.currentId = next.id;
+    }
+    if (store.queue.length > 0) {
+      // Leave one macrotask for AT to observe the current announcement before flushing the next.
+      store.timer = setTimeout(() => {
+        store.timer = null;
+        scheduleNext();
+      });
+    }
+  });
 }
 
 function announce(text: string): () => void {
@@ -57,26 +100,14 @@ function announce(text: string): () => void {
   // region exists here; PersistentAnnouncerHost's effect immediately adopts it via ref-count.
   const region = ensureRegion();
   if (!region) return () => {};
-  if (store.timer !== null) {
-    clearTimeout(store.timer);
-    store.timer = null;
-  }
-  // Clear first, then insert a fresh child on the next macrotask so that even an identical
-  // repeated message produces a live-region mutation that screen readers announce again.
-  region.textContent = "";
-  const timer = setTimeout(() => {
-    if (store.timer === timer) store.timer = null;
-    if (region.isConnected) {
-      const node = document.createElement("span");
-      node.textContent = text;
-      region.replaceChildren(node);
-    }
-  });
-  store.timer = timer;
+  const id = ++store.nextId;
+  store.queue.push({ id, text });
+  scheduleNext();
   return () => {
-    if (store.timer === timer) {
-      clearTimeout(timer);
-      store.timer = null;
+    store.queue = store.queue.filter((item) => item.id !== id);
+    if (store.currentId === id) {
+      store.currentId = null;
+      if (store.region) store.region.textContent = "";
     }
   };
 }

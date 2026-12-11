@@ -178,6 +178,8 @@ export type {
   AppShellSidebarMode,
   AppShellSidebarToggleProps,
 } from "./AppShell";
+export { Breadcrumb } from "./Breadcrumb";
+export type { BreadcrumbItem, BreadcrumbProps } from "./Breadcrumb";
 export { PageHeader } from "./PageHeader";
 export type { PageHeaderBreadcrumbItem, PageHeaderProps } from "./PageHeader";
 export { DisplayOptions } from "./DisplayOptions";

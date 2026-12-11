@@ -161,9 +161,9 @@ describe("Peek panel markup", () => {
   it("has a breadcrumb nav with the current item as aria-current", () => {
     expect(attribute(tag(html, /^<nav/), "aria-label")).toBe("Breadcrumb");
     const current = tag(html, /aria-current="page"/);
-    expect(current).toContain("vps-peek__link");
+    expect(current).toContain("vps-breadcrumb__link");
     expect(html.match(/aria-current/g)).toHaveLength(1);
-    expect(tag(html, /href="#a"/)).toContain("vps-peek__link");
+    expect(tag(html, /href="#a"/)).toContain("vps-breadcrumb__link");
   });
 
   it("names every header button, disables previous at the start", () => {
@@ -244,9 +244,11 @@ describe("PLT-76 styles", () => {
     expect(
       rule(section, ".vps-panel-section__toggle[data-focus-visible]").get("outline"),
     ).toBe("var(--focus-ring)");
-    expect(rule(peek, ".vps-peek__link[data-focus-visible]").get("outline")).toBe(
-      "var(--focus-ring)",
-    );
+    expect(
+      rule(sheet("Breadcrumb.css"), ".vps-breadcrumb__link[data-focus-visible]").get(
+        "outline",
+      ),
+    ).toBe("var(--focus-ring)");
     expect(rule(peek, ".vps-peek:focus-visible").get("outline")).toBe(
       "var(--focus-ring)",
     );

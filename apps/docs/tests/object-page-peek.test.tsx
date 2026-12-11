@@ -145,9 +145,7 @@ describe("PLT-53 ObjectPage stylesheet tokens and logical RTL properties", () =>
 
   it("sets reading column max width to 760 via tokens and centres it", () => {
     const reading = rule(css, ".vps-object-page__reading");
-    expect(reading.get("max-inline-size")).toBe(
-      "calc(var(--size-overlay-dialog-lg) + var(--space-40))",
-    );
+    expect(reading.get("max-inline-size")).toBe("var(--size-column-reading)");
     const main = rule(css, ".vps-object-page__main");
     expect(main.get("justify-content")).toBe("center");
   });

@@ -988,7 +988,6 @@ export function PlannerGrid({
           offset={popoverOffset}
           placement="bottom start"
           className="vps-popover vps-planner__popover"
-          aria-labelledby=""
         >
           <AriaDialog
             aria-label={`${openCellContext.row.name}, ${openCellContext.week.label} details`}
