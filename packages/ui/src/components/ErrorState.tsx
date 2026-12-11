@@ -6,7 +6,7 @@
 //
 // Focus (§8): keep this mounted while the retry runs, with `isPending`. If it fails, focus is
 // still on Retry. If it succeeds and this goes away, focus moves to `focusAfterRetryRef`.
-import type { LucideIcon } from "../icons/Icon";
+import type { RegistryIcon } from "../icons/Icon";
 import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { Button as AriaButton, Disclosure, DisclosurePanel } from "react-aria-components";
 import { ChevronRight, Icon } from "../icons";
@@ -29,7 +29,7 @@ export interface ErrorStateProps {
   focusAfterRetryRef?: RefObject<HTMLElement | null>;
   /** Technical text, such as an error code. Never anything private. Closed at first. */
   details?: string;
-  icon?: LucideIcon;
+  icon?: RegistryIcon;
   size?: StateSize;
   /** The title's heading level. A page state is 2 unless set; an inline one is text. */
   headingLevel?: HeadingLevel;

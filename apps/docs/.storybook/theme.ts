@@ -1,6 +1,7 @@
 // Storybook's theme object cannot read CSS variables, so every colour and radius
 // here comes from the resolved constants generated from the tokens (ENG-006).
-import { resolvedThemes, type ThemeName } from "@vps/ui";
+import { type ThemeName } from "@vps/ui";
+import { resolvedThemes } from "@vps/ui/internal";
 import { create } from "storybook/theming/create";
 
 function themeFor(name: ThemeName) {

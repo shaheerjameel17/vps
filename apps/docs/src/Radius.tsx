@@ -1,5 +1,6 @@
 // Foundations / Radius (PLT-43).
-import { color, resolvedThemes, space } from "@vps/ui";
+import { color, space } from "@vps/ui";
+import { resolvedThemes } from "@vps/ui/internal";
 import type { CSSProperties } from "react";
 import { buildRadiusData, type Values } from "./foundation-data";
 import { hairline, Page, Section, styles } from "./foundation-page";

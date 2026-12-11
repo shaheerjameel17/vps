@@ -5,12 +5,22 @@ Breaking changes are marked **BREAKING**.
 
 ## Unreleased
 
+### Breaking
+
+- **BREAKING — `RadioGroup` and `CheckboxGroup` selection props (`PLT-104`, `ENG-006` §19.7):** renamed `value`, `defaultValue`, and `onChange` to `selectedKey`, `defaultSelectedKey`, and `onSelectionChange` on `RadioGroup`, and to `selectedKeys`, `defaultSelectedKeys`, and `onSelectionChange(Set<string>)` on `CheckboxGroup`. **Migration:** replace `value`/`defaultValue`/`onChange` with `selectedKey`/`defaultSelectedKey`/`onSelectionChange` on `RadioGroup`, and use `Set<string>` with `selectedKeys`/`defaultSelectedKeys`/`onSelectionChange` on `CheckboxGroup`.
+- **BREAKING — `resolvedThemes` and `resolvedDensities` moved to `@vps/ui/internal` (`PLT-104`):** removed `resolvedThemes` and `resolvedDensities` from the public `@vps/ui` entry so primitive token maps stay internal. **Migration:** use CSS custom properties or semantic token constants (`color`, `space`, `size`, etc.) from `@vps/ui`.
+
 ### Added
 
-- **`Breadcrumb` (`PLT-94`):** extracted shared breadcrumb navigation component (`items`, `label`, `className`) from `PageHeader` and `PeekPanel` using React Aria `Breadcrumbs`/`Breadcrumb` with `aria-current="page"` on the final item and RTL-mirrored separators.
+- **`Breadcrumb` (`PLT-94`):** extracted shared breadcrumb navigation component (`items`, `label`, `className`) from `PageHeader` and `PeekPanel` using React Aria `Breadcrumbs`/`Breadcrumb` with `aria-current="page"` on the final item and RTL-mirrored separators. `PeekPanel`'s `PeekBreadcrumbItem` type was renamed to `BreadcrumbItem` (structurally compatible).
 - **Tokens (`PLT-94`):** added `size/topbar` (`44px`, used by `PageHeader` in place of `size.touch`) and `size/column/reading` (`760px`, used by `ObjectPage` in place of `size.overlay.dialog-lg + space.40`); documented `appShellCollapseWidth` (`800`), `objectPageStackWidth` (`720`), and `viewToolbarCollapseWidth` (`400`) together in `breakpoints.ts`.
 
 ### Changed
+
+- **New in 0.2.0, no migration needed (`PLT-104`, `ENG-006` §19.7):**
+  - `Combobox`, `MultiSelect`, `PlannerGrid`: renamed `isLoading` to `isPending`, `loadingRows` to `loadingRowCount`, and `emptyState` to `renderEmptyState()`; `loadingLabel` now takes the thing only (e.g. `"people"`, not `"Loading people"`).
+  - `PlannerGrid`: exported `plannerCellKey` and `parsePlannerCellKey` from `@vps/ui` with colon-safe encoding.
+  - Icons: replaced `LucideIcon` in public props (`EmptyState`, `Sidebar`, `DisplayOptions`, and other icon-accepting components) with the branded `RegistryIcon` type exported from `@vps/ui`.
 
 - **Dark `color/data/util/mid` (`PLT-94`):** updated Dark `data/util/mid` from `blue.450` (`#4A6BD7`) to `blue.500` (`#3557CC`) so `text.primary` meets 4.5:1 contrast (`5.11:1` Dark, `4.83:1` Light), and switched `PlannerGrid` 50–89% cells and swatches back to `data.util.mid` + `text.primary`.
 - **`ViewToolbar` and `GroupedList` bulk bar (`PLT-94`):** replaced hand-rolled `role="toolbar"` containers with React Aria `Toolbar` for roving focus and `ArrowLeft`/`ArrowRight` keyboard navigation; `GroupedList` now computes `"all"` selection count from data/children rather than DOM rows.
@@ -23,8 +33,8 @@ Breaking changes are marked **BREAKING**.
   non-colour cues with accessible descriptions, `DateRangePicker` `presets`, `"sm" | "md"`
   sizes, and modal-layer overlay coordination.
 - **`Combobox` (`PLT-98`):** searchable single-selection picker (`items`, `selectedKey`,
-  `defaultSelectedKey`, `onSelectionChange`, `inputValue`, `onInputChange`, `isLoading`,
-  `renderEmptyState`) with plain-text, person (`Avatar` + name + optional email), and project
+  `defaultSelectedKey`, `onSelectionChange`, `inputValue`, `onInputChange`, `isPending`,
+  `loadingLabel`, `renderEmptyState`) with plain-text, person (`Avatar` + name + optional email), and project
   (categorical colour mark + name) item variants, clear button, second-Escape clear,
   `LoadingState`/`EmptyState` popover states, and polite result-count announcements.
 - **`MultiSelect` (`PLT-98`):** searchable multi-selection picker (`selectedKeys`,
@@ -44,7 +54,7 @@ Breaking changes are marked **BREAKING**.
   live-announced `<output>` readout, step 1 arrow keys, step 10 `PageUp`/`PageDown`, and `Home`/`End`.
 
 - **`ObjectPage` and `ObjectPageSection` (`PLT-53`):** object page layout pattern with a centred
-  reading column (max 760 px using `size.overlay.dialog-lg + space.40`), `type/reading` description
+  reading column (max 760 px using `size/column/reading`), `type/reading` description
   and §15.3 spacing rhythm (title → description 8 px, description → first section 32 px, between
   sections 32 px, heading → content 12 px), and an inline-end complementary properties panel
   (`size.panel.properties`, 320 px) that hides cleanly via `isPanelOpen` while keeping the reading
@@ -94,7 +104,12 @@ Breaking changes are marked **BREAKING**.
   runtime. Consumer bundles importing those components individually no longer pull `resolvedThemes`
   (~39 kB minified). The public `@vps/ui` API is unchanged.
 
-### Changed (behaviour)
+### Changed
+
+- **New in 0.2.0, no migration needed (`PLT-104`, `ENG-006` §19.7):**
+  - `Combobox`, `MultiSelect`, `PlannerGrid`: renamed `isLoading` to `isPending`, `loadingRows` to `loadingRowCount`, and `emptyState` to `renderEmptyState()`; `loadingLabel` now takes the thing only (e.g. `"people"`, not `"Loading people"`).
+  - `PlannerGrid`: exported `plannerCellKey` and `parsePlannerCellKey` from `@vps/ui` with colon-safe encoding.
+  - Icons: replaced `LucideIcon` in public props (`EmptyState`, `Sidebar`, `DisplayOptions`, and other icon-accepting components) with the branded `RegistryIcon` type exported from `@vps/ui`. (behaviour)
 
 - **`ConfirmDialog` error handling (`PLT-88`, behaviour change):** rejected or thrown `onAction`
   calls no longer raise an unhandled rejection. The dialog stays open, clears `isPending` (re-enabling
@@ -136,7 +151,7 @@ First versioned release of the Vulto Design System (`packages/ui`) for the proto
 - **Themes and density:** controlled via `data-theme="light" | "dark"` and
   `data-density="comfortable" | "compact"` on the root element.
 
-### Components (C01 to C04)
+### Components (C01 to C03)
 
 - **Provider and utilities:** `VultoProvider` (platform, locale, clock), `parseBusinessDate`.
 - **Actions and inputs:** `Button`, `IconButton`, `Keycap`, `Checkbox`, `CheckboxGroup`,

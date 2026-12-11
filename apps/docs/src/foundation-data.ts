@@ -1,13 +1,8 @@
 // Everything the Type, Spacing, Radius, Elevation, Density and Motion pages show,
 // built from the token output (PLT-43). Pure, so a test can pass changed values and
 // see the pages follow them.
-import {
-  resolvedDensities,
-  resolvedThemes,
-  tokenNames,
-  type DensityName,
-  type ThemeName,
-} from "@vps/ui";
+import { tokenNames, type DensityName, type ThemeName } from "@vps/ui";
+import { resolvedDensities, resolvedThemes } from "@vps/ui/internal";
 import type { ThemeValues } from "./colour-data";
 
 export type Values = Readonly<Record<string, string>>;

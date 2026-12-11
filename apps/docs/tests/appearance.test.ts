@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolvedThemes } from "@vps/ui";
+import { resolvedThemes } from "@vps/ui/internal";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import {

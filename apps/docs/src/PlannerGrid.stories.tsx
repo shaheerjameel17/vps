@@ -22,7 +22,7 @@ const meta = {
   argTypes: {
     showTotals: { control: "boolean" },
     showLegend: { control: "boolean" },
-    isLoading: { control: "boolean" },
+    isPending: { control: "boolean" },
     weeks: { control: false },
     rows: { control: false },
     groups: { control: false },
@@ -30,7 +30,7 @@ const meta = {
     defaultSelectedKey: { control: false },
     onSelectionChange: { control: false },
     onAction: { control: false },
-    emptyState: { control: false },
+    renderEmptyState: { control: false },
     renderCellPopover: { control: false },
   },
   decorators: [
@@ -83,8 +83,8 @@ export const Loading: Story = {
         aria-label="Loading planner"
         weeks={studioWeeks}
         rows={[]}
-        isLoading
-        loadingRows={4}
+        isPending
+        loadingRowCount={4}
       />
     </PlannerFrame>
   ),

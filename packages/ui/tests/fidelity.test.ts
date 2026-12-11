@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { resolvedDensities, resolvedThemes } from "../src/index";
+import { resolvedDensities, resolvedThemes } from "../src/tokens/generated/resolved";
 import {
   sizeOverlayDialogSm,
   sizeStateText,

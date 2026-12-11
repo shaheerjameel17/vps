@@ -4,7 +4,7 @@
 // `onPress` (ADR-013). Created and updated dates are plain muted text, not this chip.
 import type { ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
-import type { LucideIcon } from "../icons/Icon";
+import type { RegistryIcon } from "../icons/Icon";
 import { AlarmClock, Calendar, CircleAlert, Icon } from "../icons";
 import type { BusinessDate } from "../types";
 import { currentDate, noDateText, parseBusinessDate, readDay } from "./businessDate";
@@ -69,7 +69,7 @@ const toneWords: Record<DateChipTone, string> = {
 };
 
 /** The glyph follows the tone, so the tone is not colour alone (§8): all from the registry. */
-export const toneGlyphs: Record<DateChipTone, LucideIcon> = {
+export const toneGlyphs: Record<DateChipTone, RegistryIcon> = {
   default: Calendar,
   soon: AlarmClock,
   overdue: CircleAlert,

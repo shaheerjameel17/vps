@@ -39,7 +39,7 @@ const meta = {
     isRequired: { control: "boolean" },
     isDisabled: { control: "boolean" },
     isInvalid: { control: "boolean" },
-    isLoading: { control: "boolean" },
+    isPending: { control: "boolean" },
   },
 } satisfies Meta<typeof MultiSelect>;
 
@@ -70,7 +70,7 @@ export const Open: Story = {
 };
 
 export const Loading: Story = {
-  args: { defaultOpen: true, items: [], isLoading: true, loadingLabel: "assignees" },
+  args: { defaultOpen: true, items: [], isPending: true, loadingLabel: "assignees" },
   decorators: [openDecorator],
 };
 

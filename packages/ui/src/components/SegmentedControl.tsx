@@ -4,7 +4,7 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { Radio as AriaRadio, RadioGroup as AriaRadioGroup } from "react-aria-components";
 import { Icon } from "../icons";
-import type { LucideIcon } from "../icons/Icon";
+import type { RegistryIcon } from "../icons/Icon";
 import type { Key } from "../types";
 
 declare const process: { env: { NODE_ENV?: string } };
@@ -17,7 +17,7 @@ export interface SegmentedControlItem {
   /** Visible text and accessible name of the segment. */
   label: string;
   /** Optional 14 px icon before the label. */
-  icon?: LucideIcon;
+  icon?: RegistryIcon;
   isDisabled?: boolean;
 }
 

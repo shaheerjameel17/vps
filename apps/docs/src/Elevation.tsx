@@ -1,6 +1,7 @@
 // Foundations / Elevation (PLT-43). Each column sets data-theme itself, so Light and
 // Dark are both on screen whatever the toolbar says.
-import { color, radius, resolvedThemes, space, type } from "@vps/ui";
+import { color, radius, space, type } from "@vps/ui";
+import { resolvedThemes } from "@vps/ui/internal";
 import type { CSSProperties } from "react";
 import { themeNames, type ThemeValues } from "./colour-data";
 import { buildElevationData, type ElevationLevel } from "./foundation-data";

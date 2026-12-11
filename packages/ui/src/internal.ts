@@ -10,6 +10,7 @@ export {
   textContrastMinimum,
 } from "./contrast";
 export type { ContrastPair } from "./contrast";
+export { resolvedDensities, resolvedThemes } from "./tokens/generated/resolved";
 export { defaultIconColor, defaultIconSize } from "./icons/Icon";
 export { iconSources } from "./icons/sources";
 export { priorityBars, priorityColors } from "./glyphs/PriorityIcon";

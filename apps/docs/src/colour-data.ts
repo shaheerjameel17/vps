@@ -1,6 +1,7 @@
 // Everything the Colour page shows, built from the token output (PLT-42). Pure, so a
 // test can pass changed values and see the page follow them.
-import { resolvedThemes, tokenNames, type ThemeName } from "@vps/ui";
+import { tokenNames, type ThemeName } from "@vps/ui";
+import { resolvedThemes } from "@vps/ui/internal";
 import { contrastPairs, contrastRatio, exemptContrastPairs } from "@vps/ui/internal";
 
 export type ThemeValues = Record<ThemeName, Readonly<Record<string, string>>>;

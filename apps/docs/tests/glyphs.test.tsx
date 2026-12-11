@@ -2,12 +2,12 @@
 import {
   priorities,
   PriorityIcon,
-  resolvedThemes,
   taskStatuses,
   TaskStatusIcon,
   type Priority,
   type TaskStatus,
 } from "@vps/ui";
+import { resolvedThemes } from "@vps/ui/internal";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { tokenNameOf } from "../src/glyph-data";

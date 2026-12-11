@@ -43,7 +43,7 @@ const local = {
 const stylesImportExample = `/* packages/ui/src/styles.css — cascade order: tokens, base, components */
 @import "./components/Banner.css";`;
 
-const iconExample = `import type { LucideIcon } from "../icons/Icon";
+const iconExample = `import type { RegistryIcon } from "../icons/Icon";
 import { Icon, X } from "../icons";
 
 export function DismissIcon() {
@@ -216,7 +216,7 @@ export function AddAComponentPage() {
           <li>
             Import icons from <code style={local.inlineCode}>../icons</code> and render
             them with <code style={local.inlineCode}>Icon</code>; import the{" "}
-            <code style={local.inlineCode}>LucideIcon</code> type from{" "}
+            <code style={local.inlineCode}>RegistryIcon</code> type from{" "}
             <code style={local.inlineCode}>../icons/Icon</code>. Never import{" "}
             <code style={local.inlineCode}>lucide-react</code> directly in a component or
             docs page.

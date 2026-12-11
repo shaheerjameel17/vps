@@ -7,9 +7,9 @@ import {
   GroupedList,
   ListRow,
   MenuItem,
-  resolvedThemes,
   ViewToolbar,
 } from "@vps/ui";
+import { resolvedThemes } from "@vps/ui/internal";
 import {
   contrastRatio,
   DisplayOptionsPanel,

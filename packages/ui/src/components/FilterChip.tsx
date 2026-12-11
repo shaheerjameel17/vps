@@ -2,7 +2,7 @@
 // Built on React Aria Components' ToggleButton, so it is a real button with
 // aria-pressed, Space and Enter toggle it, and the stylesheet reads React Aria's data
 // attributes (ADR-013).
-import type { LucideIcon } from "../icons/Icon";
+import type { RegistryIcon } from "../icons/Icon";
 import type { ReactNode } from "react";
 import { ToggleButton } from "react-aria-components";
 import { Check, Icon } from "../icons";
@@ -20,7 +20,7 @@ export interface FilterChipProps {
   /** The name of the filter, in sentence case: "Assignee". It is the accessible name. */
   children: ReactNode;
   /** An optional 14 px icon before the label. A check replaces it while pressed. */
-  icon?: LucideIcon;
+  icon?: RegistryIcon;
   /** An optional count after the label, such as how many values the filter holds. */
   count?: number;
 }

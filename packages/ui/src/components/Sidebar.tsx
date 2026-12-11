@@ -4,7 +4,7 @@
 // `href`, so React Aria's RouterProvider makes them client-side navigation), a section is a
 // Disclosure with aria-expanded and aria-controls, and the switcher opens the PLT-64 Menu.
 // The look and the anatomy are ours.
-import type { LucideIcon } from "../icons/Icon";
+import type { RegistryIcon } from "../icons/Icon";
 import type { ReactNode } from "react";
 import {
   Button as AriaButton,
@@ -138,7 +138,7 @@ export function SidebarSwitcher({
 }
 
 export interface SidebarItemAction {
-  icon: LucideIcon;
+  icon: RegistryIcon;
   /** What the action does. It is the button's name and its tooltip: "New project". */
   label: string;
   /** Runs when the action's button is pressed. */
@@ -151,7 +151,7 @@ interface RowProps {
   /** Where the item goes. With React Aria's RouterProvider it navigates without a reload. */
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: RegistryIcon;
   /** An optional count after the label, in muted text: unread items, say. */
   count?: number;
   /** The page the user is on. It sets aria-current="page" and the neutral active state. */

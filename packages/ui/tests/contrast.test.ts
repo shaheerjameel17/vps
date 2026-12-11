@@ -2,7 +2,7 @@
 // `color/text/disabled` is exempt (§3.2: inactive controls only).
 import { describe, expect, it } from "vitest";
 import { contrastPairs, contrastRatio, luminance } from "../src/contrast";
-import { resolvedThemes } from "../src/index";
+import { resolvedThemes } from "../src/tokens/generated/resolved";
 import { themes, type Theme } from "../scripts/tokens-lib.ts";
 
 /**

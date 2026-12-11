@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolvedThemes } from "@vps/ui";
+import { resolvedThemes } from "@vps/ui/internal";
 import { describe, expect, it } from "vitest";
 
 const componentsDirectory = fileURLToPath(

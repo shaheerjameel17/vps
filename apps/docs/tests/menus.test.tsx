@@ -14,12 +14,12 @@ import {
   MenuTrigger,
   Pencil,
   PopoverTrigger,
-  resolvedThemes,
   SubmenuItem,
   Tabs,
   Trash2,
   Button,
 } from "@vps/ui";
+import { resolvedThemes } from "@vps/ui/internal";
 import {
   Popover,
   PopoverSurface,

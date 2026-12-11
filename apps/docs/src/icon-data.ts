@@ -2,13 +2,12 @@
 // output (PLT-44). Pure, so a test can pass changed values and see the page follow.
 import {
   iconNames,
-  resolvedDensities,
-  resolvedThemes,
   tokenNames,
   type IconColor,
   type IconName,
   type IconSize,
 } from "@vps/ui";
+import { resolvedDensities, resolvedThemes } from "@vps/ui/internal";
 import { iconSources } from "@vps/ui/internal";
 import type { Token, Values } from "./foundation-data";
 

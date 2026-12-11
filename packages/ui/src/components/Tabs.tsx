@@ -3,7 +3,7 @@
 // underline style, so the component is plain Tabs. Built on React Aria Components (ADR-013):
 // role="tablist", tab and tabpanel wired by id, a roving tab stop, Arrow keys, Home and End
 // are React Aria's.
-import type { LucideIcon } from "../icons/Icon";
+import type { RegistryIcon } from "../icons/Icon";
 import type { ReactNode } from "react";
 import { Tab, TabList, TabPanel, Tabs as AriaTabs } from "react-aria-components";
 import { Icon } from "../icons";
@@ -16,7 +16,7 @@ export interface TabItem {
   /** The tab's text. */
   label: string;
   /** An optional 16 px icon before the label. */
-  icon?: LucideIcon;
+  icon?: RegistryIcon;
   /** An optional count after the label, in muted text: the number of issues, say. */
   count?: number;
   /** What shows below the tabs while this tab is selected. Leave it out when the page swaps its own content: the tab then has a hidden, empty panel. */

@@ -1,5 +1,6 @@
 // Foundations / Spacing (PLT-43).
-import { color, resolvedThemes, size } from "@vps/ui";
+import { color, size } from "@vps/ui";
+import { resolvedThemes } from "@vps/ui/internal";
 import type { CSSProperties } from "react";
 import { buildSpacingData, type Values } from "./foundation-data";
 import { Page, Section, TokenTable } from "./foundation-page";

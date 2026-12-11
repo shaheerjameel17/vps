@@ -12,8 +12,6 @@ import {
   NumberCell,
   PersonCell,
   PriorityCell,
-  resolvedDensities,
-  resolvedThemes,
   StatusCell,
   Table,
   TableBody,
@@ -23,6 +21,7 @@ import {
   TaskStatusCell,
   TextCell,
 } from "@vps/ui";
+import { resolvedDensities, resolvedThemes } from "@vps/ui/internal";
 import {
   defaultLoadingRowCount,
   defaultTableEmptyMessage,

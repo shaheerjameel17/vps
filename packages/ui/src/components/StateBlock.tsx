@@ -1,6 +1,6 @@
 // What Empty state and Error state share (Linear ENG-006 §4, §5, §6; PLT-83): an icon, a
 // title and a line of text, centred, in a page size or an inline size.
-import type { LucideIcon } from "../icons/Icon";
+import type { RegistryIcon } from "../icons/Icon";
 import type { ReactNode } from "react";
 import { Icon } from "../icons";
 import type { HeadingLevel } from "../types";
@@ -9,7 +9,7 @@ export const stateSizes = ["page", "inline"] as const;
 /** `page` is centred in a content area; `inline` sits in a panel, list or table body. */
 export type StateSize = (typeof stateSizes)[number];
 
-export function StateIcon({ icon }: { icon: LucideIcon }) {
+export function StateIcon({ icon }: { icon: RegistryIcon }) {
   return (
     <span className="vps-state__icon">
       <Icon icon={icon} size="lg" color="inherit" />

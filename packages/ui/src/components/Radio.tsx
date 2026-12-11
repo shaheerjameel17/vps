@@ -7,22 +7,24 @@ import {
   RadioField,
   RadioGroup as AriaRadioGroup,
 } from "react-aria-components";
-import type { ValidationBehavior, ValidationResult } from "../types";
+import type { Key, ValidationBehavior, ValidationResult } from "../types";
 import { Description, FieldError, Label } from "./Field";
 
 export interface RadioGroupProps {
-  /** The value of the chosen radio, for a controlled group. `null` is no choice. */
-  value?: string | null;
-  defaultValue?: string | null;
-  onChange?: (value: string) => void;
+  /** The key of the chosen radio, for a controlled group (§19.7). `null` is no choice. */
+  selectedKey?: Key | null;
+  /** Uncontrolled initial selected radio key. */
+  defaultSelectedKey?: Key | null;
+  /** Called when the selected radio changes (§19.7). */
+  onSelectionChange?: (key: Key) => void;
   isDisabled?: boolean;
   isReadOnly?: boolean;
   isRequired?: boolean;
   isInvalid?: boolean;
   name?: string;
   id?: string;
-  /** Checks the chosen value; return a message, or `true` or nothing when it is valid. */
-  validate?: (value: string | null) => ValidationResult;
+  /** Checks the chosen key; return a message, or `true` or nothing when it is valid. */
+  validate?: (key: Key | null) => ValidationResult;
   validationBehavior?: ValidationBehavior;
   label: ReactNode;
   description?: ReactNode;
@@ -34,6 +36,9 @@ export interface RadioGroupProps {
 }
 
 export function RadioGroup({
+  selectedKey,
+  defaultSelectedKey,
+  onSelectionChange,
   label,
   description,
   errorMessage,
@@ -44,6 +49,9 @@ export function RadioGroup({
   return (
     <AriaRadioGroup
       {...behaviour}
+      value={selectedKey}
+      defaultValue={defaultSelectedKey}
+      onChange={onSelectionChange}
       orientation={orientation}
       className="vps-choice-group"
       data-orientation={orientation}

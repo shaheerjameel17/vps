@@ -15,7 +15,7 @@ function cell(row: string, state: MatrixState) {
   return (
     <RadioGroup
       label="Plan"
-      value={row === "selected" ? "team" : null}
+      selectedKey={row === "selected" ? "team" : null}
       isInvalid={state === "invalid"}
       isDisabled={state === "disabled"}
       errorMessage="Choose a plan."
@@ -48,7 +48,7 @@ export function RadioPage() {
       links="Linear ENG-006 §5, §6, §8, §13.3, §14.1 · ADR-013"
       purposeNote="Use radios when there are two to five options and people should compare them. Use a select for longer lists, and checkboxes when more than one answer is allowed."
       purpose={
-        <RadioGroup label="View" defaultValue="list">
+        <RadioGroup label="View" defaultSelectedKey="list">
           <Radio value="list" description="Rows, grouped by status.">
             List
           </Radio>
@@ -68,13 +68,13 @@ export function RadioPage() {
       variants={
         <>
           <SpecimenRow label="vertical">
-            <RadioGroup label="Density" defaultValue="comfortable">
+            <RadioGroup label="Density" defaultSelectedKey="comfortable">
               <Radio value="comfortable">Comfortable</Radio>
               <Radio value="compact">Compact</Radio>
             </RadioGroup>
           </SpecimenRow>
           <SpecimenRow label="horizontal">
-            <RadioGroup label="Theme" orientation="horizontal" defaultValue="light">
+            <RadioGroup label="Theme" orientation="horizontal" defaultSelectedKey="light">
               <Radio value="light">Light</Radio>
               <Radio value="dark">Dark</Radio>
             </RadioGroup>

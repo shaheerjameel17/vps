@@ -1,10 +1,27 @@
-import type { LucideIcon } from "lucide-react";
-export type { LucideIcon };
+import type { ComponentType, CSSProperties, SVGAttributes } from "react";
 import {
   color,
   icon as iconTokens,
   size as sizeTokens,
 } from "../tokens/generated/tokens";
+
+declare const registryIcon: unique symbol;
+
+/** Props accepted by every icon component in the `@vps/ui` registry. */
+export interface RegistryIconProps extends SVGAttributes<SVGSVGElement> {
+  size?: string | number;
+  strokeWidth?: string | number;
+  color?: string;
+  style?: CSSProperties;
+}
+
+/**
+ * A branded icon component from the `@vps/ui` registry (ENG-006 §18, ADR-013).
+ * Consumers import icons from `@vps/ui` rather than `lucide-react` directly.
+ */
+export type RegistryIcon = ComponentType<RegistryIconProps> & {
+  readonly [registryIcon]: true;
+};
 
 export type IconSize = keyof typeof sizeTokens.icon;
 export type IconColor = keyof typeof color.icon;
@@ -15,7 +32,7 @@ export const defaultIconSize: IconSize = "md";
 export const defaultIconColor: IconColor = "default";
 
 export interface IconProps {
-  icon: LucideIcon;
+  icon: RegistryIcon;
   /** A size token: size.icon.sm, md or lg. */
   size?: IconSize;
   /** A colour token: color.icon.default, muted or inverse, or `inherit` for the text colour. */

@@ -1,11 +1,18 @@
 // @vitest-environment jsdom
-import { Button, Dialog, PlannerGrid, type PlannerRow, type PlannerWeek } from "@vps/ui";
+import {
+  Button,
+  Dialog,
+  parsePlannerCellKey,
+  plannerCellKey,
+  PlannerGrid,
+  type PlannerRow,
+  type PlannerWeek,
+} from "@vps/ui";
 import {
   computePlannerPercent,
   formatPlannerCellLabel,
   formatPlannerHours,
   getPlannerHeatBand,
-  plannerCellKey,
 } from "@vps/ui/internal";
 import {
   cleanup,
@@ -396,8 +403,9 @@ describe("PLT-95 PlannerGrid semantics, states and keyboard navigation", () => {
           aria-label="Resource planner"
           weeks={weeks}
           rows={[]}
-          isLoading
-          loadingRows={3}
+          isPending
+          loadingRowCount={3}
+          loadingLabel="capacity"
         />,
       ),
     );
@@ -407,8 +415,28 @@ describe("PLT-95 PlannerGrid semantics, states and keyboard navigation", () => {
     expect(grid.querySelectorAll(".vps-planner__row--skeleton")).toHaveLength(3);
 
     rerender(
+      provided(
+        <PlannerGrid
+          aria-label="Resource planner"
+          weeks={weeks}
+          rows={[]}
+          renderEmptyState={() => <p>Custom empty planner</p>}
+        />,
+      ),
+    );
+    expect(screen.getByText("Custom empty planner")).toBeTruthy();
+
+    rerender(
       provided(<PlannerGrid aria-label="Resource planner" weeks={weeks} rows={[]} />),
     );
     expect(screen.getByText("No planner rows")).toBeTruthy();
+  });
+
+  it("encodes and parses plannerCellKey without colliding on colons in ids", () => {
+    const key = plannerCellKey("org:1:user", "2026:W4");
+    expect(key).not.toBe("org:1:user:2026:W4");
+    expect(parsePlannerCellKey(key)).toEqual({ rowId: "org:1:user", weekId: "2026:W4" });
+    expect(parsePlannerCellKey("not-a-cell-key")).toBeNull();
+    expect(parsePlannerCellKey("a:b:c")).toBeNull();
   });
 });

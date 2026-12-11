@@ -168,7 +168,7 @@ export function ComboboxPage() {
       doItems={[
         "Keep item labels concise so they fit on one 32 px row.",
         "Use person and project variants when picking people or engagements.",
-        "Control inputValue and isLoading for async search outside the component.",
+        "Control inputValue and isPending for async search outside the component.",
       ]}
       dontItems={[
         "Put network calls inside the component.",

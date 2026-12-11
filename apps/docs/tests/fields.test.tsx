@@ -347,7 +347,7 @@ describe("PLT-60 radio group", () => {
     <RadioGroup
       label="Plan"
       description="Pick one."
-      defaultValue="team"
+      defaultSelectedKey="team"
       isInvalid
       errorMessage="Choose a plan."
     >

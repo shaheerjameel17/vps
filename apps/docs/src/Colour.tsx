@@ -1,6 +1,7 @@
 // Foundations / Colour (PLT-42). Every value and ratio comes from @vps/ui; the page
 // itself is styled with token variables, so it follows the toolbar.
-import { border, color, focus, radius, resolvedThemes, size, space, type } from "@vps/ui";
+import { border, color, focus, radius, size, space, type } from "@vps/ui";
+import { resolvedThemes } from "@vps/ui/internal";
 import { markContrastMinimum } from "@vps/ui/internal";
 import type { CSSProperties } from "react";
 import {
