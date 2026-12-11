@@ -23,6 +23,9 @@
 @import "./components/Select.css";
 @import "./components/Switch.css";
 @import "./components/TextField.css";
+@import "./components/DurationField.css";
+@import "./components/SegmentedControl.css";
+@import "./components/PercentSlider.css";
 @import "./components/FilterChip.css";
 @import "./components/SelectionChip.css";
 @import "./components/LabelChip.css";

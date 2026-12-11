@@ -1,0 +1,8 @@
+/*
+ * Duration field (ENG-006 §6, §19.4, §19.6; PLT-97).
+ * Shares .vps-field, .vps-control and .vps-text-input from Field.css and TextField.css;
+ * adds tabular figures so formatted durations align in forms and panels.
+ */
+.vps-duration-field .vps-control {
+  font-variant-numeric: tabular-nums;
+}

@@ -20,6 +20,16 @@ export { Switch } from "./Switch";
 export type { SwitchProps } from "./Switch";
 export { TextArea, TextField } from "./TextField";
 export type { TextAreaProps, TextFieldProps } from "./TextField";
+export { DurationField } from "./DurationField";
+export type { DurationFieldProps } from "./DurationField";
+export { SegmentedControl } from "./SegmentedControl";
+export type {
+  SegmentedControlItem,
+  SegmentedControlProps,
+  SegmentedControlSize,
+} from "./SegmentedControl";
+export { PercentSlider } from "./PercentSlider";
+export type { PercentSliderProps } from "./PercentSlider";
 export { FilterChip } from "./FilterChip";
 export type { FilterChipProps } from "./FilterChip";
 export { SelectionChipGroup } from "./SelectionChip";

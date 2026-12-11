@@ -1,17 +1,11 @@
 // Display options popover (Linear ENG-006 §14.3, §16.8, §19.4, §19.5, §19.7; ADR-013;
-// PLT-35, PLT-51). Holds the view's layout switcher (List / Board / Timeline), grouping,
-// sub-grouping and ordering selects, boolean toggles, and selectable display-property pills
-// inside a non-modal popover triggered by a circle SlidersHorizontal icon button.
-//
-// Because C03 has no SegmentedControl primitive yet (scheduled in PLT-62), the layout
-// switcher is built minimally inside this pattern on React Aria RadioGroup + Radio with
-// horizontal arrow-key navigation.
-import { useState, type KeyboardEvent } from "react";
-import { Radio as AriaRadio, RadioGroup as AriaRadioGroup } from "react-aria-components";
+// PLT-35, PLT-51, PLT-97). Holds the view's layout switcher (List / Board / Timeline) via
+// SegmentedControl, grouping, sub-grouping and ordering selects, boolean toggles, and
+// selectable display-property pills inside a non-modal popover.
+import { type KeyboardEvent } from "react";
 import {
   CalendarRange,
   FolderKanban,
-  Icon,
   ListTodo,
   SlidersHorizontal,
   Undo2,
@@ -21,6 +15,7 @@ import type { Key, Placement, Selection } from "../types";
 import { Button, IconButton, type ButtonSize, type ButtonVariant } from "./Button";
 import { useCoverableOpenState } from "./modalLayer";
 import { PopoverTrigger } from "./Popover";
+import { SegmentedControl } from "./SegmentedControl";
 import { Select, type SelectOption } from "./Select";
 import { SelectionChipGroup, type SelectionChipItem } from "./SelectionChip";
 import { Switch } from "./Switch";
@@ -163,15 +158,6 @@ export function DisplayOptionsPanel({
   resetLabel = "Reset to defaults",
   onEscapeClose,
 }: InternalPanelProps) {
-  const initialLayout = defaultSelectedLayoutKey ?? layouts[0]?.id ?? "list";
-  const [uncontrolledLayout, setUncontrolledLayout] = useState<Key>(initialLayout);
-  const activeLayout = selectedLayoutKey ?? uncontrolledLayout;
-
-  const handleLayoutChange = (next: string) => {
-    if (selectedLayoutKey === undefined) setUncontrolledLayout(next);
-    onLayoutSelectionChange?.(next);
-  };
-
   const hasLayouts = layouts.length > 0;
   const hasGrouping = (groupingOptions?.length ?? 0) > 0;
   const hasSubGrouping = (subGroupingOptions?.length ?? 0) > 0;
@@ -192,27 +178,13 @@ export function DisplayOptionsPanel({
     <div className="vps-display-options">
       {hasLayouts ? (
         <div className="vps-display-options__section">
-          <AriaRadioGroup
+          <SegmentedControl
             aria-label={layoutLabel}
-            orientation="horizontal"
-            value={activeLayout}
-            onChange={handleLayoutChange}
-            className="vps-display-options__layout"
-          >
-            {layouts.map((option) => (
-              <AriaRadio
-                key={option.id}
-                value={option.id}
-                isDisabled={option.isDisabled}
-                className="vps-display-options__segment"
-              >
-                {option.icon ? (
-                  <Icon icon={option.icon} size="sm" color="inherit" />
-                ) : null}
-                <span>{option.label}</span>
-              </AriaRadio>
-            ))}
-          </AriaRadioGroup>
+            items={layouts}
+            selectedKey={selectedLayoutKey}
+            defaultSelectedKey={defaultSelectedLayoutKey}
+            onSelectionChange={onLayoutSelectionChange}
+          />
         </div>
       ) : null}
 
