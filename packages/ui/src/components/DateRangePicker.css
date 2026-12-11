@@ -52,7 +52,7 @@
   cursor: pointer;
   outline: none;
 }
-.vps-date-range-picker__preset:hover {
+.vps-date-range-picker__preset:hover:not([data-disabled]) {
   background: var(--color-bg-hover);
 }
 .vps-date-range-picker__preset:focus-visible {
@@ -63,6 +63,11 @@
   background: var(--color-bg-selected);
   border-color: var(--color-border-selected);
   font-weight: var(--type-body-strong-weight);
+}
+.vps-date-range-picker__preset[data-disabled] {
+  color: var(--color-text-disabled);
+  background: transparent;
+  cursor: not-allowed;
 }
 
 /* Range highlight: middle dates use bg.selected, endpoints use accent.default. */

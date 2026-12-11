@@ -1,7 +1,7 @@
 // Shared calendar, BusinessDate conversion, and holiday helpers for DatePicker and
 // DateRangePicker (Linear ENG-006 §6, §8, §19.4, §19.7; DOM-006; ADR-013; PLT-99).
 import { parseDate, type CalendarDate } from "@internationalized/date";
-import { type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import {
   Button as AriaButton,
   CalendarCell,
@@ -166,6 +166,93 @@ export function SegmentedDateInput({ slot }: { slot?: "start" | "end" }) {
   );
 }
 
+/** Calendar cell wrapper that appends holiday, non-working, today, and unavailable status to RAC's computed aria-label. */
+function CalendarDayCell({
+  date,
+  holidayLabel,
+  isNonWorking,
+  isVultoToday,
+}: {
+  date: CalendarDate;
+  holidayLabel?: string;
+  isNonWorking: boolean;
+  isVultoToday: boolean;
+}) {
+  const cellRef = useRef<HTMLTableCellElement>(null);
+  const appliedSuffixRef = useRef<string>("");
+  const cueLabel = holidayLabel ?? (isNonWorking ? "Non-working day" : undefined);
+
+  useLayoutEffect(() => {
+    const button = cellRef.current?.querySelector<HTMLElement>('[role="button"]');
+    if (!button) return;
+    const domLabel = button.getAttribute("aria-label");
+    if (!domLabel) return;
+
+    // Recover RAC's computed label when React reuses the attribute across renders.
+    const prevSuffix = appliedSuffixRef.current;
+    const baseLabel =
+      prevSuffix && domLabel.endsWith(prevSuffix)
+        ? domLabel.slice(0, -prevSuffix.length)
+        : domLabel;
+
+    const parts: string[] = [];
+    if (isVultoToday && !/\btoday\b/i.test(baseLabel)) {
+      parts.push("today");
+    }
+    if (holidayLabel) {
+      if (holidayLabel.toLowerCase() === "holiday") {
+        parts.push("holiday");
+      } else {
+        parts.push(holidayLabel);
+        if (!/\bholiday\b/i.test(holidayLabel)) {
+          parts.push("holiday");
+        }
+      }
+    } else if (isNonWorking) {
+      parts.push("non-working day");
+    }
+    if (button.hasAttribute("data-unavailable") && !/\bunavailable\b/i.test(baseLabel)) {
+      parts.push("unavailable");
+    }
+
+    const suffix = parts.length > 0 ? `, ${parts.join(", ")}` : "";
+    const nextLabel = `${baseLabel}${suffix}`;
+    if (domLabel !== nextLabel) {
+      button.setAttribute("aria-label", nextLabel);
+    }
+    appliedSuffixRef.current = suffix;
+  });
+
+  return (
+    <CalendarCell
+      ref={cellRef}
+      date={date}
+      className="vps-calendar__cell"
+      data-holiday={holidayLabel ? "" : undefined}
+      data-non-working={!holidayLabel && isNonWorking ? "" : undefined}
+      data-vulto-today={isVultoToday ? "" : undefined}
+    >
+      {({ formattedDate }) => (
+        <>
+          <span className="vps-calendar__day" title={cueLabel}>
+            {formattedDate}
+          </span>
+          {cueLabel ? (
+            <>
+              <span
+                className="vps-calendar__cue"
+                data-kind={holidayLabel ? "holiday" : "non-working"}
+                aria-hidden="true"
+              />
+              <span className="vps-calendar__sr">{cueLabel}</span>
+            </>
+          ) : null}
+        </>
+      )}
+    </CalendarCell>
+  );
+}
+
 /** Shared calendar header + Monday-first grid with holiday, non-working, and today cues. */
 export function CalendarGridView({
   holidays,
@@ -206,34 +293,14 @@ export function CalendarGridView({
             const holidayLabel = holidayMap.get(iso);
             const nonWorking = isNonWorkingDay?.(iso) ?? false;
             const isToday = iso === providerToday;
-            const cueLabel = holidayLabel ?? (nonWorking ? "Non-working day" : undefined);
 
             return (
-              <CalendarCell
+              <CalendarDayCell
                 date={date}
-                className="vps-calendar__cell"
-                data-holiday={holidayLabel ? "" : undefined}
-                data-non-working={!holidayLabel && nonWorking ? "" : undefined}
-                data-vulto-today={isToday ? "" : undefined}
-              >
-                {({ formattedDate }) => (
-                  <>
-                    <span className="vps-calendar__day" title={cueLabel}>
-                      {formattedDate}
-                    </span>
-                    {cueLabel ? (
-                      <>
-                        <span
-                          className="vps-calendar__cue"
-                          data-kind={holidayLabel ? "holiday" : "non-working"}
-                          aria-hidden="true"
-                        />
-                        <span className="vps-calendar__sr">{cueLabel}</span>
-                      </>
-                    ) : null}
-                  </>
-                )}
-              </CalendarCell>
+                holidayLabel={holidayLabel}
+                isNonWorking={nonWorking}
+                isVultoToday={isToday}
+              />
             );
           }}
         </CalendarGridBody>

@@ -154,7 +154,8 @@ export function DateRangePickerPage() {
       ]}
       accessibility={[
         "Week starts explicitly on Monday (firstDayOfWeek='mon').",
-        "Holidays and non-working days keep non-colour cues and accessible descriptions across range highlights.",
+        "Holidays and non-working days keep non-colour cues across range highlights.",
+        "Screen reader: holiday cells append the holiday name and 'holiday' to the computed date label (e.g. 'Friday, 25 December 2026, Christmas Day, holiday', falling back to 'holiday' when unnamed); non-working days append 'non-working day'; range endpoints announce the full selected range; presets outside minValue/maxValue are marked aria-disabled='true'.",
         "Range endpoints use accent.on over accent.default; in-between days use text.primary over bg.selected; today uses a single border.field-hover outline.",
       ]}
       doItems={[

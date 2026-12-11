@@ -68,10 +68,6 @@
   cursor: pointer;
   outline: none;
 }
-.vps-date-picker__box[data-size="sm"] .vps-date-picker__trigger {
-  block-size: calc(var(--size-control-sm) - var(--space-4));
-  inline-size: calc(var(--size-control-sm) - var(--space-4));
-}
 .vps-date-picker__trigger[data-hovered] {
   color: var(--color-icon-default);
   background: var(--color-bg-hover);
