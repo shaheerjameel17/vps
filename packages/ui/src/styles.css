@@ -21,6 +21,8 @@
 @import "./components/Radio.css";
 @import "./components/Popover.css";
 @import "./components/Select.css";
+@import "./components/Combobox.css";
+@import "./components/MultiSelect.css";
 @import "./components/Switch.css";
 @import "./components/TextField.css";
 @import "./components/DurationField.css";

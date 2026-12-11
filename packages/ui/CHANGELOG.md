@@ -7,6 +7,14 @@ Breaking changes are marked **BREAKING**.
 
 ### Added
 
+- **`Combobox` (`PLT-98`):** searchable single-selection picker (`items`, `selectedKey`,
+  `defaultSelectedKey`, `onSelectionChange`, `inputValue`, `onInputChange`, `isLoading`,
+  `renderEmptyState`) with plain-text, person (`Avatar` + name + optional email), and project
+  (categorical colour mark + name) item variants, clear button, second-Escape clear,
+  `LoadingState`/`EmptyState` popover states, and polite result-count announcements.
+- **`MultiSelect` (`PLT-98`):** searchable multi-selection picker (`selectedKeys`,
+  `defaultSelectedKeys`, `onSelectionChange(Set<string>)`) with removable `SelectionChip` pills
+  (`Remove <name>`), `Backspace`-on-empty-input removal, and narrow-width `"+N"` chip overflow.
 - **`DurationField` (`PLT-97`):** text input for durations accepting `1:30`,
   `1.5` (hours), `90m`, `1h 30m`, `2h`, and `0:45`, storing integer minutes (`value`,
   `defaultValue`, `onChange(minutes: number | null)`), formatting with `formatDuration` on blur,

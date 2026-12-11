@@ -1,0 +1,227 @@
+/*
+ * Combobox (single) and shared searchable list popover (Linear ENG-006 §6, §14.1, §14.3,
+ * §19.2; PLT-98). The box uses the shared .vps-control surface; the popover and 32 px
+ * size.menu-item rows match Select.css. Logical properties only for RTL.
+ */
+.vps-combobox__box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  block-size: var(--size-control-md);
+  padding-inline: var(--space-8) var(--space-4);
+}
+.vps-field[data-open] .vps-combobox__box {
+  border-color: var(--color-border-strong);
+}
+
+.vps-combobox__input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  outline: none;
+}
+.vps-combobox__input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+.vps-combobox__input:disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+.vps-combobox__input:disabled::placeholder {
+  color: var(--color-text-disabled);
+}
+
+.vps-combobox__actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.vps-combobox__clear,
+.vps-combobox__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  block-size: var(--size-control-sm);
+  inline-size: var(--size-control-sm);
+  padding: 0;
+  color: var(--color-icon-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  outline: none;
+}
+.vps-combobox__clear:hover,
+.vps-combobox__trigger[data-hovered] {
+  color: var(--color-icon-default);
+  background: var(--color-bg-hover);
+}
+.vps-combobox__clear:active,
+.vps-combobox__trigger[data-pressed] {
+  color: var(--color-icon-default);
+  background: var(--color-bg-pressed);
+}
+.vps-combobox__clear:focus-visible,
+.vps-combobox__trigger[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+.vps-combobox__trigger[data-disabled] {
+  color: var(--color-text-disabled);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+/* Popover matches trigger width and caps height to size.overlay.dialog-sm. */
+.vps-combobox__popover {
+  inline-size: var(--trigger-width);
+  max-block-size: var(--size-overlay-dialog-sm);
+}
+
+.vps-combobox__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  outline: none;
+}
+
+.vps-combobox__loading-bar {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--space-4);
+}
+
+.vps-combobox__empty {
+  padding: var(--space-8);
+}
+
+.vps-combobox__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  min-block-size: var(--size-menu-item);
+  padding-block: 0;
+  padding-inline: var(--space-8);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-control);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+.vps-combobox__leading {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+.vps-combobox__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-icon-default);
+}
+
+/* Project colour mark: 8 px categorical dot (ENG-006 §3.3, §19.3). */
+.vps-combobox__project-mark {
+  --vps-project-mark: var(--color-icon-muted);
+  flex: none;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--vps-project-mark);
+}
+.vps-combobox__project-mark[data-color="1"] {
+  --vps-project-mark: var(--color-data-cat-1-fg);
+}
+.vps-combobox__project-mark[data-color="2"] {
+  --vps-project-mark: var(--color-data-cat-2-fg);
+}
+.vps-combobox__project-mark[data-color="3"] {
+  --vps-project-mark: var(--color-data-cat-3-fg);
+}
+.vps-combobox__project-mark[data-color="4"] {
+  --vps-project-mark: var(--color-data-cat-4-fg);
+}
+.vps-combobox__project-mark[data-color="5"] {
+  --vps-project-mark: var(--color-data-cat-5-fg);
+}
+.vps-combobox__project-mark[data-color="6"] {
+  --vps-project-mark: var(--color-data-cat-6-fg);
+}
+.vps-combobox__project-mark[data-color="7"] {
+  --vps-project-mark: var(--color-data-cat-7-fg);
+}
+.vps-combobox__project-mark[data-color="8"] {
+  --vps-project-mark: var(--color-data-cat-8-fg);
+}
+.vps-combobox__project-mark[data-color="9"] {
+  --vps-project-mark: var(--color-data-cat-9-fg);
+}
+.vps-combobox__project-mark[data-color="10"] {
+  --vps-project-mark: var(--color-data-cat-10-fg);
+}
+
+.vps-combobox__item-main {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}
+.vps-combobox__item-label {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vps-combobox__item-email {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-family: var(--type-meta-family);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line-height);
+  font-weight: var(--type-meta-weight);
+}
+.vps-combobox__item-check {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-icon-default);
+}
+
+.vps-combobox__item[data-hovered],
+.vps-combobox__item[data-focused] {
+  background: var(--color-bg-hover);
+}
+.vps-combobox__item[data-pressed] {
+  background: var(--color-bg-pressed);
+}
+.vps-combobox__item[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+.vps-combobox__item[data-disabled] {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+.vps-combobox__item[data-disabled] .vps-combobox__icon,
+.vps-combobox__item[data-disabled] .vps-combobox__item-check,
+.vps-combobox__item[data-disabled] .vps-combobox__item-email {
+  color: var(--color-text-disabled);
+}
