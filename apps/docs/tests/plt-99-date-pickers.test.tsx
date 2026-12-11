@@ -131,6 +131,9 @@ describe("PLT-99 DatePicker", () => {
     );
     const grid = await screen.findByRole("grid");
     const holidayCell = within(grid).getByRole("button", { name: /16 December 2026/i });
+    expect(holidayCell.getAttribute("aria-label")).toMatch(
+      /16 December 2026, Company closure, holiday$/i,
+    );
     expect(holidayCell.hasAttribute("data-holiday")).toBe(true);
     expect(
       holidayCell.querySelector('.vps-calendar__cue[data-kind="holiday"]'),
@@ -142,6 +145,9 @@ describe("PLT-99 DatePicker", () => {
     const nonWorkingCell = within(grid).getByRole("button", {
       name: /19 December 2026/i,
     });
+    expect(nonWorkingCell.getAttribute("aria-label")).toMatch(
+      /19 December 2026, non-working day$/i,
+    );
     expect(nonWorkingCell.hasAttribute("data-non-working")).toBe(true);
     expect(
       nonWorkingCell.querySelector('.vps-calendar__cue[data-kind="non-working"]'),
@@ -168,11 +174,16 @@ describe("PLT-99 DatePicker", () => {
     const grid = await screen.findByRole("grid");
     const todayCell = within(grid).getByRole("button", { name: /15 December 2026/i });
     expect(todayCell.hasAttribute("data-vulto-today")).toBe(true);
+    expect(todayCell.getAttribute("aria-label")).toMatch(/today/i);
+
+    const selectedCell = within(grid).getByRole("button", { name: /14 December 2026/i });
+    expect(selectedCell.getAttribute("aria-label")).toMatch(/selected/i);
 
     const unavailableCell = within(grid).getByRole("button", {
       name: /17 December 2026/i,
     });
     expect(unavailableCell.getAttribute("aria-disabled")).toBe("true");
+    expect(unavailableCell.getAttribute("aria-label")).toMatch(/unavailable/i);
     fireEvent.click(unavailableCell);
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -277,6 +288,102 @@ describe("PLT-99 DateRangePicker", () => {
     expect(onChange).toHaveBeenCalledWith({
       start: "2026-12-21",
       end: "2026-12-27",
+    });
+    await waitFor(() => expect(screen.queryByRole("grid")).toBeNull());
+  });
+
+  it("announces unnamed holidays with fallback 'holiday' and named holidays in DateRangePicker", async () => {
+    render(
+      provided(
+        <DateRangePicker
+          label="Allocation"
+          defaultOpen
+          defaultValue={{ start: day("2026-12-14"), end: day("2026-12-18") }}
+          holidays={[
+            day("2026-12-24"),
+            { date: day("2026-12-25"), label: "Christmas Day" },
+          ]}
+          isNonWorkingDay={(d) => d === "2026-12-19"}
+        />,
+        { locale: "en-GB", today: day("2026-12-15") },
+      ),
+    );
+    const grid = await screen.findByRole("grid");
+    const unnamedHoliday = within(grid).getByRole("button", {
+      name: /24 December 2026, holiday/i,
+    });
+    expect(unnamedHoliday.querySelector(".vps-calendar__sr")?.textContent).toBe(
+      "Holiday",
+    );
+
+    const christmas = within(grid).getByRole("button", {
+      name: /25 December 2026, Christmas Day, holiday/i,
+    });
+    expect(christmas.getAttribute("aria-label")).toBe(
+      "Friday, 25 December 2026, Christmas Day, holiday",
+    );
+
+    const nonWorking = within(grid).getByRole("button", {
+      name: /19 December 2026, non-working day/i,
+    });
+    expect(nonWorking.getAttribute("aria-label")).toBe(
+      "Saturday, 19 December 2026, non-working day",
+    );
+  });
+
+  it("disables presets partly or wholly outside minValue/maxValue without clamping", async () => {
+    const onChange = vi.fn();
+    const presets: DateRangePreset[] = [
+      {
+        id: "before-min",
+        label: "Early December",
+        range: { start: day("2026-12-01"), end: day("2026-12-10") },
+      },
+      {
+        id: "in-bounds",
+        label: "Mid December",
+        range: { start: day("2026-12-14"), end: day("2026-12-18") },
+      },
+      {
+        id: "after-max",
+        label: "Late December",
+        range: { start: day("2026-12-18"), end: day("2026-12-27") },
+      },
+    ];
+
+    render(
+      provided(
+        <DateRangePicker
+          label="Allocation"
+          defaultOpen
+          placeholder="2026-12-14"
+          minValue={day("2026-12-07")}
+          maxValue={day("2026-12-23")}
+          presets={presets}
+          onChange={onChange}
+        />,
+      ),
+    );
+
+    const earlyBtn = await screen.findByRole("button", { name: "Early December" });
+    const midBtn = screen.getByRole("button", { name: "Mid December" });
+    const lateBtn = screen.getByRole("button", { name: "Late December" });
+
+    expect(earlyBtn.getAttribute("aria-disabled")).toBe("true");
+    expect(earlyBtn.hasAttribute("data-disabled")).toBe(true);
+    expect(lateBtn.getAttribute("aria-disabled")).toBe("true");
+    expect(lateBtn.hasAttribute("data-disabled")).toBe(true);
+    expect(midBtn.getAttribute("aria-disabled")).toBeNull();
+
+    fireEvent.click(earlyBtn);
+    fireEvent.click(lateBtn);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("grid")).toBeTruthy();
+
+    fireEvent.click(midBtn);
+    expect(onChange).toHaveBeenCalledWith({
+      start: "2026-12-14",
+      end: "2026-12-18",
     });
     await waitFor(() => expect(screen.queryByRole("grid")).toBeNull());
   });

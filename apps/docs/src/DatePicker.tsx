@@ -146,7 +146,8 @@ export function DatePickerPage() {
       ]}
       accessibility={[
         "Week starts explicitly on Monday (firstDayOfWeek='mon') regardless of locale default.",
-        "Holidays and non-working days use a non-colour cue (filled dot or hollow square) plus an aria-describedby description.",
+        "Holidays and non-working days use a non-colour cue (filled dot or hollow square).",
+        "Screen reader: holiday cells append the holiday name and 'holiday' to the computed date label (e.g. 'Friday, 25 December 2026, Christmas Day, holiday', falling back to 'holiday' when unnamed); non-working days append 'non-working day'; unavailable dates append 'unavailable' with aria-disabled='true'.",
         "Unavailable dates use strikethrough and aria-disabled, preventing selection.",
         "Popover closes automatically when a modal Dialog opens above it.",
       ]}

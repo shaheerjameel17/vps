@@ -77,6 +77,21 @@ export const WithHolidaysAndUnavailable: Story = {
     isNonWorkingDay: isWeekendDay,
     isDateUnavailable: isWeekendDay,
   },
+  play: async () => {
+    const grid = await within(document.body).findByRole("grid");
+    const christmas = within(grid).getByRole("button", {
+      name: /25 December 2026, Christmas Day, holiday/i,
+    });
+    await expect(christmas).toHaveAttribute(
+      "aria-label",
+      "Friday, 25 December 2026, Christmas Day, holiday",
+    );
+
+    const weekendUnavailable = within(grid).getByRole("button", {
+      name: /19 December 2026, non-working day, unavailable/i,
+    });
+    await expect(weekendUnavailable).toHaveAttribute("aria-disabled", "true");
+  },
 };
 
 export const MinAndMax: Story = {

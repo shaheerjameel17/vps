@@ -5,6 +5,13 @@ Breaking changes are marked **BREAKING**.
 
 ## Unreleased
 
+### Fixed
+
+- **Calendar accessibility (`PLT-107`, audit `A-07`, `A-22`):**
+  - `DatePicker` & `DateRangePicker`: appended holiday names (and `"holiday"` fallback when unnamed), `"non-working day"`, `"today"`, and `"unavailable"` to the calendar cell's computed `aria-label` so screen readers announce them alongside the date and selection state.
+  - `DatePicker` & `DateRangePicker`: removed the Compact `sm` trigger size reduction so every interactive target (trigger, calendar navigation buttons, day cells, and presets) meets the ≥24 px WCAG 2.5.8 minimum in both Compact and Comfortable densities without enlarging the visible glyph.
+  - `DateRangePicker`: presets whose range falls wholly or partly outside `minValue`/`maxValue` are now disabled with `aria-disabled="true"` and `data-disabled` styling instead of ignoring bounds.
+
 ### Breaking
 
 - **BREAKING — `RadioGroup` and `CheckboxGroup` selection props (`PLT-104`, `ENG-006` §19.7):** renamed `value`, `defaultValue`, and `onChange` to `selectedKey`, `defaultSelectedKey`, and `onSelectionChange` on `RadioGroup`, and to `selectedKeys`, `defaultSelectedKeys`, and `onSelectionChange(Set<string>)` on `CheckboxGroup`. **Migration:** replace `value`/`defaultValue`/`onChange` with `selectedKey`/`defaultSelectedKey`/`onSelectionChange` on `RadioGroup`, and use `Set<string>` with `selectedKeys`/`defaultSelectedKeys`/`onSelectionChange` on `CheckboxGroup`.

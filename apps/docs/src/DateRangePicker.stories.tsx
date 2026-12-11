@@ -122,6 +122,40 @@ export const InsideDialog: Story = {
   },
 };
 
+/** Opens range popover with min/max bounds, verifies out-of-range preset is disabled, and selects an in-range preset. */
+export const PresetsWithMinMax: Story = {
+  parameters: { layout: "padded" },
+  decorators: [openDecorator],
+  args: {
+    defaultOpen: true,
+    placeholder: "2026-12-14",
+    minValue: sampleMinDate,
+    maxValue: sampleMaxDate,
+    presets: samplePresets,
+  },
+  play: async ({ args }) => {
+    const grid = await within(document.body).findByRole("grid");
+    await expect(grid).toBeInTheDocument();
+
+    // "Next week" (21–27 Dec) extends past maxValue (23 Dec), so it is disabled.
+    const nextWeek = within(document.body).getByRole("button", { name: "Next week" });
+    await expect(nextWeek).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(nextWeek);
+    await expect(args.onChange).not.toHaveBeenCalled();
+
+    // "This week" (14–20 Dec) is within [7 Dec, 23 Dec] and remains selectable.
+    const thisWeek = within(document.body).getByRole("button", { name: "This week" });
+    await expect(thisWeek).not.toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(thisWeek);
+    await waitFor(() =>
+      expect(args.onChange).toHaveBeenCalledWith({
+        start: "2026-12-14",
+        end: "2026-12-20",
+      }),
+    );
+  },
+};
+
 /** Opens range popover, selects a preset, and verifies Escape closes and returns focus. */
 export const KeyboardAndPresetSelection: Story = {
   decorators: [framed],

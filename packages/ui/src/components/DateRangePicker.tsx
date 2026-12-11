@@ -119,6 +119,9 @@ export function DateRangePicker({
   );
   const currentRange = isControlled ? value : internalRange;
 
+  const minCal = toCalendarDate(minValue);
+  const maxCal = toCalendarDate(maxValue);
+
   const commitRange = (next: DateRange | null) => {
     if (!isControlled) setInternalRange(next);
     onChange?.(next);
@@ -190,6 +193,14 @@ export function DateRangePicker({
               >
                 {presets.map((preset) => {
                   const ordered = orderDateRange(preset.range);
+                  const startCal = ordered ? toCalendarDate(ordered.start) : null;
+                  const endCal = ordered ? toCalendarDate(ordered.end) : null;
+                  const isOutOfRange =
+                    !ordered ||
+                    !startCal ||
+                    !endCal ||
+                    (minCal !== null && startCal.compare(minCal) < 0) ||
+                    (maxCal !== null && endCal.compare(maxCal) > 0);
                   const isActive =
                     ordered !== null &&
                     currentRange !== null &&
@@ -201,12 +212,13 @@ export function DateRangePicker({
                       type="button"
                       className="vps-date-range-picker__preset"
                       aria-pressed={isActive}
+                      aria-disabled={isOutOfRange || undefined}
                       data-selected={isActive || undefined}
+                      data-disabled={isOutOfRange || undefined}
                       onClick={() => {
-                        if (ordered) {
-                          commitRange(ordered);
-                          setOpen(false);
-                        }
+                        if (isOutOfRange || !ordered) return;
+                        commitRange(ordered);
+                        setOpen(false);
                       }}
                     >
                       <span>{preset.label}</span>
