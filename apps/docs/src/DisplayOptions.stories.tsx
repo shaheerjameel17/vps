@@ -89,7 +89,7 @@ export const KeyboardWalkthrough: Story = {
       within(document.body).getByRole("dialog", { name: "Display options" }),
     );
 
-    // Layout segmented toggle switches List -> Board -> Timeline via ArrowRight.
+    // Layout segmented toggle switches List -> Board via ArrowRight.
     const listRadio = within(dialog).getByRole("radio", { name: "List" });
     const boardRadio = within(dialog).getByRole("radio", { name: "Board" });
     await expect(listRadio).toBeChecked();

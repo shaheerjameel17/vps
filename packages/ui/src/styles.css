@@ -60,6 +60,7 @@
 @import "./components/EmptyState.css";
 @import "./components/StateBlock.css";
 @import "./components/ErrorState.css";
+@import "./components/NoPermissionState.css";
 @import "./components/LoadingState.css";
 
 /* Patterns. */

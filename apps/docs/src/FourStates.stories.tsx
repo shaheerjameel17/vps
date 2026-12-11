@@ -23,7 +23,7 @@ const meta = {
     surface: { control: "inline-radio", options: ["list", "board", "panel"] },
     defaultState: {
       control: "inline-radio",
-      options: ["populated", "loading", "empty", "error"],
+      options: ["populated", "loading", "empty", "error", "no_permission"],
     },
     canCreate: { control: "boolean" },
     showControls: { control: "boolean" },
@@ -77,8 +77,27 @@ export const AllFourStates: Story = {
 
     // Switch List surface to Error (no alert role before user retry).
     await userEvent.keyboard("{ArrowRight}");
+    const listErrorTab = within(listTabs).getByRole("tab", { name: "Error" });
+    await waitFor(() => expect(listErrorTab).toHaveAttribute("aria-selected", "true"));
     await expect(view.getByRole("button", { name: "Retry" })).toBeVisible();
     await expect(view.queryByRole("alert")).toBeNull();
+
+    // Switch List surface to No permission (no Retry button, static content).
+    listErrorTab.focus();
+    await waitFor(() => expect(listErrorTab).toHaveFocus());
+    await userEvent.keyboard("{ArrowRight}");
+    const listNoPermissionTab = within(listTabs).getByRole("tab", {
+      name: "No permission",
+    });
+    await waitFor(() =>
+      expect(listNoPermissionTab).toHaveAttribute("aria-selected", "true"),
+    );
+    await expect(
+      await view.findByRole("heading", {
+        name: "You don't have access to Vulto Studio tasks",
+      }),
+    ).toBeVisible();
+    await expect(view.queryByRole("button", { name: "Retry" })).toBeNull();
   },
 };
 
@@ -308,4 +327,35 @@ export const RightToLeft: Story = {
       dir="rtl"
     />
   ),
+};
+
+/** No permission across List, Board and Panel: static content, no Retry button. */
+export const NoPermission: Story = {
+  name: "No permission",
+  parameters: { layout: "padded" },
+  render: () => (
+    <div style={{ display: "grid", gap: space["16"] }}>
+      <SpecimenRow label="List">
+        <FourStatesSurface surface="list" state="no_permission" />
+      </SpecimenRow>
+      <SpecimenRow label="Board">
+        <FourStatesSurface surface="board" state="no_permission" />
+      </SpecimenRow>
+      <SpecimenRow label="Panel">
+        <FourStatesSurface surface="panel" state="no_permission" />
+      </SpecimenRow>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    await expect(
+      view.getByRole("heading", { name: "You don't have access to Vulto Studio tasks" }),
+    ).toBeVisible();
+    await expect(
+      view.getByRole("heading", { name: "You don't have access to this board" }),
+    ).toBeVisible();
+    await expect(view.getByText("Properties are restricted")).toBeVisible();
+    await expect(view.queryByRole("button", { name: "Retry" })).toBeNull();
+    await expect(view.queryByRole("alert")).toBeNull();
+  },
 };

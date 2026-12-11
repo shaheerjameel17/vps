@@ -24,7 +24,11 @@ Breaking changes are marked **BREAKING**.
 
 ### Added
 
-- **`onFocusedKeyChange`, `usePeekList`, and `Breadcrumb` `currentKind` (`PLT-106`, `ENG-006` §7, §19.7, §20.3; audit `A-08`, `A-33`):**
+- **`NoPermissionState` and `Lock` icon (`PLT-108`, `ENG-006` §7, §8, §19.7, §20.3, §20.4; `PRD-008`; audit `A-09`):**
+  - Added `NoPermissionState` (built on `StateBlock` primitives, with `page` and `inline` sizes, `HeadingLevel`, optional `action` with keyless `onAction` and optional `link`, no retry button, and one-time polite announcement via `Announcement`), exported from `@vps/ui` alongside `NoPermissionStateProps`, `NoPermissionStateAction`, and `NoPermissionStateLink`.
+  - Added `Lock` to the icon registry (`packages/ui/src/icons/`).
+- **`Sidebar` `footer` slot (`PLT-108`, `ENG-006` §7; audit `A-38`):** added an optional `footer?: ReactNode` prop to `Sidebar`, pinned below the scrollable navigation list with semantic tokens.
+- **`onFocusedKeyChange`, `usePeekList`, and `Breadcrumb` `currentKind` (`PLT-106`, `ENG-006` §7, §19.7, §20.3; `PRD-008` §5; audit `A-08`, `A-33`):**
   - Added `onFocusedKeyChange?: (key: Key | null) => void` to `List`, `GroupedList`, `Table`, and `Board` so an open peek can follow arrow-key row focus movement.
   - Added and exported `usePeekList` (with `UsePeekListOptions` and `UsePeekListResult`) from `@vps/ui` to coordinate `onAction`, `onFocusedKeyChange`, `onPrevious`/`onNext` focus-follow, and `returnFocus` across collections.
   - Added `currentKind?: "page" | "location"` (`BreadcrumbCurrentKind`) to `Breadcrumb` (default `"page"`).
@@ -38,6 +42,9 @@ Breaking changes are marked **BREAKING**.
 
 ### Changed
 
+- **`DisplayOptions` default layouts and `SidebarSection` `HeadingLevel` (`PLT-108`, `ENG-006` §20.4; audit `A-38`):**
+  - Removed the unimplemented `"timeline"` option from `defaultDisplayLayouts` (`DisplayOptions` now defaults to `List` and `Board`; custom layouts remain supported via the `layouts` prop).
+  - Updated `SidebarSectionProps.headingLevel` to use the shared `HeadingLevel` type.
 - **Non-text contrast fixes (`PLT-105`, `ENG-006` §8, §20.3; audit `A-06`, `A-12`, `A-13`, `A-40`):**
   - `PlannerGrid` (`A-06`): selected-cell ring now uses a two-tone inset ring (`border.selected` + `bg.canvas` gap) reaching ≥3:1 across all seven cell bands (`empty`, `low`, `mid`, `high`, `over`, `closed`, `tentative`) in Light and Dark.
   - Field and choice controls (`A-12`): switched hover and open borders from `border.strong` (`1.47:1`/`1.69:1`) to `border.field-hover` (`5.69:1`/`5.89:1` on `bg.surface`) across `Field`, `Checkbox`, `Radio`, `Switch`, `Select`, `Combobox`, `MultiSelect`, `DurationField`, `DatePicker`, and `DateRangePicker`.
@@ -132,6 +139,9 @@ Breaking changes are marked **BREAKING**.
 
 ### Changed
 
+- **`DisplayOptions` default layouts and `SidebarSection` `HeadingLevel` (`PLT-108`, `ENG-006` §20.4; audit `A-38`):**
+  - Removed the unimplemented `"timeline"` option from `defaultDisplayLayouts` (`DisplayOptions` now defaults to `List` and `Board`; custom layouts remain supported via the `layouts` prop).
+  - Updated `SidebarSectionProps.headingLevel` to use the shared `HeadingLevel` type.
 - **Non-text contrast fixes (`PLT-105`, `ENG-006` §8, §20.3; audit `A-06`, `A-12`, `A-13`, `A-40`):**
   - `PlannerGrid` (`A-06`): selected-cell ring now uses a two-tone inset ring (`border.selected` + `bg.canvas` gap) reaching ≥3:1 across all seven cell bands (`empty`, `low`, `mid`, `high`, `over`, `closed`, `tentative`) in Light and Dark.
   - Field and choice controls (`A-12`): switched hover and open borders from `border.strong` (`1.47:1`/`1.69:1`) to `border.field-hover` (`5.69:1`/`5.89:1` on `bg.surface`) across `Field`, `Checkbox`, `Radio`, `Switch`, `Select`, `Combobox`, `MultiSelect`, `DurationField`, `DatePicker`, and `DateRangePicker`.

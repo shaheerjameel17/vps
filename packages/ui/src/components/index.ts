@@ -167,6 +167,12 @@ export { EmptyState } from "./EmptyState";
 export type { EmptyStateAction, EmptyStateLink, EmptyStateProps } from "./EmptyState";
 export { ErrorState } from "./ErrorState";
 export type { ErrorStateProps } from "./ErrorState";
+export { NoPermissionState } from "./NoPermissionState";
+export type {
+  NoPermissionStateAction,
+  NoPermissionStateLink,
+  NoPermissionStateProps,
+} from "./NoPermissionState";
 export { LoadingState } from "./LoadingState";
 export type { LoadingShape, LoadingStateProps } from "./LoadingState";
 export { Skeleton } from "./Skeleton";

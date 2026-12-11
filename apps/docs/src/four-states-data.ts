@@ -13,7 +13,13 @@ import { day } from "./day";
 export const surfaceKinds = ["list", "board", "panel"] as const;
 export type SurfaceKind = (typeof surfaceKinds)[number];
 
-export const viewStates = ["populated", "loading", "empty", "error"] as const;
+export const viewStates = [
+  "populated",
+  "loading",
+  "empty",
+  "error",
+  "no_permission",
+] as const;
 export type ViewState = (typeof viewStates)[number];
 
 export type RetryOutcome = "succeed" | "fail";
@@ -23,6 +29,7 @@ export const viewStateLabels: Readonly<Record<ViewState, string>> = {
   loading: "Loading",
   empty: "Empty",
   error: "Error",
+  no_permission: "No permission",
 };
 
 export const surfaceLabels: Readonly<Record<SurfaceKind, string>> = {

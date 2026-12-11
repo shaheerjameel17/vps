@@ -29,6 +29,15 @@
   flex: none;
 }
 
+.vps-sidebar__footer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block-start: var(--space-8);
+  border-block-start: var(--border-width-default) solid var(--color-border-subtle);
+}
+
 /* The items scroll on their own; the switcher stays at the top. */
 .vps-sidebar__body {
   flex: 1;

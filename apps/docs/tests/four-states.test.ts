@@ -17,9 +17,15 @@ import {
 } from "../src/four-states-data";
 
 describe("PLT-96 four states pattern helpers", () => {
-  it("covers all three surfaces and all four states", () => {
+  it("covers all three surfaces and all five view states (four states + populated)", () => {
     expect(surfaceKinds).toEqual(["list", "board", "panel"]);
-    expect(viewStates).toEqual(["populated", "loading", "empty", "error"]);
+    expect(viewStates).toEqual([
+      "populated",
+      "loading",
+      "empty",
+      "error",
+      "no_permission",
+    ]);
   });
 
   it("maps each surface to a plain-language loading and region label", () => {

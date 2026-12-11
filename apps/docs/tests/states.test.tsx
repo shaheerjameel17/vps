@@ -3,7 +3,14 @@
 // the announcement and what a retry does with focus. Keyboard walks
 // are the stories' play functions.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { EmptyState, ErrorState, Inbox, LoadingState, VultoProvider } from "@vps/ui";
+import {
+  EmptyState,
+  ErrorState,
+  Inbox,
+  LoadingState,
+  NoPermissionState,
+  VultoProvider,
+} from "@vps/ui";
 import { defaultLoadingRowCount } from "@vps/ui/internal";
 import { type RefObject, useRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -204,5 +211,66 @@ describe("PLT-83 error state", () => {
     await act(() => Promise.resolve());
     expect(document.activeElement).toBe(document.body);
     content.current.remove();
+  });
+});
+
+describe("PLT-108 no permission state", () => {
+  const html = (size: "page" | "inline") =>
+    renderToStaticMarkup(
+      <NoPermissionState
+        size={size}
+        title="You don't have access to this project"
+        description="Ask a workspace admin for access."
+        action={{ label: "Request access", onAction: noop }}
+        link={{ label: "Role permissions", href: "#roles" }}
+      />,
+    );
+
+  it("has a heading and primary action on a page, neither accent nor heading inline, and no retry", () => {
+    expect(html("page")).toMatch(
+      /<h2[^>]*>You don&#x27;t have access to this project<\/h2>/,
+    );
+    expect(html("page")).toContain('data-variant="primary"');
+    expect(html("inline")).not.toMatch(/<h\d/);
+    expect(html("inline")).toContain('data-variant="secondary"');
+    expect(html("page")).not.toContain("Retry");
+  });
+
+  it("has a decorative Lock icon and no live role on the block itself", () => {
+    expect(html("page")).toMatch(/<svg[^>]*aria-hidden="true"/);
+    expect(html("page")).not.toMatch(/role="(alert|status)"|aria-live/);
+  });
+
+  it("fires the optional action callback when pressed", () => {
+    const onAction = vi.fn();
+    render(
+      <NoPermissionState
+        title="Tasks are restricted"
+        description="Ask a project manager for access."
+        action={{ label: "Request access", onAction }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Request access" }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  it("announces once through the persistent polite live region when it appears", () => {
+    vi.useFakeTimers();
+    render(
+      <VultoProvider>
+        <NoPermissionState
+          title="You don't have access to this project"
+          description="Ask a workspace admin for access."
+        />
+      </VultoProvider>,
+    );
+    const regions = screen.getAllByRole("status");
+    expect(regions).toHaveLength(1);
+    const region = regions[0] as HTMLElement;
+    expect(region.textContent).toBe("");
+    act(() => vi.runAllTimers());
+    expect(region.textContent).toBe(
+      "You don't have access to this project. Ask a workspace admin for access",
+    );
   });
 });

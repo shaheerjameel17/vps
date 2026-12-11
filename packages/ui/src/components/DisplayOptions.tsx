@@ -1,15 +1,9 @@
-// Display options popover (Linear ENG-006 §14.3, §16.8, §19.4, §19.5, §19.7; ADR-013;
-// PLT-35, PLT-51, PLT-97). Holds the view's layout switcher (List / Board / Timeline) via
-// SegmentedControl, grouping, sub-grouping and ordering selects, boolean toggles, and
+// Display options popover (Linear ENG-006 §14.3, §16.8, §19.4, §19.5, §19.7, §20.4; ADR-013;
+// PLT-35, PLT-51, PLT-97, PLT-108). Holds the view's layout switcher (List / Board by default)
+// via SegmentedControl, grouping, sub-grouping and ordering selects, boolean toggles, and
 // selectable display-property pills inside a non-modal popover.
 import { type KeyboardEvent } from "react";
-import {
-  CalendarRange,
-  FolderKanban,
-  ListTodo,
-  SlidersHorizontal,
-  Undo2,
-} from "../icons";
+import { FolderKanban, ListTodo, SlidersHorizontal, Undo2 } from "../icons";
 import type { RegistryIcon } from "../icons/Icon";
 import type { Key, Placement, Selection } from "../types";
 import { Button, IconButton, type ButtonSize, type ButtonVariant } from "./Button";
@@ -47,11 +41,10 @@ export interface DisplayOptionToggle {
 export const defaultDisplayLayouts: readonly DisplayLayoutOption[] = [
   { id: "list", label: "List", icon: ListTodo },
   { id: "board", label: "Board", icon: FolderKanban },
-  { id: "timeline", label: "Timeline", icon: CalendarRange },
 ];
 
 export interface DisplayOptionsPanelProps {
-  /** Layout choices for the top segmented toggle. Defaults to List, Board, Timeline. Pass `[]` to omit. */
+  /** Layout choices for the top segmented toggle. Defaults to List and Board. Pass `[]` to omit. */
   layouts?: readonly DisplayLayoutOption[];
   /** Accessible name of the layout radio group. */
   layoutLabel?: string;

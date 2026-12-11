@@ -14,6 +14,7 @@ import {
   Link,
 } from "react-aria-components";
 import { ChevronDown, ChevronRight, Icon, Plus, Search } from "../icons";
+import type { HeadingLevel } from "../types";
 import { IconButton } from "./Button";
 import { commandPaletteShortcut } from "./commandPaletteShortcut";
 import { MenuTrigger, type MenuTriggerProps } from "./Menu";
@@ -25,17 +26,26 @@ export interface SidebarProps {
   header?: ReactNode;
   /** `SidebarItem`s and `SidebarSection`s, in order. */
   children: ReactNode;
+  /** Optional footer pinned to the bottom below the navigation list (user/profile or help links). */
+  footer?: ReactNode;
 }
 
 /**
  * The sidebar: a `nav` landmark. Its width is `size.nav.sidebar`, and it scrolls on its own
- * when the items do not fit, with the switcher kept at the top.
+ * when the items do not fit, with the switcher kept at the top and an optional footer pinned
+ * to the bottom.
  */
-export function Sidebar({ header, children, "aria-label": ariaLabel }: SidebarProps) {
+export function Sidebar({
+  header,
+  children,
+  footer,
+  "aria-label": ariaLabel,
+}: SidebarProps) {
   return (
     <nav className="vps-sidebar" aria-label={ariaLabel}>
       {header ? <div className="vps-sidebar__header">{header}</div> : null}
       <ul className="vps-sidebar__list vps-sidebar__body">{children}</ul>
+      {footer ? <div className="vps-sidebar__footer">{footer}</div> : null}
     </nav>
   );
 }
@@ -244,7 +254,7 @@ export interface SidebarSectionProps {
   defaultExpanded?: boolean;
   onExpandedChange?: (isExpanded: boolean) => void;
   /** The heading level of the label. A sidebar sits below the page's h1, so it is 2. */
-  headingLevel?: 2 | 3 | 4;
+  headingLevel?: HeadingLevel;
 }
 
 /**

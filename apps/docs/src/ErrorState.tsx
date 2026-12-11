@@ -1,5 +1,5 @@
 // Components / Error state (PLT-83). The usage page, and an error raised by an action.
-import { Button, ErrorState } from "@vps/ui";
+import { Button, color, ErrorState } from "@vps/ui";
 import { useState } from "react";
 import { stylesheetOf } from "./component-data";
 import { SpecimenRow, UsagePage } from "./component-page";
@@ -104,7 +104,16 @@ export function ErrorStatePage() {
       dontItems={[
         "Do not hide data you already have behind it.",
         "Do not put a stack trace or an address in the description.",
-        "Do not use it for no permission: that has its own state.",
+        <>
+          Do not use it for no permission: use{" "}
+          <a
+            href="/?path=/story/components-no-permission-state--usage"
+            style={{ color: color.text.link }}
+          >
+            No permission state
+          </a>{" "}
+          instead.
+        </>,
       ]}
       stylesheets={[stylesheetOf("StateBlock"), stylesheetOf("ErrorState")]}
     />

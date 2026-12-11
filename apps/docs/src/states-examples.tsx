@@ -9,6 +9,7 @@ import {
   ListRow,
   ListTodo,
   LoadingState,
+  NoPermissionState,
   PanelSection,
   PanelStack,
   size,
@@ -213,5 +214,88 @@ export function ErrorPeople() {
       description="Check your connection and try again."
       onRetry={() => {}}
     />
+  );
+}
+
+export function NoPermissionPage({
+  onAction,
+  includeLink = true,
+}: {
+  onAction?: () => void;
+  includeLink?: boolean;
+}) {
+  return (
+    <NoPermissionState
+      title="You don't have access to this project"
+      description="Ask a workspace admin or the project owner to grant you access."
+      action={onAction ? { label: "Request access", onAction } : undefined}
+      link={includeLink ? { label: "About project roles", href: "#roles" } : undefined}
+      headingLevel={3}
+    />
+  );
+}
+
+export function NoPermissionList({ onAction = () => {} }: { onAction?: () => void }) {
+  return (
+    <List
+      aria-label="Tasks"
+      renderEmptyState={() => (
+        <NoPermissionState
+          size="inline"
+          title="Tasks are restricted"
+          description="Ask a project manager to add you to this project."
+          action={{ label: "Request access", onAction }}
+        />
+      )}
+    >
+      {[]}
+    </List>
+  );
+}
+
+export function NoPermissionPeople({ onAction = () => {} }: { onAction?: () => void }) {
+  return (
+    <Table
+      aria-label="People"
+      renderEmptyState={() => (
+        <NoPermissionState
+          size="inline"
+          title="Capacity is restricted"
+          description="Ask a resource manager to grant access to team bookings."
+          action={{ label: "Request access", onAction }}
+        />
+      )}
+    >
+      <TableHeader>
+        <TableColumn id="name" isRowHeader defaultWidth="1fr">
+          Person
+        </TableColumn>
+        <TableColumn id="utilisation" align="end" defaultWidth="1fr">
+          Utilisation
+        </TableColumn>
+      </TableHeader>
+      <TableBody items={[]}>
+        {() => (
+          <TableRow id="none" textValue="none">
+            <TableCell />
+            <TableCell />
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
+  );
+}
+
+export function NoPermissionPanel({ onAction = () => {} }: { onAction?: () => void }) {
+  return (
+    <Panel>
+      <NoPermissionState
+        size="inline"
+        title="Activity is restricted"
+        description="Ask a workspace admin for viewer access."
+        action={{ label: "Request access", onAction }}
+        link={{ label: "Role permissions", href: "#roles" }}
+      />
+    </Panel>
   );
 }

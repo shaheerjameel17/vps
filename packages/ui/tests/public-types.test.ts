@@ -95,4 +95,11 @@ describe("PLT-84 public types are our own (ENG-006 §19.7)", () => {
     ]);
     expect(foundationReferences('import type { ReactNode } from "react";')).toEqual([]);
   });
+
+  it("uses the shared HeadingLevel type on SidebarSectionProps instead of an inline literal union", () => {
+    const sidebarDecl = published.files.get("components/Sidebar.d.ts");
+    expect(sidebarDecl).toBeDefined();
+    expect(sidebarDecl).toMatch(/headingLevel\?:\s*HeadingLevel;/);
+    expect(sidebarDecl).not.toMatch(/headingLevel\?:\s*2\s*\|\s*3\s*\|\s*4/);
+  });
 });
