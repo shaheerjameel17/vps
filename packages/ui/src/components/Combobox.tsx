@@ -100,6 +100,12 @@ export function Combobox({
     const key = keyOrNull(next);
     if (!isControlledKey) setInternalKey(key);
     onSelectionChange?.(key);
+    if (isControlledInput && key !== null) {
+      const matched = items.find((item) => item.id === key);
+      if (matched && currentInput !== matched.label) {
+        onInputChange?.(matched.label);
+      }
+    }
   };
 
   const handleClear = () => {
@@ -132,7 +138,8 @@ export function Combobox({
       {...behaviour}
       className="vps-field"
       data-kind="combobox"
-      defaultItems={items}
+      defaultItems={isControlledInput ? undefined : items}
+      items={isControlledInput ? items : undefined}
       allowsEmptyCollection
       onOpenChange={(nextOpen) => {
         setOpen(nextOpen);
@@ -175,7 +182,7 @@ export function Combobox({
       </Group>
       {description ? <Description>{description}</Description> : null}
       <FieldError>{errorMessage}</FieldError>
-      <ComboboxAnnouncer isPending={isPending} />
+      <ComboboxAnnouncer isPending={isPending} loadingLabel={loadingLabel} />
       <ComboboxPopoverList
         items={items}
         isOpen={hasExplicitOpen ? open : undefined}

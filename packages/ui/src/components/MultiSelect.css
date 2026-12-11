@@ -28,6 +28,11 @@
   cursor: default;
 }
 
+.vps-multi-select__chip:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
 .vps-multi-select__overflow {
   --vps-chip-text: var(--color-text-primary);
   --vps-chip-bg: var(--color-bg-subtle);

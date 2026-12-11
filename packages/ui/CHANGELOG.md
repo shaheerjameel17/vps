@@ -12,6 +12,10 @@ Breaking changes are marked **BREAKING**.
 
 ### Added
 
+- **`Combobox` and `MultiSelect` async search and chip keyboard model (`PLT-103`, audit `A-03`, `A-21`):**
+  - `Combobox` and `MultiSelect` now skip client-side filtering when `inputValue` is controlled (`items` rendered as returned by the server), announce `"Loading <loadingLabel>"` through the persistent live region while `isPending`, and never flash `"No results"` while pending.
+  - `MultiSelect` preserves selected chips across server-side search narrowing via an internal seen-items cache and an optional `getItem(key)` resolver prop.
+  - `MultiSelect` chips now form one roving Tab stop (`ArrowLeft`/`ArrowRight`/`Home`/`End` navigation, `Backspace`/`Delete` removal with focus moving to next chip, previous chip, or input), announce `"<name> added, N selected"` and `"<name> removed"`, and support `maxSelections` (disabling further options, showing a popover hint, and announcing `"Maximum of N selected"` once when reached).
 - **`Breadcrumb` (`PLT-94`):** extracted shared breadcrumb navigation component (`items`, `label`, `className`) from `PageHeader` and `PeekPanel` using React Aria `Breadcrumbs`/`Breadcrumb` with `aria-current="page"` on the final item and RTL-mirrored separators. `PeekPanel`'s `PeekBreadcrumbItem` type was renamed to `BreadcrumbItem` (structurally compatible).
 - **Tokens (`PLT-94`):** added `size/topbar` (`44px`, used by `PageHeader` in place of `size.touch`) and `size/column/reading` (`760px`, used by `ObjectPage` in place of `size.overlay.dialog-lg + space.40`); documented `appShellCollapseWidth` (`800`), `objectPageStackWidth` (`720`), and `viewToolbarCollapseWidth` (`400`) together in `breakpoints.ts`.
 

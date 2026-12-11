@@ -1,6 +1,6 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Combobox, Dialog } from "@vps/ui";
-import { useState } from "react";
+import { Button, Combobox, Dialog, type ComboboxItem, type Key } from "@vps/ui";
+import { useEffect, useRef, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   ComboboxPage,
@@ -198,5 +198,115 @@ export const InsideDialog: Story = {
         within(document.body).queryByRole("dialog", { name: "Assign owner" }),
       ).toBeNull(),
     );
+  },
+};
+
+const asyncPeopleDirectory: ReadonlyArray<ComboboxItem & { team: string }> = [
+  {
+    id: "ananya",
+    label: "Ananya Rao",
+    variant: "person",
+    email: "ananya@vulto.co",
+    team: "ops",
+  },
+  {
+    id: "tariq",
+    label: "Tariq Mansoor",
+    variant: "person",
+    email: "tariq@vulto.co",
+    team: "finance",
+  },
+  {
+    id: "clara",
+    label: "Clara Lindqvist",
+    variant: "person",
+    email: "clara@vulto.co",
+    team: "ops",
+  },
+];
+
+/**
+ * Controlled-items async search: server results match on `team` ("ops") rather than visible
+ * label/email, proving no second client-side filter hides them.
+ */
+export const AsyncSearch: Story = {
+  decorators: [openDecorator],
+  render: function AsyncSearchStory(args) {
+    const [inputValue, setInputValue] = useState("");
+    const [selectedKey, setSelectedKey] = useState<Key | null>(null);
+    const [items, setItems] = useState<readonly ComboboxItem[]>(asyncPeopleDirectory);
+    const [isPending, setIsPending] = useState(false);
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => {
+      return () => {
+        if (timerRef.current) clearTimeout(timerRef.current);
+      };
+    }, []);
+
+    const handleInputChange = (next: string) => {
+      setInputValue(next);
+      args.onInputChange?.(next);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      const query = next.trim().toLowerCase();
+      if (!query) {
+        setIsPending(false);
+        setItems(asyncPeopleDirectory);
+        return;
+      }
+      setIsPending(true);
+      timerRef.current = setTimeout(() => {
+        setItems(
+          asyncPeopleDirectory.filter(
+            (person) =>
+              person.team.includes(query) ||
+              person.label.toLowerCase().includes(query) ||
+              (person.email?.toLowerCase().includes(query) ?? false),
+          ),
+        );
+        setIsPending(false);
+      }, 60);
+    };
+
+    return (
+      <Combobox
+        label="Owner"
+        description="Search by name, email, or team code (try 'ops')."
+        placeholder="Search people…"
+        items={items}
+        inputValue={inputValue}
+        onInputChange={handleInputChange}
+        selectedKey={selectedKey}
+        onSelectionChange={(key) => {
+          setSelectedKey(key);
+          args.onSelectionChange?.(key);
+        }}
+        isPending={isPending}
+        loadingLabel="people"
+      />
+    );
+  },
+  play: async ({ canvasElement, args }) => {
+    const input = within(canvasElement).getByRole("combobox", { name: /Owner/ });
+    await userEvent.click(input);
+    await userEvent.type(input, "ops");
+
+    // Pending state shows loading indicator and announces without flashing "No results".
+    await waitFor(() => {
+      const region = document.querySelector(".vps-announcer");
+      expect(region?.textContent).toContain("Loading people");
+    });
+
+    // Server returns Ananya & Clara matching team="ops" (not in label/email).
+    await within(document.body).findByRole("option", { name: /Ananya Rao/ });
+    await within(document.body).findByRole("option", { name: /Clara Lindqvist/ });
+    await waitFor(() => {
+      const region = document.querySelector(".vps-announcer");
+      expect(region?.textContent).toContain("2 results available");
+    });
+
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await waitFor(() => expect(args.onSelectionChange).toHaveBeenCalledWith("ananya"));
+    await waitFor(() => expect(input).toHaveValue("Ananya Rao"));
   },
 };

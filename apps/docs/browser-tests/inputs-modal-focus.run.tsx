@@ -319,11 +319,11 @@ describe.each([
       true,
     );
 
-    // 4. MultiSelect: chip remove button -> "+N" overflow button -> input (field box)
+    // 4. MultiSelect: roving chip group (one Tab stop) -> "+N" overflow button -> input (field box)
     await userEvent.tab();
-    const removeBtn = screen.getByRole("button", { name: "Remove Ananya Rao" });
-    expect(document.activeElement).toBe(removeBtn);
-    expect(hasVisibleFocusIndicator(removeBtn)).toBe(true);
+    const chip = document.querySelector<HTMLElement>('[data-chip-id="ananya"]');
+    expect(document.activeElement).toBe(chip);
+    expect(hasVisibleFocusIndicator(chip)).toBe(true);
 
     await userEvent.tab();
     const overflowBtn = screen.getByRole("button", { name: "Show 2 more selected" });

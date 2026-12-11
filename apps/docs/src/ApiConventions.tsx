@@ -48,8 +48,8 @@ export const conventions: readonly Convention[] = [
   },
   {
     id: "pending",
-    rule: "Busy is isPending.",
-    example: `<Button variant="primary" isPending={isSaving}>Save</Button>`,
+    rule: "Busy is isPending; loadingLabel names the thing only and empty content uses renderEmptyState().",
+    example: `<Button variant="primary" isPending={isSaving}>Save</Button>\n<Combobox label="Owner" items={items} isPending={isLoading} loadingLabel="people" renderEmptyState={() => <p>No matches</p>} />`,
   },
   {
     id: "person-and-label",
