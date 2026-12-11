@@ -1,0 +1,88 @@
+/*
+ * Segmented control (ENG-006 §6, §14.1, §19.5; PLT-97).
+ * Single-select group of 2 to 5 segments. Selected state uses bg.surface + border.field
+ * (>= 3:1 in Light and Dark) + bold weight as non-colour cues. Logical properties only.
+ */
+.vps-segmented-control {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--color-bg-subtle);
+  border: var(--border-width-default) solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.vps-segmented-control__segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: var(--size-control-sm);
+  padding-block: 0;
+  padding-inline: var(--space-8);
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: var(--border-width-default) solid transparent;
+  border-radius: var(--radius-control);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  transition:
+    background-color var(--motion-fast) var(--motion-easing-standard),
+    border-color var(--motion-fast) var(--motion-easing-standard),
+    color var(--motion-fast) var(--motion-easing-standard);
+}
+
+.vps-segmented-control[data-size="md"] > .vps-segmented-control__segment {
+  min-block-size: var(--size-control-md);
+  padding-inline: var(--space-12);
+}
+
+.vps-segmented-control__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vps-segmented-control__segment[data-hovered] {
+  color: var(--color-text-primary);
+  background: var(--color-bg-hover);
+}
+
+/* Selected segment uses bg.surface + border.field (>= 3:1 in Light and Dark) + bold weight. */
+.vps-segmented-control__segment[data-selected] {
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+  border-color: var(--color-border-field);
+  font-weight: var(--type-body-strong-weight);
+}
+
+.vps-segmented-control__segment[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+.vps-segmented-control__segment[data-disabled] {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .vps-segmented-control__segment {
+    min-block-size: var(--size-touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-segmented-control__segment {
+    transition: none;
+  }
+}

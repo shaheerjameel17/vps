@@ -1,0 +1,119 @@
+/*
+ * Percent slider (ENG-006 §6, §8, §19.5; PLT-97).
+ * 0 to 100 range slider with high-contrast track, filled bar, thumb, and tabular readout.
+ * Logical properties only so RTL mirrors automatically.
+ */
+.vps-percent-slider {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  color: var(--color-text-primary);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+
+.vps-percent-slider__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.vps-percent-slider__output {
+  color: var(--color-text-secondary);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-body-strong-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.vps-percent-slider__track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  block-size: var(--size-control-sm);
+  touch-action: none;
+}
+
+.vps-percent-slider__rail {
+  position: absolute;
+  inset-inline: 0;
+  box-sizing: border-box;
+  block-size: var(--space-6);
+  background: var(--color-bg-subtle);
+  border: var(--border-width-default) solid var(--color-border-field);
+  border-radius: var(--radius-pill);
+}
+
+.vps-percent-slider__fill {
+  position: absolute;
+  inset-inline-start: 0;
+  block-size: var(--space-6);
+  background: var(--color-accent-default);
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+}
+
+.vps-percent-slider__thumb {
+  position: relative;
+  top: 50%;
+  box-sizing: border-box;
+  inline-size: var(--size-icon-md);
+  block-size: var(--size-icon-md);
+  background: var(--color-bg-surface);
+  border: var(--focus-width) solid var(--color-accent-default);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  outline: none;
+  transition:
+    border-color var(--motion-fast) var(--motion-easing-standard),
+    box-shadow var(--motion-fast) var(--motion-easing-standard);
+}
+
+.vps-percent-slider__thumb[data-hovered],
+.vps-percent-slider__thumb[data-dragging] {
+  box-shadow: 0 0 0 var(--space-4) var(--color-focus-halo);
+}
+
+.vps-percent-slider__thumb[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: 0 0 0 var(--space-4) var(--color-focus-halo);
+}
+
+.vps-percent-slider[data-disabled] .vps-percent-slider__header > .vps-label,
+.vps-percent-slider[data-disabled] .vps-percent-slider__output,
+.vps-percent-slider[data-disabled] .vps-description {
+  color: var(--color-text-muted);
+}
+
+.vps-percent-slider[data-disabled] .vps-percent-slider__rail {
+  border-color: var(--color-border-default);
+}
+
+.vps-percent-slider[data-disabled] .vps-percent-slider__fill {
+  background: var(--color-border-strong);
+}
+
+.vps-percent-slider[data-disabled] .vps-percent-slider__thumb {
+  background: var(--color-bg-subtle);
+  border-color: var(--color-border-default);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .vps-percent-slider__track {
+    block-size: var(--size-touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vps-percent-slider__thumb {
+    transition: none;
+  }
+}

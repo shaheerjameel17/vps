@@ -74,7 +74,7 @@ export {
   dateChipTones,
   formatChipDate,
 } from "./components/DateChip";
-export { formatDuration } from "./components/duration";
+export { formatDuration, parseDuration } from "./components/duration";
 export type { DurationStyle } from "./components/duration";
 export { defaultDetailsLabel, defaultRetryLabel } from "./components/ErrorState";
 export { inboxItemName, inboxKeys } from "./components/InboxItem";

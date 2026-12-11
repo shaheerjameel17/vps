@@ -7,6 +7,19 @@ Breaking changes are marked **BREAKING**.
 
 ### Added
 
+- **`DurationField` (`PLT-97`):** text input for durations accepting `1:30`,
+  `1.5` (hours), `90m`, `1h 30m`, `2h`, and `0:45`, storing integer minutes (`value`,
+  `defaultValue`, `onChange(minutes: number | null)`), formatting with `formatDuration` on blur,
+  and supporting `min`, `max`, `isRequired`, `isDisabled`, `isReadOnly`, `isInvalid`,
+  `errorMessage`, and `description`.
+- **`SegmentedControl` (`PLT-97`):** single-select group of 2 to 5 segments (`items`, `selectedKey`,
+  `defaultSelectedKey`, `onSelectionChange`, `size` `"sm" | "md"`, required `aria-label`), with
+  arrow-key selection, `Home`/`End`, roving focus, optional icons, non-colour selected cue, and
+  density-token sizing. Replaces the inline layout switcher in `DisplayOptions`.
+- **`PercentSlider` (`PLT-97`):** 0 to 100 range slider (`label`, `description`, `value`,
+  `defaultValue`, `onChange`, `onChangeEnd`, `step`, `isDisabled`) with a filled track, thumb,
+  live-announced `<output>` readout, step 1 arrow keys, step 10 `PageUp`/`PageDown`, and `Home`/`End`.
+
 - **`ObjectPage` and `ObjectPageSection` (`PLT-53`):** object page layout pattern with a centred
   reading column (max 760 px using `size.overlay.dialog-lg + space.40`), `type/reading` description
   and §15.3 spacing rhythm (title → description 8 px, description → first section 32 px, between
