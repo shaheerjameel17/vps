@@ -67,9 +67,7 @@ describe("PLT-97 DurationField", () => {
   it("enforces min and max bounds in integer minutes", () => {
     const onChange = vi.fn();
     render(
-      provided(
-        <DurationField label="Estimate" min={30} max={120} onChange={onChange} />,
-      ),
+      provided(<DurationField label="Estimate" min={30} max={120} onChange={onChange} />),
     );
     const input = screen.getByRole("textbox", { name: "Estimate" }) as HTMLInputElement;
 
@@ -90,9 +88,7 @@ describe("PLT-97 DurationField", () => {
   it("clears to null when emptied if not required", () => {
     const onChange = vi.fn();
     render(
-      provided(
-        <DurationField label="Estimate" defaultValue={60} onChange={onChange} />,
-      ),
+      provided(<DurationField label="Estimate" defaultValue={60} onChange={onChange} />),
     );
     const input = screen.getByRole("textbox", { name: "Estimate" }) as HTMLInputElement;
 
