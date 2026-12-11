@@ -1,0 +1,115 @@
+/*
+ * DateRangePicker layout, range highlight, and presets (Linear ENG-006 §6, §8; PLT-99).
+ * Complements DatePicker.css. Logical properties only for RTL.
+ */
+.vps-date-range-picker__inputs {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+.vps-date-range-picker__inputs .vps-date-picker__segments {
+  flex: 0 0 auto;
+}
+
+.vps-date-range-picker__separator {
+  color: var(--color-text-muted);
+  user-select: none;
+}
+
+.vps-date-range-picker__body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+
+.vps-date-range-picker__presets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-inline-end: var(--space-12);
+  border-inline-end: var(--border-width-default) solid var(--color-border-subtle);
+  min-inline-size: var(--size-property-label);
+}
+
+.vps-date-range-picker__preset {
+  display: flex;
+  align-items: center;
+  block-size: var(--size-control-sm);
+  padding-inline: var(--space-8);
+  color: var(--color-text-primary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+}
+.vps-date-range-picker__preset:hover {
+  background: var(--color-bg-hover);
+}
+.vps-date-range-picker__preset:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+.vps-date-range-picker__preset[data-selected] {
+  background: var(--color-bg-selected);
+  font-weight: var(--type-body-strong-weight);
+}
+
+/* Range highlight: middle dates use bg.selected, endpoints use accent.default. */
+.vps-date-range-picker__dialog .vps-calendar__cell[data-selected] {
+  background: var(--color-bg-selected);
+  color: var(--color-text-primary);
+  border-radius: 0;
+}
+.vps-date-range-picker__dialog
+  .vps-calendar__cell[data-selected]
+  .vps-calendar__cue[data-kind="holiday"] {
+  background: var(--color-status-attention-icon);
+}
+.vps-date-range-picker__dialog
+  .vps-calendar__cell[data-selected]
+  .vps-calendar__cue[data-kind="non-working"] {
+  border-color: var(--color-icon-muted);
+}
+
+.vps-date-range-picker__dialog .vps-calendar__cell[data-selection-start],
+.vps-date-range-picker__dialog .vps-calendar__cell[data-selection-end] {
+  background: var(--color-accent-default);
+  color: var(--color-accent-on);
+}
+.vps-date-range-picker__dialog
+  .vps-calendar__cell[data-selection-start]
+  .vps-calendar__cue[data-kind="holiday"],
+.vps-date-range-picker__dialog
+  .vps-calendar__cell[data-selection-end]
+  .vps-calendar__cue[data-kind="holiday"] {
+  background: var(--color-accent-on);
+}
+.vps-date-range-picker__dialog
+  .vps-calendar__cell[data-selection-start]
+  .vps-calendar__cue[data-kind="non-working"],
+.vps-date-range-picker__dialog
+  .vps-calendar__cell[data-selection-end]
+  .vps-calendar__cue[data-kind="non-working"] {
+  border-color: var(--color-accent-on);
+}
+
+.vps-date-range-picker__dialog .vps-calendar__cell[data-selection-start] {
+  border-start-start-radius: var(--radius-control);
+  border-end-start-radius: var(--radius-control);
+}
+.vps-date-range-picker__dialog .vps-calendar__cell[data-selection-end] {
+  border-start-end-radius: var(--radius-control);
+  border-end-end-radius: var(--radius-control);
+}
+.vps-date-range-picker__dialog
+  .vps-calendar__cell[data-selection-start][data-selection-end] {
+  border-radius: var(--radius-control);
+}

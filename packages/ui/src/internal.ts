@@ -76,6 +76,13 @@ export {
 } from "./components/DateChip";
 export { formatDuration, parseDuration } from "./components/duration";
 export type { DurationStyle } from "./components/duration";
+export {
+  buildHolidayMap,
+  clampBusinessDate,
+  fromCalendarDate,
+  orderDateRange,
+  toCalendarDate,
+} from "./components/datePickerShared";
 export { defaultDetailsLabel, defaultRetryLabel } from "./components/ErrorState";
 export { inboxItemName, inboxKeys } from "./components/InboxItem";
 export { defaultLabelChipColor, labelChipColors } from "./components/LabelChip";

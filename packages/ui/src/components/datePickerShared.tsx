@@ -1,0 +1,262 @@
+// Shared calendar, BusinessDate conversion, and holiday helpers for DatePicker and
+// DateRangePicker (Linear ENG-006 §6, §8, §19.4, §19.7; DOM-006; ADR-013; PLT-99).
+import { parseDate, type CalendarDate } from "@internationalized/date";
+import { type ReactNode } from "react";
+import {
+  Button as AriaButton,
+  CalendarCell,
+  CalendarGrid,
+  CalendarGridBody,
+  CalendarGridHeader,
+  CalendarHeaderCell,
+  CalendarHeading,
+  DateInput,
+  DateSegment,
+} from "react-aria-components";
+import { ChevronLeft, ChevronRight, Icon } from "../icons";
+import type { BusinessDate, Key, Placement } from "../types";
+import { parseBusinessDate, warnInvalidDate } from "./businessDate";
+import { Popover, popoverOffset } from "./Popover";
+import { useToday } from "./VultoProvider";
+
+export type DatePickerSize = "sm" | "md";
+
+/** A holiday on the calendar with an optional accessible label (e.g. "Bank holiday"). */
+export interface DateHoliday {
+  date: BusinessDate;
+  label?: string;
+}
+
+/** An inclusive range of two calendar dates, start through end. */
+export interface DateRange {
+  start: BusinessDate;
+  end: BusinessDate;
+}
+
+/** A quick-pick range option shown inside DateRangePicker. */
+export interface DateRangePreset {
+  id: Key;
+  label: string;
+  range: DateRange;
+}
+
+/**
+ * Converts a `BusinessDate` to a `CalendarDate`, returning `null` for empty or invalid
+ * input without throwing (ENG-006 §19.7).
+ */
+export function toCalendarDate(
+  value: BusinessDate | null | undefined,
+): CalendarDate | null {
+  if (value === null || value === undefined) return null;
+  const valid = parseBusinessDate(value);
+  if (valid === null) {
+    warnInvalidDate("date", value);
+    return null;
+  }
+  try {
+    return parseDate(valid);
+  } catch {
+    warnInvalidDate("date", value);
+    return null;
+  }
+}
+
+/** Formats a React Aria date value back into a branded `BusinessDate`. */
+export function fromCalendarDate(
+  date: { toString(): string } | null | undefined,
+): BusinessDate | null {
+  if (!date) return null;
+  const text = date.toString().slice(0, 10);
+  return parseBusinessDate(text);
+}
+
+/** Clamps `date` into `[min, max]`, returning `null` if `date` is not a valid day. */
+export function clampBusinessDate(
+  date: BusinessDate,
+  min?: BusinessDate,
+  max?: BusinessDate,
+): BusinessDate | null {
+  let current = toCalendarDate(date);
+  if (!current) return null;
+  const minDate = toCalendarDate(min);
+  const maxDate = toCalendarDate(max);
+  if (minDate && current.compare(minDate) < 0) {
+    current = minDate;
+  }
+  if (maxDate && current.compare(maxDate) > 0) {
+    current = maxDate;
+  }
+  return fromCalendarDate(current);
+}
+
+/**
+ * Orders a `{ start, end }` range so `start <= end`, returning `null` if either date is
+ * invalid.
+ */
+export function orderDateRange(range: DateRange | null | undefined): DateRange | null {
+  if (!range) return null;
+  const start = toCalendarDate(range.start);
+  const end = toCalendarDate(range.end);
+  if (!start || !end) return null;
+  const startText = fromCalendarDate(start);
+  const endText = fromCalendarDate(end);
+  if (!startText || !endText) return null;
+  if (start.compare(end) <= 0) {
+    return {
+      start: startText,
+      end: endText,
+    };
+  }
+  return {
+    start: endText,
+    end: startText,
+  };
+}
+
+/** Normalizes holiday entries into a `YYYY-MM-DD -> label` lookup map without throwing. */
+export function buildHolidayMap(
+  holidays?: readonly (BusinessDate | DateHoliday)[],
+): Map<string, string> {
+  const map = new Map<string, string>();
+  if (!holidays) return map;
+  for (const entry of holidays) {
+    if (typeof entry === "string") {
+      const valid = parseBusinessDate(entry);
+      if (valid) map.set(valid, "Holiday");
+      else warnInvalidDate("date", entry);
+    } else if (entry && typeof entry === "object") {
+      const valid = parseBusinessDate(entry.date);
+      if (valid) {
+        const label =
+          typeof entry.label === "string" && entry.label.trim()
+            ? entry.label.trim()
+            : "Holiday";
+        map.set(valid, label);
+      } else {
+        warnInvalidDate("date", entry.date);
+      }
+    }
+  }
+  return map;
+}
+
+/** Resolves a string placeholder into a `CalendarDate` when it is a `YYYY-MM-DD` day. */
+export function resolvePlaceholderValue(
+  placeholder: string | undefined,
+  fallbackToday: BusinessDate,
+): CalendarDate {
+  if (placeholder) {
+    const parsed = parseBusinessDate(placeholder);
+    if (parsed) {
+      const cal = toCalendarDate(parsed);
+      if (cal) return cal;
+    }
+  }
+  return toCalendarDate(fallbackToday) ?? parseDate("2026-01-01");
+}
+
+/** Segmented date input used by both DatePicker and DateRangePicker. */
+export function SegmentedDateInput({ slot }: { slot?: "start" | "end" }) {
+  return (
+    <DateInput slot={slot} className="vps-date-picker__segments">
+      {(segment) => (
+        <DateSegment segment={segment} className="vps-date-picker__segment" />
+      )}
+    </DateInput>
+  );
+}
+
+/** Shared calendar header + Monday-first grid with holiday, non-working, and today cues. */
+export function CalendarGridView({
+  holidays,
+  isNonWorkingDay,
+}: {
+  holidays?: readonly (BusinessDate | DateHoliday)[];
+  isNonWorkingDay?: (date: BusinessDate) => boolean;
+}) {
+  const providerToday = useToday();
+  const holidayMap = buildHolidayMap(holidays);
+
+  return (
+    <>
+      <header className="vps-calendar__header">
+        <AriaButton
+          slot="previous"
+          className="vps-calendar__nav"
+          aria-label="Previous month"
+        >
+          <Icon icon={ChevronLeft} size="md" color="inherit" />
+        </AriaButton>
+        <CalendarHeading className="vps-calendar__heading" />
+        <AriaButton slot="next" className="vps-calendar__nav" aria-label="Next month">
+          <Icon icon={ChevronRight} size="md" color="inherit" />
+        </AriaButton>
+      </header>
+      <CalendarGrid weekdayStyle="short" className="vps-calendar__grid">
+        <CalendarGridHeader className="vps-calendar__weekdays">
+          {(day) => (
+            <CalendarHeaderCell className="vps-calendar__weekday">
+              {day}
+            </CalendarHeaderCell>
+          )}
+        </CalendarGridHeader>
+        <CalendarGridBody className="vps-calendar__body">
+          {(date) => {
+            const iso = date.toString() as BusinessDate;
+            const holidayLabel = holidayMap.get(iso);
+            const nonWorking = isNonWorkingDay?.(iso) ?? false;
+            const isToday = iso === providerToday;
+            const cueLabel = holidayLabel ?? (nonWorking ? "Non-working day" : undefined);
+
+            return (
+              <CalendarCell
+                date={date}
+                className="vps-calendar__cell"
+                data-holiday={holidayLabel ? "" : undefined}
+                data-non-working={!holidayLabel && nonWorking ? "" : undefined}
+                data-vulto-today={isToday ? "" : undefined}
+              >
+                {({ formattedDate }) => (
+                  <>
+                    <span className="vps-calendar__day" title={cueLabel}>
+                      {formattedDate}
+                    </span>
+                    {cueLabel ? (
+                      <>
+                        <span
+                          className="vps-calendar__cue"
+                          data-kind={holidayLabel ? "holiday" : "non-working"}
+                          aria-hidden="true"
+                        />
+                        <span className="vps-calendar__sr">{cueLabel}</span>
+                      </>
+                    ) : null}
+                  </>
+                )}
+              </CalendarCell>
+            );
+          }}
+        </CalendarGridBody>
+      </CalendarGrid>
+    </>
+  );
+}
+
+/** Shared popover wrapper for DatePicker and DateRangePicker. */
+export function DatePickerPopover({
+  placement = "bottom start",
+  children,
+}: {
+  placement?: Placement;
+  children: ReactNode;
+}) {
+  return (
+    <Popover
+      placement={placement}
+      offset={popoverOffset}
+      className="vps-date-picker__popover"
+    >
+      {children}
+    </Popover>
+  );
+}

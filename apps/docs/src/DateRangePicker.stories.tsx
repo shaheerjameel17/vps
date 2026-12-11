@@ -1,0 +1,159 @@
+import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
+import { Button, DateRangePicker, Dialog, space } from "@vps/ui";
+import { useState } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+  DateRangePickerPage,
+  DateRangePickerStateMatrix,
+  samplePresets,
+  sampleRange,
+} from "./DateRangePicker";
+import { isWeekendDay, sampleHolidays, sampleMaxDate, sampleMinDate } from "./DatePicker";
+import { FieldFrame } from "./component-page";
+
+const framed: Decorator = (Story) => (
+  <FieldFrame>
+    <Story />
+  </FieldFrame>
+);
+
+const openDecorator: Decorator = (Story) => (
+  <div style={{ minBlockSize: "var(--size-overlay-dialog-sm)" }}>
+    <FieldFrame>
+      <Story />
+    </FieldFrame>
+  </div>
+);
+
+const meta = {
+  title: "Components/DateRangePicker",
+  component: DateRangePicker,
+  args: {
+    label: "Allocation window",
+    description: "Start through end date.",
+    errorMessage: "Choose a valid date range.",
+    onChange: fn(),
+  },
+  argTypes: {
+    label: { control: "text" },
+    description: { control: "text" },
+    errorMessage: { control: "text" },
+    size: { control: "radio", options: ["sm", "md"] },
+    isRequired: { control: "boolean" },
+    isDisabled: { control: "boolean" },
+    isReadOnly: { control: "boolean" },
+    isInvalid: { control: "boolean" },
+  },
+} satisfies Meta<typeof DateRangePicker>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Usage: Story = {
+  parameters: { layout: "fullscreen" },
+  render: () => <DateRangePickerPage />,
+};
+
+export const Playground: Story = {
+  parameters: { layout: "padded" },
+  decorators: [framed],
+  args: { defaultValue: sampleRange, presets: samplePresets },
+};
+
+export const StateMatrix: Story = {
+  parameters: { layout: "padded" },
+  render: () => <DateRangePickerStateMatrix />,
+};
+
+export const WithPresetsAndHolidays: Story = {
+  parameters: { layout: "padded" },
+  decorators: [openDecorator],
+  args: {
+    defaultOpen: true,
+    defaultValue: sampleRange,
+    presets: samplePresets,
+    holidays: sampleHolidays,
+    isNonWorkingDay: isWeekendDay,
+  },
+};
+
+export const MinMaxAndUnavailable: Story = {
+  parameters: { layout: "padded" },
+  decorators: [openDecorator],
+  args: {
+    defaultOpen: true,
+    defaultValue: sampleRange,
+    minValue: sampleMinDate,
+    maxValue: sampleMaxDate,
+    isDateUnavailable: isWeekendDay,
+  },
+};
+
+export const Densities: Story = {
+  parameters: { layout: "padded" },
+  render: () => (
+    <div style={{ display: "grid", gap: space["16"] }}>
+      <FieldFrame>
+        <DateRangePicker label="Medium (default)" size="md" defaultValue={sampleRange} />
+      </FieldFrame>
+      <FieldFrame>
+        <DateRangePicker label="Small" size="sm" defaultValue={sampleRange} />
+      </FieldFrame>
+    </div>
+  ),
+};
+
+export const InsideDialog: Story = {
+  parameters: { layout: "padded" },
+  render: function DialogStory() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onPress={() => setOpen(true)}>Plan phase</Button>
+        <Dialog isOpen={open} onOpenChange={setOpen} title="Plan phase">
+          <DateRangePicker
+            label="Phase dates"
+            defaultValue={sampleRange}
+            presets={samplePresets}
+          />
+        </Dialog>
+      </>
+    );
+  },
+};
+
+/** Opens range popover, selects a preset, and verifies Escape closes and returns focus. */
+export const KeyboardAndPresetSelection: Story = {
+  decorators: [framed],
+  args: {
+    defaultValue: sampleRange,
+    presets: samplePresets,
+  },
+  play: async ({ canvasElement, args }) => {
+    const view = within(canvasElement);
+    const trigger = view.getByRole("button", { name: /Choose date range/ });
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+
+    const grid = await within(document.body).findByRole("grid");
+    await expect(grid).toBeInTheDocument();
+
+    const presetBtn = within(document.body).getByRole("button", { name: "Next week" });
+    await userEvent.click(presetBtn);
+    await waitFor(() =>
+      expect(args.onChange).toHaveBeenCalledWith({
+        start: "2026-12-21",
+        end: "2026-12-27",
+      }),
+    );
+    await waitFor(() => expect(within(document.body).queryByRole("grid")).toBeNull());
+
+    // Re-open and Escape returns focus to trigger.
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    await within(document.body).findByRole("grid");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(within(document.body).queryByRole("grid")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
