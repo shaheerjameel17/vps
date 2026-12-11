@@ -173,3 +173,14 @@ export { ViewToolbar } from "./ViewToolbar";
 export type { ViewToolbarCollapseMode, ViewToolbarProps } from "./ViewToolbar";
 export { GroupedList } from "./GroupedList";
 export type { GroupedListProps } from "./GroupedList";
+export { PlannerGrid } from "./PlannerGrid";
+export type {
+  PlannerAllocationDetail,
+  PlannerCell,
+  PlannerCellContext,
+  PlannerGridProps,
+  PlannerHeatBand,
+  PlannerRow,
+  PlannerRowGroup,
+  PlannerWeek,
+} from "./PlannerGrid";

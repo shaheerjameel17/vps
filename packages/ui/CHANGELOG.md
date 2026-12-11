@@ -7,6 +7,15 @@ Breaking changes are marked **BREAKING**.
 
 ### Added
 
+- **`PlannerGrid` (`PLT-95`):** Planner grid pattern with weekly columns (`size.cell.week`),
+  sticky name column (`Avatar` + truncated name/subtitle) and sticky week capacity headers,
+  dense rows (flat or grouped with counts, plus unfilled staffing-need rows and optional team
+  totals), WCAG AA heat-map cells showing % of capacity, non-colour cues for tentative
+  allocations (dashed border, diagonal hatch, `+%` text), over-capacity (1.5 px danger outline +
+  alert icon), acknowledged over-capacity (check icon with outline retained), and closed weeks,
+  roving keyboard focus (`Arrow` keys with RTL mirroring, `Home`/`End`, `PageUp`/`PageDown`,
+  `Enter`/`Space` to open a non-modal detail popover, `Escape` to close and return focus), and
+  skeleton loading state.
 - **`ViewToolbar` (`PLT-51`, `PLT-35`):** view toolbar pattern for `PageHeader`'s `tabBarActions`
   slot, holding circle icon buttons for filter (menu or popover), display options, insights
   (`aria-pressed`), and side panel toggle (`aria-pressed`). Collapses secondary toggles into a
