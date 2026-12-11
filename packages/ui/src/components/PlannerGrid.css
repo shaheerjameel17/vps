@@ -435,7 +435,9 @@
 }
 
 .vps-planner__cell[data-selected="true"] {
-  box-shadow: inset 0 0 0 var(--focus-width) var(--color-border-selected);
+  box-shadow:
+    inset 0 0 0 var(--focus-width) var(--color-border-selected),
+    inset 0 0 0 calc(var(--focus-width) * 2) var(--color-bg-canvas);
 }
 
 .vps-planner__cell:focus-visible {

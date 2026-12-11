@@ -280,7 +280,8 @@ export const color = {
     "default": "var(--color-border-default)",
     "strong": "var(--color-border-strong)",
     "selected": "var(--color-border-selected)",
-    "field": "var(--color-border-field)"
+    "field": "var(--color-border-field)",
+    "field-hover": "var(--color-border-field-hover)"
   },
   "focus": {
     "ring": "var(--color-focus-ring)",
@@ -659,6 +660,7 @@ export const tokenNames = [
   "color.data.cat.10.tint",
   "color.data.cat.10.border",
   "color.border.field",
+  "color.border.field-hover",
   "color.shadow.1",
   "color.shadow.2",
   "color.shadow.3-key",

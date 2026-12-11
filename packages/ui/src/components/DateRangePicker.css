@@ -36,11 +36,13 @@
 .vps-date-range-picker__preset {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
   block-size: var(--size-control-sm);
   padding-inline: var(--space-8);
   color: var(--color-text-primary);
   background: transparent;
-  border: 0;
+  border: var(--border-width-default) solid transparent;
   border-radius: var(--radius-control);
   font-family: var(--type-body-family);
   font-size: var(--type-body-size);
@@ -59,6 +61,7 @@
 }
 .vps-date-range-picker__preset[data-selected] {
   background: var(--color-bg-selected);
+  border-color: var(--color-border-selected);
   font-weight: var(--type-body-strong-weight);
 }
 

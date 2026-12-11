@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { resolvedDensities, resolvedThemes } from "../src/tokens/generated/resolved";
 import {
+  motionSpin,
   sizeOverlayDialogSm,
   sizeStateText,
   sizeSwitch,
@@ -106,6 +107,8 @@ const differences = {
     // PLT-94: top bar height and reading column width (ENG-006 r21 candidates).
     "size/topbar",
     "size/column/reading",
+    // PLT-105: >= 3:1 hover/open border for fields, choices and calendar today (ENG-006 r21).
+    "color/border/field-hover",
   ]),
   // ENG-006@r20 §19.3 value changes in Light.
   primitives: new Map([["categorical/9/fg", "#428F0B"]]),
@@ -297,6 +300,17 @@ describe("ENG-006 §19.2 token alias parity", () => {
       const iconLg = Number.parseFloat(resolvedDensities[density]["size.icon.lg"]);
       expect(sizeSwitch).toBe(iconLg * 2);
       expect(resolvedThemes.light["size.switch"]).toBe(`${iconLg * 2}px`);
+    }
+  });
+
+  // PLT-105 (A-40): parity test for motion/spin across themes, densities, CSS and TS.
+  it("keeps motion/spin equal across themes, densities, CSS and TS", () => {
+    expect(motionSpin).toBe(1040);
+    for (const theme of themes) {
+      expectBoth(theme, "motion/spin", "1040ms");
+    }
+    for (const density of densities) {
+      expect(cascade({ density }).compute("--motion-spin")).toBe("1040ms");
     }
   });
 });

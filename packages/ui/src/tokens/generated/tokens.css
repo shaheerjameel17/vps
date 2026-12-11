@@ -391,6 +391,7 @@
   --color-data-cat-10-tint: var(--color-categorical-10-tint);
   --color-data-cat-10-border: var(--color-categorical-10-fg);
   --color-border-field: var(--color-neutral-450);
+  --color-border-field-hover: var(--color-neutral-550);
   --color-shadow-1: rgb(11 21 48 / 4%);
   --color-shadow-2: rgb(11 21 48 / 8%);
   --color-shadow-3-key: rgb(11 21 48 / 12%);
@@ -503,6 +504,7 @@
   --color-data-cat-10-tint: var(--color-categorical-10-dark-tint);
   --color-data-cat-10-border: var(--color-categorical-10-dark-fg);
   --color-border-field: var(--color-ink-10);
+  --color-border-field-hover: var(--color-ink-11);
   --color-shadow-1: rgb(11 21 48 / 0%);
   --color-shadow-2: rgb(11 21 48 / 0%);
   --color-shadow-3-key: rgb(11 21 48 / 0%);

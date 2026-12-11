@@ -35,7 +35,7 @@
 }
 
 .vps-checkbox__button[data-hovered] .vps-checkbox__box {
-  border-color: var(--color-border-strong);
+  border-color: var(--color-border-field-hover);
 }
 .vps-checkbox__button[data-pressed] .vps-checkbox__box {
   background: var(--color-bg-pressed);
