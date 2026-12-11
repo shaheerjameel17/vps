@@ -47,7 +47,10 @@ export function CheckboxPage() {
       links="Linear ENG-006 §5, §6, §8, §13.3, §14.1 · ADR-013"
       purposeNote="Use a checkbox when a person may pick any number of options, or one option that is saved with a form. For a setting that applies at once, use a switch. For exactly one of several, use radios."
       purpose={
-        <CheckboxGroup label="Notify me about" defaultValue={["mentions"]}>
+        <CheckboxGroup
+          label="Notify me about"
+          defaultSelectedKeys={new Set(["mentions"])}
+        >
           <Checkbox value="mentions" description="When someone writes @you.">
             Mentions
           </Checkbox>
@@ -77,7 +80,11 @@ export function CheckboxPage() {
             <Checkbox description="You can change this later.">Email me</Checkbox>
           </SpecimenRow>
           <SpecimenRow label="group">
-            <CheckboxGroup label="Days" orientation="horizontal" defaultValue={["mon"]}>
+            <CheckboxGroup
+              label="Days"
+              orientation="horizontal"
+              defaultSelectedKeys={new Set(["mon"])}
+            >
               <Checkbox value="mon">Mon</Checkbox>
               <Checkbox value="tue">Tue</Checkbox>
               <Checkbox value="wed">Wed</Checkbox>

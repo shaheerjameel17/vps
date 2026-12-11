@@ -9,7 +9,7 @@ import {
   VisuallyHidden,
 } from "react-aria-components";
 import { Check, Icon, Search } from "../icons";
-import type { LucideIcon } from "../icons/Icon";
+import type { RegistryIcon } from "../icons/Icon";
 import type { Key } from "../types";
 import { Announcement } from "./Announcement";
 import { Avatar } from "./Avatar";
@@ -30,7 +30,7 @@ export interface ComboboxItem {
   /** Item anatomy: plain text (default), person (Avatar + name + optional email), or project (colour mark + name). */
   variant?: ComboboxItemVariant;
   /** Optional leading 16 px icon for plain-text items. */
-  icon?: LucideIcon;
+  icon?: RegistryIcon;
   /** Photo URL for `variant: "person"`. */
   avatarSrc?: string;
   /** Optional email address for `variant: "person"`. */
@@ -89,7 +89,7 @@ export function ComboboxItemContent({
  * the popover is open and not loading (ENG-006 §19.5), and closes the popover when a
  * modal opens (ENG-006 §19.4).
  */
-export function ComboboxAnnouncer({ isLoading }: { isLoading?: boolean }) {
+export function ComboboxAnnouncer({ isPending }: { isPending?: boolean }) {
   const state = useContext(ComboBoxStateContext);
   const modalOpen = useIsModalOpen();
 
@@ -99,7 +99,7 @@ export function ComboboxAnnouncer({ isLoading }: { isLoading?: boolean }) {
     }
   }, [modalOpen, state]);
 
-  if (!state || !state.isOpen || isLoading) return null;
+  if (!state || !state.isOpen || isPending) return null;
   const count = state.collection.size;
   const text =
     count === 0
@@ -114,14 +114,14 @@ export function ComboboxPopoverList({
   items,
   isOpen,
   onOpenChange,
-  isLoading,
+  isPending,
   loadingLabel = "options",
   renderEmptyState,
 }: {
   items: readonly ComboboxItem[];
   isOpen?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
-  isLoading?: boolean;
+  isPending?: boolean;
   loadingLabel?: string;
   renderEmptyState?: () => ReactNode;
 }) {
@@ -132,7 +132,7 @@ export function ComboboxPopoverList({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
     >
-      {isLoading && items.length > 0 ? (
+      {isPending && items.length > 0 ? (
         <div className="vps-combobox__loading-bar">
           <Spinner size="sm" label={`Loading ${loadingLabel}`} />
         </div>
@@ -140,7 +140,7 @@ export function ComboboxPopoverList({
       <ListBox<ComboboxItem>
         className="vps-combobox__list"
         renderEmptyState={() =>
-          isLoading ? (
+          isPending ? (
             <div className="vps-combobox__empty">
               <VisuallyHidden>{`Loading ${loadingLabel}`}</VisuallyHidden>
               <LoadingState shape="list" label={loadingLabel} />

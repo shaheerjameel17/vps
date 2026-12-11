@@ -1,14 +1,7 @@
 // Foundations / Density (PLT-43). The table shows both densities; the examples are
 // sized by token variables, so they change with the toolbar.
-import {
-  color,
-  defaultDensity,
-  radius,
-  resolvedDensities,
-  size,
-  space,
-  type,
-} from "@vps/ui";
+import { color, defaultDensity, radius, size, space, type } from "@vps/ui";
+import { resolvedDensities } from "@vps/ui/internal";
 import type { CSSProperties } from "react";
 import { buildDensityData, type DensityValues } from "./foundation-data";
 import { hairline, Page, Section, textStyle, TokenTable } from "./foundation-page";

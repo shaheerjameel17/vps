@@ -9,12 +9,11 @@ import {
   Inbox,
   MenuItem,
   PageHeader,
-  resolvedDensities,
-  resolvedThemes,
   Sidebar,
   SidebarItem,
   SidebarSwitcher,
 } from "@vps/ui";
+import { resolvedDensities, resolvedThemes } from "@vps/ui/internal";
 import {
   appShellCollapseWidth,
   contrastRatio,

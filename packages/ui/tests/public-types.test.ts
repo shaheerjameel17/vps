@@ -12,7 +12,7 @@ const entry = join(dist, "index.d.ts");
 
 /** The packages whose types must stay inside `@vps/ui`. */
 const foundation =
-  /["'](react-aria-components|react-aria|@react-aria\/[^"']+|react-stately)["']/g;
+  /["'](react-aria-components|react-aria|@react-aria\/[^"']+|react-stately|lucide-react)["']/g;
 
 /** Every reference to the foundation in a declaration: an import, an export or an import type. */
 function foundationReferences(declaration: string): string[] {
@@ -70,7 +70,7 @@ describe("PLT-84 public types are our own (ENG-006 §19.7)", () => {
     expect([...published.files.keys()]).toContain("types.d.ts");
   });
 
-  it("names no React Aria package in any published declaration", () => {
+  it("names no React Aria or Lucide package in any published declaration", () => {
     const leaks = [...published.files].flatMap(([file, text]) =>
       foundationReferences(text).map((name) => `${file}: ${name}`),
     );

@@ -1,6 +1,7 @@
 // The Colour page follows the token values with no manual edits (PLT-42). Changed
 // values here are other tokens' values: nothing is typed by hand.
-import { resolvedThemes, tokenNames } from "@vps/ui";
+import { tokenNames } from "@vps/ui";
+import { resolvedThemes } from "@vps/ui/internal";
 import { contrastPairs, contrastRatio } from "@vps/ui/internal";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";

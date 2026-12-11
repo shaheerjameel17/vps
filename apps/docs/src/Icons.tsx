@@ -8,8 +8,6 @@ import {
   icons,
   PriorityIcon,
   radius,
-  resolvedDensities,
-  resolvedThemes,
   size,
   space,
   TaskStatusIcon,
@@ -18,6 +16,7 @@ import {
   type IconColor,
   type IconSize,
 } from "@vps/ui";
+import { resolvedDensities, resolvedThemes } from "@vps/ui/internal";
 import { defaultIconColor, defaultIconSize } from "@vps/ui/internal";
 import { useState, type CSSProperties } from "react";
 import { hairline, Page, Section, styles, textStyle } from "./foundation-page";

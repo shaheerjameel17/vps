@@ -8,10 +8,10 @@ import {
   PanelStack,
   PanelToggle,
   PeekPanel,
-  resolvedThemes,
   SidePanel,
   SidePanelProvider,
 } from "@vps/ui";
+import { resolvedThemes } from "@vps/ui/internal";
 import {
   contrastRatio,
   markContrastMinimum,

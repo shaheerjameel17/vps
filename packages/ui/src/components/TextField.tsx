@@ -1,7 +1,7 @@
 // Text field and Text area (Linear ENG-006 §6, §14.1; PLT-60). Built on React Aria
 // Components, which supplies the label, hint and error wiring, focus, and validation, and
 // the data attributes the stylesheet reads (ADR-013).
-import type { LucideIcon } from "../icons/Icon";
+import type { RegistryIcon } from "../icons/Icon";
 import type { FocusEvent } from "react";
 import {
   Input,
@@ -40,7 +40,7 @@ export interface TextFieldProps extends SharedProps {
   inputMode?:
     "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search";
   /** An icon at the start of the field. A text area has none. */
-  icon?: LucideIcon;
+  icon?: RegistryIcon;
 }
 
 export function TextField({

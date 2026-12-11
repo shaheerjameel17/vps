@@ -4,7 +4,7 @@
 // role="menu" with menuitem, menuitemradio or menuitemcheckbox items, and the arrow keys,
 // Home, End, type-ahead, Enter, Space, Escape, and Right and Left for submenus are React
 // Aria's. The look and the item anatomy are ours.
-import type { LucideIcon } from "../icons/Icon";
+import type { RegistryIcon } from "../icons/Icon";
 import { useRef, type ReactElement, type ReactNode, type RefObject } from "react";
 import {
   Header,
@@ -111,7 +111,7 @@ interface MenuItemBase {
   /** The item's text. It is also what type-ahead matches. */
   children: string;
   /** An optional 16 px icon before the label. */
-  icon?: LucideIcon;
+  icon?: RegistryIcon;
   isDisabled?: boolean;
 }
 
@@ -120,7 +120,7 @@ interface MenuItemBase {
  * so the glyph is the second signal, beside the label that says what it does.
  */
 type DangerFields =
-  { isDanger?: false; icon?: LucideIcon } | { isDanger: true; icon: LucideIcon };
+  { isDanger?: false; icon?: RegistryIcon } | { isDanger: true; icon: RegistryIcon };
 
 export type MenuItemProps = MenuItemBase &
   DangerFields & {
@@ -132,7 +132,7 @@ export type MenuItemProps = MenuItemBase &
     shouldCloseOnSelect?: boolean;
   };
 
-function Leading({ icon: glyph }: { icon?: LucideIcon }) {
+function Leading({ icon: glyph }: { icon?: RegistryIcon }) {
   return glyph ? (
     <span className="vps-menu__icon">
       <Icon icon={glyph} size="md" color="inherit" />

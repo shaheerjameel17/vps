@@ -1,5 +1,6 @@
 // The Foundations / Icons page of PLT-44: search, copy strings and token-driven data.
-import { iconNames, resolvedDensities, resolvedThemes } from "@vps/ui";
+import { iconNames } from "@vps/ui";
+import { resolvedDensities, resolvedThemes } from "@vps/ui/internal";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { Values } from "../src/foundation-data";

@@ -2,7 +2,7 @@
 // Aria Components, which supplies press, focus and pending behaviour and the data
 // attributes the stylesheet reads (ADR-013).
 import { useContext } from "react";
-import type { LucideIcon } from "../icons/Icon";
+import type { RegistryIcon } from "../icons/Icon";
 import type { ReactNode } from "react";
 import { Button as AriaButton, ProgressBar } from "react-aria-components";
 import { Icon, type IconSize } from "../icons";
@@ -45,9 +45,9 @@ const iconSizeFor: Record<ButtonSize, IconSize> = { sm: "sm", md: "md", lg: "md"
 export interface ButtonProps extends SharedProps {
   children: ReactNode;
   /** An icon before the label. */
-  iconStart?: LucideIcon;
+  iconStart?: RegistryIcon;
   /** An icon after the label. */
-  iconEnd?: LucideIcon;
+  iconEnd?: RegistryIcon;
   /**
    * Shows a spinner in place of the label, keeps the width, ignores presses and tells
    * screen readers the button is busy. Focus stays where it was.
@@ -102,7 +102,7 @@ export function Button({
 }
 
 export interface IconButtonProps extends SharedProps {
-  icon: LucideIcon;
+  icon: RegistryIcon;
   /**
    * What the button does. Required: it is the accessible name and the text of the
    * tooltip, and an icon-only control without one cannot be used by a screen reader.

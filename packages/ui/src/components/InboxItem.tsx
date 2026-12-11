@@ -9,7 +9,7 @@
 // title, the meta line and the description. Those three share the body's left edge and
 // nothing else indents them (PLT-37). The actions are not in the column: they float over the
 // row's inline-end, on the title line, and add no height (PLT-70).
-import type { LucideIcon } from "../icons/Icon";
+import type { RegistryIcon } from "../icons/Icon";
 import { createContext, useContext, type KeyboardEvent, type ReactNode } from "react";
 import { Check, CheckCheck, CircleDot, Clock, Icon } from "../icons";
 import type { Instant, Key, Person } from "../types";
@@ -110,7 +110,7 @@ export interface InboxItemProps {
   /** The item's object is open next to the list. Neutral fill and stroke, aria-current. */
   isCurrent?: boolean;
   /** An icon instead of the actor's avatar, for an event with no person: a reminder. */
-  icon?: LucideIcon;
+  icon?: RegistryIcon;
 }
 
 /** The row's accessible name: what the dot, the glyphs and the time say, in words. */
@@ -146,7 +146,7 @@ function Action({
   shortcut,
   onPress,
 }: {
-  icon: LucideIcon;
+  icon: RegistryIcon;
   label: string;
   shortcut?: string;
   onPress: () => void;

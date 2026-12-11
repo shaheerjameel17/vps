@@ -21,6 +21,7 @@ import { Avatar } from "./Avatar";
 import { Button, IconButton } from "./Button";
 import { EmptyState } from "./EmptyState";
 import { LabelChip, type LabelChipColor } from "./LabelChip";
+import { loadingText } from "./loadingText";
 import { useIsModalOpen } from "./modalLayer";
 import { popoverOffset } from "./Popover";
 import { StatusLabel, type StatusLabelTone } from "./StatusLabel";
@@ -140,13 +141,13 @@ export interface PlannerGridProps {
   /** Shows a compact heat-map and state legend above the grid. */
   showLegend?: boolean;
   /** Renders skeleton rows instead of data (ENG-006 §7, §19.4: skeleton, never spinner). */
-  isLoading?: boolean;
-  /** Number of skeleton rows while `isLoading` is true. */
-  loadingRows?: number;
-  /** Polite announcement while loading. */
+  isPending?: boolean;
+  /** Number of skeleton rows while `isPending` is true. */
+  loadingRowCount?: number;
+  /** Thing being loaded, announced as "Loading <thing>" (e.g. "planner", "people"). */
   loadingLabel?: string;
   /** Custom empty state when there are no rows. */
-  emptyState?: ReactNode;
+  renderEmptyState?: () => ReactNode;
   /** Optional custom renderer for the cell detail popover body. */
   renderCellPopover?: (context: PlannerCellContext) => ReactNode;
 }
@@ -164,7 +165,21 @@ const overBandThreshold = 100;
 
 /** Builds the canonical string key for a `(rowId, weekId)` cell. */
 export function plannerCellKey(rowId: Key, weekId: Key): Key {
-  return `${rowId}:${weekId}`;
+  return `${encodeURIComponent(rowId)}:${encodeURIComponent(weekId)}`;
+}
+
+/** Extracts `{ rowId, weekId }` from a key built by `plannerCellKey`, or `null` if invalid. */
+export function parsePlannerCellKey(key: Key): { rowId: Key; weekId: Key } | null {
+  const sep = key.indexOf(":");
+  if (sep < 0 || key.indexOf(":", sep + 1) >= 0) return null;
+  try {
+    return {
+      rowId: decodeURIComponent(key.slice(0, sep)),
+      weekId: decodeURIComponent(key.slice(sep + 1)),
+    };
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -309,10 +324,10 @@ export function PlannerGrid({
   showTotals = false,
   totalsLabel = "Total",
   showLegend = false,
-  isLoading = false,
-  loadingRows = defaultSkeletonRowCount,
-  loadingLabel = "Loading planner",
-  emptyState,
+  isPending = false,
+  loadingRowCount = defaultSkeletonRowCount,
+  loadingLabel = "planner",
+  renderEmptyState,
   renderCellPopover,
 }: PlannerGridProps) {
   const gridRef = useRef<HTMLDivElement>(null);
@@ -571,8 +586,8 @@ export function PlannerGrid({
   }, [showTotals, weeks, flatRows]);
 
   const skeletonRowIndices = useMemo(
-    () => Array.from({ length: Math.max(1, loadingRows) }, (_, idx) => idx),
-    [loadingRows],
+    () => Array.from({ length: Math.max(1, loadingRowCount) }, (_, idx) => idx),
+    [loadingRowCount],
   );
 
   const registerCellRef = (key: Key) => (node: HTMLDivElement | null) => {
@@ -630,9 +645,9 @@ export function PlannerGrid({
         </div>
       ) : null}
 
-      {isLoading ? (
+      {isPending ? (
         <>
-          <Announcement text={loadingLabel} />
+          <Announcement text={loadingText(loadingLabel)} />
           <div
             className="vps-planner__scroll"
             role="grid"
@@ -692,7 +707,9 @@ export function PlannerGrid({
         </>
       ) : flatRows.length === 0 ? (
         <div className="vps-planner__empty">
-          {emptyState ?? (
+          {renderEmptyState ? (
+            renderEmptyState()
+          ) : (
             <EmptyState
               icon={Calendar}
               title="No planner rows"

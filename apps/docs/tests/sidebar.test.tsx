@@ -10,14 +10,13 @@ import {
   Inbox,
   MenuItem,
   Plus,
-  resolvedDensities,
-  resolvedThemes,
   Sidebar,
   SidebarItem,
   SidebarSection,
   SidebarSubItem,
   SidebarSwitcher,
 } from "@vps/ui";
+import { resolvedDensities, resolvedThemes } from "@vps/ui/internal";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";

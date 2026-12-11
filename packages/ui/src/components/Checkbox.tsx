@@ -74,18 +74,20 @@ export function Checkbox({
 }
 
 export interface CheckboxGroupProps {
-  /** The values of the checked checkboxes, for a controlled group. */
-  value?: string[];
-  defaultValue?: string[];
-  onChange?: (value: string[]) => void;
+  /** The keys of the checked checkboxes, for a controlled group (§19.7). */
+  selectedKeys?: Set<string>;
+  /** Uncontrolled initial checked keys. */
+  defaultSelectedKeys?: Set<string>;
+  /** Called when the checked keys change (§19.7). */
+  onSelectionChange?: (keys: Set<string>) => void;
   isDisabled?: boolean;
   isReadOnly?: boolean;
   isRequired?: boolean;
   isInvalid?: boolean;
   name?: string;
   id?: string;
-  /** Checks the checked values; return a message, or `true` or nothing when they are valid. */
-  validate?: (value: string[]) => ValidationResult;
+  /** Checks the checked keys; return a message, or `true` or nothing when they are valid. */
+  validate?: (keys: Set<string>) => ValidationResult;
   validationBehavior?: ValidationBehavior;
   label: ReactNode;
   description?: ReactNode;
@@ -96,6 +98,10 @@ export interface CheckboxGroupProps {
 }
 
 export function CheckboxGroup({
+  selectedKeys,
+  defaultSelectedKeys,
+  onSelectionChange,
+  validate,
   label,
   description,
   errorMessage,
@@ -106,6 +112,12 @@ export function CheckboxGroup({
   return (
     <AriaCheckboxGroup
       {...behaviour}
+      value={selectedKeys ? [...selectedKeys] : undefined}
+      defaultValue={defaultSelectedKeys ? [...defaultSelectedKeys] : undefined}
+      onChange={
+        onSelectionChange ? (values) => onSelectionChange(new Set(values)) : undefined
+      }
+      validate={validate ? (values) => validate(new Set(values)) : undefined}
       className="vps-choice-group"
       data-orientation={orientation}
     >

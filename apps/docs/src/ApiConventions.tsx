@@ -33,7 +33,7 @@ export const conventions: readonly Convention[] = [
   },
   {
     id: "activation",
-    rule: "Activation is onAction(key): a row, a card, a menu item or an inbox item.",
+    rule: "Activation is onAction(key): a row, a card, a menu item or an inbox item. Exception: item-level actions that carry no key may use onAction: () => void.",
     example: `<Table aria-label="Tasks" onAction={(key) => openTask(key)}>`,
   },
   {

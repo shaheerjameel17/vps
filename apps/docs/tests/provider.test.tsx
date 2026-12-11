@@ -112,6 +112,8 @@ describe("public surface", () => {
   const functions = [
     "createToastQueue",
     "parseBusinessDate",
+    "parsePlannerCellKey",
+    "plannerCellKey",
     "useCommandPaletteShortcut",
     "useIsModalOpen",
   ];

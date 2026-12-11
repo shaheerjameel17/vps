@@ -1,5 +1,6 @@
 // Foundations / Type (PLT-43).
-import { color, radius, resolvedThemes, space, type } from "@vps/ui";
+import { color, radius, space, type } from "@vps/ui";
+import { resolvedThemes } from "@vps/ui/internal";
 import type { CSSProperties } from "react";
 import { buildTypeData, type TextStyle, type Values } from "./foundation-data";
 import { hairline, Page, Section, styles, textStyle } from "./foundation-page";

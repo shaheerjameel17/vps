@@ -5,6 +5,7 @@ import {
   buildModel,
   renderCss,
   renderNumbersTs,
+  renderResolvedTs,
   renderTs,
   sourceFiles,
   type Source,
@@ -24,6 +25,7 @@ export function generate(source: Source): Record<string, string> {
   return {
     "tokens.css": renderCss(model),
     "tokens.ts": renderTs(model),
+    "resolved.ts": renderResolvedTs(model),
     "numbers.ts": renderNumbersTs(model),
   };
 }

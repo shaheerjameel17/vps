@@ -10,7 +10,7 @@ import {
   SlidersHorizontal,
   Undo2,
 } from "../icons";
-import type { LucideIcon } from "../icons/Icon";
+import type { RegistryIcon } from "../icons/Icon";
 import type { Key, Placement, Selection } from "../types";
 import { Button, IconButton, type ButtonSize, type ButtonVariant } from "./Button";
 import { useCoverableOpenState } from "./modalLayer";
@@ -26,7 +26,7 @@ export interface DisplayLayoutOption {
   /** Visible text and accessible name of the layout choice. */
   label: string;
   /** Optional 14 px icon before the label. */
-  icon?: LucideIcon;
+  icon?: RegistryIcon;
   isDisabled?: boolean;
 }
 

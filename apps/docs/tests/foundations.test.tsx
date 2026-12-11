@@ -1,6 +1,7 @@
 // The Foundations pages of PLT-43 follow the token values with no manual edits.
 // Changed values here are other tokens' values: nothing is typed by hand.
-import { resolvedDensities, resolvedThemes, tokenNames } from "@vps/ui";
+import { tokenNames } from "@vps/ui";
+import { resolvedDensities, resolvedThemes } from "@vps/ui/internal";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";

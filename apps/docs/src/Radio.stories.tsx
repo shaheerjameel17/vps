@@ -10,8 +10,8 @@ const meta = {
     label: "View",
     description: "How the list is laid out.",
     errorMessage: "Choose a view.",
-    defaultValue: "list",
-    onChange: fn(),
+    defaultSelectedKey: "list",
+    onSelectionChange: fn(),
     children: (
       <>
         <Radio value="list" description="Rows, grouped by status.">
@@ -64,6 +64,6 @@ export const KeyboardWalkthrough: Story = {
     await expect(board).toBeChecked();
     await userEvent.keyboard("{ArrowDown}");
     await expect(list).toBeChecked();
-    await expect(args.onChange).toHaveBeenCalledTimes(2);
+    await expect(args.onSelectionChange).toHaveBeenCalledTimes(2);
   },
 };

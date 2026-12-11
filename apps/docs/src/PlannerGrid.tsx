@@ -388,8 +388,8 @@ export function PlannerGridPage() {
             aria-label="Loading resource planner"
             weeks={studioWeeks}
             rows={[]}
-            isLoading
-            loadingRows={4}
+            isPending
+            loadingRowCount={4}
           />
         </PlannerFrame>
       }
@@ -427,7 +427,7 @@ export function PlannerGridPage() {
       ]}
       dontItems={[
         "Do not rely on colour alone to distinguish tentative, over-capacity, acknowledged, or closed weeks.",
-        "Do not render a spinner for a loading grid; use isLoading skeleton rows (ENG-006 §7, §19.4).",
+        "Do not render a spinner for a loading grid; use isPending skeleton rows (ENG-006 §7, §19.4).",
       ]}
       stylesheets={[
         stylesheetOf("PlannerGrid"),

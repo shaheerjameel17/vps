@@ -1,6 +1,7 @@
 // Foundations / Motion (PLT-43). Movement is declared only for people who have not
 // asked for less of it; with reduced motion nothing moves.
-import { color, motion, radius, resolvedThemes, size, space, type } from "@vps/ui";
+import { color, motion, radius, size, space, type } from "@vps/ui";
+import { resolvedThemes } from "@vps/ui/internal";
 import { type CSSProperties, useState } from "react";
 import { buildMotionData, type Token, type Values } from "./foundation-data";
 import { hairline, Page, Section, textStyle, TokenTable } from "./foundation-page";

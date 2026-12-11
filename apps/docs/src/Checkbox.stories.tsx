@@ -46,7 +46,7 @@ export const Group: Story = {
     <CheckboxGroup
       label="Notify me about"
       description="Pick any."
-      defaultValue={["mentions"]}
+      defaultSelectedKeys={new Set(["mentions"])}
     >
       <Checkbox value="mentions">Mentions</Checkbox>
       <Checkbox value="assigned">Assigned to me</Checkbox>

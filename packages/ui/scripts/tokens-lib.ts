@@ -448,8 +448,6 @@ function nest(names: string[]): Tree {
 export function renderTs(model: Model): string {
   const constant = (name: string, value: unknown) =>
     `// prettier-ignore\nexport const ${name} = ${JSON.stringify(value, null, 2)} as const;`;
-  const map = (declarations: Declaration[]) =>
-    Object.fromEntries(declarations.map((d) => [dottedName(d.name), d.resolved]));
 
   const tree = nest(model.publicNames);
   const groups = Object.keys(tree);
@@ -458,8 +456,6 @@ export function renderTs(model: Model): string {
   const groupType = (group: string) =>
     `export type ${group.charAt(0).toUpperCase()}${group.slice(1)}TokenName = ` +
     `Extract<TokenName, \`${group}.\${string}\`>;`;
-  const resolvedTheme = (theme: Theme) =>
-    map([...model.constant, ...model.product[theme], ...model.theme[theme]]);
 
   return `${[
     `// ${header}`,
@@ -481,8 +477,20 @@ ${constant("defaultDensity", model.defaultDensity)}
 export function cssVar(name: TokenName): \`var(--\${string})\` {
   return \`var(--\${name.replaceAll(".", "-")})\`;
 }
+`;
+}
 
-// Resolved values, for documentation and tests. Components use the constants above.
+export function renderResolvedTs(model: Model): string {
+  const constant = (name: string, value: unknown) =>
+    `// prettier-ignore\nexport const ${name} = ${JSON.stringify(value, null, 2)} as const;`;
+  const map = (declarations: Declaration[]) =>
+    Object.fromEntries(declarations.map((d) => [dottedName(d.name), d.resolved]));
+  const resolvedTheme = (theme: Theme) =>
+    map([...model.constant, ...model.product[theme], ...model.theme[theme]]);
+
+  return `// ${header}
+// Resolved values, for documentation and tests (@vps/ui/internal). Components use tokens.ts.
+
 ${constant("resolvedThemes", { light: resolvedTheme("light"), dark: resolvedTheme("dark") })}
 
 ${constant("resolvedDensities", {

@@ -34,7 +34,8 @@ export interface ComboboxProps {
   defaultInputValue?: string;
   onInputChange?: (value: string) => void;
   /** Shows a loading state inside the popover without doing any network I/O. */
-  isLoading?: boolean;
+  isPending?: boolean;
+  /** Thing being loaded, announced as "Loading <thing>" (e.g. "people", "options"). */
   loadingLabel?: string;
   renderEmptyState?: () => ReactNode;
   isOpen?: boolean;
@@ -64,7 +65,7 @@ export function Combobox({
   inputValue,
   defaultInputValue,
   onInputChange,
-  isLoading,
+  isPending,
   loadingLabel,
   renderEmptyState,
   isOpen,
@@ -173,12 +174,12 @@ export function Combobox({
       </div>
       {description ? <Description>{description}</Description> : null}
       <FieldError>{errorMessage}</FieldError>
-      <ComboboxAnnouncer isLoading={isLoading} />
+      <ComboboxAnnouncer isPending={isPending} />
       <ComboboxPopoverList
         items={items}
         isOpen={hasExplicitOpen ? open : undefined}
         onOpenChange={hasExplicitOpen ? setOpen : undefined}
-        isLoading={isLoading}
+        isPending={isPending}
         loadingLabel={loadingLabel}
         renderEmptyState={renderEmptyState}
       />

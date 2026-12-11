@@ -92,7 +92,7 @@ describe("PLT-98 Combobox", () => {
   it("renders loading and empty states without network I/O", () => {
     const { rerender } = render(
       provided(
-        <Combobox label="Owner" items={[]} isLoading defaultOpen loadingLabel="owners" />,
+        <Combobox label="Owner" items={[]} isPending defaultOpen loadingLabel="owners" />,
       ),
     );
     expect(screen.getByRole("listbox")).toBeTruthy();
