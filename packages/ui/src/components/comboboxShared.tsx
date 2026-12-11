@@ -89,7 +89,13 @@ export function ComboboxItemContent({
  * the popover is open and not loading (ENG-006 §19.5), and closes the popover when a
  * modal opens above its layer (ENG-006 §19.4).
  */
-export function ComboboxAnnouncer({ isPending }: { isPending?: boolean }) {
+export function ComboboxAnnouncer({
+  isPending,
+  loadingLabel = "options",
+}: {
+  isPending?: boolean;
+  loadingLabel?: string;
+}) {
   const state = useContext(ComboBoxStateContext);
   const [, , covered] = useCoverableOpenState(undefined, false, undefined);
 
@@ -99,7 +105,10 @@ export function ComboboxAnnouncer({ isPending }: { isPending?: boolean }) {
     }
   }, [covered, state]);
 
-  if (!state || !state.isOpen || isPending) return null;
+  if (!state || !state.isOpen) return null;
+  if (isPending) {
+    return <Announcement text={`Loading ${loadingLabel}`} />;
+  }
   const count = state.collection.size;
   const text =
     count === 0
@@ -117,6 +126,7 @@ export function ComboboxPopoverList({
   isPending,
   loadingLabel = "options",
   renderEmptyState,
+  hint,
 }: {
   items: readonly ComboboxItem[];
   isOpen?: boolean;
@@ -124,6 +134,7 @@ export function ComboboxPopoverList({
   isPending?: boolean;
   loadingLabel?: string;
   renderEmptyState?: () => ReactNode;
+  hint?: string;
 }) {
   return (
     <Popover
@@ -132,6 +143,11 @@ export function ComboboxPopoverList({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
     >
+      {hint ? (
+        <div className="vps-combobox__hint" role="note">
+          {hint}
+        </div>
+      ) : null}
       {isPending && items.length > 0 ? (
         <div className="vps-combobox__loading-bar">
           <Spinner size="sm" label={`Loading ${loadingLabel}`} />

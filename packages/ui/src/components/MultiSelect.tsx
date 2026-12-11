@@ -21,6 +21,7 @@ import {
 import { ChevronDown, Icon, X } from "../icons";
 import { sizeColumnBoard } from "../tokens/generated/numbers";
 import type { Key, Selection } from "../types";
+import { Announcement } from "./Announcement";
 import { Avatar } from "./Avatar";
 import {
   ComboboxAnnouncer,
@@ -33,6 +34,8 @@ import { useCoverableOpenState } from "./modalLayer";
 import { selectedSet } from "./selection";
 
 const narrowChipLimit = 2;
+const focusableInOrder = 0;
+const focusableByScript = -1;
 
 export interface MultiSelectProps {
   label: ReactNode;
@@ -62,6 +65,13 @@ export interface MultiSelectProps {
   id?: string;
   autoFocus?: boolean;
   clearLabel?: string;
+  /**
+   * Resolves a selected key that is no longer in `items` (for example, in async search
+   * or when `selectedKeys` is pre-populated). Falls back to an internal cache of seen items.
+   */
+  getItem?: (key: Key) => ComboboxItem | undefined;
+  /** Maximum number of items that can be selected. */
+  maxSelections?: number;
   /**
    * Maximum number of chips to show before collapsing to a `"+N"` chip. Defaults to 2
    * when the field is at most `size.column.board` (280 px) wide, and unlimited otherwise.
@@ -99,6 +109,8 @@ export function MultiSelect({
   defaultOpen,
   onOpenChange,
   clearLabel = "Clear all",
+  getItem,
+  maxSelections,
   maxVisibleChips,
   ...behaviour
 }: MultiSelectProps) {
@@ -110,9 +122,17 @@ export function MultiSelect({
   const [internalInput, setInternalInput] = useState(defaultInputValue ?? "");
   const [isNarrow, setIsNarrow] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [announcements, setAnnouncements] = useState<Array<{ id: number; text: string }>>(
+    [],
+  );
 
   const boxRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const chipGroupRef = useRef<HTMLDivElement>(null);
+  const seenItemsRef = useRef<Map<Key, ComboboxItem>>(new Map());
+  const announcementIdRef = useRef(0);
+  const pendingChipFocusRef = useRef<Key | "input" | null>(null);
+  const [rovingChipId, setRovingChipId] = useState<Key | null>(null);
 
   const isControlledKeys = selectedKeys !== undefined;
   const isControlledInput = inputValue !== undefined;
@@ -127,6 +147,55 @@ export function MultiSelect({
     currentInput && !isControlledInput
       ? items.filter((item) => contains(itemTextValue(item), currentInput))
       : items;
+
+  const itemsById = useMemo(() => {
+    const map = new Map<Key, ComboboxItem>();
+    for (const item of items) {
+      map.set(item.id, item);
+    }
+    return map;
+  }, [items]);
+
+  // Cache seen items for selected keys so chips survive async search narrowing.
+  for (const key of activeKeySet) {
+    const fresh = itemsById.get(key) ?? getItem?.(key);
+    if (fresh) seenItemsRef.current.set(key, fresh);
+  }
+
+  useEffect(() => {
+    for (const key of seenItemsRef.current.keys()) {
+      if (!activeKeySet.has(key)) {
+        seenItemsRef.current.delete(key);
+      }
+    }
+  }, [activeKeySet]);
+
+  const resolveItem = (key: Key): ComboboxItem =>
+    itemsById.get(key) ??
+    getItem?.(key) ??
+    seenItemsRef.current.get(key) ?? { id: key, label: key };
+
+  const selectedItems = useMemo(
+    () => [...activeKeySet].map(resolveItem),
+    [activeKeySet, itemsById, getItem],
+  );
+
+  const atMaxSelections =
+    maxSelections !== undefined && activeKeySet.size >= maxSelections;
+  const popoverItems = useMemo(
+    () =>
+      atMaxSelections
+        ? visiblePool.map((item) =>
+            activeKeySet.has(item.id) ? item : { ...item, isDisabled: true },
+          )
+        : visiblePool,
+    [atMaxSelections, visiblePool, activeKeySet],
+  );
+
+  const announceBatch = (texts: string[]) => {
+    if (texts.length === 0) return;
+    setAnnouncements(texts.map((text) => ({ id: ++announcementIdRef.current, text })));
+  };
 
   useEffect(() => {
     const element = boxRef.current;
@@ -153,15 +222,47 @@ export function MultiSelect({
   };
 
   const handleAriaSelectionChange = (next: "all" | Iterable<string | number>) => {
-    commitKeys(selectedSet(next, enabledIds));
+    const nextSet = selectedSet(next, enabledIds);
+    if (maxSelections !== undefined && nextSet.size > maxSelections) {
+      return;
+    }
+    const added = [...nextSet].filter((key) => !activeKeySet.has(key));
+    const removed = [...activeKeySet].filter((key) => !nextSet.has(key));
+    const batch: string[] = [];
+    for (const key of added) {
+      batch.push(`${resolveItem(key).label} added, ${nextSet.size} selected`);
+    }
+    for (const key of removed) {
+      batch.push(`${resolveItem(key).label} removed`);
+    }
+    if (
+      maxSelections !== undefined &&
+      activeKeySet.size < maxSelections &&
+      nextSet.size >= maxSelections
+    ) {
+      batch.push(`Maximum of ${maxSelections} selected`);
+    }
+    commitKeys(nextSet);
+    announceBatch(batch);
   };
 
-  const removeKey = (key: Key) => {
+  const removeKeys = (keysToRemove: Set<string>, focusTarget?: Key | "input") => {
     if (behaviour.isDisabled || behaviour.isReadOnly) return;
     const next = new Set(activeKeySet);
-    next.delete(key);
+    const batch: string[] = [];
+    for (const key of keysToRemove) {
+      if (next.delete(key)) {
+        batch.push(`${resolveItem(key).label} removed`);
+      }
+    }
+    if (batch.length === 0) return;
+    if (focusTarget !== undefined) {
+      pendingChipFocusRef.current = focusTarget;
+    } else if (next.size === 0) {
+      pendingChipFocusRef.current = "input";
+    }
     commitKeys(next);
-    inputRef.current?.focus();
+    announceBatch(batch);
   };
 
   const handleClearAll = () => {
@@ -172,14 +273,12 @@ export function MultiSelect({
     inputRef.current?.focus();
   };
 
-  const selectedItems = items.filter((item) => activeKeySet.has(item.id));
-
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (behaviour.isDisabled || behaviour.isReadOnly) return;
     if (event.key === "Backspace" && currentInput === "" && selectedItems.length > 0) {
       event.preventDefault();
       const last = selectedItems[selectedItems.length - 1];
-      if (last) removeKey(last.id);
+      if (last) removeKeys(new Set([last.id]));
       return;
     }
     if (event.key === "Escape" && !open && currentInput !== "") {
@@ -194,6 +293,81 @@ export function MultiSelect({
   const visibleItems = shouldCollapse ? selectedItems.slice(0, limit) : selectedItems;
   const hiddenCount = selectedItems.length - visibleItems.length;
 
+  const activeRovingId =
+    rovingChipId !== null && visibleItems.some((item) => item.id === rovingChipId)
+      ? rovingChipId
+      : (visibleItems[0]?.id ?? null);
+
+  useEffect(() => {
+    const target = pendingChipFocusRef.current;
+    if (!target) return;
+    pendingChipFocusRef.current = null;
+    if (target === "input") {
+      inputRef.current?.focus();
+      return;
+    }
+    const chipEl = chipGroupRef.current?.querySelector<HTMLElement>(
+      `[data-chip-id="${CSS.escape(target)}"]`,
+    );
+    if (chipEl) {
+      setRovingChipId(target);
+      chipEl.focus();
+    } else {
+      inputRef.current?.focus();
+    }
+  }, [visibleItems]);
+
+  const focusChipAt = (index: number) => {
+    const target = visibleItems[index];
+    if (!target) return;
+    setRovingChipId(target.id);
+    const chipEl = chipGroupRef.current?.querySelector<HTMLElement>(
+      `[data-chip-id="${CSS.escape(target.id)}"]`,
+    );
+    chipEl?.focus();
+  };
+
+  const handleChipKeyDown = (
+    event: KeyboardEvent<HTMLSpanElement>,
+    item: ComboboxItem,
+    index: number,
+  ) => {
+    if (behaviour.isDisabled) return;
+    const isRtl =
+      chipGroupRef.current !== null &&
+      typeof getComputedStyle === "function" &&
+      getComputedStyle(chipGroupRef.current).direction === "rtl";
+    const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
+
+    if (event.key === nextKey) {
+      event.preventDefault();
+      if (index + 1 < visibleItems.length) focusChipAt(index + 1);
+      return;
+    }
+    if (event.key === prevKey) {
+      event.preventDefault();
+      if (index > 0) focusChipAt(index - 1);
+      return;
+    }
+    if (event.key === "Home") {
+      event.preventDefault();
+      focusChipAt(0);
+      return;
+    }
+    if (event.key === "End") {
+      event.preventDefault();
+      focusChipAt(visibleItems.length - 1);
+      return;
+    }
+    if ((event.key === "Backspace" || event.key === "Delete") && !behaviour.isReadOnly) {
+      event.preventDefault();
+      const nextFocus: Key | "input" =
+        visibleItems[index + 1]?.id ?? visibleItems[index - 1]?.id ?? "input";
+      removeKeys(new Set([item.id]), nextFocus);
+    }
+  };
+
   const canClear =
     !behaviour.isDisabled &&
     !behaviour.isReadOnly &&
@@ -205,7 +379,7 @@ export function MultiSelect({
       selectionMode="multiple"
       className="vps-field"
       data-kind="multi-select"
-      items={visiblePool}
+      items={popoverItems}
       allowsEmptyCollection
       onOpenChange={(nextOpen) => {
         setOpen(nextOpen);
@@ -217,14 +391,25 @@ export function MultiSelect({
     >
       <Label>{label}</Label>
       <Group ref={boxRef} className="vps-control vps-multi-select__box">
-        <div className="vps-multi-select__chips">
-          {visibleItems.map((item) => (
+        <div ref={chipGroupRef} className="vps-multi-select__chips">
+          {visibleItems.map((item, index) => (
             <span
               key={item.id}
+              data-chip-id={item.id}
+              tabIndex={
+                behaviour.isDisabled
+                  ? focusableByScript
+                  : item.id === activeRovingId
+                    ? focusableInOrder
+                    : focusableByScript
+              }
+              aria-label={item.label}
               className="vps-selection-chip vps-multi-select__chip"
               data-shape="pill"
               data-disabled={behaviour.isDisabled || undefined}
               aria-disabled={behaviour.isDisabled || undefined}
+              onFocus={() => setRovingChipId(item.id)}
+              onKeyDown={(event) => handleChipKeyDown(event, item, index)}
             >
               {item.variant === "person" ? (
                 <Avatar name={item.label} src={item.avatarSrc} size="xs" decorative />
@@ -240,10 +425,15 @@ export function MultiSelect({
               <span className="vps-selection-chip__label">{item.label}</span>
               <button
                 type="button"
+                tabIndex={focusableByScript}
                 className="vps-selection-chip__remove"
                 aria-label={`Remove ${item.label}`}
                 disabled={behaviour.isDisabled || behaviour.isReadOnly}
-                onClick={() => removeKey(item.id)}
+                onClick={() => {
+                  const nextFocus: Key | "input" =
+                    visibleItems[index + 1]?.id ?? visibleItems[index - 1]?.id ?? "input";
+                  removeKeys(new Set([item.id]), nextFocus);
+                }}
               >
                 <Icon icon={X} size="sm" color="inherit" />
               </button>
@@ -287,14 +477,18 @@ export function MultiSelect({
       </Group>
       {description ? <Description>{description}</Description> : null}
       <FieldError>{errorMessage}</FieldError>
-      <ComboboxAnnouncer isPending={isPending} />
+      <ComboboxAnnouncer isPending={isPending} loadingLabel={loadingLabel} />
+      {announcements.map((item) => (
+        <Announcement key={item.id} text={item.text} />
+      ))}
       <ComboboxPopoverList
-        items={visiblePool}
+        items={popoverItems}
         isOpen={hasExplicitOpen ? open : undefined}
         onOpenChange={hasExplicitOpen ? setOpen : undefined}
         isPending={isPending}
         loadingLabel={loadingLabel}
         renderEmptyState={renderEmptyState}
+        hint={atMaxSelections ? `Maximum of ${maxSelections} selected` : undefined}
       />
     </AriaComboBox>
   );

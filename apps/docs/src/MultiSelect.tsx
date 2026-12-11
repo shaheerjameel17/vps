@@ -127,9 +127,20 @@ export function MultiSelectPage() {
       keyboard={[
         [
           "Tab",
-          "Moves through chip remove buttons, the search input, clear-all, and the toggle button.",
+          "Enters the chip group once (one Tab stop), then moves to the search input, clear-all, and toggle button.",
         ],
-        ["Type", "Filters the list and opens the popover."],
+        [
+          "Arrow Left, Arrow Right, Home, End",
+          "Moves focus between selected chips in the roving chip group.",
+        ],
+        [
+          "Backspace, Delete (on a focused chip)",
+          "Removes the focused chip and moves focus to the next chip, previous chip, or input.",
+        ],
+        [
+          "Type",
+          "Filters the list (or drives controlled async search) and opens the popover.",
+        ],
         [
           "Arrow Down, Arrow Up",
           "Opens the list and moves virtual focus while keeping focus in the input.",
@@ -143,13 +154,15 @@ export function MultiSelectPage() {
       ]}
       accessibility={[
         "Combobox and listbox roles come from React Aria with multi-selection semantics.",
-        "Each chip has a keyboard-reachable remove button named Remove <name>.",
+        "Selected chips form one roving Tab stop with arrow-key navigation and Backspace/Delete removal.",
+        "Additions, removals, loading state, and maxSelections limits are announced through the persistent live announcer.",
         "Selected items show a trailing check icon in the list, never colour alone.",
         "Result count is announced politely through the persistent live announcer.",
       ]}
       doItems={[
         "Pass selectedKeys and onSelectionChange (always receives Set<string>).",
-        "Use maxVisibleChips or let narrow widths collapse into +N.",
+        "Control inputValue and onInputChange (and optionally getItem) for server-side async search.",
+        "Use maxSelections to cap choices with a popover hint, and maxVisibleChips or narrow widths for +N overflow.",
       ]}
       dontItems={[
         "Put network calls inside the component.",
