@@ -15,7 +15,7 @@
   block-size: var(--size-control-sm);
 }
 .vps-field[data-open] .vps-date-picker__box {
-  border-color: var(--color-border-strong);
+  border-color: var(--color-border-field-hover);
 }
 .vps-date-picker__box[data-focus-within] {
   outline: var(--focus-ring);
@@ -201,10 +201,9 @@
   outline: var(--focus-ring);
   outline-offset: calc(var(--focus-ring-offset) * -1);
 }
-.vps-calendar__cell[data-today],
 .vps-calendar__cell[data-vulto-today] {
   font-weight: var(--type-weight-semibold);
-  border-color: var(--color-border-strong);
+  border-color: var(--color-border-field-hover);
 }
 .vps-calendar__cell[data-selected] {
   background: var(--color-accent-default);

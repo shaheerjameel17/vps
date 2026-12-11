@@ -104,7 +104,10 @@ export function DateRangePickerPage() {
           "Start & end inputs",
           "Two segmented DateInputs separated by an en-dash inside .vps-control.",
         ],
-        ["Presets rail", "Optional quick-pick range buttons beside the calendar."],
+        [
+          "Presets rail",
+          "Optional quick-pick range buttons beside the calendar; active presets show a check icon and border.selected outline.",
+        ],
         [
           "Range calendar",
           "Monday-first grid highlighting endpoints in accent.default and middle days in bg.selected.",
@@ -152,7 +155,7 @@ export function DateRangePickerPage() {
       accessibility={[
         "Week starts explicitly on Monday (firstDayOfWeek='mon').",
         "Holidays and non-working days keep non-colour cues and accessible descriptions across range highlights.",
-        "Range endpoints use accent.on over accent.default; in-between days use text.primary over bg.selected.",
+        "Range endpoints use accent.on over accent.default; in-between days use text.primary over bg.selected; today uses a single border.field-hover outline.",
       ]}
       doItems={[
         "Provide concise presets for common planning periods such as This week or Sprint.",

@@ -344,6 +344,134 @@ function findUncoveredForegroundTokens(
 
 const densities = ["comfortable", "compact"] as const;
 
+// PLT-105 (ENG-006 §8, §20.3): non-text state indicator pairs (border, outline, ring,
+// fill, stroke) across field family, choices, controls, chips, calendar and PlannerGrid.
+const nonTextIndicatorPairs: readonly ContrastPair[] = [
+  // Field family (TextField, Select, Combobox, MultiSelect, DurationField, DatePicker, DateRangePicker)
+  mark("field rest border on surface", "border.field", "bg.surface"),
+  mark("field rest border on canvas", "border.field", "bg.canvas"),
+  mark("field hover border on surface", "border.field-hover", "bg.surface"),
+  mark("field hover border on canvas", "border.field-hover", "bg.canvas"),
+  mark("field open border on surface", "border.field-hover", "bg.surface"),
+  mark("field invalid border on surface", "status.danger.text", "bg.surface"),
+  mark("field focus ring on surface", "focus.ring", "bg.surface"),
+  mark("field focus ring on canvas", "focus.ring", "bg.canvas"),
+
+  // Checkbox, Radio, Switch
+  mark("checkbox/radio rest border on surface", "border.field", "bg.surface"),
+  mark("checkbox/radio hover border on surface", "border.field-hover", "bg.surface"),
+  mark("checkbox/radio selected fill on surface", "accent.default", "bg.surface"),
+  mark("checkbox/radio selected hover fill on surface", "accent.hover", "bg.surface"),
+  mark("checkbox/radio selected pressed fill on surface", "accent.pressed", "bg.surface"),
+  mark("checkbox/radio invalid border on surface", "status.danger.text", "bg.surface"),
+  mark("checkbox/radio invalid selected dot/tick", "bg.surface", "status.danger.text"),
+  mark("switch rest border on subtle", "border.field", "bg.subtle"),
+  mark("switch hover border on subtle", "border.field-hover", "bg.subtle"),
+  mark("switch off thumb on subtle", "text.secondary", "bg.subtle"),
+  mark("switch on track on surface", "accent.default", "bg.surface"),
+  mark("switch on track hover on surface", "accent.hover", "bg.surface"),
+  mark("switch on track pressed on surface", "accent.pressed", "bg.surface"),
+
+  // SegmentedControl & PercentSlider
+  mark("segmented control selected border on surface", "border.field", "bg.surface"),
+  mark("percent slider rail border on subtle", "border.field", "bg.subtle"),
+  mark("percent slider fill on subtle", "accent.default", "bg.subtle"),
+  mark("percent slider thumb border on surface", "accent.default", "bg.surface"),
+
+  // Chip buttons (SelectionChip, FilterChip)
+  mark("chip selected border on surface", "border.selected", "bg.surface"),
+  mark("chip selected border on selected fill", "border.selected", "bg.selected"),
+  mark("chip selected hover border on surface", "accent.border", "bg.surface"),
+  mark("chip focus ring on surface", "focus.ring", "bg.surface"),
+
+  // Calendar (DatePicker & DateRangePicker)
+  mark("calendar today border on overlay", "border.field-hover", "bg.overlay"),
+  mark("calendar today border on range middle", "border.field-hover", "bg.selected"),
+  mark("calendar selected day fill on overlay", "accent.default", "bg.overlay"),
+  mark("calendar holiday cue on overlay", "status.attention.icon", "bg.overlay"),
+  mark("calendar holiday cue on range middle", "status.attention.icon", "bg.selected"),
+  mark("calendar holiday cue on selected day", "accent.on", "accent.default"),
+  mark("calendar non-working cue on overlay", "icon.muted", "bg.overlay"),
+  mark("calendar non-working cue on range middle", "icon.muted", "bg.selected"),
+  mark("calendar non-working cue on selected day", "accent.on", "accent.default"),
+  mark("calendar selected preset indicator on overlay", "border.selected", "bg.overlay"),
+  mark(
+    "calendar selected preset indicator on selected",
+    "border.selected",
+    "bg.selected",
+  ),
+  mark("calendar selected preset check icon on selected", "text.primary", "bg.selected"),
+
+  // PlannerGrid cell states
+  mark("planner cell hover border on surface", "border.field", "bg.surface"),
+  mark(
+    "planner cell over border on danger bg",
+    "status.danger.border",
+    "status.danger.bg",
+  ),
+  mark("planner cell tentative border on surface", "data.alloc.tentative", "bg.surface"),
+  mark(
+    "planner cell tentative border on low band",
+    "data.alloc.tentative",
+    "data.util.low",
+  ),
+  mark(
+    "planner cell tentative border on info bg",
+    "data.alloc.tentative",
+    "status.info.bg",
+  ),
+];
+
+const plannerBands: readonly (readonly [band: string, bg: string])[] = [
+  ["empty", "bg.surface"],
+  ["low", "data.util.low"],
+  ["mid", "data.util.mid"],
+  ["high", "data.util.high"],
+  ["over", "status.danger.bg"],
+  ["closed", "bg.subtle"],
+  ["tentative", "status.info.bg"],
+];
+
+describe.each(["light", "dark"] as const)(
+  "PLT-105 non-text state indicator contrast, %s",
+  (theme) => {
+    const values: Record<string, string> = resolvedThemes[theme];
+
+    it.each(nonTextIndicatorPairs)("%s", (_name, foreground, background, minimum) => {
+      for (const _density of densities) {
+        const ratio = contrastRatio(
+          values[`color.${foreground}`] ?? "",
+          values[`color.${background}`] ?? "",
+        );
+        expect(
+          ratio,
+          `${theme} ${_density} ${foreground} on ${background}`,
+        ).toBeGreaterThanOrEqual(minimum);
+      }
+    });
+
+    it.each(plannerBands)("planner selected ring on %s band", (_band, bg) => {
+      for (const _density of densities) {
+        const ring = values["color.border.selected"] ?? "";
+        const gap = values["color.bg.canvas"] ?? "";
+        const bandBg = values[`color.${bg}`] ?? "";
+        expect(
+          contrastRatio(ring, gap),
+          `${theme} ${_density} two-tone ring inner/gap contrast`,
+        ).toBeGreaterThanOrEqual(markContrastMinimum);
+        const effectiveRatio = Math.max(
+          contrastRatio(ring, bandBg),
+          contrastRatio(gap, bandBg),
+        );
+        expect(
+          effectiveRatio,
+          `${theme} ${_density} two-tone ring (border.selected + bg.canvas) on ${bg}`,
+        ).toBeGreaterThanOrEqual(markContrastMinimum);
+      }
+    });
+  },
+);
+
 describe.each(["light", "dark"] as const)(
   "PLT-89 A4 generated CSS contrast pairs, %s",
   (theme) => {

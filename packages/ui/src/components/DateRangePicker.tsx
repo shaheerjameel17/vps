@@ -9,7 +9,7 @@ import {
   Group,
   RangeCalendar,
 } from "react-aria-components";
-import { CalendarRange, Icon } from "../icons";
+import { CalendarRange, Check, Icon } from "../icons";
 import type {
   BusinessDate,
   Placement,
@@ -209,7 +209,10 @@ export function DateRangePicker({
                         }
                       }}
                     >
-                      {preset.label}
+                      <span>{preset.label}</span>
+                      {isActive ? (
+                        <Icon icon={Check} size="sm" color="inherit" aria-hidden="true" />
+                      ) : null}
                     </button>
                   );
                 })}

@@ -16,11 +16,17 @@ Breaking changes are marked **BREAKING**.
   - `Combobox` and `MultiSelect` now skip client-side filtering when `inputValue` is controlled (`items` rendered as returned by the server), announce `"Loading <loadingLabel>"` through the persistent live region while `isPending`, and never flash `"No results"` while pending.
   - `MultiSelect` preserves selected chips across server-side search narrowing via an internal seen-items cache and an optional `getItem(key)` resolver prop.
   - `MultiSelect` chips now form one roving Tab stop (`ArrowLeft`/`ArrowRight`/`Home`/`End` navigation, `Backspace`/`Delete` removal with focus moving to next chip, previous chip, or input), announce `"<name> added, N selected"` and `"<name> removed"`, and support `maxSelections` (disabling further options, showing a popover hint, and announcing `"Maximum of N selected"` once when reached).
+- **Tokens (`PLT-105`, `ENG-006` §20.3):** added `color/border/field-hover` (`neutral.550` `#5E6779` Light, `ink.11` `#8D929B` Dark; `5.69:1`/`5.89:1` on `bg.surface`) for ≥3:1 hover/open borders and the calendar today outline.
 - **`Breadcrumb` (`PLT-94`):** extracted shared breadcrumb navigation component (`items`, `label`, `className`) from `PageHeader` and `PeekPanel` using React Aria `Breadcrumbs`/`Breadcrumb` with `aria-current="page"` on the final item and RTL-mirrored separators. `PeekPanel`'s `PeekBreadcrumbItem` type was renamed to `BreadcrumbItem` (structurally compatible).
 - **Tokens (`PLT-94`):** added `size/topbar` (`44px`, used by `PageHeader` in place of `size.touch`) and `size/column/reading` (`760px`, used by `ObjectPage` in place of `size.overlay.dialog-lg + space.40`); documented `appShellCollapseWidth` (`800`), `objectPageStackWidth` (`720`), and `viewToolbarCollapseWidth` (`400`) together in `breakpoints.ts`.
 
 ### Changed
 
+- **Non-text contrast fixes (`PLT-105`, `ENG-006` §8, §20.3; audit `A-06`, `A-12`, `A-13`, `A-40`):**
+  - `PlannerGrid` (`A-06`): selected-cell ring now uses a two-tone inset ring (`border.selected` + `bg.canvas` gap) reaching ≥3:1 across all seven cell bands (`empty`, `low`, `mid`, `high`, `over`, `closed`, `tentative`) in Light and Dark.
+  - Field and choice controls (`A-12`): switched hover and open borders from `border.strong` (`1.47:1`/`1.69:1`) to `border.field-hover` (`5.69:1`/`5.89:1` on `bg.surface`) across `Field`, `Checkbox`, `Radio`, `Switch`, `Select`, `Combobox`, `MultiSelect`, `DurationField`, `DatePicker`, and `DateRangePicker`.
+  - `DatePicker` & `DateRangePicker` (`A-13`): unified to a single `data-vulto-today` outline using `border.field-hover` (`5.69:1`/`5.50:1` on `bg.overlay`), and added a `Check` icon plus `border.selected` outline (`8.11:1`/`7.30:1` on `bg.overlay`) to active range presets.
+  - Contrast & token parity guards (`A-12`, `A-40`): extended `component-contrast.test.ts` and added `browser-tests/non-text-contrast.run.tsx` for non-text state indicators (≥3:1), and added the `motion/spin` parity test in `fidelity.test.ts`.
 - **New in 0.2.0, no migration needed (`PLT-104`, `ENG-006` §19.7):**
   - `Combobox`, `MultiSelect`, `PlannerGrid`: renamed `isLoading` to `isPending`, `loadingRows` to `loadingRowCount`, and `emptyState` to `renderEmptyState()`; `loadingLabel` now takes the thing only (e.g. `"people"`, not `"Loading people"`).
   - `PlannerGrid`: exported `plannerCellKey` and `parsePlannerCellKey` from `@vps/ui` with colon-safe encoding.
@@ -110,6 +116,11 @@ Breaking changes are marked **BREAKING**.
 
 ### Changed
 
+- **Non-text contrast fixes (`PLT-105`, `ENG-006` §8, §20.3; audit `A-06`, `A-12`, `A-13`, `A-40`):**
+  - `PlannerGrid` (`A-06`): selected-cell ring now uses a two-tone inset ring (`border.selected` + `bg.canvas` gap) reaching ≥3:1 across all seven cell bands (`empty`, `low`, `mid`, `high`, `over`, `closed`, `tentative`) in Light and Dark.
+  - Field and choice controls (`A-12`): switched hover and open borders from `border.strong` (`1.47:1`/`1.69:1`) to `border.field-hover` (`5.69:1`/`5.89:1` on `bg.surface`) across `Field`, `Checkbox`, `Radio`, `Switch`, `Select`, `Combobox`, `MultiSelect`, `DurationField`, `DatePicker`, and `DateRangePicker`.
+  - `DatePicker` & `DateRangePicker` (`A-13`): unified to a single `data-vulto-today` outline using `border.field-hover` (`5.69:1`/`5.50:1` on `bg.overlay`), and added a `Check` icon plus `border.selected` outline (`8.11:1`/`7.30:1` on `bg.overlay`) to active range presets.
+  - Contrast & token parity guards (`A-12`, `A-40`): extended `component-contrast.test.ts` and added `browser-tests/non-text-contrast.run.tsx` for non-text state indicators (≥3:1), and added the `motion/spin` parity test in `fidelity.test.ts`.
 - **New in 0.2.0, no migration needed (`PLT-104`, `ENG-006` §19.7):**
   - `Combobox`, `MultiSelect`, `PlannerGrid`: renamed `isLoading` to `isPending`, `loadingRows` to `loadingRowCount`, and `emptyState` to `renderEmptyState()`; `loadingLabel` now takes the thing only (e.g. `"people"`, not `"Loading people"`).
   - `PlannerGrid`: exported `plannerCellKey` and `parsePlannerCellKey` from `@vps/ui` with colon-safe encoding.

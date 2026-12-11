@@ -395,6 +395,10 @@
       "light": "{neutral.450}",
       "dark": "{ink.10}"
     },
+    "color/border/field-hover": {
+      "light": "{neutral.550}",
+      "dark": "{ink.11}"
+    },
     "color/shadow/1": {
       "light": "#0B1530@4",
       "dark": "#0B1530@0"

@@ -37,7 +37,7 @@
 }
 
 .vps-switch__button[data-hovered] .vps-switch__track {
-  border-color: var(--color-border-strong);
+  border-color: var(--color-border-field-hover);
 }
 .vps-switch__button[data-pressed] .vps-switch__track {
   background: var(--color-bg-pressed);

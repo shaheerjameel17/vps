@@ -417,7 +417,7 @@ export function PlannerGridPage() {
       accessibility={[
         "Uses a real ARIA grid (role='grid', role='row', role='columnheader', role='rowheader', role='gridcell') with aria-rowcount, aria-colcount, aria-rowindex, and aria-colindex.",
         "Every heat-map cell exposes its full meaning in aria-label (for example 'Vulto Studio, W4, 85% +15% of 32 h, tentative') so colour is never the only signal.",
-        "Single roving tab stop (tabIndex 0 on the active cell, -1 on all others) with visible inner focus ring that is never clipped by horizontal scroll.",
+        "Single roving tab stop (tabIndex 0 on the active cell, -1 on all others) with visible inner focus ring and a two-tone selected-cell ring (border.selected + bg.canvas gap) that meets 3:1 across every heat band.",
         "Opening a modal Dialog closes any open cell popover automatically via the shared modal store (ENG-006 §19.4).",
       ]}
       doItems={[
