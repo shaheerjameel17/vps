@@ -1,0 +1,179 @@
+// Shared anatomy for Combobox and MultiSelect (Linear ENG-006 §6, §19.2, §19.5, §19.7;
+// ADR-013; PLT-98). Keeps the popover, list, item variants (text, person, project),
+// loading/empty states, and polite result-count announcements in one place.
+import { useContext, useEffect, type ReactNode } from "react";
+import {
+  ComboBoxStateContext,
+  ListBox,
+  ListBoxItem,
+  VisuallyHidden,
+} from "react-aria-components";
+import { Check, Icon, Search } from "../icons";
+import type { LucideIcon } from "../icons/Icon";
+import type { Key } from "../types";
+import { Announcement } from "./Announcement";
+import { Avatar } from "./Avatar";
+import { EmptyState } from "./EmptyState";
+import type { LabelChipColor } from "./LabelChip";
+import { LoadingState } from "./LoadingState";
+import { useIsModalOpen } from "./modalLayer";
+import { Popover } from "./Popover";
+import { Spinner } from "./Spinner";
+
+export type ComboboxItemVariant = "text" | "person" | "project";
+
+export interface ComboboxItem {
+  /** Unique string identifier. */
+  id: Key;
+  /** Primary display text (and filter/type-ahead text). */
+  label: string;
+  /** Item anatomy: plain text (default), person (Avatar + name + optional email), or project (colour mark + name). */
+  variant?: ComboboxItemVariant;
+  /** Optional leading 16 px icon for plain-text items. */
+  icon?: LucideIcon;
+  /** Photo URL for `variant: "person"`. */
+  avatarSrc?: string;
+  /** Optional email address for `variant: "person"`. */
+  email?: string;
+  /** Categorical colour key for `variant: "project"`. */
+  color?: LabelChipColor;
+  isDisabled?: boolean;
+}
+
+export function itemTextValue(item: ComboboxItem): string {
+  return item.email ? `${item.label} ${item.email}` : item.label;
+}
+
+export function ComboboxItemContent({
+  item,
+  isSelected,
+}: {
+  item: ComboboxItem;
+  isSelected: boolean;
+}) {
+  const variant = item.variant ?? "text";
+  return (
+    <>
+      {variant === "person" ? (
+        <span className="vps-combobox__leading">
+          <Avatar name={item.label} src={item.avatarSrc} size="sm" decorative />
+        </span>
+      ) : variant === "project" ? (
+        <span
+          className="vps-combobox__project-mark"
+          data-color={item.color ?? "neutral"}
+          aria-hidden="true"
+        />
+      ) : item.icon ? (
+        <span className="vps-combobox__icon">
+          <Icon icon={item.icon} size="md" color="inherit" />
+        </span>
+      ) : null}
+      <span className="vps-combobox__item-main">
+        <span className="vps-combobox__item-label">{item.label}</span>
+        {variant === "person" && item.email ? (
+          <span className="vps-combobox__item-email">{item.email}</span>
+        ) : null}
+      </span>
+      {isSelected ? (
+        <span className="vps-combobox__item-check" aria-hidden="true">
+          <Icon icon={Check} size="md" color="inherit" />
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * Announces the current result count politely through the persistent live region whenever
+ * the popover is open and not loading (ENG-006 §19.5), and closes the popover when a
+ * modal opens (ENG-006 §19.4).
+ */
+export function ComboboxAnnouncer({ isLoading }: { isLoading?: boolean }) {
+  const state = useContext(ComboBoxStateContext);
+  const modalOpen = useIsModalOpen();
+
+  useEffect(() => {
+    if (modalOpen && state?.isOpen) {
+      state.close();
+    }
+  }, [modalOpen, state]);
+
+  if (!state || !state.isOpen || isLoading) return null;
+  const count = state.collection.size;
+  const text =
+    count === 0
+      ? "No results"
+      : count === 1
+        ? "1 result available"
+        : `${count} results available`;
+  return <Announcement text={text} />;
+}
+
+export function ComboboxPopoverList({
+  items,
+  isOpen,
+  onOpenChange,
+  isLoading,
+  loadingLabel = "options",
+  renderEmptyState,
+}: {
+  items: readonly ComboboxItem[];
+  isOpen?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
+  isLoading?: boolean;
+  loadingLabel?: string;
+  renderEmptyState?: () => ReactNode;
+}) {
+  return (
+    <Popover
+      className="vps-combobox__popover"
+      placement="bottom start"
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+    >
+      {isLoading && items.length > 0 ? (
+        <div className="vps-combobox__loading-bar">
+          <Spinner size="sm" label={`Loading ${loadingLabel}`} />
+        </div>
+      ) : null}
+      <ListBox<ComboboxItem>
+        className="vps-combobox__list"
+        renderEmptyState={() =>
+          isLoading ? (
+            <div className="vps-combobox__empty">
+              <VisuallyHidden>{`Loading ${loadingLabel}`}</VisuallyHidden>
+              <LoadingState shape="list" label={loadingLabel} />
+            </div>
+          ) : (
+            <div className="vps-combobox__empty">
+              {renderEmptyState ? (
+                renderEmptyState()
+              ) : (
+                <EmptyState
+                  size="inline"
+                  icon={Search}
+                  title="No results"
+                  description="Try a different search."
+                />
+              )}
+            </div>
+          )
+        }
+      >
+        {(item) => (
+          <ListBoxItem
+            id={item.id}
+            textValue={item.label}
+            isDisabled={item.isDisabled}
+            className="vps-combobox__item"
+          >
+            {({ isSelected }) => (
+              <ComboboxItemContent item={item} isSelected={isSelected} />
+            )}
+          </ListBoxItem>
+        )}
+      </ListBox>
+    </Popover>
+  );
+}
