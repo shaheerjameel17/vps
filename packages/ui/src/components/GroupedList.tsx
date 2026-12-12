@@ -121,6 +121,8 @@ export function GroupedList({
       : toKeySet(effectiveKeys).size;
 
   const prevCountRef = useRef<number>(selectedCount);
+  const lastFocusedKeyRef = useRef<Key | null>(null);
+  const restoreFocusRef = useRef(false);
   const [announcement, setAnnouncement] = useState("");
 
   useEffect(() => {
@@ -133,7 +135,15 @@ export function GroupedList({
     setEffectiveKeys(next);
   };
 
+  const handleFocusedKeyChange = (key: Key | null) => {
+    if (key !== null) {
+      lastFocusedKeyRef.current = key;
+    }
+    onFocusedKeyChange?.(key);
+  };
+
   const handleClear = () => {
+    restoreFocusRef.current = true;
     setEffectiveKeys(new Set<string>());
   };
 
@@ -186,6 +196,23 @@ export function GroupedList({
 
   const showBulkBar = selectionMode !== "none" && selectedCount > 0;
 
+  useEffect(() => {
+    if (!restoreFocusRef.current || showBulkBar) return;
+    restoreFocusRef.current = false;
+    const container = containerRef.current;
+    if (!container) return;
+    const lastKey = lastFocusedKeyRef.current;
+    const target =
+      (lastKey !== null
+        ? [...container.querySelectorAll<HTMLElement>('.vps-list-row[role="row"]')].find(
+            (row) =>
+              row.getAttribute("data-key") === lastKey &&
+              !row.hasAttribute("data-disabled"),
+          )
+        : undefined) ?? container.querySelector<HTMLElement>('[role="grid"]');
+    target?.focus();
+  }, [showBulkBar]);
+
   return (
     <div className="vps-grouped-list">
       {showBulkBar ? (
@@ -216,7 +243,7 @@ export function GroupedList({
           onSelectionChange={handleSelectionChange}
           disabledKeys={disabledKeys}
           onAction={onAction}
-          onFocusedKeyChange={onFocusedKeyChange}
+          onFocusedKeyChange={handleFocusedKeyChange}
           renderEmptyState={renderEmptyState}
         >
           {children}

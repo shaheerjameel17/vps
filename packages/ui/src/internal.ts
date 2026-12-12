@@ -128,7 +128,11 @@ export {
   tableNumberColumnWidth,
 } from "./components/Table";
 export { defaultToastMaxVisible, toastTimeout } from "./components/toastQueue";
-export { Announcement, PersistentAnnouncerHost } from "./components/Announcement";
+export {
+  Announcement,
+  announcementSpacingMs,
+  PersistentAnnouncerHost,
+} from "./components/Announcement";
 export { appShellCollapseWidth } from "./components/AppShell";
 export { defaultDisplayLayouts, DisplayOptionsPanel } from "./components/DisplayOptions";
 export { viewToolbarCollapseWidth } from "./components/ViewToolbar";

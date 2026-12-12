@@ -29,6 +29,7 @@ import {
   TableBody as AriaTableBody,
   TableHeader as AriaTableHeader,
   useTableOptions,
+  VisuallyHidden,
 } from "react-aria-components";
 import { ArrowDown, ArrowUp, ArrowUpDown, Icon } from "../icons";
 import {
@@ -38,7 +39,9 @@ import {
   space48,
 } from "../tokens/generated/numbers";
 import type { ColumnSize, Key, Selection, SortDescriptor } from "../types";
+import { Announcement } from "./Announcement";
 import { CheckboxMark } from "./Checkbox";
+import { loadingText } from "./loadingText";
 import {
   ariaSelection,
   enabledKeysIn,
@@ -74,6 +77,7 @@ export { defaultLoadingRowCount };
 
 interface TableStatus {
   isPending: boolean;
+  loadingLabel?: string;
   loadingRowCount: number;
   renderEmptyState?: () => ReactNode;
 }
@@ -141,6 +145,8 @@ export interface TableProps {
   isFirstColumnSticky?: boolean;
   /** The rows are on their way: with no rows yet, skeleton rows are drawn and the table is busy. */
   isPending?: boolean;
+  /** What is on its way, as it reads after "Loading" (ENG-006 §20.3): "projects". */
+  loadingLabel?: string;
   /** How many skeleton rows to draw while loading. */
   loadingRowCount?: number;
   /** What to show when there are no rows. A sentence, or an empty state. */
@@ -170,6 +176,7 @@ export function Table({
   isStickyHeader = false,
   isFirstColumnSticky = false,
   isPending = false,
+  loadingLabel,
   loadingRowCount = defaultLoadingRowCount,
   renderEmptyState,
   onColumnResize,
@@ -197,7 +204,9 @@ export function Table({
     else element.removeAttribute("aria-busy");
   }, [isPending]);
   return (
-    <TableStatusContext.Provider value={{ isPending, loadingRowCount, renderEmptyState }}>
+    <TableStatusContext.Provider
+      value={{ isPending, loadingLabel, loadingRowCount, renderEmptyState }}
+    >
       <ResizableTableContainer
         ref={container}
         className="vps-table-container"
@@ -239,6 +248,11 @@ export function Table({
           {children}
         </AriaTable>
       </ResizableTableContainer>
+      {isPending ? (
+        <Announcement
+          text={loadingLabel ? loadingText(loadingLabel) : tableLoadingText}
+        />
+      ) : null}
     </TableStatusContext.Provider>
   );
 }
@@ -377,9 +391,10 @@ export interface TableBodyProps<T extends object> {
   dependencies?: readonly unknown[];
 }
 
-function TableSkeleton({ count }: { count: number }) {
+function TableSkeleton({ count, label }: { count: number; label: string }) {
   return (
-    <div className="vps-table__skeleton" role="status" aria-label={tableLoadingText}>
+    <div className="vps-table__skeleton">
+      <VisuallyHidden>{label}</VisuallyHidden>
       <SkeletonRows shape="table" count={count} />
     </div>
   );
@@ -394,7 +409,8 @@ export function TableBody<T extends object>({
   children,
   dependencies,
 }: TableBodyProps<T>) {
-  const { isPending, loadingRowCount, renderEmptyState } = useContext(TableStatusContext);
+  const { isPending, loadingLabel, loadingRowCount, renderEmptyState } =
+    useContext(TableStatusContext);
   return (
     <AriaTableBody
       className="vps-table__body"
@@ -402,7 +418,10 @@ export function TableBody<T extends object>({
       dependencies={dependencies}
       renderEmptyState={() =>
         isPending ? (
-          <TableSkeleton count={loadingRowCount} />
+          <TableSkeleton
+            count={loadingRowCount}
+            label={loadingLabel ? loadingText(loadingLabel) : tableLoadingText}
+          />
         ) : (
           <div className="vps-table__empty">
             {renderEmptyState ? renderEmptyState() : defaultTableEmptyMessage}

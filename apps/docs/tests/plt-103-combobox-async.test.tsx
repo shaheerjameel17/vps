@@ -218,7 +218,7 @@ describe("PLT-103 MultiSelect chip keyboard model, announcements, and maxSelecti
       );
     });
 
-    expect(screen.getByText("Maximum of 2 selected")).toBeTruthy();
+    expect(screen.getByRole("note").textContent).toBe("Maximum of 2 selected");
     const cobalt = screen.getByRole("option", { name: /Cobalt Migration/ });
     expect(cobalt.getAttribute("aria-disabled")).toBe("true");
   });

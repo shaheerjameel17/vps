@@ -7,6 +7,11 @@ Breaking changes are marked **BREAKING**.
 
 ### Fixed
 
+- **Loading and focus announcements (`PLT-109`, `ENG-006` §19.7, §20.3; audit `A-14`, `A-16`, `A-19`):**
+  - `Table` (`A-14`): added optional `loadingLabel?: string` prop (names the thing only, e.g. `"projects"`) and announced loading via the persistent `<Announcement>` helper using `loadingText(loadingLabel)` (falling back to `"Loading"` when omitted) instead of an empty `role="status"` region on the skeleton.
+  - `GroupedList` (`A-16`): pressing Clear in the bulk bar now returns focus to the last focused row (or the grid container if no row was focused) once the selection clears and the bulk bar unmounts.
+  - `Announcement` (`A-19`): spaced queued and back-to-back polite announcements by `announcementSpacingMs` (`200` ms, exported from `@vps/ui/internal`), keyed the announcer store on `globalThis` via `Symbol.for("@vps/ui/announcer-store")` (matching `modalLayer`) so duplicate package copies share one region, and warned in development via `devWarn` when rendered without a `VultoProvider` (no warning in production, never throws).
+
 - **Shell and panel overlays (`PLT-110`, `ENG-006` §19.7, §20.3; audit `A-11`, `A-20`, `A-32`):**
   - `AppShell` (`A-11`): registered the open overlay drawer in the shared `ModalLayer` stack (keeping the single persistent sidebar instance from `PLT-94`) and replaced the capture-phase Escape listener with a bubble-phase listener that respects `defaultPrevented`, `isTopModal()`, and inner menus/listboxes/dialogs so Escape closes only the topmost overlay and focus returns to the toggle.
   - `AppShell` (`A-11`, `A-32`): applied `dir="rtl"` from `useLocale().direction` so `VultoProvider locale="ar"` mirrors the shell and drawer automatically, and replaced the hard-coded `translateX(-100%)` with a direction-aware CSS custom property (`--vps-drawer-shift`).
