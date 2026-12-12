@@ -42,6 +42,11 @@ export interface Environment {
    */
   hasLayout: boolean;
   /**
+   * Whether to run play functions on each story. Defaults to true. Set to false for jsdom
+   * render-only smoke runs on the non-default appearances (PLT-112).
+   */
+  play?: boolean;
+  /**
    * Whether to run axe on each story. Defaults to true. Set to false for jsdom smoke runs
    * on the non-default appearances; the browser run keeps axe and contrast on all four
    * (PLT-112).
@@ -54,7 +59,7 @@ export interface Environment {
   };
 }
 
-const jsdom: Environment = { hasLayout: false, axe: true };
+const jsdom: Environment = { hasLayout: false, play: true, axe: true };
 
 interface AxeReport {
   type: string;
@@ -81,7 +86,7 @@ export async function runStory(
 
   const runAxe = environment.axe !== false;
   // Each play runs in one of the two runs: in the browser if tagged, in jsdom if not.
-  const runsHere = tagged === environment.hasLayout;
+  const runsHere = environment.play !== false && tagged === environment.hasLayout;
   const storyWithOverrides: StoryObj = {
     ...story,
     ...(runsHere ? {} : { play: async () => {} }),
