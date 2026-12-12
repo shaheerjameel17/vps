@@ -1,0 +1,84 @@
+// Contexts and public prop types for Board, BoardColumn and BoardCard (PLT-36, PLT-111, A-35).
+import { createContext, type ReactNode } from "react";
+import type { Priority, TaskStatus } from "../../glyphs";
+import type { BusinessDate, Key, LabelValue, Person } from "../../types";
+
+export interface BoardContextValue {
+  /** The registration key of the column whose card is the board's tab stop. */
+  activeColumn: string | undefined;
+  /** A column with a card that can take focus is on the board, until the returned call. */
+  addColumn: (key: string, element: Element) => () => void;
+  onAction?: (key: Key) => void;
+}
+
+export interface ColumnContextValue {
+  /** Whether this column holds the board's tab stop. */
+  isTabStop: boolean;
+  /** A card is in the column, until the returned call. */
+  addCard: (key: string, isEnabled: boolean) => () => void;
+}
+
+export const BoardContext = createContext<BoardContextValue | undefined>(undefined);
+export const ColumnContext = createContext<ColumnContextValue | undefined>(undefined);
+
+export interface BoardProps<T extends object = object> {
+  /** Names the board for assistive technology: "Tasks". Required. */
+  "aria-label": string;
+  /** Opens a card: runs on a press and on Enter, with the card's key. */
+  onAction?: (key: Key) => void;
+  /** Hears the key of the card that currently holds focus, or `null` when focus leaves. */
+  onFocusedKeyChange?: (key: Key | null) => void;
+  /** The data, when the columns are made by a function. Each needs an `id`. */
+  items?: Iterable<T>;
+  /** `BoardColumn`s, or a function that makes one from each of `items`. */
+  children: ReactNode | ((item: T) => ReactNode);
+}
+
+export interface BoardColumnProps<T extends object = object> {
+  /** The status the column holds: its glyph and its default name. */
+  status: TaskStatus;
+  /** The column's name. It is the status's name unless set. */
+  name?: string;
+  /** Identifies the column on its board. It is the status unless set. */
+  id?: string;
+  /** Adds a task: the header's "+", and the ghost "+" of an empty column. */
+  onAdd?: () => void;
+  /** The "…" menu's items: `MenuItem`, `MenuSection`, `MenuSeparator`. No menu, no button. */
+  menu?: ReactNode;
+  /** Hears the chosen menu item by its key. */
+  onMenuAction?: (key: Key) => void;
+  /** The data, when the cards are made by a function. Each needs an `id`. */
+  items?: Iterable<T>;
+  /** Values the card function reads that are not in `items`, so cards redraw when they change. */
+  dependencies?: readonly unknown[];
+  /** `BoardCard`s, or a function that makes one from each of `items`. */
+  children?: ReactNode | ((item: T) => ReactNode);
+}
+
+export interface BoardCardProps {
+  /** The card's key: what `onAction` receives. */
+  id: Key;
+  /** The task's key as people say it: "NWH-131". */
+  taskKey: string;
+  /** The title. Two lines, then an ellipsis; the whole text stays in the card's name. */
+  title: string;
+  status: TaskStatus;
+  /** Who the task is assigned to. Left out, no avatar shows. */
+  assignee?: Person;
+  priority?: Priority;
+  /** The due date. A done or cancelled task's date has no urgency tone. */
+  dueDate?: BusinessDate;
+  subtasks?: { done: number; total: number };
+  /** The estimate in whole minutes (DOM-008). */
+  estimateMinutes?: number;
+  labels?: readonly LabelValue[];
+  /** Why the task is blocked. Setting it shows the blocked chip (ENG-006 §6). */
+  blockedReason?: string;
+  /** The day the task was created. */
+  createdOn?: BusinessDate;
+  /** The card's task is open next to the board. Neutral fill and stroke, aria-current. */
+  isCurrent?: boolean;
+  isDisabled?: boolean;
+  /** Runs on a press and on Enter, as well as the board's `onAction`. */
+  onAction?: () => void;
+}
