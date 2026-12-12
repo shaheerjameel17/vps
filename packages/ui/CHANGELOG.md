@@ -54,6 +54,7 @@ Breaking changes are marked **BREAKING**.
 
 ### Changed
 
+- **RTL direction source (`PLT-115`, audit `A-25`):** RTL layout in `MultiSelect`, `GroupBand`, `PlannerGrid`, and `GroupedList` is now read from `useLocale().direction` (set through `VultoProvider locale=...`) instead of the computed CSS `direction` of the DOM, so a page that sets `dir="rtl"` without an RTL locale no longer flips these components.
 - **`DisplayOptions` default layouts and `SidebarSection` `HeadingLevel` (`PLT-108`, `ENG-006` §20.4; audit `A-38`):**
   - Removed the unimplemented `"timeline"` option from `defaultDisplayLayouts` (`DisplayOptions` now defaults to `List` and `Board`; custom layouts remain supported via the `layouts` prop).
   - Updated `SidebarSectionProps.headingLevel` to use the shared `HeadingLevel` type.
