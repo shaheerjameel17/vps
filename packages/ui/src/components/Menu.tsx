@@ -5,7 +5,7 @@
 // Home, End, type-ahead, Enter, Space, Escape, and Right and Left for submenus are React
 // Aria's. The look and the item anatomy are ours.
 import type { RegistryIcon } from "../icons/Icon";
-import { useRef, type ReactElement, type ReactNode, type RefObject } from "react";
+import { useRef, type ReactElement, type ReactNode } from "react";
 import {
   Header,
   Menu as AriaMenu,
@@ -74,7 +74,7 @@ export type MenuSelectionProps = NoSelection | SingleSelection | MultipleSelecti
 /** React Aria's selection props for ours. "all" becomes the keys of the enabled items. */
 function ariaMenuSelection(
   selection: MenuSelectionProps,
-  menu: RefObject<HTMLDivElement | null>,
+  getEnabledKeys: () => string[],
 ) {
   if (selection.selectionMode === "single") {
     const { selectedKey, defaultSelectedKey, onSelectionChange } = selection;
@@ -95,11 +95,7 @@ function ariaMenuSelection(
       selectedKeys: ariaSelection(selectedKeys),
       defaultSelectedKeys: ariaSelection(defaultSelectedKeys),
       onSelectionChange: (keys: "all" | Iterable<string | number>) =>
-        onSelectionChange?.(
-          selectedSet(keys, () =>
-            enabledKeysIn(menu.current, '.vps-menu__item[role="menuitemcheckbox"]'),
-          ),
-        ),
+        onSelectionChange?.(selectedSet(keys, getEnabledKeys)),
     };
   }
   return { selectionMode: "none" as const };
@@ -306,8 +302,12 @@ export function Menu(props: MenuProps) {
   return (
     <AriaMenu
       ref={menu}
-      {...ariaMenuSelection(props, menu)}
+      // eslint-disable-next-line react-hooks/refs -- closure reads menu.current only inside onSelectionChange handler, never during render
+      {...ariaMenuSelection(props, () =>
+        enabledKeysIn(menu.current, '.vps-menu__item[role="menuitemcheckbox"]'),
+      )}
       onAction={onAction && ((key) => onAction(keyOf(key)))}
+      // eslint-disable-next-line jsx-a11y/no-autofocus -- forwards caller-controlled autoFocus to React Aria Menu
       autoFocus={autoFocus}
       renderEmptyState={renderEmptyState && (() => renderEmptyState())}
       aria-label={ariaLabel}

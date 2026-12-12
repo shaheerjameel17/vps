@@ -76,7 +76,12 @@ export interface GroupedListProps {
   onFocusedKeyChange?: (key: Key | null) => void;
   /** What to show when the list has no rows. */
   renderEmptyState?: () => ReactNode;
-  /** Actions rendered inside the bulk bar when one or more rows are checked. */
+  /**
+   * Actions rendered inside the bulk bar when one or more rows are checked.
+   * **Buttons and menu triggers only.** React Aria `Toolbar` captures Left/Right arrow keys
+   * for roving focus, so text inputs and comboboxes belong outside the bulk bar
+   * (ENG-006 §20.2, §20.3; A-36).
+   */
   bulkActions?: ReactNode;
   /** Accessible name of the bulk action bar (`role="toolbar"`). */
   bulkBarLabel?: string;

@@ -6,7 +6,7 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { Button as AriaButton, GridList } from "react-aria-components";
@@ -18,6 +18,16 @@ import { keyOf } from "../selection";
 import { useRegistry } from "./boardRegistry";
 import { boardColumnName } from "./boardText";
 import { BoardContext, ColumnContext, type BoardColumnProps } from "./types";
+
+const noopSubscribe = () => () => {};
+
+function useIsMounted() {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+}
 
 export function BoardColumn<T extends object>({
   status,
@@ -37,8 +47,7 @@ export function BoardColumn<T extends object>({
   const data = useMemo(() => items && [...items], [items]);
   // Whether each registered card can take focus.
   const [cards, addCard] = useRegistry<boolean>();
-  const [isMounted, setMounted] = useState(false);
-  useLayoutEffect(() => setMounted(true), []);
+  const isMounted = useIsMounted();
 
   // What the column was given. It decides whether there is a grid at all.
   const given = data ? data.length : Children.toArray(children as ReactNode).length;

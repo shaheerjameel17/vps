@@ -200,6 +200,7 @@ function Announcer({ queue }: { queue: ToastQueue }) {
   );
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reconciles monotonically keyed live-region entries with external toast store snapshot
     setEntries((previous) => reconcileAnnouncements(previous, visible));
   }, [visible]);
 

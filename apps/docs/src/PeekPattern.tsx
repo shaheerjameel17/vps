@@ -155,7 +155,16 @@ export function ListWithPeekDemo({
     initialPeekIndex !== null ? (tasks[initialPeekIndex]?.id ?? null) : null,
   );
   const taskKeys = useMemo(() => tasks.map((item) => item.id), [tasks]);
-  const peek = usePeekList({
+  const {
+    listRef,
+    onAction: onPeekAction,
+    onFocusedKeyChange,
+    onPrevious,
+    onNext,
+    isPreviousDisabled,
+    isNextDisabled,
+    returnFocus,
+  } = usePeekList({
     keys: taskKeys,
     currentKey,
     onCurrentKeyChange: setCurrentKey,
@@ -166,12 +175,12 @@ export function ListWithPeekDemo({
 
   const stage = (
     <div style={local.stage}>
-      <div ref={peek.listRef} style={local.listPane}>
+      <div ref={listRef} style={local.listPane}>
         <List
           aria-label="Project tasks"
           selectionMode="none"
-          onAction={peek.onAction}
-          onFocusedKeyChange={peek.onFocusedKeyChange}
+          onAction={onPeekAction}
+          onFocusedKeyChange={onFocusedKeyChange}
         >
           {tasks.map((task) => (
             <ListRow
@@ -206,11 +215,11 @@ export function ListWithPeekDemo({
           breadcrumb={peekBreadcrumbFor(currentTask)}
           breadcrumbLabel={peekBreadcrumbLabel}
           aria-label={currentTask.title}
-          onPrevious={peek.onPrevious}
-          onNext={peek.onNext}
-          isPreviousDisabled={peek.isPreviousDisabled}
-          isNextDisabled={peek.isNextDisabled}
-          returnFocus={peek.returnFocus}
+          onPrevious={onPrevious}
+          onNext={onNext}
+          isPreviousDisabled={isPreviousDisabled}
+          isNextDisabled={isNextDisabled}
+          returnFocus={returnFocus}
           actions={
             <>
               <IconButton

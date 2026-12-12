@@ -119,6 +119,7 @@ export function SegmentedControl({
     .join(" ");
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- event delegation wrapper catching bubbling arrow keydown events from React Aria RadioGroup
     <div ref={groupRef} onKeyDown={handleKeyDown}>
       <AriaRadioGroup
         aria-label={ariaLabel}

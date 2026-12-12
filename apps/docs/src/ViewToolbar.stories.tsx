@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ViewToolbar, VultoProvider } from "@vps/ui";
+import { size, space, ViewToolbar, VultoProvider } from "@vps/ui";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   LiveViewToolbar,
@@ -125,6 +125,79 @@ export const KeyboardWalkthrough: Story = {
     panelBtn.focus();
     await userEvent.keyboard(" ");
     await expect(panelBtn).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+export const ButtonsAndMenuTriggersContract: Story = {
+  name: "Buttons and menu triggers only (A-36)",
+  parameters: { layout: "padded" },
+  render: () => (
+    <div style={{ display: "grid", gap: space["6"], maxWidth: size.overlay.palette }}>
+      <p style={{ margin: 0 }}>
+        Contract: Toolbars hold buttons and menu triggers only. React Aria Toolbar roving
+        captures Left/Right arrow keys, so text inputs belong outside the Toolbar.
+      </p>
+      <div style={{ display: "flex", gap: space["4"], alignItems: "center" }}>
+        <label htmlFor="toolbar-outside-filter">Filter text (outside toolbar)</label>
+        <input id="toolbar-outside-filter" type="text" defaultValue="audit" />
+      </div>
+      <div style={{ display: "flex", gap: space["4"], alignItems: "center" }}>
+        <button type="button">Before toolbar</button>
+        <ViewToolbar
+          collapseMode="never"
+          filterMenu={sampleFilterMenu}
+          displayOptions={{
+            groupingOptions: sampleGroupingOptions,
+            defaultSelectedGroupingKey: "status",
+          }}
+          defaultInsightsSelected={false}
+          defaultPanelSelected
+        />
+        <button type="button">After toolbar</button>
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    const outsideInput = view.getByRole("textbox", {
+      name: "Filter text (outside toolbar)",
+    }) as HTMLInputElement;
+    const beforeBtn = view.getByRole("button", { name: "Before toolbar" });
+    const afterBtn = view.getByRole("button", { name: "After toolbar" });
+    const toolbar = view.getByRole("toolbar", { name: "View options" });
+    const filterBtn = within(toolbar).getByRole("button", { name: "Filter" });
+    const displayBtn = within(toolbar).getByRole("button", { name: "Display options" });
+    const insightsBtn = within(toolbar).getByRole("button", { name: "Insights" });
+    const panelBtn = within(toolbar).getByRole("button", { name: "Side panel" });
+
+    // 1. Buttons and menu triggers rove with Left/Right and form a single Tab stop.
+    beforeBtn.focus();
+    await userEvent.tab();
+    await expect(filterBtn).toHaveFocus();
+
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(displayBtn).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(insightsBtn).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(panelBtn).toHaveFocus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(insightsBtn).toHaveFocus();
+
+    // Tab leaves the toolbar in one step; Shift+Tab restores the last-focused button.
+    await userEvent.tab();
+    await expect(afterBtn).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(insightsBtn).toHaveFocus();
+
+    // 2. A text input placed outside the Toolbar keeps Left/Right caret movement.
+    outsideInput.focus();
+    outsideInput.setSelectionRange(5, 5);
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(outsideInput).toHaveFocus();
+    await expect(outsideInput.selectionStart).toBe(4);
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(outsideInput.selectionStart).toBe(5);
   },
 };
 

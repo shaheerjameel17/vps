@@ -291,6 +291,7 @@ function ConfirmActions({
   return (
     <>
       <Button
+        // eslint-disable-next-line jsx-a11y/no-autofocus -- danger confirm dialog focuses Cancel first per WAI-ARIA Alert Dialog pattern
         autoFocus
         onPress={() => {
           onFailureChange(null);

@@ -280,7 +280,14 @@ export function ViewToolbarPage() {
         </SpecimenRow>
       }
       keyboard={[
-        ["Tab / Shift+Tab", "Moves between the toolbar's circle icon buttons."],
+        [
+          "Left / Right",
+          "Roves focus between the toolbar's buttons and menu triggers (single Tab stop).",
+        ],
+        [
+          "Tab / Shift+Tab",
+          "Enters and leaves the toolbar as a single Tab stop (returns to the last-focused button).",
+        ],
         [
           "Enter / Space",
           "Opens Filter or Display options, or toggles Insights and Side panel.",
@@ -292,15 +299,18 @@ export function ViewToolbarPage() {
       ]}
       accessibility={[
         "The toolbar uses role='toolbar' with an accessible label (default 'View options').",
+        "Buttons and menu triggers only: React Aria Toolbar roving captures Left/Right arrow keys, so text inputs and comboboxes do not keep caret movement inside the toolbar and belong outside it (ENG-006 §20.2, §20.3; A-36).",
         "Insights uses React Aria ToggleButton with aria-pressed; Side panel renders PanelToggle with disclosure semantics (aria-expanded and aria-controls).",
         "When collapsed at narrow widths, Insights and Side panel remain toggleable inside the 'More view options' menu.",
       ]}
       doItems={[
         "Place ViewToolbar in PageHeader's tabBarActions slot on list, board, and timeline views.",
-        "Use circle icon buttons for filter, display options, insights, and panel toggle.",
+        "Use buttons and menu triggers only inside the toolbar (circle icon buttons for filter, display options, insights, and panel toggle).",
+        "Place text inputs, search fields, and comboboxes outside the toolbar so Left/Right caret movement stays intact.",
         "Give every toggle controlled state via isInsightsSelected / onInsightsChange and isPanelSelected / onPanelChange.",
       ]}
       dontItems={[
+        "Do not place text inputs or comboboxes inside ViewToolbar or the GroupedList bulk bar — Toolbar roving captures Left/Right arrow keys (ENG-006 §20.2; A-36).",
         "Do not put a boxed text Filter button or a segmented List / Board / Timeline switcher in the view header (PLT-35).",
         "Do not show shortcut hints on buttons themselves — pass them via filterShortcut or displayOptions.shortcut so they appear in hover tooltips only.",
         "Do not let the toolbar wrap or overflow at narrow widths — keep collapseMode at its default auto.",

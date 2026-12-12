@@ -6,6 +6,10 @@
 // At narrow container widths (below size.overlay.dialog-sm, 400 px), the secondary toggles
 // (insights and panel toggle) collapse into a "More view options" overflow menu so the
 // toolbar never overflows while filter and display options stay one click away.
+//
+// Contract (ENG-006 §20.2, §20.3; A-36): buttons and menu triggers only. React Aria
+// Toolbar roving focus captures Left/Right arrow keys across its children, so text inputs
+// and comboboxes do not keep Left/Right caret movement inside it and belong outside.
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ToggleButton, Toolbar } from "react-aria-components";
 import {
@@ -90,6 +94,14 @@ export interface ViewToolbarProps {
   overflowLabel?: string;
 }
 
+/**
+ * View toolbar holding circle icon buttons and menu triggers on the inline-end of the
+ * `PageHeader` tab bar.
+ *
+ * **Buttons and menu triggers only.** React Aria `Toolbar` captures Left/Right arrow keys
+ * for roving focus, so text inputs and comboboxes lose caret movement inside it and belong
+ * outside the toolbar (ENG-006 §20.2, §20.3; A-36).
+ */
 export function ViewToolbar({
   label = "View options",
   size = "sm",

@@ -173,6 +173,7 @@ export function DurationField({
       isRequired={isRequired}
       isInvalid={effectiveInvalid}
       id={id}
+      // eslint-disable-next-line jsx-a11y/no-autofocus -- forwards caller-controlled autoFocus to React Aria TextField
       autoFocus={autoFocus}
       validationBehavior={validationBehavior}
     >

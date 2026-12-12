@@ -2,6 +2,7 @@
 // (PLT-95, PLT-111, A-15, A-18, A-34, A-35).
 import {
   useCallback,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -29,7 +30,6 @@ export function usePlannerGridKeyboard(params: {
   selectCell: (key: Key | null) => void;
 }) {
   const {
-    gridRef,
     isRtl,
     navRows,
     flatRows,
@@ -69,7 +69,9 @@ export function usePlannerGridKeyboard(params: {
   ]);
 
   const activeFocusRef = useRef(activeFocusPos);
-  activeFocusRef.current = activeFocusPos;
+  useLayoutEffect(() => {
+    activeFocusRef.current = activeFocusPos;
+  });
 
   // Skip setFocusPos when the position is unchanged to prevent duplicate full-grid renders (A-18).
   const updateFocusPos = useCallback((row: number, col: number) => {
@@ -275,7 +277,7 @@ export function usePlannerGridKeyboard(params: {
       }
     },
     [
-      gridRef,
+      isRtl,
       navRows.length,
       weeks.length,
       focusNavAt,
