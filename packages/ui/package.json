@@ -39,6 +39,7 @@
   "dependencies": {
     "@internationalized/date": "3.12.4",
     "lucide-react": "1.88.0",
+    "react-aria": "3.54.0",
     "react-aria-components": "1.23.0"
   },
   "peerDependencies": {
