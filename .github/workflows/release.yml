@@ -1,4 +1,4 @@
-# Manual release workflow for @shaheerjameel17/vps-ui to GitHub Packages (Linear PLT-75).
+# Manual release workflow for @shaheerjameel17/vps-ui to GitHub Packages (Linear PLT-75, PLT-114).
 name: Release
 
 on:
@@ -22,15 +22,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
-    name: release
+  build:
+    name: build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      # Job-level permissions replace the defaults, so every scope the job needs must be listed.
+      # Job-level permissions replace the defaults; this job is read-only.
       checks: read
-      contents: write
-      packages: write
+      contents: read
+    outputs:
+      tarball: ${{ steps.pack.outputs.tarball }}
+      version: ${{ steps.verify.outputs.version }}
     steps:
       - name: Verify running on main
         env:
@@ -47,27 +49,55 @@ jobs:
           persist-credentials: false
 
       - name: Verify version, changelog, and tag
+        id: verify
         env:
           INPUT_VERSION: ${{ inputs.version }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
+          if ! printf '%s' "$INPUT_VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error title=Invalid version::Input version '$INPUT_VERSION' must match ^x.y.z$ (numeric semver)."
+            exit 1
+          fi
+
           PKG_VERSION=$(node -p "require('./packages/ui/package.json').version")
           if [ "$INPUT_VERSION" != "$PKG_VERSION" ]; then
             echo "::error title=Version mismatch::Input version '$INPUT_VERSION' does not match packages/ui/package.json '$PKG_VERSION'."
             exit 1
           fi
 
-          if ! grep -qE "^##[[:space:]]+${INPUT_VERSION}([[:space:]]|$)" packages/ui/CHANGELOG.md; then
-            echo "::error title=Missing changelog entry::packages/ui/CHANGELOG.md has no '## ${INPUT_VERSION}' heading."
-            exit 1
-          fi
+          node -e '
+            const fs = require("node:fs");
+            const version = process.env.INPUT_VERSION;
+            const escaped = version.replace(/\./g, "\\.");
+            const text = fs.readFileSync("packages/ui/CHANGELOG.md", "utf8");
+            const lines = text.split(/\r?\n/);
+            const headingRe = new RegExp(`^##\\s+${escaped}(?:\\s|$)`);
+            const start = lines.findIndex((line) => headingRe.test(line));
+            if (start === -1) {
+              console.error(`::error title=Missing changelog entry::packages/ui/CHANGELOG.md has no "## ${version}" heading.`);
+              process.exit(1);
+            }
+            let end = lines.length;
+            for (let i = start + 1; i < lines.length; i++) {
+              if (/^##\s+/.test(lines[i])) { end = i; break; }
+            }
+            const notes = lines.slice(start + 1, end).join("\n").trim();
+            if (!notes) {
+              console.error(`::error title=Empty changelog entry::packages/ui/CHANGELOG.md section "## ${version}" is empty.`);
+              process.exit(1);
+            }
+            fs.mkdirSync("release-artifact", { recursive: true });
+            fs.writeFileSync("release-artifact/release-notes.md", notes + "\n");
+          '
 
           TAG="ui-v${INPUT_VERSION}"
           if gh api "repos/${REPO}/git/ref/tags/${TAG}" > /dev/null 2>&1; then
             echo "::error title=Tag already exists::Tag '${TAG}' already exists on ${REPO}."
             exit 1
           fi
+
+          echo "version=${INPUT_VERSION}" >> "$GITHUB_OUTPUT"
 
       - name: Verify ci and browser checks passed on this commit
         env:
@@ -121,54 +151,106 @@ jobs:
       - name: Prepare staged release
         run: node packages/ui/scripts/prepare-release.mjs
 
-      - name: Write staging .npmrc
+      - name: Pack staged release tarball
+        id: pack
+        run: |
+          mkdir -p release-artifact
+          TARBALL=$(cd packages/ui/.release && npm pack --pack-destination "$GITHUB_WORKSPACE/release-artifact")
+          echo "tarball=${TARBALL}" >> "$GITHUB_OUTPUT"
+          echo "Packed release-artifact/${TARBALL}"
+          tar -tzf "release-artifact/${TARBALL}" | sort
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-package
+          path: release-artifact/
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    name: publish
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      # Job-level permissions replace the defaults; only this job can tag, release, and publish.
+      contents: write
+      packages: write
+    steps:
+      - name: Download release artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-package
+          path: release-artifact
+
+      - name: Verify tarball and tag absence
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          TARBALL: ${{ needs.build.outputs.tarball }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ ! -f "release-artifact/${TARBALL}" ]; then
+            echo "::error title=Missing tarball::release-artifact/${TARBALL} not found."
+            exit 1
+          fi
+          if [ ! -s "release-artifact/release-notes.md" ]; then
+            echo "::error title=Missing release notes::release-artifact/release-notes.md not found or empty."
+            exit 1
+          fi
+          TAG="ui-v${VERSION}"
+          if gh api "repos/${REPO}/git/ref/tags/${TAG}" > /dev/null 2>&1; then
+            echo "::error title=Tag already exists::Tag '${TAG}' already exists on ${REPO}."
+            exit 1
+          fi
+
+      - name: Create tag and GitHub release (before publish)
+        if: ${{ !inputs.dry_run }}
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          gh release create "ui-v${VERSION}" \
+            --target "${SHA}" \
+            --title "@shaheerjameel17/vps-ui ${VERSION}" \
+            --notes-file release-artifact/release-notes.md
+
+      - name: Publish package (dry run)
+        if: ${{ inputs.dry_run }}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARBALL: ${{ needs.build.outputs.tarball }}
         run: |
           if [ -z "${NODE_AUTH_TOKEN}" ]; then
             echo "::error title=Missing token::NODE_AUTH_TOKEN is empty."
             exit 1
           fi
+          NPMRC="$(mktemp "${RUNNER_TEMP}/npmrc.XXXXXX")"
+          trap 'rm -f "$NPMRC"' EXIT
           {
             printf '@shaheerjameel17:registry=https://npm.pkg.github.com\n'
             printf '//npm.pkg.github.com/:_authToken=%s\n' "${NODE_AUTH_TOKEN}"
-          } > packages/ui/.release/.npmrc
-
-      - name: Publish package (dry run)
-        if: ${{ inputs.dry_run }}
-        working-directory: packages/ui/.release
-        run: npm publish --dry-run
+          } > "$NPMRC"
+          echo "Dry run: skipping tag and GitHub release creation."
+          npm publish --userconfig "$NPMRC" --dry-run "release-artifact/${TARBALL}"
 
       - name: Publish package
         if: ${{ !inputs.dry_run }}
-        working-directory: packages/ui/.release
-        run: npm publish
-
-      - name: Extract release notes and create tag and GitHub release
-        if: ${{ !inputs.dry_run }}
         env:
-          INPUT_VERSION: ${{ inputs.version }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SHA: ${{ github.sha }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARBALL: ${{ needs.build.outputs.tarball }}
         run: |
-          node -e '
-            const fs = require("node:fs");
-            const version = process.env.INPUT_VERSION;
-            const text = fs.readFileSync("packages/ui/CHANGELOG.md", "utf8");
-            const lines = text.split(/\r?\n/);
-            const escaped = version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            const startRe = new RegExp(`^##\\s+${escaped}(?:\\s|$)`);
-            const start = lines.findIndex((line) => startRe.test(line));
-            if (start === -1) process.exit(1);
-            let end = lines.length;
-            for (let i = start + 1; i < lines.length; i++) {
-              if (/^##\s+/.test(lines[i])) { end = i; break; }
-            }
-            const notes = lines.slice(start + 1, end).join("\n").trim();
-            if (!notes) process.exit(1);
-            fs.writeFileSync("/tmp/release-notes.md", notes + "\n");
-          '
-          gh release create "ui-v${INPUT_VERSION}" \
-            --target "${SHA}" \
-            --title "@shaheerjameel17/vps-ui ${INPUT_VERSION}" \
-            --notes-file /tmp/release-notes.md
+          if [ -z "${NODE_AUTH_TOKEN}" ]; then
+            echo "::error title=Missing token::NODE_AUTH_TOKEN is empty."
+            exit 1
+          fi
+          NPMRC="$(mktemp "${RUNNER_TEMP}/npmrc.XXXXXX")"
+          trap 'rm -f "$NPMRC"' EXIT
+          {
+            printf '@shaheerjameel17:registry=https://npm.pkg.github.com\n'
+            printf '//npm.pkg.github.com/:_authToken=%s\n' "${NODE_AUTH_TOKEN}"
+          } > "$NPMRC"
+          npm publish --userconfig "$NPMRC" "release-artifact/${TARBALL}"

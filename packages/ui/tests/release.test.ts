@@ -1,7 +1,7 @@
 // Staged release manifest verification (Linear PLT-75, ADR-013 §3.3).
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
 const packageDir = join(import.meta.dirname, "..");
@@ -20,6 +20,75 @@ function walkFiles(dir: string, prefix = ""): string[] {
     }
   }
   return results;
+}
+
+function collectPublicEntries(exportsMap: Record<string, unknown>): string[] {
+  const entries = new Set<string>();
+  const visit = (node: unknown): void => {
+    if (typeof node === "string") {
+      const normalized = posix.normalize(node.replace(/^\.\//, ""));
+      if (normalized.startsWith("dist/")) {
+        entries.add(normalized.slice("dist/".length));
+      }
+      return;
+    }
+    if (node && typeof node === "object") {
+      for (const value of Object.values(node)) {
+        visit(value);
+      }
+    }
+  };
+  visit(exportsMap);
+  return [...entries];
+}
+
+function computeReachableDistFiles(
+  distDir: string,
+  distFiles: string[],
+  entryFiles: string[],
+): Set<string> {
+  const distFileSet = new Set(distFiles);
+  const specRe =
+    /(?:from\s+|import\s*\(\s*|import\s+|require\s*\(\s*|reference\s+path\s*=\s*)["'](\.[^"']*)["']/g;
+  const reachable = new Set<string>();
+  const queue = [...entryFiles];
+
+  while (queue.length > 0) {
+    const rel = queue.shift();
+    if (!rel || reachable.has(rel) || !distFileSet.has(rel)) continue;
+    reachable.add(rel);
+
+    if (rel.endsWith(".js") && distFileSet.has(`${rel}.map`)) {
+      reachable.add(`${rel}.map`);
+    }
+    if (!rel.endsWith(".js") && !rel.endsWith(".d.ts")) continue;
+
+    const content = readFileSync(join(distDir, rel), "utf8");
+    const isDts = rel.endsWith(".d.ts");
+    const dir = posix.dirname(rel);
+
+    for (const match of content.matchAll(specRe)) {
+      const spec = match[1];
+      if (!spec) continue;
+      const resolved = posix.normalize(posix.join(dir, spec));
+      const candidates = isDts
+        ? [
+            resolved.endsWith(".js") ? `${resolved.slice(0, -3)}.d.ts` : resolved,
+            `${resolved}.d.ts`,
+            `${resolved}/index.d.ts`,
+            resolved,
+          ]
+        : [resolved, `${resolved}.js`, `${resolved}/index.js`];
+      for (const candidate of candidates) {
+        if (distFileSet.has(candidate)) {
+          if (!reachable.has(candidate)) queue.push(candidate);
+          break;
+        }
+      }
+    }
+  }
+
+  return reachable;
 }
 
 describe("PLT-75 staged release manifest", () => {
@@ -59,6 +128,40 @@ describe("PLT-75 staged release manifest", () => {
     expect("./styles.css" in exportsMap).toBe(true);
     expect(stagedDistFiles).not.toContain("internal.js");
     expect(stagedDistFiles).not.toContain("internal.d.ts");
+    expect(stagedDistFiles).not.toContain("contrast.js");
+    expect(stagedDistFiles).not.toContain("contrast.d.ts");
+    expect(stagedDistFiles).not.toContain("contrast.js.map");
+    expect(stagedDistFiles).not.toContain("icons/sources.js");
+    expect(stagedDistFiles).not.toContain("icons/sources.d.ts");
+    expect(stagedDistFiles).not.toContain("icons/sources.js.map");
+  });
+
+  it("PLT-114 ships only files reachable from public exports in the staged tarball", () => {
+    const exportsMap = stagedPkg.exports as Record<string, unknown>;
+    const publicEntries = collectPublicEntries(exportsMap);
+    const reachable = computeReachableDistFiles(
+      releaseDistDir,
+      stagedDistFiles,
+      publicEntries,
+    );
+
+    const packOutput = execFileSync("npm", ["pack", "--dry-run", "--json"], {
+      cwd: releaseDir,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const parsed = JSON.parse(packOutput) as Array<{
+      files: Array<{ path: string }>;
+    }>;
+    const tarballPaths = (parsed[0]?.files ?? []).map((entry) => entry.path);
+    const tarballDistFiles = tarballPaths
+      .filter((p) => p.startsWith("dist/"))
+      .map((p) => p.slice("dist/".length));
+    const tarballTopFiles = tarballPaths.filter((p) => !p.startsWith("dist/")).sort();
+
+    expect(tarballTopFiles).toEqual(["CHANGELOG.md", "README.md", "package.json"]);
+    const unreachable = tarballDistFiles.filter((file) => !reachable.has(file));
+    expect(unreachable).toEqual([]);
   });
 
   it("ships JS source maps with embedded sources and no CSS or declaration maps", () => {

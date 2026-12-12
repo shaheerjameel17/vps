@@ -9,7 +9,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, posix } from "node:path";
 
 const packageDir = join(import.meta.dirname, "..");
 const distDir = join(packageDir, "dist");
@@ -39,23 +39,79 @@ function walkFiles(dir, prefix = "") {
   return results;
 }
 
-/** Returns true if any non-internal .js or .d.ts file in dist imports ./internal. */
-function isInternalImported(files) {
-  const importPattern =
-    /(?:from|import)\s*\(?\s*["'](?:\.\/|\.\.\/)*internal(?:\.js)?["']/;
-  for (const rel of files) {
-    if (rel === "internal.js" || rel === "internal.d.ts" || rel === "internal.js.map") {
-      continue;
+/** Collect all string target paths from an exports map, relative to dist/. */
+function collectPublicEntries(exportsMap) {
+  const entries = new Set();
+  function visit(node) {
+    if (typeof node === "string") {
+      const normalized = posix.normalize(node.replace(/^\.\//, ""));
+      if (normalized.startsWith("dist/")) {
+        entries.add(normalized.slice("dist/".length));
+      }
+      return;
+    }
+    if (node && typeof node === "object") {
+      for (const value of Object.values(node)) {
+        visit(value);
+      }
+    }
+  }
+  visit(exportsMap);
+  return [...entries];
+}
+
+/**
+ * Compute the set of files in `distDir` reachable from `entryFiles` by following
+ * relative module specifiers in JS/declaration files and pairing reachable `.js`
+ * files with their `.js.map` source maps (ADR-014 §3.4, §3.5).
+ */
+function computePublicClosure(distFiles, entryFiles) {
+  const distFileSet = new Set(distFiles);
+  const specRe =
+    /(?:from\s+|import\s*\(\s*|import\s+|require\s*\(\s*|reference\s+path\s*=\s*)["'](\.[^"']*)["']/g;
+  const reachable = new Set();
+  const queue = [...entryFiles];
+
+  while (queue.length > 0) {
+    const rel = queue.shift();
+    if (!rel || reachable.has(rel)) continue;
+    if (!distFileSet.has(rel)) {
+      fail(`public export target dist/${rel} does not exist.`);
+    }
+    reachable.add(rel);
+
+    if (rel.endsWith(".js") && distFileSet.has(`${rel}.map`)) {
+      reachable.add(`${rel}.map`);
     }
     if (!rel.endsWith(".js") && !rel.endsWith(".d.ts")) {
       continue;
     }
+
     const content = readFileSync(join(distDir, rel), "utf8");
-    if (importPattern.test(content)) {
-      return true;
+    const isDts = rel.endsWith(".d.ts");
+    const dir = posix.dirname(rel);
+
+    for (const match of content.matchAll(specRe)) {
+      const spec = match[1];
+      const resolved = posix.normalize(posix.join(dir, spec));
+      const candidates = isDts
+        ? [
+            resolved.endsWith(".js") ? `${resolved.slice(0, -3)}.d.ts` : resolved,
+            `${resolved}.d.ts`,
+            `${resolved}/index.d.ts`,
+            resolved,
+          ]
+        : [resolved, `${resolved}.js`, `${resolved}/index.js`];
+      for (const candidate of candidates) {
+        if (distFileSet.has(candidate)) {
+          if (!reachable.has(candidate)) queue.push(candidate);
+          break;
+        }
+      }
     }
   }
-  return false;
+
+  return reachable;
 }
 
 function escapeRegExp(value) {
@@ -90,26 +146,33 @@ function main() {
     fail(`packages/ui/CHANGELOG.md has no "## ${version}" heading.`);
   }
 
-  const distFiles = walkFiles(distDir);
-  const keepInternal = isInternalImported(distFiles);
-  const internalFiles = new Set(["internal.js", "internal.d.ts", "internal.js.map"]);
-
-  rmSync(releaseDir, { recursive: true, force: true });
-  mkdirSync(releaseDistDir, { recursive: true });
-
-  cpSync(distDir, releaseDistDir, {
-    recursive: true,
-    filter: (src) => {
-      if (keepInternal) return true;
-      const rel = src.slice(distDir.length + 1).replace(/\\/g, "/");
-      return !internalFiles.has(rel);
-    },
-  });
-
   const stagedExports = {};
   for (const [key, value] of Object.entries(workspacePkg.exports ?? {})) {
     if (key === "./internal") continue;
     stagedExports[key] = value;
+  }
+
+  const distFiles = walkFiles(distDir);
+  const publicEntries = collectPublicEntries(stagedExports);
+  if (publicEntries.length === 0) {
+    fail("no public export entries found in packages/ui/package.json.");
+  }
+  const reachable = computePublicClosure(distFiles, publicEntries);
+  const prunedCount = distFiles.length - reachable.size;
+
+  rmSync(releaseDir, { recursive: true, force: true });
+  mkdirSync(releaseDistDir, { recursive: true });
+
+  for (const rel of [...reachable].sort()) {
+    const dest = join(releaseDistDir, rel);
+    mkdirSync(dirname(dest), { recursive: true });
+    cpSync(join(distDir, rel), dest);
+  }
+
+  const stagedDistFiles = walkFiles(releaseDistDir);
+  const unexpected = stagedDistFiles.filter((rel) => !reachable.has(rel));
+  if (unexpected.length > 0) {
+    fail(`staged dist contains unreachable file(s): ${unexpected.join(", ")}`);
   }
 
   const stagedPkg = {
@@ -174,7 +237,7 @@ function main() {
 
   writeFileSync(join(releaseDir, "README.md"), consumerReadme);
   console.log(
-    `Staged ${PUBLISHED_NAME}@${version} in ${releaseDir} (internal files ${keepInternal ? "kept unexported" : "omitted"}).`,
+    `Staged ${PUBLISHED_NAME}@${version} in ${releaseDir} (${reachable.size} dist files kept, ${prunedCount} unreachable pruned).`,
   );
 }
 
