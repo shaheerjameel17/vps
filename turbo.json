@@ -1,17 +1,31 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
   "remoteCache": { "enabled": false },
-  "globalDependencies": ["mise.toml", "pnpm-workspace.yaml", "packages/config/**"],
+  "globalDependencies": [
+    "mise.toml",
+    "pnpm-workspace.yaml",
+    "packages/config/package.json",
+    "packages/config/eslint.config.mjs",
+    "packages/config/prettier.config.mjs",
+    "packages/config/tsconfig.json",
+    "packages/config/tsconfig.base.json",
+    "packages/config/boundaries/dependency-cruiser.mjs",
+    "packages/config/boundaries/dependency-cruiser.d.mts"
+  ],
   "tasks": {
     "typecheck": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/{packages,server}/**/*.ts"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/{packages,server}/**/*.ts",
+        "!**/.turbo/**"
+      ],
       "outputs": []
     },
     "build": {
       "dependsOn": ["^build"],
       "env": ["STORYBOOK_A11Y"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/ui/src/**"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/ui/src/**", "!**/.turbo/**"],
       "outputs": ["dist/**"]
     },
     "tokens:check": {
@@ -29,6 +43,7 @@
         ".editorconfig",
         "!**/node_modules/**",
         "!**/dist/**",
+        "!**/.turbo/**",
         "!design-reference/**",
         "!pnpm-lock.yaml"
       ],
@@ -36,7 +51,12 @@
     },
     "//#boundaries": {
       "dependsOn": ["@vps/ui#build"],
-      "inputs": ["{apps,packages,server}/**", "!**/node_modules/**", "!**/dist/**"],
+      "inputs": [
+        "{apps,packages,server}/**",
+        "!**/node_modules/**",
+        "!**/dist/**",
+        "!**/.turbo/**"
+      ],
       "outputs": []
     },
     "//#test:unit": {
@@ -45,7 +65,8 @@
         "vitest.config.ts",
         "{apps,packages,server}/**",
         "!**/node_modules/**",
-        "!**/dist/**"
+        "!**/dist/**",
+        "!**/.turbo/**"
       ],
       "outputs": []
     }

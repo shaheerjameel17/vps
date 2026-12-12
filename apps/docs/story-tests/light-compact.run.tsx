@@ -1,3 +1,9 @@
 import { defineStoryTests } from "./define-story-tests";
 
-defineStoryTests({ theme: "light", density: "compact" });
+// Smoke run (render only, no play, no axe): full play + axe runs in Light/Comfortable
+// jsdom and on all four appearances with contrast in the browser job (PLT-112).
+defineStoryTests({ theme: "light", density: "compact" }, () => ({
+  hasLayout: false,
+  play: false,
+  axe: false,
+}));

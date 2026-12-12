@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { calloutTones, toastTimeout, ToastSurface } from "@vps/ui/internal";
+import { calloutTones, ToastSurface } from "@vps/ui/internal";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ToastDemo, ToastOverDialog, ToastPage } from "./Toast";
 
@@ -164,50 +164,23 @@ export const PressOverDialog: Story = {
   },
 };
 
-const pause = (milliseconds: number) =>
-  new Promise((resolve) => setTimeout(resolve, milliseconds));
-
-const gone = (name: RegExp) =>
-  waitFor(() => expect(body().queryByRole("alertdialog", { name })).toBeNull(), {
-    timeout: toastTimeout + 4000,
-  });
-const longerThanTheTimeout = () => pause(toastTimeout + 1000);
-
 /**
- * An ordinary toast leaves after the timeout, but not while the pointer or focus holds the
- * region, and a toast that arrives while focus holds it waits too. Danger and actions stay.
+ * Shows the ordinary, action, and danger toasts together. The timeout and pause contract
+ * (hover, focus, waiting toasts, danger/action persistence) is verified with fake timers in
+ * `apps/docs/browser-tests/toast.run.tsx` (PLT-80, PLT-112).
  */
 export const TimeoutAndPause: Story = {
   ...demo,
-  tags: ["ci-skip-jsdom"],
-  parameters: {
-    layout: "padded",
-    ciSkipJsdom: "Waits out the real timeout several times over.",
-  },
   play: async () => {
     await userEvent.click(button("Save"));
     await userEvent.click(button("Archive task"));
     await userEvent.click(button("Export"));
     const info = await toast("Information: Export started");
-    await userEvent.hover(info);
-    await longerThanTheTimeout();
-    await expect(info).toBeInTheDocument();
-    await userEvent.unhover(info);
-    await gone(/Export started/);
-
     const archived = await toast("Success: Task archived");
-    archived.focus();
-    // Raised by script, so that focus stays in the region.
-    button("Approve").click();
-    const approved = await toast("Success: Timesheet approved");
-    await longerThanTheTimeout();
-    await expect(approved).toBeInTheDocument();
-    archived.blur();
-    await gone(/Timesheet approved/);
-
-    // The two that stay.
+    const failed = await toast("Error: Could not save");
+    await expect(info).toBeInTheDocument();
     await expect(archived).toBeInTheDocument();
-    await expect(await toast("Error: Could not save")).toBeInTheDocument();
+    await expect(failed).toBeInTheDocument();
   },
 };
 
