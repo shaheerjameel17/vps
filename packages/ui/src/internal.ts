@@ -91,11 +91,15 @@ export { loadingShapes } from "./components/LoadingState";
 export { loadingText } from "./components/loadingText";
 export {
   computePlannerPercent,
+  defaultPlannerGridLabels,
+  derivePlannerCell,
   formatPlannerCellLabel,
   formatPlannerHours,
   getPlannerHeatBand,
   plannerCellKey,
+  setPlannerCellRenderListener,
 } from "./components/PlannerGrid";
+export type { DerivedPlannerCell } from "./components/PlannerGrid";
 export { submenuOpenDelay } from "./components/Menu";
 export { peekKeys } from "./components/PeekPanel";
 export { emptyValueMark, emptyValueName } from "./components/PropertyRow";

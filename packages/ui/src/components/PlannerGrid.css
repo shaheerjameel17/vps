@@ -105,6 +105,17 @@
   border: var(--border-width-default) solid var(--color-border-subtle);
   border-radius: var(--radius-card);
   container-type: inline-size;
+  /* A-15: keep keyboard-focused cells clear of sticky header and sticky name column.
+   * Name column uses clamp(size.property-label, 38cqi, size.column-label) resolved against
+   * this scroll container via scroll-margin on cells below (cqi on the container itself would
+   * resolve against an ancestor container). */
+  --vps-planner-header-height: calc(
+    var(--type-label-line-height) + var(--type-caption-line-height) + var(--space-2) +
+      var(--space-6) * 2 + var(--border-width-default)
+  );
+  scroll-padding-block-start: calc(var(--vps-planner-header-height) + var(--space-4));
+  scroll-padding-block-end: var(--space-4);
+  scroll-padding-inline-end: var(--space-4);
 }
 
 .vps-planner__table {
@@ -219,25 +230,37 @@
 }
 
 .vps-planner__group-header {
-  position: sticky;
-  inset-inline-start: 0;
-  z-index: var(--z-sticky);
   box-sizing: border-box;
-  flex: none;
+  flex: 1 1 100%;
   display: flex;
   align-items: center;
-  gap: var(--space-6);
-  inline-size: clamp(var(--size-property-label), 38cqi, var(--size-column-label));
   min-inline-size: var(--size-column-min);
   min-block-size: var(--size-row-dense);
-  padding: var(--space-4) var(--space-12);
   color: var(--color-text-primary);
   background: var(--color-bg-subtle);
-  border-inline-end: var(--border-width-default) solid var(--color-border-subtle);
   font-family: var(--type-label-family);
   font-size: var(--type-label-size);
   line-height: var(--type-label-line-height);
   font-weight: var(--type-label-weight);
+  outline: none;
+  scroll-margin-block-start: calc(var(--vps-planner-header-height) + var(--space-4));
+  scroll-margin-block-end: var(--space-4);
+}
+
+.vps-planner__group-header:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+.vps-planner__group-header-sticky {
+  position: sticky;
+  inset-inline-start: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  max-inline-size: clamp(var(--size-property-label), 38cqi, var(--size-column-label));
+  min-inline-size: 0;
+  padding: var(--space-4) var(--space-12);
 }
 
 .vps-planner__group-label {
@@ -249,15 +272,6 @@
 .vps-planner__group-count {
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
-}
-
-.vps-planner__group-filler {
-  box-sizing: border-box;
-  flex: none;
-  inline-size: var(--size-cell-week);
-  min-inline-size: var(--size-cell-week);
-  background: var(--color-bg-subtle);
-  border-inline-end: var(--border-width-default) solid var(--color-border-subtle);
 }
 
 /* -------------------------------------------------------------- Data rows */
@@ -372,6 +386,12 @@
   transition:
     background-color var(--motion-fast) var(--motion-easing-standard),
     border-color var(--motion-fast) var(--motion-easing-standard);
+  scroll-margin-block-start: calc(var(--vps-planner-header-height) + var(--space-4));
+  scroll-margin-block-end: var(--space-4);
+  scroll-margin-inline-start: calc(
+    clamp(var(--size-property-label), 38cqi, var(--size-column-label)) + var(--space-4)
+  );
+  scroll-margin-inline-end: var(--space-4);
 }
 
 .vps-planner__cell:hover {
@@ -499,6 +519,18 @@
   line-height: var(--type-label-line-height);
   font-weight: var(--type-label-weight);
   font-variant-numeric: tabular-nums;
+  outline: none;
+  scroll-margin-block-start: calc(var(--vps-planner-header-height) + var(--space-4));
+  scroll-margin-block-end: var(--space-4);
+  scroll-margin-inline-start: calc(
+    clamp(var(--size-property-label), 38cqi, var(--size-column-label)) + var(--space-4)
+  );
+  scroll-margin-inline-end: var(--space-4);
+}
+
+.vps-planner__total-cell:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
 }
 
 .vps-planner__total-cell[data-closed="true"] {
