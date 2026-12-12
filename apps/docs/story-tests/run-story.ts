@@ -21,6 +21,8 @@ export interface StoryResult {
   /** "skipped": left to the browser run. "jsdom": left to the jsdom run. */
   play: "ran" | "skipped" | "jsdom" | "none";
   skipReason?: string;
+  /** Whether axe ran on this story run (false for jsdom non-default smoke runs; PLT-112). */
+  axe?: boolean;
   /** Elements axe judged for colour contrast, and could not judge. Browser run only. */
   contrast?: { measured: number; unmeasured: string[] };
   /** Colour-contrast violations that are listed as known failures. */
@@ -39,6 +41,12 @@ export interface Environment {
    * jsdom run has all the others.
    */
   hasLayout: boolean;
+  /**
+   * Whether to run axe on each story. Defaults to true. Set to false for jsdom smoke runs
+   * on the non-default appearances; the browser run keeps axe and contrast on all four
+   * (PLT-112).
+   */
+  axe?: boolean;
   /** Takes the violations that are known and listed, and returns the rest. */
   triage?: (violations: AxeViolation[]) => {
     unexpected: string[];
@@ -46,7 +54,7 @@ export interface Environment {
   };
 }
 
-const jsdom: Environment = { hasLayout: false };
+const jsdom: Environment = { hasLayout: false, axe: true };
 
 interface AxeReport {
   type: string;
@@ -71,10 +79,26 @@ export async function runStory(
     throw new Error(`The ${skipPlayTag} tag and parameters.ciSkipJsdom go together.`);
   }
 
+  const runAxe = environment.axe !== false;
   // Each play runs in one of the two runs: in the browser if tagged, in jsdom if not.
   const runsHere = tagged === environment.hasLayout;
+  const storyWithOverrides: StoryObj = {
+    ...story,
+    ...(runsHere ? {} : { play: async () => {} }),
+    ...(runAxe
+      ? {}
+      : {
+          parameters: {
+            ...story.parameters,
+            a11y: {
+              ...(story.parameters?.["a11y"] as Record<string, unknown> | undefined),
+              test: "off",
+            },
+          },
+        }),
+  };
   const composed = composeStory(
-    runsHere ? story : { ...story, play: async () => {} },
+    storyWithOverrides,
     meta,
     { initialGlobals: { ...appearance } },
     exportName,
@@ -91,29 +115,32 @@ export async function runStory(
   try {
     await composed.run({ canvasElement: canvas });
 
-    const reports = composed.reporting.reports as AxeReport[];
-    const axe = reports.find((report) => report.type === "a11y");
-    if (!axe) throw new Error("axe did not run on this story.");
-    if (axe.result.error) throw axe.result.error;
-    const violations = axe.result.violations ?? [];
-    const triaged = environment.triage?.(violations) ?? {
-      unexpected: violations.map(describeViolation),
-      known: [],
-    };
-    known = triaged.known;
-    if (environment.hasLayout) {
-      contrast = {
-        measured:
-          contrastResults(axe.result.passes).length + contrastResults(violations).length,
-        // axe's own reason for each, such as "bgGradient" or "shortTextContent".
-        unmeasured: contrastResults(axe.result.incomplete).map(
-          (node) =>
-            (node.any?.[0]?.data as { messageKey?: string })?.messageKey ?? "unknown",
-        ),
+    if (runAxe) {
+      const reports = composed.reporting.reports as AxeReport[];
+      const axe = reports.find((report) => report.type === "a11y");
+      if (!axe) throw new Error("axe did not run on this story.");
+      if (axe.result.error) throw axe.result.error;
+      const violations = axe.result.violations ?? [];
+      const triaged = environment.triage?.(violations) ?? {
+        unexpected: violations.map(describeViolation),
+        known: [],
       };
-    }
-    if (triaged.unexpected.length > 0) {
-      throw new Error(`axe violations:\n${triaged.unexpected.join("\n")}`);
+      known = triaged.known;
+      if (environment.hasLayout) {
+        contrast = {
+          measured:
+            contrastResults(axe.result.passes).length +
+            contrastResults(violations).length,
+          // axe's own reason for each, such as "bgGradient" or "shortTextContent".
+          unmeasured: contrastResults(axe.result.incomplete).map(
+            (node) =>
+              (node.any?.[0]?.data as { messageKey?: string })?.messageKey ?? "unknown",
+          ),
+        };
+      }
+      if (triaged.unexpected.length > 0) {
+        throw new Error(`axe violations:\n${triaged.unexpected.join("\n")}`);
+      }
     }
   } finally {
     cleanup();
@@ -131,6 +158,7 @@ export async function runStory(
           : "jsdom";
   return {
     play,
+    ...(runAxe ? {} : { axe: false }),
     ...(play === "skipped" ? { skipReason: reason ?? "" } : {}),
     ...(contrast ? { contrast } : {}),
     ...(known.length > 0 ? { knownContrast: known } : {}),

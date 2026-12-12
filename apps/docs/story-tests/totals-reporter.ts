@@ -20,6 +20,8 @@ export default class StoryTotals implements Reporter {
     );
     const stories = new Set(runs.map((run) => run.id));
     const passed = runs.filter((run) => run.state === "passed");
+    const axeChecked = passed.filter((run) => run.axe !== false).length;
+    const smokeOnly = passed.length - axeChecked;
     const plays = passed.filter((run) => run.play === "ran").length;
     const skipped = passed.filter((run) => run.play === "skipped");
     const failed = runs.filter((run) => run.state === "failed").length;
@@ -52,11 +54,16 @@ export default class StoryTotals implements Reporter {
           ]
         : [];
 
+    const axeSummary =
+      smokeOnly > 0
+        ? `axe checked: ${axeChecked}, smoke only (no axe): ${smokeOnly}`
+        : `axe: no unlisted violations`;
+
     console.log(
       [
         "",
         `Story totals: ${stories.size} stories, ${runs.length} story runs`,
-        `  passed: ${passed.length} (axe: no unlisted violations), failed: ${failed}`,
+        `  passed: ${passed.length} (${axeSummary}), failed: ${failed}`,
         `  play functions passed: ${plays}, skipped (ci-skip-jsdom): ${skipped.length}`,
         ...browser,
         ...[
