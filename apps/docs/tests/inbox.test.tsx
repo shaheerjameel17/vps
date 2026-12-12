@@ -12,35 +12,14 @@ import {
   inboxKeys,
   justNowText,
 } from "@vps/ui/internal";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readComponentCss as sheet, ruleDeclarations } from "./css";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { provided } from "./provided";
 
-const directory = fileURLToPath(
-  new URL("../../../packages/ui/src/components", import.meta.url),
-);
-const sheet = (name: string): string =>
-  readFileSync(join(directory, name), "utf8").replaceAll(/\/\*[\s\S]*?\*\//g, "");
-
 /** The declarations of every rule whose selector list includes this selector, merged in order. */
-function rule(css: string, selector: string): Map<string, string> {
-  const wanted = selector.replaceAll(/\s+/g, " ").trim();
-  const merged = new Map<string, string>();
-  // Media queries are read apart, so their rules do not override the base ones here.
-  const base = css.replaceAll(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "");
-  for (const [, selectors = "", body = ""] of base.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
-    const listed = selectors.split(",").map((one) => one.replaceAll(/\s+/g, " ").trim());
-    if (!listed.includes(wanted)) continue;
-    for (const [, name = "", value = ""] of body.matchAll(/([\w-]+):\s*([^;]+);/g)) {
-      merged.set(name, value.replaceAll(/\s+/g, " ").trim());
-    }
-  }
-  if (merged.size === 0) throw new Error(`No rule for ${selector}`);
-  return merged;
-}
+const rule = (css: string, selector: string): Map<string, string> =>
+  ruleDeclarations(css, selector, { stripMedia: true });
 
 const noop = () => undefined;
 

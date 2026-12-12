@@ -19,34 +19,22 @@ import {
 import { resolvedDensities, resolvedThemes } from "@vps/ui/internal";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import {
+  firstRuleDeclarations,
+  readComponentCss,
+  uiComponentsDir as componentsDirectory,
+} from "./css";
 import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-const componentsDirectory = fileURLToPath(
-  new URL("../../../packages/ui/src/components", import.meta.url),
-);
 const read = (name: string, extension: string) =>
   readFileSync(join(componentsDirectory, `${name}.${extension}`), "utf8");
-const css = read("Sidebar", "css").replaceAll(/\/\*[\s\S]*?\*\//g, "");
+const css = readComponentCss("Sidebar");
 
 /** The declarations of the first rule whose selector list includes this selector. */
-function rule(selector: string, source = css): Map<string, string> {
-  const wanted = selector.replaceAll(/\s+/g, " ").trim();
-  for (const [, selectors = "", body = ""] of source.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
-    const listed = selectors.split(",").map((one) => one.replaceAll(/\s+/g, " ").trim());
-    if (listed.includes(wanted)) {
-      return new Map(
-        [...body.matchAll(/([\w-]+):\s*([^;]+);/g)].map(([, name = "", value = ""]) => [
-          name,
-          value.replaceAll(/\s+/g, " ").trim(),
-        ]),
-      );
-    }
-  }
-  throw new Error(`No rule for ${selector}`);
-}
+const rule = (selector: string, source = css): Map<string, string> =>
+  firstRuleDeclarations(source, selector);
 
 const markup = (element: React.ReactElement) => renderToStaticMarkup(element);
 const count = (html: string, pattern: RegExp) => [...html.matchAll(pattern)].length;

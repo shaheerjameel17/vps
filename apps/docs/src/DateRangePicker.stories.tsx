@@ -191,3 +191,34 @@ export const KeyboardAndPresetSelection: Story = {
     await waitFor(() => expect(trigger).toHaveFocus());
   },
 };
+
+export const KeyboardRangeSelection: Story = {
+  name: "Keyboard range selection (ENG-006 §6, A-28)",
+  decorators: [framed],
+  args: {
+    defaultValue: sampleRange,
+  },
+  play: async ({ canvasElement, args }) => {
+    const view = within(canvasElement);
+    const trigger = view.getByRole("button", { name: /Choose date range/ });
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+
+    const grid = await within(document.body).findByRole("grid");
+    await waitFor(() => expect(grid.contains(document.activeElement)).toBe(true));
+
+    // Select start date with Enter, move two days forward with ArrowRight, select end date with Enter.
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}{Enter}");
+
+    await waitFor(() => expect(within(document.body).queryByRole("grid")).toBeNull());
+    await waitFor(() => {
+      expect(args.onChange).toHaveBeenCalledTimes(1);
+    });
+    const calls = (args.onChange as ReturnType<typeof fn>).mock.calls;
+    const selected = calls[0]?.[0] as { start: string; end: string } | undefined;
+    await expect(selected?.start).toBeDefined();
+    await expect(selected?.end).toBeDefined();
+    await expect(selected?.start !== selected?.end).toBe(true);
+  },
+};

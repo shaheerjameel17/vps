@@ -16,6 +16,7 @@ import {
   markContrastMinimum,
   textContrastMinimum,
 } from "@vps/ui/internal";
+import { stripCssComments } from "./css";
 import { describe, expect, it } from "vitest";
 
 type ContrastPair = readonly [
@@ -73,7 +74,7 @@ function targetClass(selector: string): string | null {
 
 /** Parses top-level and `@media`-nested rules from a component CSS file. */
 function parseCssRules(file: string, css: string): CssRule[] {
-  const noComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const noComments = stripCssComments(css);
   const unwrapped = noComments.replace(/@media[^{]+\{([\s\S]*?)\}\s*\}/g, "$1}");
   const rules: CssRule[] = [];
   for (const match of unwrapped.matchAll(/([^{}@]+)\{([^{}]+)\}/g)) {

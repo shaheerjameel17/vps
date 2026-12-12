@@ -44,7 +44,10 @@ afterEach(() => {
   document.documentElement.removeAttribute("data-modal-open");
 });
 
-const flushMicrotasks = () => new Promise((resolve) => setTimeout(resolve, 20));
+const flushMicrotasks = async () => {
+  await Promise.resolve();
+  await Promise.resolve();
+};
 
 describe("PLT-88 ConfirmDialog rejection handling (A-09)", () => {
   it("catches a rejected Promise, shows an alert inside the dialog, and raises no unhandledRejection", async () => {

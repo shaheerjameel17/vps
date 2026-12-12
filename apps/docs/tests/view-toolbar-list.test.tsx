@@ -18,18 +18,10 @@ import {
   textContrastMinimum,
   viewToolbarCollapseWidth,
 } from "@vps/ui/internal";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readComponentCss as sheet } from "./css";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { provided } from "./provided";
-
-const directory = fileURLToPath(
-  new URL("../../../packages/ui/src/components", import.meta.url),
-);
-const sheet = (name: string) =>
-  readFileSync(join(directory, name), "utf8").replaceAll(/\/\*[\s\S]*?\*\//g, "");
 
 const toolbarCss = sheet("ViewToolbar.css");
 const displayCss = sheet("DisplayOptions.css");

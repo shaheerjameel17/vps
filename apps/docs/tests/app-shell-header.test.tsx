@@ -20,40 +20,16 @@ import {
   markContrastMinimum,
   textContrastMinimum,
 } from "@vps/ui/internal";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { firstRuleDeclarations, readComponentCss } from "./css";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { provided } from "./provided";
 
-const directory = fileURLToPath(
-  new URL("../../../packages/ui/src/components", import.meta.url),
-);
-const sheet = (name: string) =>
-  readFileSync(join(directory, name), "utf8").replaceAll(/\/\*[\s\S]*?\*\//g, "");
+const rule = (css: string, selector: string): Map<string, string> =>
+  firstRuleDeclarations(css, selector);
 
-function rule(css: string, selector: string): Map<string, string> {
-  for (const [, selectors = "", body = ""] of css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
-    if (
-      selectors
-        .split(",")
-        .map((one) => one.trim().replaceAll(/\s+/g, " "))
-        .includes(selector)
-    ) {
-      return new Map(
-        [...body.matchAll(/([\w-]+):\s*([^;]+);/g)].map(([, name = "", value = ""]) => [
-          name,
-          value.replaceAll(/\s+/g, " ").trim(),
-        ]),
-      );
-    }
-  }
-  throw new Error(`No rule for ${selector}`);
-}
-
-const shellCss = sheet("AppShell.css");
-const headerCss = sheet("PageHeader.css");
+const shellCss = readComponentCss("AppShell.css");
+const headerCss = readComponentCss("PageHeader.css");
 
 const sampleSidebar = (
   <Sidebar

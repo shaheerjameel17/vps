@@ -253,6 +253,45 @@ describe("PLT-102 inputs inside Dialog (A-01)", () => {
       ).toBeNull(),
     );
   });
+
+  it("supports real typing, Tab order, and Escape closing the Dialog for a TextField inside a Dialog", async () => {
+    render(
+      <VultoProvider>
+        <Dialog
+          title="Rename project"
+          trigger={<Button>Open rename</Button>}
+          footer={
+            <>
+              <Button>Cancel</Button>
+              <Button variant="primary">Save</Button>
+            </>
+          }
+        >
+          <TextField label="Project name" />
+        </Dialog>
+      </VultoProvider>,
+    );
+
+    const opener = screen.getByRole("button", { name: "Open rename" });
+    await userEvent.click(opener);
+    const dialog = await screen.findByRole("dialog", { name: "Rename project" });
+
+    const input = within(dialog).getByRole("textbox", { name: "Project name" });
+    await userEvent.click(input);
+    await userEvent.type(input, "Platform Audit");
+    expect(input).toHaveValue("Platform Audit");
+
+    await userEvent.tab();
+    expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await userEvent.tab();
+    expect(within(dialog).getByRole("button", { name: "Save" })).toHaveFocus();
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Rename project" })).toBeNull();
+    });
+    await waitFor(() => expect(opener).toHaveFocus());
+  });
 });
 
 describe.each([

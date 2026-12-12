@@ -1,18 +1,9 @@
 // The skeleton's stylesheet (Linear PLT-83; ENG-006 §1, §5, §8): row heights from the density
 // token, and a shimmer that uses motion tokens and stops for reduced motion.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { readComponentCss as read } from "./css";
 
-const directory = fileURLToPath(
-  new URL("../../../packages/ui/src/components", import.meta.url),
-);
-// The comments say what the rules avoid, so they are left out of what is searched.
-const read = (name: string) =>
-  readFileSync(join(directory, name), "utf8").replaceAll(/\/\*[\s\S]*?\*\//g, "");
-
-describe("PLT-83 skeleton rows", () => {
+describe("ENG-006 §5, §8 skeleton rows", () => {
   const css = read("Skeleton.css");
 
   it("takes row heights from the density token, as the list row does, and the touch target", () => {

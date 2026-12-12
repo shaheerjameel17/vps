@@ -2,18 +2,20 @@
 // component that stacks, and no number typed anywhere else.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { resolvedThemes } from "@vps/ui/internal";
 import { describe, expect, it } from "vitest";
+import {
+  readComponentCss,
+  stripCssComments as withoutComments,
+  uiComponentsDir as componentsDirectory,
+} from "./css";
 
-const componentsDirectory = fileURLToPath(
-  new URL("../../../packages/ui/src/components", import.meta.url),
-);
-const read = (name: string) => readFileSync(join(componentsDirectory, name), "utf8");
 const files = readdirSync(componentsDirectory);
-const withoutComments = (css: string) => css.replaceAll(/\/\*[\s\S]*?\*\//g, "");
 
-/** Every z-index declaration of a stylesheet, as written. */
+const read = (name: string) =>
+  name.endsWith(".css")
+    ? readComponentCss(name)
+    : readFileSync(join(componentsDirectory, name), "utf8");
 const declared = (css: string) =>
   [...withoutComments(css).matchAll(/z-index\s*:\s*([^;}]+)/gi)].map(([, value = ""]) =>
     value.trim(),

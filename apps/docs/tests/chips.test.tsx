@@ -26,38 +26,10 @@ import {
   labelChipColors,
   statusLabelTones,
 } from "@vps/ui/internal";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { firstRuleDeclarations as rule, readComponentCss as sheet } from "./css";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { provided } from "./provided";
-
-const componentsDirectory = fileURLToPath(
-  new URL("../../../packages/ui/src/components", import.meta.url),
-);
-const sheet = (name: string): string =>
-  readFileSync(join(componentsDirectory, `${name}.css`), "utf8").replaceAll(
-    /\/\*[\s\S]*?\*\//g,
-    "",
-  );
-
-/** The declarations of the first rule whose selector list includes this selector. */
-function rule(css: string, selector: string): Map<string, string> {
-  const wanted = selector.replaceAll(/\s+/g, " ").trim();
-  for (const [, selectors = "", body = ""] of css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
-    const listed = selectors.split(",").map((one) => one.replaceAll(/\s+/g, " ").trim());
-    if (listed.includes(wanted)) {
-      return new Map(
-        [...body.matchAll(/([\w-]+):\s*([^;]+);/g)].map(([, name = "", value = ""]) => [
-          name,
-          value.replaceAll(/\s+/g, " ").trim(),
-        ]),
-      );
-    }
-  }
-  throw new Error(`No rule for ${selector}`);
-}
 
 const filter = sheet("FilterChip");
 const selection = sheet("SelectionChip");

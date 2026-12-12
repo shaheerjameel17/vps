@@ -31,43 +31,15 @@ import {
   tableLoadingText,
   tableNumberColumnWidth,
 } from "@vps/ui/internal";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readComponentCss as read, ruleDeclarations as rule } from "./css";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { provided } from "./provided";
 
-const directory = fileURLToPath(
-  new URL("../../../packages/ui/src/components", import.meta.url),
-);
-const read = (name: string) =>
-  readFileSync(join(directory, name), "utf8").replaceAll(/\/\*[\s\S]*?\*\//g, "");
 const tableCss = read("Table.css");
 // The skeleton rows are shared with Loading state (PLT-83).
 const skeletonCss = read("Skeleton.css");
 const cellsCss = read("TableCells.css");
-
-/** The declarations of every rule that lists the selector, later rules overriding earlier. */
-function rule(css: string, selector: string): Map<string, string> {
-  const merged = new Map<string, string>();
-  let found = false;
-  for (const [, selectors = "", body = ""] of css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
-    if (
-      selectors
-        .split(",")
-        .map((one) => one.replaceAll(/\s+/g, " ").trim())
-        .includes(selector)
-    ) {
-      found = true;
-      for (const [, name = "", value = ""] of body.matchAll(/([\w-]+):\s*([^;]+);/g)) {
-        merged.set(name, value.replaceAll(/\s+/g, " ").trim());
-      }
-    }
-  }
-  if (!found) throw new Error(`No rule for ${selector}`);
-  return merged;
-}
 /** The stylesheet without its media queries and keyframes: the rules that always apply. */
 const withoutAtRules = (css: string) =>
   css.replaceAll(/@(?:media|keyframes)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "");

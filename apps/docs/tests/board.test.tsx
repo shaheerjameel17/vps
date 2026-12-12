@@ -5,32 +5,16 @@
 import { day } from "../src/day";
 import { Board, BoardCard, BoardColumn } from "@vps/ui";
 import { boardCardDescription, boardColumnName, formatDuration } from "@vps/ui/internal";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readComponentCss, ruleBodies } from "./css";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-const css = readFileSync(
-  join(
-    fileURLToPath(new URL("../../../packages/ui/src/components", import.meta.url)),
-    "Board.css",
-  ),
-  "utf8",
-).replaceAll(/\/\*[\s\S]*?\*\//g, "");
+const css = readComponentCss("Board.css");
 
 /** The declarations of the rules whose selector is exactly this one. */
-function declarations(selector: string): string {
-  const bodies = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)]
-    .filter(([, selectors = ""]) =>
-      selectors.split(",").some((one) => one.trim() === selector),
-    )
-    .map(([, , body = ""]) => body);
-  if (bodies.length === 0) throw new Error(`No rule for ${selector}`);
-  return bodies.join("").replaceAll(/\s+/g, " ");
-}
+const declarations = (selector: string): string => ruleBodies(css, selector);
 
-describe("PLT-77 names and words", () => {
+describe("ENG-006 §14.2 Board names and words", () => {
   it("names a column by its name and count", () => {
     expect(boardColumnName("Todo", 4)).toBe("Todo, 4 tasks");
     expect(boardColumnName("Done", 1)).toBe("Done, 1 task");
@@ -56,7 +40,7 @@ describe("PLT-77 names and words", () => {
   });
 });
 
-describe("PLT-77 markup", () => {
+describe("ENG-006 §8, §14.2 Board markup", () => {
   const markup = renderToStaticMarkup(
     <Board aria-label="Tasks">
       <BoardColumn status="todo" onAdd={() => undefined}>
@@ -79,7 +63,7 @@ describe("PLT-77 markup", () => {
   });
 });
 
-describe("PLT-77 stylesheet", () => {
+describe("ENG-006 §5, §14.2 Board stylesheet", () => {
   it("clamps the title at two lines", () => {
     const title = declarations(".vps-board-card__title");
     expect(title).toContain("-webkit-line-clamp: 2");

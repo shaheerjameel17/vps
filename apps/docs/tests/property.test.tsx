@@ -5,38 +5,13 @@
 import { day } from "../src/day";
 import { Avatar, DateChip, LabelChip, PropertyList, PropertyRow } from "@vps/ui";
 import { emptyValueMark, emptyValueName } from "@vps/ui/internal";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { firstRuleDeclarations, readComponentCss } from "./css";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-const directory = fileURLToPath(
-  new URL("../../../packages/ui/src/components", import.meta.url),
-);
-const css = readFileSync(join(directory, "PropertyRow.css"), "utf8").replaceAll(
-  /\/\*[\s\S]*?\*\//g,
-  "",
-);
-
-function rule(selector: string): Map<string, string> {
-  for (const [, selectors = "", body = ""] of css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
-    if (
-      selectors
-        .split(",")
-        .map((one) => one.trim())
-        .includes(selector)
-    ) {
-      return new Map(
-        [...body.matchAll(/([\w-]+):\s*([^;]+);/g)].map(([, name = "", value = ""]) => [
-          name,
-          value.replaceAll(/\s+/g, " ").trim(),
-        ]),
-      );
-    }
-  }
-  throw new Error(`No rule for ${selector}`);
-}
+const css = readComponentCss("PropertyRow.css");
+const rule = (selector: string): Map<string, string> =>
+  firstRuleDeclarations(css, selector);
 
 const options = [
   { id: "a", label: "Ayesha Khan" },

@@ -18,36 +18,9 @@ import {
   peekKeys,
   textContrastMinimum,
 } from "@vps/ui/internal";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { firstRuleDeclarations as rule, readComponentCss as sheet } from "./css";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-
-const directory = fileURLToPath(
-  new URL("../../../packages/ui/src/components", import.meta.url),
-);
-const sheet = (name: string) =>
-  readFileSync(join(directory, name), "utf8").replaceAll(/\/\*[\s\S]*?\*\//g, "");
-
-function rule(css: string, selector: string): Map<string, string> {
-  for (const [, selectors = "", body = ""] of css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
-    if (
-      selectors
-        .split(",")
-        .map((one) => one.trim().replaceAll(/\s+/g, " "))
-        .includes(selector)
-    ) {
-      return new Map(
-        [...body.matchAll(/([\w-]+):\s*([^;]+);/g)].map(([, name = "", value = ""]) => [
-          name,
-          value.replaceAll(/\s+/g, " ").trim(),
-        ]),
-      );
-    }
-  }
-  throw new Error(`No rule for ${selector}`);
-}
 
 const section = sheet("PanelSection.css");
 const side = sheet("SidePanel.css");
