@@ -1,0 +1,51 @@
+/*
+ * Shared compact icon-button geometry and states for input triggers and calendar nav
+ * (ENG-006 §6, §8; PLT-115, audit A-25).
+ */
+.vps-combobox__clear,
+.vps-combobox__trigger,
+.vps-date-picker__trigger,
+.vps-calendar__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  block-size: var(--size-control-sm);
+  inline-size: var(--size-control-sm);
+  padding: 0;
+  color: var(--color-icon-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  outline: none;
+}
+.vps-combobox__clear:hover,
+.vps-combobox__trigger[data-hovered],
+.vps-date-picker__trigger[data-hovered],
+.vps-calendar__nav[data-hovered] {
+  color: var(--color-icon-default);
+  background: var(--color-bg-hover);
+}
+.vps-combobox__clear:active,
+.vps-combobox__trigger[data-pressed],
+.vps-date-picker__trigger[data-pressed],
+.vps-calendar__nav[data-pressed] {
+  color: var(--color-icon-default);
+  background: var(--color-bg-pressed);
+}
+.vps-combobox__clear:focus-visible,
+.vps-combobox__trigger[data-focus-visible],
+.vps-date-picker__trigger[data-focus-visible],
+.vps-calendar__nav[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+.vps-combobox__trigger[data-disabled],
+.vps-date-picker__trigger[data-disabled],
+.vps-calendar__nav[data-disabled] {
+  color: var(--color-text-disabled);
+  background: transparent;
+  cursor: not-allowed;
+}

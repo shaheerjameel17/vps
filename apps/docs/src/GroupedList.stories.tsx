@@ -185,9 +185,11 @@ export const RtlLayout: Story = {
   name: "RTL layout",
   parameters: { layout: "padded" },
   render: () => (
-    <ListViewFrame dir="rtl">
-      <LiveGroupedList defaultSelectedKeys={new Set(["del-143"])} />
-    </ListViewFrame>
+    <VultoProvider locale="ar">
+      <ListViewFrame dir="rtl">
+        <LiveGroupedList defaultSelectedKeys={new Set(["del-143"])} />
+      </ListViewFrame>
+    </VultoProvider>
   ),
   play: async ({ canvasElement }) => {
     const view = within(canvasElement);

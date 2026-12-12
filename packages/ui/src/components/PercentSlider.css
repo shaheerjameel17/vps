@@ -106,6 +106,14 @@
   cursor: not-allowed;
 }
 
+.vps-percent-slider[data-invalid] .vps-percent-slider__rail {
+  border-color: var(--color-status-danger-text);
+}
+
+.vps-percent-slider[data-invalid] .vps-percent-slider__thumb {
+  border-color: var(--color-status-danger-text);
+}
+
 @media (pointer: coarse) {
   .vps-percent-slider__track {
     block-size: var(--size-touch);

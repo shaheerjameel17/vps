@@ -17,8 +17,8 @@
 .vps-avatar {
   --vps-avatar-size: var(--size-avatar-row);
   --vps-avatar-initials-size: var(--size-avatar-initials-sm);
-  --vps-avatar-fill: var(--color-bg-pressed);
-  --vps-avatar-stroke: var(--color-border-field);
+  --vps-avatar-fill: var(--vps-cat-tint, var(--color-bg-pressed));
+  --vps-avatar-stroke: var(--vps-cat-border, var(--color-border-field));
   position: relative;
   display: inline-grid;
   flex: none;
@@ -85,47 +85,6 @@
 }
 .vps-avatar[data-image="loaded"] .vps-avatar__initials {
   visibility: hidden;
-}
-
-.vps-avatar[data-color="1"] {
-  --vps-avatar-fill: var(--color-data-cat-1-tint);
-  --vps-avatar-stroke: var(--color-data-cat-1-border);
-}
-.vps-avatar[data-color="2"] {
-  --vps-avatar-fill: var(--color-data-cat-2-tint);
-  --vps-avatar-stroke: var(--color-data-cat-2-border);
-}
-.vps-avatar[data-color="3"] {
-  --vps-avatar-fill: var(--color-data-cat-3-tint);
-  --vps-avatar-stroke: var(--color-data-cat-3-border);
-}
-.vps-avatar[data-color="4"] {
-  --vps-avatar-fill: var(--color-data-cat-4-tint);
-  --vps-avatar-stroke: var(--color-data-cat-4-border);
-}
-.vps-avatar[data-color="5"] {
-  --vps-avatar-fill: var(--color-data-cat-5-tint);
-  --vps-avatar-stroke: var(--color-data-cat-5-border);
-}
-.vps-avatar[data-color="6"] {
-  --vps-avatar-fill: var(--color-data-cat-6-tint);
-  --vps-avatar-stroke: var(--color-data-cat-6-border);
-}
-.vps-avatar[data-color="7"] {
-  --vps-avatar-fill: var(--color-data-cat-7-tint);
-  --vps-avatar-stroke: var(--color-data-cat-7-border);
-}
-.vps-avatar[data-color="8"] {
-  --vps-avatar-fill: var(--color-data-cat-8-tint);
-  --vps-avatar-stroke: var(--color-data-cat-8-border);
-}
-.vps-avatar[data-color="9"] {
-  --vps-avatar-fill: var(--color-data-cat-9-tint);
-  --vps-avatar-stroke: var(--color-data-cat-9-border);
-}
-.vps-avatar[data-color="10"] {
-  --vps-avatar-fill: var(--color-data-cat-10-tint);
-  --vps-avatar-stroke: var(--color-data-cat-10-border);
 }
 
 /* The "+N": neutral, with the field stroke so it reads as a circle on every row fill. */

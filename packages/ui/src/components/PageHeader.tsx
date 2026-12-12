@@ -6,13 +6,14 @@
 //   2. An optional pill tab bar (Comfortable 44, Compact 32, no hairline) holding Tabs on the
 //      inline start and view controls (circle icon buttons) on the inline end.
 // Both bars pad space.20 at inline-start and space.8 at inline-end (§15.3).
-import { useContext, useState, type ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import { ToggleButton } from "react-aria-components";
 import { Ellipsis, Icon, Star } from "../icons";
 import type { Key } from "../types";
 import { AppShellSidebarToggle } from "./AppShell";
 import { Breadcrumb, type BreadcrumbItem } from "./Breadcrumb";
 import { IconButton } from "./Button";
+import { useControlledState } from "./internal/useControlledState";
 import { MenuTrigger } from "./Menu";
 import { OpenTooltipsContext } from "./OpenTooltips";
 import { Tabs, type TabItem } from "./Tabs";
@@ -80,16 +81,12 @@ export function PageHeader({
     isFavourite !== undefined ||
     defaultFavourite !== undefined ||
     onFavouriteChange !== undefined;
-  const [uncontrolledFavourite, setUncontrolledFavourite] = useState(
+  const [favourite, handleFavouriteChange] = useControlledState(
+    isFavourite,
     defaultFavourite ?? false,
+    onFavouriteChange,
   );
-  const favourite = isFavourite ?? uncontrolledFavourite;
   const tooltipsOpen = useContext(OpenTooltipsContext);
-
-  const handleFavouriteChange = (next: boolean) => {
-    if (isFavourite === undefined) setUncontrolledFavourite(next);
-    onFavouriteChange?.(next);
-  };
 
   const hasTabs = (tabs?.length ?? 0) > 0;
   const showTabBar = hasTabs || tabBarActions !== undefined;

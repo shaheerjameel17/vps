@@ -43,43 +43,7 @@
   gap: var(--space-2);
 }
 
-.vps-combobox__clear,
-.vps-combobox__trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  box-sizing: border-box;
-  block-size: var(--size-control-sm);
-  inline-size: var(--size-control-sm);
-  padding: 0;
-  color: var(--color-icon-muted);
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-control);
-  cursor: pointer;
-  outline: none;
-}
-.vps-combobox__clear:hover,
-.vps-combobox__trigger[data-hovered] {
-  color: var(--color-icon-default);
-  background: var(--color-bg-hover);
-}
-.vps-combobox__clear:active,
-.vps-combobox__trigger[data-pressed] {
-  color: var(--color-icon-default);
-  background: var(--color-bg-pressed);
-}
-.vps-combobox__clear:focus-visible,
-.vps-combobox__trigger[data-focus-visible] {
-  outline: var(--focus-ring);
-  outline-offset: calc(var(--focus-ring-offset) * -1);
-}
-.vps-combobox__trigger[data-disabled] {
-  color: var(--color-text-disabled);
-  background: transparent;
-  cursor: not-allowed;
-}
+/* Clear and trigger button geometry/states live in internal/icon-button.css. */
 
 /* Popover matches trigger width and caps height to size.overlay.dialog-sm. */
 .vps-combobox__popover {
@@ -144,44 +108,14 @@
   color: var(--color-icon-default);
 }
 
-/* Project colour mark: 8 px categorical dot (ENG-006 §3.3, §19.3). */
+/* Project colour mark: 8 px categorical dot (ENG-006 §3.3, §19.3; internal/categorical.css). */
 .vps-combobox__project-mark {
-  --vps-project-mark: var(--color-icon-muted);
+  --vps-project-mark: var(--vps-cat-fg, var(--color-icon-muted));
   flex: none;
   inline-size: var(--space-8);
   block-size: var(--space-8);
   border-radius: var(--radius-pill);
   background: var(--vps-project-mark);
-}
-.vps-combobox__project-mark[data-color="1"] {
-  --vps-project-mark: var(--color-data-cat-1-fg);
-}
-.vps-combobox__project-mark[data-color="2"] {
-  --vps-project-mark: var(--color-data-cat-2-fg);
-}
-.vps-combobox__project-mark[data-color="3"] {
-  --vps-project-mark: var(--color-data-cat-3-fg);
-}
-.vps-combobox__project-mark[data-color="4"] {
-  --vps-project-mark: var(--color-data-cat-4-fg);
-}
-.vps-combobox__project-mark[data-color="5"] {
-  --vps-project-mark: var(--color-data-cat-5-fg);
-}
-.vps-combobox__project-mark[data-color="6"] {
-  --vps-project-mark: var(--color-data-cat-6-fg);
-}
-.vps-combobox__project-mark[data-color="7"] {
-  --vps-project-mark: var(--color-data-cat-7-fg);
-}
-.vps-combobox__project-mark[data-color="8"] {
-  --vps-project-mark: var(--color-data-cat-8-fg);
-}
-.vps-combobox__project-mark[data-color="9"] {
-  --vps-project-mark: var(--color-data-cat-9-fg);
-}
-.vps-combobox__project-mark[data-color="10"] {
-  --vps-project-mark: var(--color-data-cat-10-fg);
 }
 
 .vps-combobox__item-main {

@@ -2,9 +2,7 @@
 // no time and no zone. Parsing happens at the edge, and nothing here throws: a value that is
 // not a day shows as "No date" and is reported once, in development only.
 import type { BusinessDate } from "../types";
-
-// Replaced by the consumer's bundler. Without one there is no `process`, and no warning.
-declare const process: { env: { NODE_ENV?: string } };
+import { devWarnOnce } from "./internal/devWarn";
 
 /** What a component shows in place of a date it cannot read. */
 export const noDateText = "No date";
@@ -30,30 +28,18 @@ export function parseBusinessDate(value: unknown): BusinessDate | null {
   return dayOf(value) === null ? null : (value as BusinessDate);
 }
 
-function isDevelopment(): boolean {
-  try {
-    return process.env.NODE_ENV !== "production";
-  } catch {
-    return false;
-  }
-}
-
-const reported = new Set<string>();
-
 /**
  * One warning for each bad value, however often it renders and however many parts of a
  * component read it. The value itself is not written: it may be anything a server sent.
  */
 export function warnInvalidDate(kind: "date" | "time", value: unknown): void {
-  if (!isDevelopment()) return;
   // Only text and numbers are told apart: turning an object into text can itself throw.
   const text = typeof value === "string" || typeof value === "number" ? value : "";
   const key = `${kind}:${typeof value}:${text}`;
-  if (reported.has(key)) return;
-  reported.add(key);
   const type = value === null ? "null" : typeof value;
   const expected = kind === "date" ? "a YYYY-MM-DD day" : "a Date or a time with a zone";
-  console.warn(
+  devWarnOnce(
+    key,
     `@vps/ui: an invalid ${kind} (${type}), expected ${expected}. Showing "${noDateText}".`,
   );
 }

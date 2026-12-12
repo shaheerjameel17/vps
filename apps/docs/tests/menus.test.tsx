@@ -130,7 +130,8 @@ describe("PLT-64 Popover", () => {
   });
 
   it("is used by Select, Menu and submenus, and exports a Popover", () => {
-    expect(read("Select", "tsx")).toMatch(/from "\.\/Popover"/);
+    expect(read("Select", "tsx")).toMatch(/from "\.\/internal\/ListBoxPopover"/);
+    expect(read("internal/ListBoxPopover", "tsx")).toMatch(/from "\.\.\/Popover"/);
     expect(read("Select", "tsx")).not.toMatch(/offset=\{/);
     expect(read("Menu", "tsx")).toMatch(/from "\.\/Popover"/);
     expect(Popover).toBeTypeOf("function");

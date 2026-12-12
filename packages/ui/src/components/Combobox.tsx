@@ -2,11 +2,10 @@
 // §19.7; ADR-013; PLT-98). Built on React Aria Components' ComboBox: focus stays in the
 // input while arrowing through the listbox, ArrowDown opens, Enter selects, first Escape
 // closes, second Escape clears, and the clear button resets both query and selection.
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import {
   Button as AriaButton,
   ComboBox as AriaComboBox,
-  Group,
   Input,
 } from "react-aria-components";
 import { ChevronDown, Icon, X } from "../icons";
@@ -16,7 +15,9 @@ import {
   ComboboxPopoverList,
   type ComboboxItem,
 } from "./comboboxShared";
-import { Description, FieldError, Label } from "./Field";
+import { FieldBox } from "./internal/FieldBox";
+import { FieldShell } from "./internal/FieldShell";
+import { useControlledState } from "./internal/useControlledState";
 import { useCoverableOpenState } from "./modalLayer";
 import { keyOrNull } from "./selection";
 
@@ -82,24 +83,23 @@ export function Combobox({
     defaultSelectedKey != null
       ? (items.find((item) => item.id === defaultSelectedKey)?.label ?? "")
       : "";
-  const [internalInput, setInternalInput] = useState(defaultInputValue ?? initialLabel);
-  const [internalKey, setInternalKey] = useState<Key | null>(defaultSelectedKey ?? null);
+  const [currentInput, handleInputChange] = useControlledState(
+    inputValue,
+    defaultInputValue ?? initialLabel,
+    onInputChange,
+  );
+  const [currentKey, setCurrentKey] = useControlledState<Key | null>(
+    selectedKey,
+    defaultSelectedKey ?? null,
+    onSelectionChange,
+  );
   const inputRef = useRef<HTMLInputElement>(null);
 
   const isControlledInput = inputValue !== undefined;
-  const isControlledKey = selectedKey !== undefined;
-  const currentInput = isControlledInput ? inputValue : internalInput;
-  const currentKey = isControlledKey ? selectedKey : internalKey;
-
-  const handleInputChange = (next: string) => {
-    if (!isControlledInput) setInternalInput(next);
-    onInputChange?.(next);
-  };
 
   const handleSelectionChange = (next: string | number | null) => {
     const key = keyOrNull(next);
-    if (!isControlledKey) setInternalKey(key);
-    onSelectionChange?.(key);
+    setCurrentKey(key);
     if (isControlledInput && key !== null) {
       const matched = items.find((item) => item.id === key);
       if (matched && currentInput !== matched.label) {
@@ -156,32 +156,31 @@ export function Combobox({
           ))
       }
     >
-      <Label>{label}</Label>
-      <Group className="vps-control vps-combobox__box">
-        <Input
-          ref={inputRef}
-          className="vps-combobox__input"
-          placeholder={placeholder}
-          onKeyDown={handleKeyDown}
-        />
-        <span className="vps-combobox__actions">
-          {canClear ? (
-            <button
-              type="button"
-              className="vps-combobox__clear"
-              aria-label={clearLabel}
-              onClick={handleClear}
-            >
-              <Icon icon={X} size="sm" color="inherit" />
-            </button>
-          ) : null}
-          <AriaButton className="vps-combobox__trigger" aria-label="Toggle options">
-            <Icon icon={ChevronDown} size="md" color="inherit" />
-          </AriaButton>
-        </span>
-      </Group>
-      {description ? <Description>{description}</Description> : null}
-      <FieldError>{errorMessage}</FieldError>
+      <FieldShell label={label} description={description} errorMessage={errorMessage}>
+        <FieldBox as="group" className="vps-control vps-combobox__box">
+          <Input
+            ref={inputRef}
+            className="vps-combobox__input"
+            placeholder={placeholder}
+            onKeyDown={handleKeyDown}
+          />
+          <span className="vps-combobox__actions">
+            {canClear ? (
+              <button
+                type="button"
+                className="vps-combobox__clear"
+                aria-label={clearLabel}
+                onClick={handleClear}
+              >
+                <Icon icon={X} size="sm" color="inherit" />
+              </button>
+            ) : null}
+            <AriaButton className="vps-combobox__trigger" aria-label="Toggle options">
+              <Icon icon={ChevronDown} size="md" color="inherit" />
+            </AriaButton>
+          </span>
+        </FieldBox>
+      </FieldShell>
       <ComboboxAnnouncer isPending={isPending} loadingLabel={loadingLabel} />
       <ComboboxPopoverList
         items={items}

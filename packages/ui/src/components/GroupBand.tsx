@@ -4,15 +4,17 @@
 // Disclosure would need its panel inside the band, and rows must be direct children of the
 // grid. The band's button is wired as a disclosure by hand: aria-expanded, and aria-controls
 // pointing at the group of rows. It is sticky at the top of a list that scrolls, if asked.
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import {
   Button as AriaButton,
   GridListHeader,
   GridListSection,
   Heading,
+  useLocale,
 } from "react-aria-components";
 import { ChevronDown, ChevronRight, Icon } from "../icons";
 import type { HeadingLevel } from "../types";
+import { useControlledState } from "./internal/useControlledState";
 
 export interface GroupBandProps {
   /** The group's name: "In progress". It is the toggle's accessible name, with the count. */
@@ -45,8 +47,12 @@ export function GroupBand({
   headingLevel = 3,
   children,
 }: GroupBandProps) {
-  const [openByDefault, setOpenByDefault] = useState(defaultExpanded);
-  const open = isExpanded ?? openByDefault;
+  const { direction } = useLocale();
+  const [open, setOpen] = useControlledState(
+    isExpanded,
+    defaultExpanded,
+    onExpandedChange,
+  );
   const rowsId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const keepFocus = useRef(false);
@@ -71,18 +77,14 @@ export function GroupBand({
   }, [open]);
   const toggle = () => {
     keepFocus.current = true;
-    if (isExpanded === undefined) setOpenByDefault(!open);
-    onExpandedChange?.(!open);
+    setOpen(!open);
   };
   const handleKeyDown = (event: {
     key: string;
     preventDefault: () => void;
     stopPropagation: () => void;
   }) => {
-    const isRtl =
-      buttonRef.current !== null &&
-      typeof getComputedStyle === "function" &&
-      getComputedStyle(buttonRef.current).direction === "rtl";
+    const isRtl = direction === "rtl";
     const collapseKey = isRtl ? "ArrowRight" : "ArrowLeft";
     const expandKey = isRtl ? "ArrowLeft" : "ArrowRight";
     if (event.key === collapseKey && open) {

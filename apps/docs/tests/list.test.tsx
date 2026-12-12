@@ -117,6 +117,7 @@ describe("AvatarGroup", () => {
 
 describe("Avatar styles", () => {
   const css = read("Avatar.css");
+  const categorical = read("internal/categorical.css");
   it("sizes the circle from tokens and trims the text box to centre the capitals", () => {
     expect(css).toContain("--vps-avatar-size: var(--size-avatar-row)");
     expect(css).toContain("text-box: trim-both cap alphabetic");
@@ -124,8 +125,10 @@ describe("Avatar styles", () => {
   });
   it("has a fill and a stroke for each of the ten categories", () => {
     for (let n = 1; n <= 10; n += 1) {
-      expect(css).toContain(`--vps-avatar-fill: var(--color-data-cat-${n}-tint)`);
-      expect(css).toContain(`--vps-avatar-stroke: var(--color-data-cat-${n}-border)`);
+      expect(categorical).toContain(`--vps-cat-tint: var(--color-data-cat-${n}-tint)`);
+      expect(categorical).toContain(
+        `--vps-cat-border: var(--color-data-cat-${n}-border)`,
+      );
     }
   });
   it("puts the initials in the primary text colour, which clears 4.5:1 on every tint", () => {

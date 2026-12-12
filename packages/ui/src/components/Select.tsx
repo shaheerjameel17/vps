@@ -6,16 +6,15 @@ import type { RegistryIcon } from "../icons/Icon";
 import type { ReactNode } from "react";
 import {
   Button as AriaButton,
-  ListBox,
   ListBoxItem,
   Select as AriaSelect,
   SelectValue,
 } from "react-aria-components";
 import { Check, ChevronDown, Icon } from "../icons";
 import type { Key, ValidationBehavior, ValidationResult } from "../types";
-import { Description, FieldError, Label } from "./Field";
+import { FieldShell } from "./internal/FieldShell";
+import { ListBoxPopover } from "./internal/ListBoxPopover";
 import { useCoverableOpenState } from "./modalLayer";
-import { Popover } from "./Popover";
 import { keyOrNull } from "./selection";
 
 export interface SelectOption {
@@ -86,58 +85,59 @@ export function Select({
         validate && ((next) => validate(keyOrNull(next as string | number | null)))
       }
     >
-      <Label>{label}</Label>
-      <AriaButton className="vps-control vps-select__trigger">
-        <SelectValue<SelectOption> className="vps-select__value">
-          {({ selectedItems, isPlaceholder, defaultChildren }) => {
-            const chosen = options.find((option) => option.id === selectedItems[0]?.id);
-            if (isPlaceholder || !chosen) return defaultChildren;
-            return (
+      <FieldShell label={label} description={description} errorMessage={errorMessage}>
+        <AriaButton className="vps-control vps-select__trigger">
+          <SelectValue<SelectOption> className="vps-select__value">
+            {({ selectedItems, isPlaceholder, defaultChildren }) => {
+              const chosen = options.find((option) => option.id === selectedItems[0]?.id);
+              if (isPlaceholder || !chosen) return defaultChildren;
+              return (
+                <>
+                  {chosen.icon ? (
+                    <span className="vps-select__icon">
+                      <Icon icon={chosen.icon} size="md" color="inherit" />
+                    </span>
+                  ) : null}
+                  {chosen.label}
+                </>
+              );
+            }}
+          </SelectValue>
+          <span className="vps-select__chevron" aria-hidden="true">
+            <Icon icon={ChevronDown} size="md" color="inherit" />
+          </span>
+        </AriaButton>
+      </FieldShell>
+      <ListBoxPopover<SelectOption>
+        popoverClassName="vps-select__popover"
+        listClassName="vps-select__list"
+        items={options}
+      >
+        {(option) => (
+          <ListBoxItem
+            id={option.id}
+            textValue={option.label}
+            isDisabled={option.isDisabled}
+            className="vps-select__item"
+          >
+            {({ isSelected }) => (
               <>
-                {chosen.icon ? (
+                {option.icon ? (
                   <span className="vps-select__icon">
-                    <Icon icon={chosen.icon} size="md" color="inherit" />
+                    <Icon icon={option.icon} size="md" color="inherit" />
                   </span>
                 ) : null}
-                {chosen.label}
+                <span className="vps-select__item-label">{option.label}</span>
+                {isSelected ? (
+                  <span className="vps-select__item-check">
+                    <Icon icon={Check} size="md" color="inherit" />
+                  </span>
+                ) : null}
               </>
-            );
-          }}
-        </SelectValue>
-        <span className="vps-select__chevron" aria-hidden="true">
-          <Icon icon={ChevronDown} size="md" color="inherit" />
-        </span>
-      </AriaButton>
-      {description ? <Description>{description}</Description> : null}
-      <FieldError>{errorMessage}</FieldError>
-      <Popover className="vps-select__popover" placement="bottom start">
-        <ListBox className="vps-select__list" items={options}>
-          {(option) => (
-            <ListBoxItem
-              id={option.id}
-              textValue={option.label}
-              isDisabled={option.isDisabled}
-              className="vps-select__item"
-            >
-              {({ isSelected }) => (
-                <>
-                  {option.icon ? (
-                    <span className="vps-select__icon">
-                      <Icon icon={option.icon} size="md" color="inherit" />
-                    </span>
-                  ) : null}
-                  <span className="vps-select__item-label">{option.label}</span>
-                  {isSelected ? (
-                    <span className="vps-select__item-check">
-                      <Icon icon={Check} size="md" color="inherit" />
-                    </span>
-                  ) : null}
-                </>
-              )}
-            </ListBoxItem>
-          )}
-        </ListBox>
-      </Popover>
+            )}
+          </ListBoxItem>
+        )}
+      </ListBoxPopover>
     </AriaSelect>
   );
 }

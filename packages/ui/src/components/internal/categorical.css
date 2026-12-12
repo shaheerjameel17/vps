@@ -1,0 +1,75 @@
+/*
+ * Shared categorical colour map (ENG-006 §3.3; PLT-115, audit A-25).
+ * Maps data-color="1".."10" once to --vps-cat-fg, --vps-cat-tint and --vps-cat-border
+ * for Avatar, LabelChip and Combobox project marks.
+ */
+.vps-avatar[data-color="1"],
+.vps-label-chip[data-color="1"],
+.vps-combobox__project-mark[data-color="1"] {
+  --vps-cat-fg: var(--color-data-cat-1-fg);
+  --vps-cat-tint: var(--color-data-cat-1-tint);
+  --vps-cat-border: var(--color-data-cat-1-border);
+}
+.vps-avatar[data-color="2"],
+.vps-label-chip[data-color="2"],
+.vps-combobox__project-mark[data-color="2"] {
+  --vps-cat-fg: var(--color-data-cat-2-fg);
+  --vps-cat-tint: var(--color-data-cat-2-tint);
+  --vps-cat-border: var(--color-data-cat-2-border);
+}
+.vps-avatar[data-color="3"],
+.vps-label-chip[data-color="3"],
+.vps-combobox__project-mark[data-color="3"] {
+  --vps-cat-fg: var(--color-data-cat-3-fg);
+  --vps-cat-tint: var(--color-data-cat-3-tint);
+  --vps-cat-border: var(--color-data-cat-3-border);
+}
+.vps-avatar[data-color="4"],
+.vps-label-chip[data-color="4"],
+.vps-combobox__project-mark[data-color="4"] {
+  --vps-cat-fg: var(--color-data-cat-4-fg);
+  --vps-cat-tint: var(--color-data-cat-4-tint);
+  --vps-cat-border: var(--color-data-cat-4-border);
+}
+.vps-avatar[data-color="5"],
+.vps-label-chip[data-color="5"],
+.vps-combobox__project-mark[data-color="5"] {
+  --vps-cat-fg: var(--color-data-cat-5-fg);
+  --vps-cat-tint: var(--color-data-cat-5-tint);
+  --vps-cat-border: var(--color-data-cat-5-border);
+}
+.vps-avatar[data-color="6"],
+.vps-label-chip[data-color="6"],
+.vps-combobox__project-mark[data-color="6"] {
+  --vps-cat-fg: var(--color-data-cat-6-fg);
+  --vps-cat-tint: var(--color-data-cat-6-tint);
+  --vps-cat-border: var(--color-data-cat-6-border);
+}
+.vps-avatar[data-color="7"],
+.vps-label-chip[data-color="7"],
+.vps-combobox__project-mark[data-color="7"] {
+  --vps-cat-fg: var(--color-data-cat-7-fg);
+  --vps-cat-tint: var(--color-data-cat-7-tint);
+  --vps-cat-border: var(--color-data-cat-7-border);
+}
+.vps-avatar[data-color="8"],
+.vps-label-chip[data-color="8"],
+.vps-combobox__project-mark[data-color="8"] {
+  --vps-cat-fg: var(--color-data-cat-8-fg);
+  --vps-cat-tint: var(--color-data-cat-8-tint);
+  --vps-cat-border: var(--color-data-cat-8-border);
+}
+.vps-avatar[data-color="9"],
+.vps-label-chip[data-color="9"],
+.vps-combobox__project-mark[data-color="9"] {
+  --vps-cat-fg: var(--color-data-cat-9-fg);
+  --vps-cat-tint: var(--color-data-cat-9-tint);
+  --vps-cat-border: var(--color-data-cat-9-border);
+}
+.vps-avatar[data-color="10"],
+.vps-label-chip[data-color="10"],
+.vps-combobox__project-mark[data-color="10"] {
+  --vps-cat-fg: var(--color-data-cat-10-fg);
+  --vps-cat-tint: var(--color-data-cat-10-tint);
+  --vps-cat-border: var(--color-data-cat-10-border);
+}

@@ -5,6 +5,7 @@ import {
   parsePlannerCellKey,
   plannerCellKey,
   PlannerGrid,
+  VultoProvider,
   type PlannerRow,
   type PlannerWeek,
 } from "@vps/ui";
@@ -583,13 +584,13 @@ describe("PLT-95 PlannerGrid semantics, states and keyboard navigation", () => {
     fireEvent.keyDown(w6, { key: "ArrowDown" });
     expect(document.activeElement).toBe(sanaW6);
 
-    // RTL reverses ArrowLeft / ArrowRight.
+    // RTL reverses ArrowLeft / ArrowRight via VultoProvider locale / useLocale().direction.
     rerender(
-      provided(
+      <VultoProvider locale="ar">
         <div dir="rtl">
           <PlannerGrid aria-label="Resource planner" weeks={weeks} rows={rows} />
-        </div>,
-      ),
+        </div>
+      </VultoProvider>,
     );
     const rtlW1 = cell(/^Vulto Studio, W1,/);
     const rtlW2 = cell(/^Vulto Studio, W2,/);

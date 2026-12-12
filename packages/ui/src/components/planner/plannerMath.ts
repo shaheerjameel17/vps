@@ -244,17 +244,3 @@ export function resolvePopoverStatus(params: {
   if (committedMinutes > 0) return { tone: "success", label: labels.statusCommitted };
   return { tone: "neutral", label: labels.statusAvailable };
 }
-
-export function isRtlElement(element: HTMLElement | null): boolean {
-  if (!element) return false;
-  const dirAncestor = element.closest("[dir]");
-  if (dirAncestor) {
-    const dir = dirAncestor.getAttribute("dir")?.toLowerCase();
-    if (dir === "rtl") return true;
-    if (dir === "ltr") return false;
-  }
-  if (typeof getComputedStyle === "function") {
-    return getComputedStyle(element).direction === "rtl";
-  }
-  return false;
-}

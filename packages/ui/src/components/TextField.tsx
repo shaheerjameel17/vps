@@ -10,7 +10,9 @@ import {
 } from "react-aria-components";
 import { Icon } from "../icons";
 import type { ValidationBehavior, ValidationResult } from "../types";
-import { Description, FieldError, Label, type FieldTextProps } from "./Field";
+import { type FieldTextProps } from "./Field";
+import { FieldBox } from "./internal/FieldBox";
+import { FieldShell } from "./internal/FieldShell";
 
 /** What a text field and a text area both take; appearance has no property but state. */
 interface SharedProps extends FieldTextProps {
@@ -53,20 +55,19 @@ export function TextField({
 }: TextFieldProps) {
   return (
     <AriaTextField {...behaviour} className="vps-field" data-kind="text-field">
-      <Label>{label}</Label>
-      <div className="vps-text-input" data-has-icon={icon ? "" : undefined}>
-        {icon ? (
-          <span
-            className="vps-text-input__icon"
-            data-disabled={behaviour.isDisabled || undefined}
-          >
-            <Icon icon={icon} size="md" color="inherit" />
-          </span>
-        ) : null}
-        <Input className="vps-control" placeholder={placeholder} />
-      </div>
-      {description ? <Description>{description}</Description> : null}
-      <FieldError>{errorMessage}</FieldError>
+      <FieldShell label={label} description={description} errorMessage={errorMessage}>
+        <FieldBox className="vps-text-input" data-has-icon={icon ? "" : undefined}>
+          {icon ? (
+            <span
+              className="vps-text-input__icon"
+              data-disabled={behaviour.isDisabled || undefined}
+            >
+              <Icon icon={icon} size="md" color="inherit" />
+            </span>
+          ) : null}
+          <Input className="vps-control" placeholder={placeholder} />
+        </FieldBox>
+      </FieldShell>
     </AriaTextField>
   );
 }
@@ -86,14 +87,13 @@ export function TextArea({
 }: TextAreaProps) {
   return (
     <AriaTextField {...behaviour} className="vps-field" data-kind="text-area">
-      <Label>{label}</Label>
-      <AriaTextArea
-        className="vps-control vps-text-area"
-        placeholder={placeholder}
-        rows={rows}
-      />
-      {description ? <Description>{description}</Description> : null}
-      <FieldError>{errorMessage}</FieldError>
+      <FieldShell label={label} description={description} errorMessage={errorMessage}>
+        <AriaTextArea
+          className="vps-control vps-text-area"
+          placeholder={placeholder}
+          rows={rows}
+        />
+      </FieldShell>
     </AriaTextField>
   );
 }

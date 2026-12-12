@@ -7,7 +7,6 @@
 // AppShellSidebarToggle.
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useId,
@@ -19,6 +18,8 @@ import { PanelLeft, X } from "../icons";
 import { appShellCollapseWidth } from "./breakpoints";
 import type { Placement } from "../types";
 import { IconButton, type ButtonSize, type ButtonVariant } from "./Button";
+import { useControlledState } from "./internal/useControlledState";
+import { useFocusReturn } from "./internal/useFocusReturn";
 
 export { appShellCollapseWidth };
 
@@ -122,13 +123,15 @@ export function AppShell({
 }: AppShellProps) {
   const shellRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
-  const openerRef = useRef<HTMLElement | null>(null);
   const sidebarRef = useRef<HTMLDivElement>(null);
-  const wasOpenRef = useRef(false);
   const mainId = useId();
   const drawerId = useId();
   const [measuredNarrow, setMeasuredNarrow] = useState(false);
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultSidebarOpen);
+  const [sidebarOpen, setSidebarOpen] = useControlledState(
+    isSidebarOpen,
+    defaultSidebarOpen,
+    onSidebarOpenChange,
+  );
 
   useEffect(() => {
     if (sidebarMode !== "auto") return undefined;
@@ -146,38 +149,23 @@ export function AppShell({
 
   const isOverlay =
     sidebarMode === "overlay" || (sidebarMode === "auto" && measuredNarrow);
-  const open = isOverlay ? (isSidebarOpen ?? uncontrolledOpen) : false;
-
-  const setSidebarOpen = useCallback(
-    (next: boolean) => {
-      if (isSidebarOpen === undefined) setUncontrolledOpen(next);
-      onSidebarOpenChange?.(next);
-    },
-    [isSidebarOpen, onSidebarOpenChange],
-  );
+  const open = isOverlay ? sidebarOpen : false;
 
   // Close an uncontrolled drawer if the shell widens back to docked mode.
   useEffect(() => {
-    if (!isOverlay && isSidebarOpen === undefined && uncontrolledOpen) {
-      setUncontrolledOpen(false);
+    if (!isOverlay && isSidebarOpen === undefined && sidebarOpen) {
+      setSidebarOpen(false);
     }
-  }, [isOverlay, isSidebarOpen, uncontrolledOpen]);
+  }, [isOverlay, isSidebarOpen, sidebarOpen, setSidebarOpen]);
 
   // Remember the trigger element when the overlay drawer opens and restore focus on close.
-  useEffect(() => {
-    if (open === wasOpenRef.current) return;
-    wasOpenRef.current = open;
-    if (open) {
-      const active = document.activeElement;
-      openerRef.current = active instanceof HTMLElement ? active : null;
+  useFocusReturn(open, {
+    clearOnClose: true,
+    onOpen: () => {
       const closeButton = sidebarRef.current?.querySelector<HTMLElement>("button");
       closeButton?.focus();
-    } else {
-      const opener = openerRef.current;
-      openerRef.current = null;
-      if (opener?.isConnected) opener.focus();
-    }
-  }, [open]);
+    },
+  });
 
   useEffect(() => {
     if (!isOverlay || !open) return undefined;

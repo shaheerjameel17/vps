@@ -6,7 +6,6 @@ import {
   Calendar,
   DatePicker as AriaDatePicker,
   Dialog,
-  Group,
 } from "react-aria-components";
 import { Calendar as CalendarIcon, Icon } from "../icons";
 import type {
@@ -19,15 +18,15 @@ import {
   CalendarGridView,
   DatePickerPopover,
   fromCalendarDate,
-  resolvePlaceholderValue,
   SegmentedDateInput,
   toCalendarDate,
+  useDatePickerBase,
   type DateHoliday,
   type DatePickerSize,
 } from "./datePickerShared";
-import { Description, FieldError, Label, type FieldTextProps } from "./Field";
-import { useCoverableOpenState } from "./modalLayer";
-import { useToday } from "./VultoProvider";
+import { type FieldTextProps } from "./Field";
+import { FieldBox } from "./internal/FieldBox";
+import { FieldShell } from "./internal/FieldShell";
 
 export type { DateHoliday, DatePickerSize } from "./datePickerShared";
 
@@ -94,8 +93,22 @@ export function DatePicker({
   triggerLabel = "Choose date",
   ...behaviour
 }: DatePickerProps) {
-  const providerToday = useToday();
-  const [open, setOpen] = useCoverableOpenState(isOpen, defaultOpen, onOpenChange);
+  const {
+    open,
+    setOpen,
+    minCal,
+    maxCal,
+    placeholderValue,
+    isDateUnavailable: unavailable,
+  } = useDatePickerBase({
+    minValue,
+    maxValue,
+    placeholder,
+    isDateUnavailable,
+    isOpen,
+    defaultOpen,
+    onOpenChange,
+  });
 
   const controlledValue = value !== undefined ? toCalendarDate(value) : undefined;
   const initialValue =
@@ -113,27 +126,26 @@ export function DatePicker({
       onChange={(next) => {
         onChange?.(fromCalendarDate(next));
       }}
-      minValue={toCalendarDate(minValue) ?? undefined}
-      maxValue={toCalendarDate(maxValue) ?? undefined}
-      placeholderValue={resolvePlaceholderValue(placeholder, providerToday)}
-      isDateUnavailable={
-        isDateUnavailable
-          ? (date) => isDateUnavailable(date.toString() as BusinessDate)
-          : undefined
-      }
+      minValue={minCal ?? undefined}
+      maxValue={maxCal ?? undefined}
+      placeholderValue={placeholderValue}
+      isDateUnavailable={unavailable}
       validate={validate ? (next) => validate(fromCalendarDate(next)) : undefined}
       isOpen={open}
       onOpenChange={setOpen}
     >
-      <Label>{label}</Label>
-      <Group className="vps-control vps-date-picker__box" data-size={size}>
-        <SegmentedDateInput />
-        <AriaButton className="vps-date-picker__trigger" aria-label={triggerLabel}>
-          <Icon icon={CalendarIcon} size="md" color="inherit" />
-        </AriaButton>
-      </Group>
-      {description ? <Description>{description}</Description> : null}
-      <FieldError>{errorMessage}</FieldError>
+      <FieldShell label={label} description={description} errorMessage={errorMessage}>
+        <FieldBox
+          as="group"
+          className="vps-control vps-date-picker__box"
+          data-size={size}
+        >
+          <SegmentedDateInput />
+          <AriaButton className="vps-date-picker__trigger" aria-label={triggerLabel}>
+            <Icon icon={CalendarIcon} size="md" color="inherit" />
+          </AriaButton>
+        </FieldBox>
+      </FieldShell>
       <DatePickerPopover placement={placement}>
         <Dialog className="vps-date-picker__dialog">
           <Calendar className="vps-calendar" firstDayOfWeek="mon">
