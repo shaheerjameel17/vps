@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { PlannerGrid, VultoProvider } from "@vps/ui";
+import { PlannerGrid, VultoProvider, type PlannerRow, type PlannerWeek } from "@vps/ui";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { day } from "./day";
 import {
   PlannerFrame,
   PlannerGridPage,
@@ -205,4 +206,86 @@ export const KeyboardWalkthrough: Story = {
     });
     await waitFor(() => expect(sanaW6).toHaveFocus());
   },
+};
+
+const edgeCaseRows: readonly PlannerRow[] = [
+  {
+    id: "zero-cap-work",
+    name: "Zero capacity (work logged)",
+    subtitle: "On leave · 0 h",
+    cells: {
+      w1: { committedMinutes: 480 },
+      w2: { committedMinutes: 0 },
+      w3: { committedMinutes: 0, tentativeMinutes: 240 },
+    },
+  },
+  {
+    id: "slight-over",
+    name: "1 minute over vs full",
+    subtitle: "Whole-minute check · 40 h",
+    cells: {
+      w1: { committedMinutes: 2401 },
+      w2: { committedMinutes: 2400 },
+      w3: { committedMinutes: Number.NaN },
+    },
+  },
+];
+
+export const EdgeCases: Story = {
+  name: "Edge cases (A-17)",
+  parameters: { layout: "padded" },
+  render: () => (
+    <PlannerFrame>
+      <PlannerGrid
+        aria-label="Planner edge cases"
+        nameColumnLabel="Scenario"
+        weeks={studioWeeks.slice(0, 3)}
+        rows={edgeCaseRows}
+        selectedKey="zero-cap-work:w1"
+        showLegend
+      />
+    </PlannerFrame>
+  ),
+};
+
+const largeWeeks: readonly PlannerWeek[] = Array.from({ length: 26 }, (_, i) => ({
+  id: `w${i + 1}`,
+  startDate: day("2026-12-07"),
+  label: `W${i + 1}`,
+  capacityMinutes: 2400,
+  isClosed: i === 4,
+}));
+
+// 50×26 (1,300 cells) keeps Storybook jsdom axe runs well under the 20 s CI timeout;
+// the full 200×26 (5,200-cell) O(1) render-count test lives in tests/planner-grid.test.tsx.
+const largeRows: readonly PlannerRow[] = Array.from({ length: 50 }, (_, r) => ({
+  id: `person-${r + 1}`,
+  name: `Person ${r + 1}`,
+  subtitle: "Delivery · 40 h",
+  cells: Object.fromEntries(
+    largeWeeks.map((w, c) => [
+      w.id,
+      {
+        committedMinutes: ((r * 7 + c * 5) % 13) * 240,
+        tentativeMinutes: (r + c) % 5 === 0 ? 240 : 0,
+        isAcknowledged: (r + c) % 11 === 0,
+      },
+    ]),
+  ),
+}));
+
+export const LargeGrid: Story = {
+  name: "Large grid (50×26, A-18)",
+  parameters: { layout: "padded" },
+  render: () => (
+    <PlannerFrame>
+      <PlannerGrid
+        aria-label="Large resource planner"
+        weeks={largeWeeks}
+        rows={largeRows}
+        showTotals
+        showLegend
+      />
+    </PlannerFrame>
+  ),
 };

@@ -7,6 +7,12 @@ Breaking changes are marked **BREAKING**.
 
 ### Fixed
 
+- **PlannerGrid hardening (`PLT-111`, part 1 of 2; audit `A-15`, `A-17`, `A-18`, `A-34`):**
+  - Sticky scroll clearance (`A-15`): added token-based `scroll-padding` on `.vps-planner__scroll` and `scroll-margin` on cells, total cells, and group headers so keyboard-focused cells never hide under the sticky header row or sticky name column.
+  - Cell math and labels (`A-17`): unified cell derivation in `derivePlannerCell`, decided overallocation from whole minutes (including zero-capacity weeks with committed work), guarded `NaN`/`Infinity`/negative inputs so they never throw or render `NaN`, and delegated `formatPlannerHours` to `formatDuration` (`"0 m"` instead of `"0 h"`).
+  - Render performance (`A-18`): memoised derived cell data, memoised `PlannerGridCell`, replaced per-cell handlers with grid-level event delegation, and skipped unchanged `setFocusPos` updates so moving focus across 5,200 cells re-renders O(1) (2) cells instead of all 5,200.
+  - Keyboard and semantics (`A-34`): initial tab stop now respects `selectedKey` / `defaultSelectedKey`; group and totals rows are reachable via grid keys (`Arrow`, `Home`/`End`, `Ctrl`/`Cmd+Home`/`End`); group rows use `aria-colspan` on the spanning `rowheader` instead of empty gridcells; unselected data cells explicitly set `aria-selected="false"`.
+
 - **Peek and list keyboard contract (`PLT-106`, `ENG-006` §7, §19.7, §20.3; `PRD-008` §5; audit `A-08`, `A-33`):**
   - `PeekPanel`: `J` and `K` stepping now intercepts in the capture phase on `document` (while preserving `isTyping`, modal, and inner-overlay guards) so React Aria type-ahead on `List`, `GroupedList`, `Table`, and `Board` rows starting with `J` or `K` no longer swallows the step.
   - `PeekPanel`: `Escape` now ignores text fields outside the peek panel so pressing `Escape` in a filter field does not close the peek.
@@ -24,6 +30,7 @@ Breaking changes are marked **BREAKING**.
 
 ### Added
 
+- **`PlannerGrid` localisation props (`PLT-111`, part 1 of 2; `ENG-006` §19.7; audit `A-34`):** added optional `legendLabel`, `closedLabel`, `closeDetailsLabel`, `allocationsLabel`, and `labels?: Partial<PlannerGridLabels>` props (with `PlannerGridLabels` exported from `@vps/ui`) so all visible and accessible PlannerGrid strings can be overridden without hard-coded English defaults.
 - **`NoPermissionState` and `Lock` icon (`PLT-108`, `ENG-006` §7, §8, §19.7, §20.3, §20.4; `PRD-008`; audit `A-09`):**
   - Added `NoPermissionState` (built on `StateBlock` primitives, with `page` and `inline` sizes, `HeadingLevel`, optional `action` with keyless `onAction` and optional `link`, no retry button, and one-time polite announcement via `Announcement`), exported from `@vps/ui` alongside `NoPermissionStateProps`, `NoPermissionStateAction`, and `NoPermissionStateLink`.
   - Added `Lock` to the icon registry (`packages/ui/src/icons/`).

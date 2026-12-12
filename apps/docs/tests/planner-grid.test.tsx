@@ -10,9 +10,11 @@ import {
 } from "@vps/ui";
 import {
   computePlannerPercent,
+  derivePlannerCell,
   formatPlannerCellLabel,
   formatPlannerHours,
   getPlannerHeatBand,
+  setPlannerCellRenderListener,
 } from "@vps/ui/internal";
 import {
   cleanup,
@@ -133,11 +135,14 @@ const rows: readonly PlannerRow[] = [
 ];
 
 describe("PLT-95 PlannerGrid helpers", () => {
-  it("formats integer minutes into prose hours per ENG-006 §9 and §19.6", () => {
-    expect(formatPlannerHours(0)).toBe("0 h");
+  it("formats integer minutes into prose hours per ENG-006 §9 and §19.6 via formatDuration", () => {
+    expect(formatPlannerHours(0)).toBe("0 m");
     expect(formatPlannerHours(45)).toBe("45 m");
     expect(formatPlannerHours(150)).toBe("2 h 30 m");
     expect(formatPlannerHours(1920)).toBe("32 h");
+    expect(formatPlannerHours(Number.NaN)).toBe("0 m");
+    expect(formatPlannerHours(Number.POSITIVE_INFINITY)).toBe("0 m");
+    expect(formatPlannerHours(-60)).toBe("0 m");
   });
 
   it("maps committed percentage to ENG-006 §3.3 heat bands", () => {
@@ -187,6 +192,288 @@ describe("PLT-95 PlannerGrid helpers", () => {
         isAcknowledged: false,
       }),
     ).toBe("Vulto Studio, W5, 80% of 40 h, closed week");
+  });
+});
+
+describe("PLT-111 A-17 cell math edge cases", () => {
+  it("handles zero capacity without reporting 0% empty when work is committed", () => {
+    const idleZero = derivePlannerCell({
+      committedMinutes: 0,
+      tentativeMinutes: 0,
+      capacityMinutes: 0,
+    });
+    expect(idleZero.band).toBe("empty");
+    expect(idleZero.isOver).toBe(false);
+    expect(idleZero.displayValue).toBe("—");
+    expect(
+      formatPlannerCellLabel({
+        rowName: "On leave",
+        weekLabel: "W1",
+        committedMinutes: 0,
+        tentativeMinutes: 0,
+        capacityMinutes: 0,
+        isClosed: false,
+        isAcknowledged: false,
+      }),
+    ).toBe("On leave, W1, no capacity, empty");
+
+    const workOnLeave = derivePlannerCell({
+      committedMinutes: 480,
+      tentativeMinutes: 0,
+      capacityMinutes: 0,
+    });
+    expect(workOnLeave.band).toBe("over");
+    expect(workOnLeave.isOver).toBe(true);
+    expect(workOnLeave.excessMinutes).toBe(480);
+    expect(workOnLeave.displayValue).toBe("8 h");
+    expect(
+      formatPlannerCellLabel({
+        rowName: "On leave",
+        weekLabel: "W1",
+        committedMinutes: 480,
+        tentativeMinutes: 0,
+        capacityMinutes: 0,
+        isClosed: false,
+        isAcknowledged: false,
+      }),
+    ).toBe("On leave, W1, 8 h of 0 m, overallocated by 8 h");
+
+    const tentativeZero = derivePlannerCell({
+      committedMinutes: 0,
+      tentativeMinutes: 240,
+      capacityMinutes: 0,
+    });
+    expect(tentativeZero.isPureTentative).toBe(true);
+    expect(tentativeZero.displayValue).toBe("+4 h");
+    expect(
+      formatPlannerCellLabel({
+        rowName: "On leave",
+        weekLabel: "W1",
+        committedMinutes: 0,
+        tentativeMinutes: 240,
+        capacityMinutes: 0,
+        isClosed: false,
+        isAcknowledged: false,
+      }),
+    ).toBe("On leave, W1, +4 h of 0 m, tentative");
+  });
+
+  it("guards NaN and Infinity so cells never throw, render NaN, or fall into over", () => {
+    for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      const derived = derivePlannerCell({
+        committedMinutes: bad,
+        tentativeMinutes: bad,
+        capacityMinutes: bad,
+      });
+      expect(derived.band).toBe("empty");
+      expect(derived.isOver).toBe(false);
+      expect(derived.committedMinutes).toBe(0);
+      expect(derived.capacityMinutes).toBe(0);
+      expect(computePlannerPercent(bad, 2400)).toBe(0);
+      expect(computePlannerPercent(2400, bad)).toBe(0);
+      expect(getPlannerHeatBand(bad)).toBe("empty");
+      const label = formatPlannerCellLabel({
+        rowName: "Bad",
+        weekLabel: "W1",
+        committedMinutes: bad,
+        tentativeMinutes: bad,
+        capacityMinutes: bad,
+        isClosed: false,
+        isAcknowledged: false,
+      });
+      expect(label).not.toContain("NaN");
+      expect(label).not.toContain("Infinity");
+    }
+  });
+
+  it("decides overallocation from whole minutes (1-minute over vs exactly full)", () => {
+    const oneMinOver = derivePlannerCell({
+      committedMinutes: 2401,
+      tentativeMinutes: 0,
+      capacityMinutes: 2400,
+    });
+    expect(oneMinOver.committedPercent).toBe(100);
+    expect(oneMinOver.isOver).toBe(true);
+    expect(oneMinOver.excessMinutes).toBe(1);
+    expect(oneMinOver.band).toBe("over");
+    expect(
+      formatPlannerCellLabel({
+        rowName: "Nadia",
+        weekLabel: "W1",
+        committedMinutes: 2401,
+        tentativeMinutes: 0,
+        capacityMinutes: 2400,
+        isClosed: false,
+        isAcknowledged: false,
+      }),
+    ).toBe("Nadia, W1, 100% of 40 h, overallocated by 1 m");
+
+    const exactFull = derivePlannerCell({
+      committedMinutes: 2400,
+      tentativeMinutes: 0,
+      capacityMinutes: 2400,
+    });
+    expect(exactFull.committedPercent).toBe(100);
+    expect(exactFull.isOver).toBe(false);
+    expect(exactFull.excessMinutes).toBe(0);
+    expect(exactFull.band).toBe("high");
+    expect(
+      formatPlannerCellLabel({
+        rowName: "Nadia",
+        weekLabel: "W1",
+        committedMinutes: 2400,
+        tentativeMinutes: 0,
+        capacityMinutes: 2400,
+        isClosed: false,
+        isAcknowledged: false,
+      }),
+    ).toBe("Nadia, W1, 100% of 40 h");
+  });
+});
+
+describe("PLT-111 A-18 render cost at 5,200 cells", () => {
+  it("re-renders O(1) cells (2 cells) when focus moves with ArrowRight", () => {
+    const benchWeeks: PlannerWeek[] = Array.from({ length: 26 }, (_, i) => ({
+      id: `w${i + 1}`,
+      startDate: day("2026-12-07"),
+      label: `W${i + 1}`,
+      capacityMinutes: 2400,
+    }));
+    const benchRows: PlannerRow[] = Array.from({ length: 200 }, (_, r) => ({
+      id: `p${r + 1}`,
+      name: `Person ${r + 1}`,
+      cells: Object.fromEntries(
+        benchWeeks.map((w, c) => [w.id, { committedMinutes: ((r + c) % 6) * 480 }]),
+      ),
+    }));
+
+    const renderedKeys: string[] = [];
+    setPlannerCellRenderListener((key) => renderedKeys.push(key));
+    try {
+      const { container } = render(
+        provided(
+          <PlannerGrid
+            aria-label="Scale planner"
+            weeks={benchWeeks}
+            rows={benchRows}
+            showTotals
+          />,
+        ),
+      );
+      expect(renderedKeys.length).toBe(5200);
+      renderedKeys.length = 0;
+
+      const first = container.querySelector(
+        '.vps-planner__cell[tabindex="0"]',
+      ) as HTMLElement;
+      expect(first).toBeTruthy();
+      first.focus();
+      // Focusing the already-focused initial tab stop skips setFocusPos completely.
+      expect(renderedKeys.length).toBe(0);
+
+      fireEvent.keyDown(first, { key: "ArrowRight" });
+      expect(renderedKeys.length).toBe(2);
+    } finally {
+      setPlannerCellRenderListener(null);
+    }
+  });
+});
+
+describe("PLT-111 A-34 initial tab stop, group/totals navigation, aria-colspan, aria-selected, and labels", () => {
+  it("sets initial tab stop to selectedKey and marks unselected cells aria-selected=false", () => {
+    render(
+      provided(
+        <PlannerGrid
+          aria-label="Resource planner"
+          weeks={weeks}
+          rows={rows}
+          selectedKey={plannerCellKey("sana", "w3")}
+        />,
+      ),
+    );
+    const sanaW3 = screen.getByRole("gridcell", { name: /^Sana Tariq, W3,/ });
+    const studioW1 = screen.getByRole("gridcell", { name: /^Vulto Studio, W1,/ });
+    expect(sanaW3.getAttribute("tabindex")).toBe("0");
+    expect(sanaW3.getAttribute("aria-selected")).toBe("true");
+    expect(studioW1.getAttribute("tabindex")).toBe("-1");
+    expect(studioW1.getAttribute("aria-selected")).toBe("false");
+  });
+
+  it("uses aria-colspan on group rows and navigates group and totals rows with grid keys", () => {
+    const firstRow = rows[0];
+    const secondRow = rows[1];
+    if (!firstRow || !secondRow) throw new Error("Expected at least two fixture rows");
+    render(
+      provided(
+        <PlannerGrid
+          aria-label="Grouped planner"
+          weeks={weeks}
+          groups={[
+            { id: "g1", label: "Engineering", rows: [firstRow] },
+            { id: "g2", label: "Design", rows: [secondRow] },
+          ]}
+          showTotals
+        />,
+      ),
+    );
+
+    const groupHeader = screen.getByRole("rowheader", { name: /Engineering/ });
+    expect(groupHeader.getAttribute("aria-colspan")).toBe(String(weeks.length + 1));
+    // Group row must not render empty filler gridcells.
+    const groupRow = groupHeader.closest('[role="row"]');
+    expect(groupRow?.querySelectorAll('[role="gridcell"]').length).toBe(0);
+
+    const firstCell = screen.getByRole("gridcell", { name: /^Vulto Studio, W1,/ });
+    firstCell.focus();
+    fireEvent.keyDown(firstCell, { key: "ArrowUp" });
+    expect(document.activeElement).toBe(groupHeader);
+
+    // ArrowDown returns to first data row in the same column, Ctrl+End reaches totals row.
+    fireEvent.keyDown(groupHeader, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(firstCell);
+
+    fireEvent.keyDown(firstCell, { key: "End", ctrlKey: true });
+    const lastTotal = screen.getByRole("gridcell", { name: /^Total, W6,/ });
+    expect(document.activeElement).toBe(lastTotal);
+
+    // Ctrl+Home reaches the first navigable row (Engineering group header).
+    fireEvent.keyDown(lastTotal, { key: "Home", ctrlKey: true });
+    expect(document.activeElement).toBe(groupHeader);
+  });
+
+  it("allows overriding legend, closed, close details, allocations, and status strings", async () => {
+    render(
+      provided(
+        <PlannerGrid
+          aria-label="Localised planner"
+          weeks={weeks}
+          rows={rows}
+          showLegend
+          legendLabel="Legende"
+          closedLabel="Geschlossen"
+          closeDetailsLabel="Details schließen"
+          allocationsLabel="Zuweisungen"
+          labels={{
+            statusCommittedTentative: "Gebucht + vorläufig",
+            detailsLabel: "Details",
+          }}
+        />,
+      ),
+    );
+
+    expect(screen.getByRole("group", { name: "Legende" })).toBeTruthy();
+    expect(screen.getByText("Geschlossen")).toBeTruthy();
+
+    const w4 = screen.getByRole("gridcell", { name: /^Vulto Studio, W4,/ });
+    fireEvent.click(w4);
+    const dialog = await screen.findByRole("dialog", {
+      name: "Vulto Studio, W4 Details",
+    });
+    expect(
+      within(dialog).getByRole("button", { name: "Details schließen" }),
+    ).toBeTruthy();
+    expect(within(dialog).getByRole("list", { name: "Zuweisungen" })).toBeTruthy();
+    expect(dialog.textContent).toContain("Gebucht + vorläufig");
   });
 });
 

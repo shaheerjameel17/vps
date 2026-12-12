@@ -210,6 +210,7 @@ export type {
   PlannerAllocationDetail,
   PlannerCell,
   PlannerCellContext,
+  PlannerGridLabels,
   PlannerGridProps,
   PlannerHeatBand,
   PlannerRow,
