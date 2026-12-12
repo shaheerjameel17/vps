@@ -46,7 +46,10 @@ const options = (dialog: HTMLElement) => within(dialog).queryAllByRole("menuitem
 /** How long a play waits for a fade to finish: the fade is motion.fast, but a busy or background page runs it late. */
 const exitTimeout = { timeout: 5000 };
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const nextFrames = () =>
+  new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
 /**
  * Sets what the field holds, and tells it, as the browser does for a person who types. The
  * keyboard of user-event writes the text but React never hears the change here, so the plays
@@ -76,7 +79,7 @@ function enter(field: HTMLElement, text: string) {
 async function settled(dialog: HTMLElement) {
   const field = within(dialog).getByRole("searchbox");
   await waitFor(() => expect(field).toHaveFocus());
-  await sleep(300);
+  await nextFrames();
   return field;
 }
 
@@ -311,7 +314,7 @@ export const ShortcutOnPc: Story = {
   play: async ({ canvasElement }) => {
     const state = within(canvasElement).getByTestId("open-state");
     await userEvent.keyboard("{Meta>}k{/Meta}");
-    await sleep(50);
+    await nextFrames();
     await expect(state).toHaveTextContent("Closed.");
     await userEvent.keyboard("{Control>}k{/Control}");
     await settled(await dialogOf());
@@ -330,7 +333,7 @@ export const ShortcutOnMac: Story = {
   play: async ({ canvasElement }) => {
     const state = within(canvasElement).getByTestId("open-state");
     await userEvent.keyboard("{Control>}k{/Control}");
-    await sleep(50);
+    await nextFrames();
     await expect(state).toHaveTextContent("Closed.");
     await userEvent.keyboard("{Meta>}k{/Meta}");
     await settled(await dialogOf());

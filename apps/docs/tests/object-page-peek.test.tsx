@@ -12,9 +12,7 @@ import {
   PropertyRow,
 } from "@vps/ui";
 import { objectPageStackWidth, peekKeys } from "@vps/ui/internal";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { firstRuleDeclarations, readComponentCss as sheet } from "./css";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { RealisticObjectPage } from "../src/ObjectPage";
@@ -22,36 +20,15 @@ import { studioObjectTasks } from "../src/object-page-data";
 import { ListWithPeekDemo } from "../src/PeekPattern";
 import { provided } from "./provided";
 
-const directory = fileURLToPath(
-  new URL("../../../packages/ui/src/components", import.meta.url),
-);
-const sheet = (name: string) =>
-  readFileSync(join(directory, name), "utf8").replaceAll(/\/\*[\s\S]*?\*\//g, "");
-
 function rule(css: string, selector: string): Map<string, string> {
-  for (const [, selectors = "", body = ""] of css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
-    if (
-      selectors
-        .split(",")
-        .map((one) => one.trim().replaceAll(/\s+/g, " "))
-        .includes(selector)
-    ) {
-      return new Map(
-        body
-          .split(";")
-          .map((line) => line.trim())
-          .filter(Boolean)
-          .map((line) => {
-            const colon = line.indexOf(":");
-            return [line.slice(0, colon).trim(), line.slice(colon + 1).trim()];
-          }),
-      );
-    }
+  try {
+    return firstRuleDeclarations(css, selector);
+  } catch {
+    return new Map();
   }
-  return new Map();
 }
 
-describe("PLT-53 ObjectPage markup and landmarks", () => {
+describe("ENG-006 §7, §8 ObjectPage markup and landmarks", () => {
   it("renders h1 for the object title, h2 for sections, and a named complementary panel", () => {
     const html = renderToStaticMarkup(
       provided(
@@ -140,7 +117,7 @@ describe("PLT-53 ObjectPage markup and landmarks", () => {
   });
 });
 
-describe("PLT-53 ObjectPage stylesheet tokens and logical RTL properties", () => {
+describe("ENG-006 §5, §7 ObjectPage stylesheet tokens and logical RTL properties", () => {
   const css = sheet("ObjectPage.css");
 
   it("sets reading column max width to 760 via tokens and centres it", () => {
@@ -174,7 +151,7 @@ describe("PLT-53 ObjectPage stylesheet tokens and logical RTL properties", () =>
   });
 });
 
-describe("PLT-53 Peek pattern markup and keyboard contract", () => {
+describe("ENG-006 §7, §20.3 Peek pattern markup and keyboard contract", () => {
   it("renders non-modal PeekPanel beside the interactive task list", () => {
     const html = renderToStaticMarkup(
       provided(<ListWithPeekDemo initialPeekIndex={0} withShell={false} />),

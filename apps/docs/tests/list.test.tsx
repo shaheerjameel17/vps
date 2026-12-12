@@ -10,17 +10,9 @@ import {
   avatarInitials,
   overflowText,
 } from "@vps/ui/internal";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readComponentCss as read } from "./css";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-
-const directory = fileURLToPath(
-  new URL("../../../packages/ui/src/components", import.meta.url),
-);
-const read = (name: string) =>
-  readFileSync(join(directory, name), "utf8").replaceAll(/\/\*[\s\S]*?\*\//g, "");
 
 describe("Avatar initials and colour", () => {
   it("takes the first letter of the first and last word", () => {

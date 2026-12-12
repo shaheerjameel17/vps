@@ -14,33 +14,16 @@ import {
 } from "@vps/ui/internal";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import {
+  firstRuleDeclarations as rule,
+  stripCssComments as strip,
+  uiComponentsDir as componentsDirectory,
+} from "./css";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-const componentsDirectory = fileURLToPath(
-  new URL("../../../packages/ui/src/components", import.meta.url),
-);
 const read = (name: string, extension: string) =>
   readFileSync(join(componentsDirectory, `${name}.${extension}`), "utf8");
-const strip = (source: string) => source.replaceAll(/\/\*[\s\S]*?\*\//g, "");
-
-/** The declarations of the first rule whose selector list includes this selector. */
-function rule(source: string, selector: string): Map<string, string> {
-  const wanted = selector.replaceAll(/\s+/g, " ").trim();
-  for (const [, selectors = "", body = ""] of source.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
-    const listed = selectors.split(",").map((one) => one.replaceAll(/\s+/g, " ").trim());
-    if (listed.includes(wanted)) {
-      return new Map(
-        [...body.matchAll(/([\w-]+):\s*([^;]+);/g)].map(([, name = "", value = ""]) => [
-          name,
-          value.replaceAll(/\s+/g, " ").trim(),
-        ]),
-      );
-    }
-  }
-  throw new Error(`No rule for ${selector}`);
-}
 
 const key = (overrides: Partial<ShortcutEventLike> = {}): ShortcutEventLike => ({
   key: "k",
