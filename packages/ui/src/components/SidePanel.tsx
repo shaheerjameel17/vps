@@ -66,6 +66,40 @@ export interface SidePanelProps {
   children: ReactNode;
 }
 
+export interface SidePanelSurfaceProps {
+  id?: string;
+  className?: string;
+  innerClassName?: string;
+  "aria-label": string;
+  isOpen: boolean;
+  children: ReactNode;
+}
+
+/**
+ * Shared internal `<aside>` surface used by both `SidePanel` and `ObjectPage` so there is
+ * exactly one panel implementation (ENG-006 §20.3, PLT-110 A-20).
+ */
+export function SidePanelSurface({
+  id,
+  className,
+  innerClassName = "vps-side-panel__scroll",
+  "aria-label": ariaLabel,
+  isOpen,
+  children,
+}: SidePanelSurfaceProps) {
+  return (
+    <aside
+      id={id}
+      className={className ? `vps-side-panel ${className}` : "vps-side-panel"}
+      aria-label={ariaLabel}
+      data-open={isOpen ? "" : undefined}
+      inert={!isOpen}
+    >
+      <div className={innerClassName}>{children}</div>
+    </aside>
+  );
+}
+
 /**
  * The panel: an `aside` as wide as `size.panel.properties`, as tall as its parent, scrolling
  * on its own. Showing and hiding it changes its width and opacity within `motion.fast`; with
@@ -74,17 +108,9 @@ export interface SidePanelProps {
 export function SidePanel({ children, "aria-label": ariaLabel }: SidePanelProps) {
   const { isOpen, panelId } = useSidePanel("SidePanel");
   return (
-    <aside
-      id={panelId}
-      className="vps-side-panel"
-      aria-label={ariaLabel}
-      data-open={isOpen ? "" : undefined}
-      inert={!isOpen}
-    >
-      <div className="vps-side-panel__scroll">
-        <PanelStack>{children}</PanelStack>
-      </div>
-    </aside>
+    <SidePanelSurface id={panelId} aria-label={ariaLabel} isOpen={isOpen}>
+      <PanelStack>{children}</PanelStack>
+    </SidePanelSurface>
   );
 }
 
@@ -94,6 +120,17 @@ export interface PanelToggleProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
   tooltipPlacement?: Placement;
+  /** Optional shortcut shown in the button's hover tooltip. */
+  shortcut?: string;
+  /**
+   * Optional controlled open state for callers (such as `ViewToolbar`) that manage panel state
+   * outside a `SidePanelProvider`. When omitted, reads from the enclosing `SidePanelProvider`.
+   */
+  isOpen?: boolean;
+  /** Called when the toggle is pressed in standalone mode (paired with `isOpen`). */
+  onOpenChange?: (isOpen: boolean) => void;
+  /** Id of the controlled panel landmark in standalone mode (defaults to provider's id). */
+  "aria-controls"?: string;
 }
 
 /** The icon button that shows and hides the panel (§14.5: an outlined circle in the tab bar). */
@@ -102,18 +139,32 @@ export function PanelToggle({
   variant = "secondary",
   size = "md",
   tooltipPlacement,
+  shortcut,
+  isOpen: controlledOpen,
+  onOpenChange,
+  "aria-controls": ariaControls,
 }: PanelToggleProps) {
-  const { isOpen, toggle, panelId } = useSidePanel("PanelToggle");
+  const context = useContext(SidePanelContext);
+  const isStandalone = controlledOpen !== undefined || onOpenChange !== undefined;
+  if (!isStandalone && !context) {
+    throw new Error("PanelToggle must be inside a SidePanelProvider");
+  }
+  const expanded = isStandalone ? (controlledOpen ?? false) : (context?.isOpen ?? false);
+  const controls = ariaControls ?? context?.panelId;
+  const handlePress = isStandalone
+    ? () => onOpenChange?.(!expanded)
+    : () => context?.toggle();
   return (
     <IconButton
       icon={PanelRight}
       label={label}
+      shortcut={shortcut}
       variant={variant}
       size={size}
       tooltipPlacement={tooltipPlacement}
-      aria-expanded={isOpen}
-      aria-controls={panelId}
-      onPress={toggle}
+      aria-expanded={expanded}
+      aria-controls={controls}
+      onPress={handlePress}
     />
   );
 }

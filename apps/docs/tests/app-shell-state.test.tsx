@@ -1,9 +1,21 @@
 // @vitest-environment jsdom
-// AppShell single-sidebar-instance test across the 800 px collapse boundary (PLT-94).
-import { AppShell } from "@vps/ui";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { useState } from "react";
-import { describe, expect, it } from "vitest";
+// AppShell single-sidebar-instance test across the 800 px collapse boundary (PLT-94),
+// plus PLT-110 tests for ModalLayer integration, nested Escape, focus return, and
+// useIsScrollable ResizeObserver guard (ENG-006 §20.3; audit A-11, A-32).
+import {
+  AppShell,
+  Button,
+  Dialog,
+  MenuItem,
+  PageHeader,
+  Sidebar,
+  SidebarSwitcher,
+} from "@vps/ui";
+import { hasOpenModal } from "../../../packages/ui/src/components/modalLayer";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useRef, useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { useIsScrollable } from "../../../packages/ui/src/components/useIsScrollable";
 import { provided } from "./provided";
 
 describe("PLT-94 AppShell sidebar persistence", () => {
@@ -73,5 +85,118 @@ describe("PLT-94 AppShell sidebar persistence", () => {
     );
     expect(mounts).toBe(1);
     expect(screen.getByTestId("sidebar-count").textContent).toBe("1");
+  });
+});
+
+describe("PLT-110 AppShell drawer modal layer and Escape (A-11)", () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute("data-modal-open");
+  });
+
+  it("registers the open overlay drawer in ModalLayer and returns focus to the toggle", async () => {
+    render(
+      provided(
+        <AppShell
+          sidebarMode="overlay"
+          header={<PageHeader breadcrumb={[{ label: "Overview" }]} />}
+          sidebar={
+            <Sidebar
+              aria-label="Primary"
+              header={
+                <SidebarSwitcher label="Vulto" mark="V">
+                  <MenuItem id="settings">Settings</MenuItem>
+                </SidebarSwitcher>
+              }
+            >
+              <Dialog
+                title="Drawer dialog"
+                trigger={<Button variant="secondary">Open dialog</Button>}
+              >
+                <p>Nested modal body</p>
+              </Dialog>
+            </Sidebar>
+          }
+        >
+          <p>Body</p>
+        </AppShell>,
+      ),
+    );
+
+    expect(hasOpenModal()).toBe(false);
+    const toggle = screen.getByRole("button", { name: "Open navigation" });
+    toggle.focus();
+    fireEvent.click(toggle);
+
+    const drawer = await screen.findByRole("dialog", { name: "Navigation" });
+    expect(hasOpenModal()).toBe(true);
+    expect(document.documentElement.getAttribute("data-modal-open")).toBe("true");
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+
+    // Nested menu: Escape closes only the menu, leaving the drawer open.
+    fireEvent.click(screen.getByRole("button", { name: "Vulto" }));
+    const menu = await screen.findByRole("menu");
+    fireEvent.keyDown(menu, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    expect(screen.getByRole("dialog", { name: "Navigation" })).toBe(drawer);
+    expect(hasOpenModal()).toBe(true);
+
+    // Nested Dialog: Escape closes only the Dialog, leaving the drawer open.
+    fireEvent.click(screen.getByRole("button", { name: "Open dialog" }));
+    const innerDialog = await screen.findByRole("dialog", { name: "Drawer dialog" });
+    fireEvent.keyDown(innerDialog, { key: "Escape" });
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Drawer dialog" })).toBeNull(),
+    );
+    expect(screen.getByRole("dialog", { name: "Navigation" })).toBe(drawer);
+    expect(hasOpenModal()).toBe(true);
+
+    // Final Escape closes the drawer, clears modal state, and returns focus to toggle.
+    fireEvent.keyDown(drawer, { key: "Escape" });
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Navigation" })).toBeNull(),
+    );
+    expect(hasOpenModal()).toBe(false);
+    expect(document.documentElement.hasAttribute("data-modal-open")).toBe(false);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it("sets dir='rtl' on AppShell when VultoProvider locale is Arabic", () => {
+    const { container } = render(
+      provided(
+        <AppShell
+          sidebarMode="overlay"
+          sidebar={
+            <Sidebar aria-label="Primary">
+              <p>Nav</p>
+            </Sidebar>
+          }
+        >
+          <p>Body</p>
+        </AppShell>,
+        { locale: "ar" },
+      ),
+    );
+    expect(container.querySelector(".vps-app-shell")?.getAttribute("dir")).toBe("rtl");
+  });
+});
+
+describe("PLT-110 useIsScrollable ResizeObserver guard (A-32)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("does not throw when ResizeObserver is unavailable", () => {
+    vi.stubGlobal("ResizeObserver", undefined);
+    function Probe() {
+      const ref = useRef<HTMLDivElement>(null);
+      const scrolls = useIsScrollable(ref);
+      return (
+        <div ref={ref} data-scrolls={String(scrolls)}>
+          Content
+        </div>
+      );
+    }
+    expect(() => render(<Probe />)).not.toThrow();
   });
 });

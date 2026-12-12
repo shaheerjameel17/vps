@@ -14,12 +14,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useLocale } from "react-aria-components";
 import { PanelLeft, X } from "../icons";
 import { appShellCollapseWidth } from "./breakpoints";
 import type { Placement } from "../types";
 import { IconButton, type ButtonSize, type ButtonVariant } from "./Button";
 import { useControlledState } from "./internal/useControlledState";
 import { useFocusReturn } from "./internal/useFocusReturn";
+import { isTopModal, ModalContext, useModalLayer } from "./modalLayer";
 
 export { appShellCollapseWidth };
 
@@ -147,9 +149,11 @@ export function AppShell({
     return () => observer.disconnect();
   }, [sidebarMode]);
 
+  const { direction } = useLocale();
   const isOverlay =
     sidebarMode === "overlay" || (sidebarMode === "auto" && measuredNarrow);
   const open = isOverlay ? sidebarOpen : false;
+  const drawerModalId = useModalLayer(open);
 
   // Close an uncontrolled drawer if the shell widens back to docked mode.
   useEffect(() => {
@@ -162,22 +166,27 @@ export function AppShell({
   useFocusReturn(open, {
     clearOnClose: true,
     onOpen: () => {
-      const closeButton = sidebarRef.current?.querySelector<HTMLElement>("button");
-      closeButton?.focus();
+      sidebarRef.current?.focus({ preventScroll: true });
     },
   });
 
+  // Bubble-phase Escape handler (ENG-006 §20.3, PLT-110 A-11): let nested menus, popovers,
+  // tooltips, listboxes and dialogs opened from the drawer consume Escape first, and only
+  // close the drawer when it is the topmost modal layer.
   useEffect(() => {
-    if (!isOverlay || !open) return undefined;
+    if (!isOverlay || !open || !drawerModalId) return undefined;
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        setSidebarOpen(false);
-      }
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+      if (!isTopModal(drawerModalId)) return;
+      const target = event.target instanceof Element ? event.target : document.body;
+      const overlay = target.closest('[role="menu"], [role="listbox"], [role="dialog"]');
+      if (overlay && overlay !== sidebarRef.current) return;
+      event.preventDefault();
+      setSidebarOpen(false);
     };
-    document.addEventListener("keydown", onKeyDown, true);
-    return () => document.removeEventListener("keydown", onKeyDown, true);
-  }, [isOverlay, open, setSidebarOpen]);
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOverlay, open, drawerModalId, setSidebarOpen]);
 
   const handleSkip = (event: React.MouseEvent<HTMLAnchorElement>) => {
     const target = mainRef.current;
@@ -200,6 +209,7 @@ export function AppShell({
       <div
         ref={shellRef}
         className="vps-app-shell"
+        dir={direction === "rtl" ? "rtl" : undefined}
         data-sidebar-mode={isOverlay ? "overlay" : "docked"}
         data-sidebar-open={open ? "true" : undefined}
       >
@@ -220,30 +230,33 @@ export function AppShell({
           />
         ) : null}
 
-        <div
-          ref={sidebarRef}
-          id={isOverlay ? drawerId : undefined}
-          role={isOverlay && open ? "dialog" : undefined}
-          aria-modal={isOverlay && open ? true : undefined}
-          aria-label={isOverlay && open ? sidebarDrawerLabel : undefined}
-          aria-hidden={isOverlay && !open ? true : undefined}
-          inert={isOverlay && !open ? true : undefined}
-          className="vps-app-shell__sidebar"
-        >
-          {isOverlay && open ? (
-            <div className="vps-app-shell__drawer-close">
-              <IconButton
-                icon={X}
-                label="Close navigation"
-                shortcut="Esc"
-                onPress={() => setSidebarOpen(false)}
-                variant="ghost"
-                size="sm"
-              />
-            </div>
-          ) : null}
-          <div className="vps-app-shell__sidebar-host">{sidebar}</div>
-        </div>
+        <ModalContext.Provider value={drawerModalId}>
+          <div
+            ref={sidebarRef}
+            id={isOverlay ? drawerId : undefined}
+            role={isOverlay && open ? "dialog" : undefined}
+            aria-modal={isOverlay && open ? true : undefined}
+            aria-label={isOverlay && open ? sidebarDrawerLabel : undefined}
+            aria-hidden={isOverlay && !open ? true : undefined}
+            inert={isOverlay && !open ? true : undefined}
+            tabIndex={isOverlay && open ? focusableByScript : undefined}
+            className="vps-app-shell__sidebar"
+          >
+            {isOverlay && open ? (
+              <div className="vps-app-shell__drawer-close">
+                <IconButton
+                  icon={X}
+                  label="Close navigation"
+                  shortcut="Esc"
+                  onPress={() => setSidebarOpen(false)}
+                  variant="ghost"
+                  size="sm"
+                />
+              </div>
+            ) : null}
+            <div className="vps-app-shell__sidebar-host">{sidebar}</div>
+          </div>
+        </ModalContext.Provider>
 
         <div className="vps-app-shell__content-wrap" inert={open ? true : undefined}>
           <div className="vps-app-shell__panel">

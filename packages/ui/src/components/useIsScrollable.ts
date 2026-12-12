@@ -15,7 +15,7 @@ export function useIsScrollable(ref: RefObject<HTMLElement | null>): boolean {
   });
   useEffect(() => {
     const element = ref.current;
-    if (!element) return undefined;
+    if (!element || typeof ResizeObserver === "undefined") return undefined;
     const measure = () => setScrolls(element.scrollHeight > element.clientHeight);
     const observer = new ResizeObserver(measure);
     observer.observe(element);

@@ -7,6 +7,12 @@ Breaking changes are marked **BREAKING**.
 
 ### Fixed
 
+- **Shell and panel overlays (`PLT-110`, `ENG-006` §19.7, §20.3; audit `A-11`, `A-20`, `A-32`):**
+  - `AppShell` (`A-11`): registered the open overlay drawer in the shared `ModalLayer` stack (keeping the single persistent sidebar instance from `PLT-94`) and replaced the capture-phase Escape listener with a bubble-phase listener that respects `defaultPrevented`, `isTopModal()`, and inner menus/listboxes/dialogs so Escape closes only the topmost overlay and focus returns to the toggle.
+  - `AppShell` (`A-11`, `A-32`): applied `dir="rtl"` from `useLocale().direction` so `VultoProvider locale="ar"` mirrors the shell and drawer automatically, and replaced the hard-coded `translateX(-100%)` with a direction-aware CSS custom property (`--vps-drawer-shift`).
+  - `SidePanel`, `PanelToggle`, `ViewToolbar`, `ObjectPage` (`A-20`): unified on one disclosure panel model. `ViewToolbar`'s panel toggle now renders `PanelToggle` (`aria-expanded` + `aria-controls` instead of `aria-pressed`), and `ObjectPage` now renders the shared internal `SidePanelSurface` (`class="vps-side-panel vps-object-page__panel"`). `PanelToggle` gains optional additive props (`isOpen`, `onOpenChange`, `aria-controls`, `shortcut`) for standalone use outside `SidePanelProvider`.
+  - `AppShell.css`, `PageHeader.css`, `PeekPanel.css`, `Breadcrumb.css`, `useIsScrollable` (`A-32`): removed dead drawer rules (`.vps-app-shell__drawer-modal`, `__drawer`, `__drawer-body`, entering/exiting animations) and dead breadcrumb link rules (`.vps-page-header__link`, `.vps-peek__link`); restored coarse-pointer touch sizing on `.vps-breadcrumb__link`; guarded `useIsScrollable`'s `ResizeObserver` when unavailable.
+
 - **Shared input and pattern primitives & form validation parity (`PLT-115`, `ENG-006` §19.7, §20.2, §20.3; audit `A-23`, `A-25`):**
   - `DurationField` (`A-23`): submits canonical integer minutes via a hidden `<input type="hidden" name={name}>` (the visible text input is display only), and derives display text from the committed value when not editing so a controlled `value` never drifts after a rejected or clamped blur.
   - `DurationField`, `PercentSlider`, and `SegmentedControl` (`A-23`): added `validate`, `isInvalid`, and `errorMessage` parity with `TextField` via the internal `FieldShell` (plus `description`, `isRequired`, and `validationBehavior` on `SegmentedControl`, and `validationBehavior` on `PercentSlider`). All new props are additive and optional.

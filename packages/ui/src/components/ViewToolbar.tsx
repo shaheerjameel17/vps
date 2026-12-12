@@ -24,6 +24,7 @@ import { useControlledState } from "./internal/useControlledState";
 import { MenuItem, MenuTrigger } from "./Menu";
 import { OpenTooltipsContext } from "./OpenTooltips";
 import { PopoverTrigger } from "./Popover";
+import { PanelToggle } from "./SidePanel";
 import { Tooltip } from "./Tooltip";
 
 export { viewToolbarCollapseWidth };
@@ -275,20 +276,19 @@ export function ViewToolbar({
           ) : null}
 
           {showPanel ? (
-            <Tooltip label={panelLabel} shortcut={panelShortcut} isOpen={tooltipsOpen}>
-              <ToggleButton
-                className="vps-button vps-view-toolbar__toggle"
-                aria-label={panelLabel}
+            <span
+              className="vps-view-toolbar__item"
+              data-expanded={panelSelected ? "" : undefined}
+            >
+              <PanelToggle
+                label={panelLabel}
+                shortcut={panelShortcut}
+                size={size}
+                isOpen={panelSelected}
+                onOpenChange={handlePanelChange}
                 aria-controls={panelControlsId}
-                isSelected={panelSelected}
-                onChange={handlePanelChange}
-                data-variant="secondary"
-                data-size={size}
-                data-shape="circle"
-              >
-                <Icon icon={PanelRight} size={iconSize} color="inherit" />
-              </ToggleButton>
-            </Tooltip>
+              />
+            </span>
           ) : null}
         </>
       ) : null}

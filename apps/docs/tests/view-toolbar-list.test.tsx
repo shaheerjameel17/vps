@@ -64,11 +64,12 @@ describe("PLT-51 ViewToolbar markup", () => {
     expect(html).toContain('data-active=""');
   });
 
-  it("sets aria-pressed and aria-controls on controlled toggle buttons", () => {
+  it("sets aria-pressed on Insights and disclosure aria-expanded + aria-controls on PanelToggle", () => {
     expect(html).toMatch(/aria-label="Insights"[^>]*aria-pressed="false"/);
     expect(html).toMatch(
-      /aria-label="Side panel"[^>]*aria-controls="details-panel"[^>]*aria-pressed="true"/,
+      /aria-label="Side panel"[^>]*aria-expanded="true"[^>]*aria-controls="details-panel"/,
     );
+    expect(html).not.toMatch(/aria-label="Side panel"[^>]*aria-pressed/);
   });
 
   it("collapses Insights and Side panel into an overflow menu when narrow", () => {

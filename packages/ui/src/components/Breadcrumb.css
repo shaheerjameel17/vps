@@ -86,3 +86,9 @@
 :dir(rtl) .vps-breadcrumb__separator {
   transform: scaleX(-1);
 }
+
+@media (pointer: coarse) {
+  .vps-breadcrumb__link {
+    min-block-size: var(--size-touch);
+  }
+}
