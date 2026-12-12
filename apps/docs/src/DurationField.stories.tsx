@@ -1,5 +1,5 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
-import { DurationField } from "@vps/ui";
+import { Button, DurationField } from "@vps/ui";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { FieldFrame } from "./component-page";
 import { DurationFieldPage, DurationFieldStateMatrix } from "./DurationField";
@@ -79,5 +79,89 @@ export const InvalidInput: Story = {
     await expect(input).toHaveValue("abc");
     await expect(input).toHaveAccessibleDescription(/1:30, 1\.5, or 90m/);
     await expect(args.onChange).not.toHaveBeenCalled();
+  },
+};
+
+/** Typing a valid duration and pressing Enter commits canonical integer minutes on submit. */
+export const EnterSubmit: Story = {
+  decorators: [framed],
+  render: (args) => (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        event.currentTarget.dataset.submitted = String(data.get("estimateMinutes"));
+      }}
+    >
+      <DurationField {...args} name="estimateMinutes" defaultValue={30} />
+      <Button type="submit">Save</Button>
+    </form>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const view = within(canvasElement);
+    const form = canvasElement.querySelector("form") as HTMLFormElement;
+    const input = view.getByRole("textbox", { name: "Estimate" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "90m{Enter}");
+    await expect(form.dataset.submitted).toBe("90");
+    await expect(input).toHaveValue("1 h 30 m");
+    await expect(args.onChange).toHaveBeenCalledWith(90);
+  },
+};
+
+/** Submitting an invalid draft with Enter blocks submission and displays the FieldShell error. */
+export const InvalidEnterSubmit: Story = {
+  decorators: [framed],
+  render: (args) => (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        event.currentTarget.dataset.submitted = "unexpected";
+      }}
+    >
+      <DurationField {...args} name="estimateMinutes" defaultValue={30} />
+      <Button type="submit">Save</Button>
+    </form>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const view = within(canvasElement);
+    const form = canvasElement.querySelector("form") as HTMLFormElement;
+    const input = view.getByRole("textbox", { name: "Estimate" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "abc{Enter}");
+    await expect(form.dataset.submitted).toBeUndefined();
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    await expect(input).toHaveValue("abc");
+    await expect(input).toHaveAccessibleDescription(/1:30, 1\.5, or 90m/);
+    await expect(args.onChange).not.toHaveBeenCalled();
+  },
+};
+
+/** Resetting the owning form restores defaultValue, clears draft/error, and resets FormData. */
+export const FormReset: Story = {
+  decorators: [framed],
+  render: (args) => (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+      }}
+    >
+      <DurationField {...args} name="estimateMinutes" defaultValue={60} />
+      <Button type="reset">Reset</Button>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    const form = canvasElement.querySelector("form") as HTMLFormElement;
+    const input = view.getByRole("textbox", { name: "Estimate" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "nope");
+    await userEvent.tab();
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+
+    await userEvent.click(view.getByRole("button", { name: "Reset" }));
+    await expect(input).not.toHaveAttribute("aria-invalid");
+    await expect(input).toHaveValue("1 h");
+    await expect(new FormData(form).get("estimateMinutes")).toBe("60");
   },
 };

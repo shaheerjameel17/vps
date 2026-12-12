@@ -7,6 +7,8 @@ Breaking changes are marked **BREAKING**.
 
 ### Fixed
 
+- **`DurationField` form submit and reset (`PLT-121`, `ENG-006` §19.7, §20.2; audit `B-02`):** commits valid drafts synchronously on owning-form `submit` (capture-phase `submit` listener updating the hidden input synchronously, with microtask restore for controlled values, so Enter, submit button click without blur, and `form.requestSubmit()` all submit canonical integer minutes), blocks invalid drafts with the existing `FieldShell` error path, and listens for owning-form `reset` with cleanup to restore `defaultValue` (or empty), clear draft text and internal error, and reset the hidden input.
+
 - **Loading and focus announcements (`PLT-109`, `ENG-006` §19.7, §20.3; audit `A-14`, `A-16`, `A-19`):**
   - `Table` (`A-14`): added optional `loadingLabel?: string` prop (names the thing only, e.g. `"projects"`) and announced loading via the persistent `<Announcement>` helper using `loadingText(loadingLabel)` (falling back to `"Loading"` when omitted) instead of an empty `role="status"` region on the skeleton.
   - `GroupedList` (`A-16`): pressing Clear in the bulk bar now returns focus to the last focused row (or the grid container if no row was focused) once the selection clears and the bulk bar unmounts.
