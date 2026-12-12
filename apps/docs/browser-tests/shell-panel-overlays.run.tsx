@@ -21,6 +21,7 @@ import {
   VultoProvider,
 } from "@vps/ui";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { userEvent } from "vitest/browser";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -96,6 +97,69 @@ describe("PLT-110 AppShell drawer Escape and focus (A-11)", () => {
     );
     expect(document.documentElement.hasAttribute("data-modal-open")).toBe(false);
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    await waitFor(() => expect(document.activeElement).toBe(toggle));
+  });
+
+  it("traps Tab and Shift+Tab inside the open overlay drawer and ignores sibling portals (PLT-120, B-01)", async () => {
+    render(
+      <VultoProvider platform="other">
+        <div style={{ inlineSize: 400, blockSize: 500 }}>
+          <AppShell
+            sidebarMode="overlay"
+            header={<PageHeader breadcrumb={[{ label: "Overview" }]} />}
+            sidebar={
+              <Sidebar aria-label="Primary">
+                <Button variant="secondary">First nav</Button>
+                <Button variant="secondary">Last nav</Button>
+              </Sidebar>
+            }
+          >
+            <Button variant="secondary">Main action</Button>
+          </AppShell>
+          {createPortal(
+            <button type="button">Outside portal action</button>,
+            document.body,
+          )}
+        </div>
+      </VultoProvider>,
+    );
+
+    const toggle = screen.getByRole("button", { name: "Open navigation" });
+    const outsidePortal = screen.getByRole("button", { name: "Outside portal action" });
+    toggle.focus();
+    await userEvent.keyboard("{Enter}");
+
+    const drawer = await screen.findByRole("dialog", { name: "Navigation" });
+    const closeButton = within(drawer).getByRole("button", { name: "Close navigation" });
+    const lastNav = within(drawer).getByRole("button", { name: "Last nav" });
+
+    // Initial focus moves into the drawer on open.
+    expect(drawer.contains(document.activeElement)).toBe(true);
+
+    // Tab from the last item wraps to the first focusable element inside the drawer.
+    lastNav.focus();
+    expect(document.activeElement).toBe(lastNav);
+    await userEvent.tab();
+    expect(document.activeElement).toBe(closeButton);
+    expect(drawer.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).not.toBe(outsidePortal);
+
+    // Shift+Tab from the first focusable element wraps back to the last item inside the drawer.
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement).toBe(lastNav);
+    expect(drawer.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).not.toBe(outsidePortal);
+
+    // Programmatic focus on a sibling portal outside AppShell is redirected back into the drawer.
+    outsidePortal.focus();
+    await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
+    expect(document.activeElement).not.toBe(outsidePortal);
+
+    // Escape closes the drawer and returns focus to the toggle.
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Navigation" })).toBeNull(),
+    );
     await waitFor(() => expect(document.activeElement).toBe(toggle));
   });
 

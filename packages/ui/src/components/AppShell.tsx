@@ -14,6 +14,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { FocusScope } from "react-aria/FocusScope";
 import { useLocale } from "react-aria-components";
 import { PanelLeft, X } from "../icons";
 import { appShellCollapseWidth } from "./breakpoints";
@@ -242,19 +243,21 @@ export function AppShell({
             tabIndex={isOverlay && open ? focusableByScript : undefined}
             className="vps-app-shell__sidebar"
           >
-            {isOverlay && open ? (
-              <div className="vps-app-shell__drawer-close">
-                <IconButton
-                  icon={X}
-                  label="Close navigation"
-                  shortcut="Esc"
-                  onPress={() => setSidebarOpen(false)}
-                  variant="ghost"
-                  size="sm"
-                />
-              </div>
-            ) : null}
-            <div className="vps-app-shell__sidebar-host">{sidebar}</div>
+            <FocusScope contain={isOverlay && open} restoreFocus={false}>
+              {isOverlay && open ? (
+                <div className="vps-app-shell__drawer-close">
+                  <IconButton
+                    icon={X}
+                    label="Close navigation"
+                    shortcut="Esc"
+                    onPress={() => setSidebarOpen(false)}
+                    variant="ghost"
+                    size="sm"
+                  />
+                </div>
+              ) : null}
+              <div className="vps-app-shell__sidebar-host">{sidebar}</div>
+            </FocusScope>
           </div>
         </ModalContext.Provider>
 

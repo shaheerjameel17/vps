@@ -12,8 +12,9 @@ import {
   SidebarSwitcher,
 } from "@vps/ui";
 import { hasOpenModal } from "../../../packages/ui/src/components/modalLayer";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useIsScrollable } from "../../../packages/ui/src/components/useIsScrollable";
 import { provided } from "./provided";
@@ -90,6 +91,7 @@ describe("PLT-94 AppShell sidebar persistence", () => {
 
 describe("PLT-110 AppShell drawer modal layer and Escape (A-11)", () => {
   afterEach(() => {
+    cleanup();
     document.documentElement.removeAttribute("data-modal-open");
   });
 
@@ -178,6 +180,70 @@ describe("PLT-110 AppShell drawer modal layer and Escape (A-11)", () => {
       ),
     );
     expect(container.querySelector(".vps-app-shell")?.getAttribute("dir")).toBe("rtl");
+  });
+
+  it("traps focus inside the open overlay drawer and keeps sibling portals unreachable (PLT-120, B-01)", async () => {
+    render(
+      provided(
+        <>
+          <AppShell
+            sidebarMode="overlay"
+            header={<PageHeader breadcrumb={[{ label: "Overview" }]} />}
+            sidebar={
+              <Sidebar aria-label="Primary">
+                <button type="button">First nav item</button>
+                <button type="button">Last nav item</button>
+              </Sidebar>
+            }
+          >
+            <button type="button">Main button</button>
+          </AppShell>
+          {createPortal(
+            <button type="button">Outside portal button</button>,
+            document.body,
+          )}
+        </>,
+      ),
+    );
+
+    const toggle = screen.getByRole("button", { name: "Open navigation" });
+    const mainButton = screen.getByRole("button", { name: "Main button" });
+    const portalButton = screen.getByRole("button", { name: "Outside portal button" });
+
+    toggle.focus();
+    fireEvent.click(toggle);
+
+    const drawer = await screen.findByRole("dialog", { name: "Navigation" });
+    const closeButton = screen.getByRole("button", { name: "Close navigation" });
+    const lastNav = screen.getByRole("button", { name: "Last nav item" });
+
+    // Background content inside AppShell is inert.
+    expect(mainButton.closest("[inert]")).not.toBeNull();
+
+    // Direct focus attempt on a sibling portal outside AppShell is pulled back into the drawer.
+    closeButton.focus();
+    portalButton.focus();
+    await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
+    expect(document.activeElement).not.toBe(portalButton);
+
+    // Tab keydown from the last item wraps inside the drawer (does not escape to the portal).
+    lastNav.focus();
+    fireEvent.keyDown(lastNav, { key: "Tab" });
+    expect(drawer.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).not.toBe(portalButton);
+
+    // Shift+Tab from the first item wraps inside the drawer (does not escape to the portal).
+    closeButton.focus();
+    fireEvent.keyDown(closeButton, { key: "Tab", shiftKey: true });
+    expect(drawer.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).not.toBe(portalButton);
+
+    // Closing returns focus to the toggle (single focus-return mechanism via useFocusReturn).
+    fireEvent.keyDown(drawer, { key: "Escape" });
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Navigation" })).toBeNull(),
+    );
+    expect(document.activeElement).toBe(toggle);
   });
 });
 
