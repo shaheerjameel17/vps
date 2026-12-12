@@ -28,6 +28,7 @@ const meta = {
     isStickyHeader: false,
     isFirstColumnSticky: false,
     isPending: false,
+    loadingLabel: "people",
     loadingRowCount: 6,
     children: null,
   },
@@ -37,6 +38,7 @@ const meta = {
     isStickyHeader: { control: "boolean" },
     isFirstColumnSticky: { control: "boolean" },
     isPending: { control: "boolean" },
+    loadingLabel: { control: "text" },
     loadingRowCount: { control: { type: "number", min: 1, max: 12 } },
     children: { control: false },
     renderEmptyState: { control: false },
@@ -534,17 +536,23 @@ export const EmptyState: Story = {
   },
 };
 
-/** Loading with no rows yet: skeleton rows, never a spinner, and the table is busy. */
+/** Loading with no rows yet: skeleton rows, never a spinner, and announces what is loading. */
 export const LoadingState: Story = {
   parameters: { layout: "padded" },
-  render: () => <LoadingTable />,
+  render: () => <LoadingTable loadingLabel="people" />,
   play: async ({ canvasElement }) => {
     const view = within(canvasElement);
     const grid = view.getByRole("grid", { name: "Loading" });
     await expect(grid).toHaveAttribute("aria-busy", "true");
-    const status = within(grid).getByRole("status", { name: "Loading" });
-    await expect(status.querySelectorAll(".vps-skeleton-row")).toHaveLength(6);
+    await expect(within(grid).queryByRole("status")).toBeNull();
+    const skeleton = grid.querySelector(".vps-table__skeleton") as HTMLElement;
+    await expect(skeleton).not.toBeNull();
+    await expect(skeleton.querySelectorAll(".vps-skeleton-row")).toHaveLength(6);
     await expect(tableRows(grid)).toHaveLength(0);
     await expect(canvasElement.querySelector(".vps-spinner")).toBeNull();
+    await waitFor(() => {
+      const announcer = document.querySelector('[data-live-announcer="true"]');
+      expect(announcer?.textContent).toBe("Loading people");
+    });
   },
 };

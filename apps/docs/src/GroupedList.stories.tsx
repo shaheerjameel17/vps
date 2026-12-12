@@ -131,13 +131,14 @@ export const KeyboardWalkthrough: Story = {
       await expect(clearBtn).toHaveFocus();
     }
 
-    // Clear button in bulk bar clears selection and announces politely.
+    // Clear button in bulk bar clears selection, restores focus to the last focused row, and announces politely.
     await userEvent.click(clearBtn);
     await waitFor(() =>
       expect(
         view.queryByRole("toolbar", { name: "Bulk actions" }),
       ).not.toBeInTheDocument(),
     );
+    await waitFor(() => expect(lastRow).toHaveFocus());
     await waitFor(() => {
       const announcer = document.querySelector('[data-live-announcer="true"]');
       expect(announcer?.textContent).toBe("Selection cleared");

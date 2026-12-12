@@ -562,10 +562,14 @@ export function EmptyTable({ children }: { children?: ReactNode }) {
   );
 }
 
-export function LoadingTable() {
+export function LoadingTable({
+  loadingLabel = "people",
+}: {
+  loadingLabel?: string;
+} = {}) {
   return (
     <TableFrame>
-      <Table aria-label="Loading" isPending>
+      <Table aria-label="Loading" isPending loadingLabel={loadingLabel}>
         <TableHeader>
           <TableColumn id="name" isRowHeader defaultWidth="1fr">
             Person

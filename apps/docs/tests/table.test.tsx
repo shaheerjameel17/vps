@@ -433,10 +433,11 @@ describe("Table empty and loading states", () => {
     expect(empty({ message: "No people match" })).not.toContain(defaultTableEmptyMessage);
   });
 
-  it("draws skeleton rows while loading, named for assistive technology, and no spinner", () => {
+  it("draws skeleton rows while loading without an empty live region, and no spinner", () => {
     const html = empty({ isPending: true });
-    expect(html).toContain('role="status"');
-    expect(html).toContain(`aria-label="${tableLoadingText}"`);
+    expect(html).toContain('class="vps-table__skeleton"');
+    expect(html).not.toContain('role="status"');
+    expect(html).not.toContain(`aria-label="${tableLoadingText}"`);
     expect(html.match(/vps-skeleton-row/g)).toHaveLength(defaultLoadingRowCount);
     expect(html).not.toContain(defaultTableEmptyMessage);
     expect(html).not.toMatch(/spinner/i);
