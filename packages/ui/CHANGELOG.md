@@ -7,6 +7,11 @@ Breaking changes are marked **BREAKING**.
 
 ### Fixed
 
+- **Shared input and pattern primitives & form validation parity (`PLT-115`, `ENG-006` §19.7, §20.2, §20.3; audit `A-23`, `A-25`):**
+  - `DurationField` (`A-23`): submits canonical integer minutes via a hidden `<input type="hidden" name={name}>` (the visible text input is display only), and derives display text from the committed value when not editing so a controlled `value` never drifts after a rejected or clamped blur.
+  - `DurationField`, `PercentSlider`, and `SegmentedControl` (`A-23`): added `validate`, `isInvalid`, and `errorMessage` parity with `TextField` via the internal `FieldShell` (plus `description`, `isRequired`, and `validationBehavior` on `SegmentedControl`, and `validationBehavior` on `PercentSlider`). All new props are additive and optional.
+  - Extracted internal primitives (`A-25`, not exported from `@vps/ui`): `FieldShell`, `FieldBox`, `ListBoxPopover`, `useControlledState`, `useFocusReturn`, `devWarn`/`devWarnOnce`, shared `categorical.css`, shared `icon-button.css`, and `useDatePickerBase`. Replaced ad-hoc `getComputedStyle(...).direction` checks in `GroupBand`, `MultiSelect`, and `PlannerGrid` with `useLocale().direction`.
+
 - **PlannerGrid hardening (`PLT-111`, part 1 of 2; audit `A-15`, `A-17`, `A-18`, `A-34`):**
   - Sticky scroll clearance (`A-15`): added token-based `scroll-padding` on `.vps-planner__scroll` and `scroll-margin` on cells, total cells, and group headers so keyboard-focused cells never hide under the sticky header row or sticky name column.
   - Cell math and labels (`A-17`): unified cell derivation in `derivePlannerCell`, decided overallocation from whole minutes (including zero-capacity weeks with committed work), guarded `NaN`/`Infinity`/negative inputs so they never throw or render `NaN`, and delegated `formatPlannerHours` to `formatDuration` (`"0 m"` instead of `"0 h"`).

@@ -20,6 +20,7 @@ import { viewToolbarCollapseWidth } from "./breakpoints";
 import type { Key } from "../types";
 import { IconButton, type ButtonSize } from "./Button";
 import { DisplayOptions, type DisplayOptionsProps } from "./DisplayOptions";
+import { useControlledState } from "./internal/useControlledState";
 import { MenuItem, MenuTrigger } from "./Menu";
 import { OpenTooltipsContext } from "./OpenTooltips";
 import { PopoverTrigger } from "./Popover";
@@ -136,23 +137,16 @@ export function ViewToolbar({
     defaultPanelSelected !== undefined ||
     onPanelChange !== undefined;
 
-  const [uncontrolledInsights, setUncontrolledInsights] = useState(
+  const [insightsSelected, handleInsightsChange] = useControlledState(
+    isInsightsSelected,
     defaultInsightsSelected ?? false,
+    onInsightsChange,
   );
-  const insightsSelected = isInsightsSelected ?? uncontrolledInsights;
-  const handleInsightsChange = (next: boolean) => {
-    if (isInsightsSelected === undefined) setUncontrolledInsights(next);
-    onInsightsChange?.(next);
-  };
-
-  const [uncontrolledPanel, setUncontrolledPanel] = useState(
+  const [panelSelected, handlePanelChange] = useControlledState(
+    isPanelSelected,
     defaultPanelSelected ?? false,
+    onPanelChange,
   );
-  const panelSelected = isPanelSelected ?? uncontrolledPanel;
-  const handlePanelChange = (next: boolean) => {
-    if (isPanelSelected === undefined) setUncontrolledPanel(next);
-    onPanelChange?.(next);
-  };
 
   useEffect(() => {
     if (collapseMode !== "auto") return;

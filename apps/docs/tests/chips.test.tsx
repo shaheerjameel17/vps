@@ -62,6 +62,7 @@ function rule(css: string, selector: string): Map<string, string> {
 const filter = sheet("FilterChip");
 const selection = sheet("SelectionChip");
 const label = sheet("LabelChip");
+const categorical = sheet("internal/categorical");
 const status = sheet("StatusLabel");
 const date = sheet("DateChip");
 
@@ -368,7 +369,7 @@ describe("PLT-61 label chip", () => {
   it("is neutral unless told otherwise", () => {
     expect(markup(<LabelChip>Internal</LabelChip>)).toContain('data-color="neutral"');
     expect(rule(label, ".vps-label-chip").get("--vps-label-dot")).toBe(
-      "var(--color-icon-muted)",
+      "var(--vps-cat-fg, var(--color-icon-muted))",
     );
   });
 
@@ -376,7 +377,7 @@ describe("PLT-61 label chip", () => {
     "colours the dot of key %s from its categorical token",
     (key) => {
       expect(
-        rule(label, `.vps-label-chip[data-color="${key}"]`).get("--vps-label-dot"),
+        rule(categorical, `.vps-label-chip[data-color="${key}"]`).get("--vps-cat-fg"),
       ).toBe(`var(--color-data-cat-${key}-fg)`);
     },
   );

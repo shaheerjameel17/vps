@@ -1,9 +1,11 @@
 // Planner grid pattern (Linear ENG-006 §3.3, §5, §6, §7, r12/r12a, §19.2, §19.5, §19.7;
 // ADR-013; DOM-006, DOM-007; PLT-95, PLT-111, A-35). Shell composing the planner/ modules.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocale } from "react-aria-components";
 import { Calendar } from "../icons";
 import type { Key } from "../types";
 import { EmptyState } from "./EmptyState";
+import { useControlledState } from "./internal/useControlledState";
 import { useIsModalOpen } from "./modalLayer";
 import { PlannerCellPopover } from "./planner/PlannerCellPopover";
 import { PlannerHeaderRow } from "./planner/PlannerHeaderRow";
@@ -73,12 +75,13 @@ export function PlannerGrid({
       labels ? { ...defaultPlannerGridLabels, ...labels } : defaultPlannerGridLabels,
     [labels],
   );
+  const { direction } = useLocale();
   const gridRef = useRef<HTMLDivElement>(null);
-  const isControlled = selectedKey !== undefined;
-  const [uncontrolledSelected, setUncontrolledSelected] = useState<Key | null>(
+  const [currentSelectedKey, selectCell] = useControlledState<Key | null>(
+    selectedKey,
     defaultSelectedKey,
+    onSelectionChange,
   );
-  const currentSelectedKey = isControlled ? selectedKey : uncontrolledSelected;
   const [openCellKey, setOpenCellKey] = useState<Key | null>(null);
 
   const isModalOpen = useIsModalOpen();
@@ -86,17 +89,10 @@ export function PlannerGrid({
     if (isModalOpen && openCellKey !== null) setOpenCellKey(null);
   }, [isModalOpen, openCellKey]);
 
-  const selectCell = useCallback(
-    (key: Key | null) => {
-      if (!isControlled) setUncontrolledSelected(key);
-      onSelectionChange?.(key);
-    },
-    [isControlled, onSelectionChange],
-  );
-
   const model = usePlannerModel({ weeks, rows, groups, showTotals, copy });
   const keyboard = usePlannerGridKeyboard({
     gridRef,
+    isRtl: direction === "rtl",
     navRows: model.navRows,
     flatRows: model.flatRows,
     weeks,

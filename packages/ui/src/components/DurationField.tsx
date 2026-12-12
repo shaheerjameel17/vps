@@ -1,11 +1,14 @@
-// Duration field (Linear ENG-006 §6, §19.4, §19.7; DOM-006, DOM-008; ADR-013; PLT-97).
+// Duration field (Linear ENG-006 §6, §19.4, §19.7; DOM-006, DOM-008; ADR-013; PLT-97, PLT-115).
 // Text input accepting `1:30`, `1.5` (hours), `90m`, `1h 30m`, `2h`, `0:45`; stores integer
-// minutes and formats with `formatDuration` on blur.
+// minutes, formats with `formatDuration` on blur, and submits canonical minutes via a hidden input.
 import { useEffect, useRef, useState, type FocusEvent } from "react";
 import { Input, TextField as AriaTextField } from "react-aria-components";
-import type { ValidationBehavior } from "../types";
+import type { ValidationBehavior, ValidationResult } from "../types";
 import { formatDuration, parseDuration } from "./duration";
-import { Description, FieldError, Label, type FieldTextProps } from "./Field";
+import { type FieldTextProps } from "./Field";
+import { FieldBox } from "./internal/FieldBox";
+import { FieldShell, normalizeValidationError } from "./internal/FieldShell";
+import { useControlledState } from "./internal/useControlledState";
 
 export interface DurationFieldProps extends FieldTextProps {
   /** Controlled duration in integer minutes, or `null` when empty. */
@@ -23,6 +26,8 @@ export interface DurationFieldProps extends FieldTextProps {
   isReadOnly?: boolean;
   isRequired?: boolean;
   isInvalid?: boolean;
+  /** Checks the canonical duration in minutes (or `null` when empty); return a message, or `true`/nothing when valid. */
+  validate?: (value: number | null) => ValidationResult;
   name?: string;
   id?: string;
   autoFocus?: boolean;
@@ -49,6 +54,7 @@ export function DurationField({
   isReadOnly,
   isRequired,
   isInvalid,
+  validate,
   name,
   id,
   autoFocus,
@@ -57,12 +63,15 @@ export function DurationField({
   onFocus,
 }: DurationFieldProps) {
   const isControlled = value !== undefined;
-  const [uncontrolledValue, setUncontrolledValue] = useState<number | null>(
+  const [committedMinutes, setCommittedMinutes] = useControlledState<number | null>(
+    value,
     defaultValue ?? null,
+    onChange,
   );
-  const committedMinutes = isControlled ? value : uncontrolledValue;
 
-  const [text, setText] = useState<string>(() => formatInitial(committedMinutes));
+  // `null` means the displayed text is derived directly from `committedMinutes`, so a
+  // controlled `value` can never drift after a blur/reject/clamp (audit A-23).
+  const [draftText, setDraftText] = useState<string | null>(null);
   const [internalError, setInternalError] = useState<string | null>(null);
   const isFocusedRef = useRef(false);
   const prevValueRef = useRef(value);
@@ -72,7 +81,7 @@ export function DurationField({
     if (prevValueRef.current !== value) {
       prevValueRef.current = value;
       if (!isFocusedRef.current) {
-        setText(formatInitial(value));
+        setDraftText(null);
         setInternalError(null);
       }
     }
@@ -80,9 +89,10 @@ export function DurationField({
 
   const effectiveMin = Math.max(0, Math.round(min));
   const effectiveMax = max !== undefined ? Math.round(max) : undefined;
+  const displayText = draftText ?? formatInitial(committedMinutes);
 
   const handleTextChange = (nextText: string) => {
-    setText(nextText);
+    setDraftText(nextText);
     if (internalError !== null) {
       setInternalError(null);
     }
@@ -96,45 +106,65 @@ export function DurationField({
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
     isFocusedRef.current = false;
     if (!isReadOnly && !isDisabled) {
-      const trimmed = text.trim();
+      const trimmed = displayText.trim();
       if (!trimmed) {
-        setText("");
         if (isRequired) {
+          setDraftText("");
           setInternalError("Enter a duration.");
         } else {
+          setDraftText(null);
           setInternalError(null);
-          if (!isControlled) setUncontrolledValue(null);
           if (committedMinutes !== null && committedMinutes !== undefined) {
-            onChange?.(null);
+            setCommittedMinutes(null);
           }
         }
       } else {
         const parsed = parseDuration(trimmed);
         if (parsed === null) {
+          setDraftText(trimmed);
           setInternalError("Enter a duration like 1:30, 1.5, or 90m.");
         } else if (parsed < effectiveMin) {
+          setDraftText(trimmed);
           setInternalError(`Enter at least ${formatDuration(effectiveMin)}.`);
         } else if (effectiveMax !== undefined && parsed > effectiveMax) {
+          setDraftText(trimmed);
           setInternalError(`Enter at most ${formatDuration(effectiveMax)}.`);
         } else {
-          setInternalError(null);
-          setText(formatDuration(parsed));
-          if (!isControlled) setUncontrolledValue(parsed);
-          onChange?.(parsed);
+          const customError = validate
+            ? normalizeValidationError(validate(parsed))
+            : null;
+          if (customError) {
+            setDraftText(trimmed);
+            setInternalError(customError);
+          } else {
+            setDraftText(null);
+            setInternalError(null);
+            setCommittedMinutes(parsed);
+          }
         }
       }
     }
     onBlur?.(event);
   };
 
-  const effectiveInvalid = Boolean(isInvalid) || internalError !== null;
-  const effectiveErrorMessage = errorMessage ?? internalError ?? undefined;
+  const liveValidateError =
+    validate && draftText === null
+      ? normalizeValidationError(validate(committedMinutes))
+      : null;
+  const effectiveInvalid =
+    Boolean(isInvalid) || internalError !== null || liveValidateError !== null;
+  const effectiveErrorMessage =
+    errorMessage ?? internalError ?? liveValidateError ?? undefined;
+  const canonicalValue =
+    committedMinutes !== null && committedMinutes !== undefined
+      ? String(committedMinutes)
+      : "";
 
   return (
     <AriaTextField
       className="vps-field vps-duration-field"
       data-kind="duration-field"
-      value={text}
+      value={displayText}
       onChange={handleTextChange}
       onFocus={handleFocus}
       onBlur={handleBlur}
@@ -142,17 +172,22 @@ export function DurationField({
       isReadOnly={isReadOnly}
       isRequired={isRequired}
       isInvalid={effectiveInvalid}
-      name={name}
       id={id}
       autoFocus={autoFocus}
       validationBehavior={validationBehavior}
     >
-      <Label>{label}</Label>
-      <div className="vps-text-input">
-        <Input className="vps-control" inputMode="text" placeholder={placeholder} />
-      </div>
-      {description ? <Description>{description}</Description> : null}
-      <FieldError>{effectiveErrorMessage}</FieldError>
+      <FieldShell
+        label={label}
+        description={description}
+        errorMessage={effectiveErrorMessage}
+      >
+        <FieldBox className="vps-text-input">
+          <Input className="vps-control" inputMode="text" placeholder={placeholder} />
+        </FieldBox>
+      </FieldShell>
+      {name ? (
+        <input type="hidden" name={name} value={canonicalValue} disabled={isDisabled} />
+      ) : null}
     </AriaTextField>
   );
 }

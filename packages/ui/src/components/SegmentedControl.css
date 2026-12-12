@@ -75,6 +75,17 @@
   cursor: not-allowed;
 }
 
+.vps-segmented-control[data-invalid] {
+  border-color: var(--color-status-danger-text);
+}
+
+.vps-segmented-control__feedback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-block-start: var(--space-4);
+}
+
 @media (pointer: coarse) {
   .vps-segmented-control__segment {
     min-block-size: var(--size-touch);

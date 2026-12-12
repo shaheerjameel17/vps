@@ -1,13 +1,14 @@
-// Segmented control (Linear ENG-006 §6, §19.7; ADR-013; PLT-97).
+// Segmented control (Linear ENG-006 §6, §19.7; ADR-013; PLT-97, PLT-115).
 // Single-select group of 2 to 5 segments built on React Aria RadioGroup + Radio so arrow
 // keys move and select, roving focus works, and RTL mirrors automatically.
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { Radio as AriaRadio, RadioGroup as AriaRadioGroup } from "react-aria-components";
 import { Icon } from "../icons";
 import type { RegistryIcon } from "../icons/Icon";
-import type { Key } from "../types";
-
-declare const process: { env: { NODE_ENV?: string } };
+import type { Key, ValidationBehavior, ValidationResult } from "../types";
+import { devWarnOnce } from "./internal/devWarn";
+import { FieldShell, normalizeValidationError } from "./internal/FieldShell";
+import { useControlledState } from "./internal/useControlledState";
 
 export type SegmentedControlSize = "sm" | "md";
 
@@ -32,26 +33,20 @@ export interface SegmentedControlProps {
   defaultSelectedKey?: Key;
   /** Called when the selected segment changes (§19.7). */
   onSelectionChange?: (key: Key) => void;
+  /** Optional helper text shown below the control. */
+  description?: ReactNode;
+  /** Shown, with an icon, while the control is invalid. */
+  errorMessage?: ReactNode;
   /** Height following the density tokens (`sm` or `md`). Defaults to `sm`. */
   size?: SegmentedControlSize;
   isDisabled?: boolean;
+  isRequired?: boolean;
+  isInvalid?: boolean;
+  /** Checks the selected key; return a message, or `true` or nothing when valid. */
+  validate?: (key: Key) => ValidationResult;
+  validationBehavior?: ValidationBehavior;
   id?: string;
   name?: string;
-}
-
-let warnedOutOfRange = false;
-
-function warnSegmentCount(count: number): void {
-  if (warnedOutOfRange) return;
-  try {
-    if (process.env.NODE_ENV === "production") return;
-  } catch {
-    return;
-  }
-  warnedOutOfRange = true;
-  console.warn(
-    `@vps/ui: SegmentedControl expects 2 to 5 items (received ${count}; ENG-006 §6).`,
-  );
 }
 
 export function SegmentedControl({
@@ -60,26 +55,30 @@ export function SegmentedControl({
   selectedKey,
   defaultSelectedKey,
   onSelectionChange,
+  description,
+  errorMessage,
   size = "sm",
   isDisabled,
+  isRequired,
+  isInvalid,
+  validate,
+  validationBehavior,
   id,
   name,
 }: SegmentedControlProps) {
   if (items.length < 2 || items.length > 5) {
-    warnSegmentCount(items.length);
+    devWarnOnce(
+      "segmented-control-range",
+      `@vps/ui: SegmentedControl expects 2 to 5 items (received ${items.length}; ENG-006 §6).`,
+    );
   }
 
-  const initialKey = defaultSelectedKey ?? items[0]?.id ?? "";
-  const [uncontrolledKey, setUncontrolledKey] = useState<Key>(initialKey);
-  const activeKey = selectedKey ?? uncontrolledKey;
+  const [activeKey, handleChange] = useControlledState<Key>(
+    selectedKey,
+    defaultSelectedKey ?? items[0]?.id ?? "",
+    onSelectionChange,
+  );
   const groupRef = useRef<HTMLDivElement>(null);
-
-  const handleChange = (next: string) => {
-    if (selectedKey === undefined) {
-      setUncontrolledKey(next);
-    }
-    onSelectionChange?.(next);
-  };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (isDisabled) return;
@@ -107,14 +106,30 @@ export function SegmentedControl({
     }
   };
 
+  const descriptionId = useId();
+  const errorId = useId();
+  const validationError = validate ? normalizeValidationError(validate(activeKey)) : null;
+  const effectiveInvalid = Boolean(isInvalid) || validationError !== null;
+  const effectiveErrorMessage = errorMessage ?? validationError ?? undefined;
+  const describedBy = [
+    description ? descriptionId : undefined,
+    effectiveInvalid && effectiveErrorMessage ? errorId : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <div ref={groupRef} onKeyDown={handleKeyDown}>
       <AriaRadioGroup
         aria-label={ariaLabel}
+        aria-describedby={describedBy || undefined}
         orientation="horizontal"
         value={activeKey}
         onChange={handleChange}
         isDisabled={isDisabled}
+        isRequired={isRequired}
+        isInvalid={effectiveInvalid || undefined}
+        validationBehavior={validationBehavior}
         id={id}
         name={name}
         className="vps-segmented-control"
@@ -132,6 +147,25 @@ export function SegmentedControl({
           </AriaRadio>
         ))}
       </AriaRadioGroup>
+      {description || (effectiveInvalid && effectiveErrorMessage) ? (
+        <div className="vps-segmented-control__feedback">
+          {description ? (
+            <p id={descriptionId} className="vps-description">
+              {description}
+            </p>
+          ) : null}
+          {effectiveInvalid && effectiveErrorMessage ? (
+            <FieldShell
+              errorMessage={effectiveErrorMessage}
+              isStandaloneError
+              isInvalid
+              errorId={errorId}
+            >
+              {null}
+            </FieldShell>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

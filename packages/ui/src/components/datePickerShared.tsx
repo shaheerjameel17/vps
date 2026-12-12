@@ -16,6 +16,7 @@ import {
 import { ChevronLeft, ChevronRight, Icon } from "../icons";
 import type { BusinessDate, Key, Placement } from "../types";
 import { parseBusinessDate, warnInvalidDate } from "./businessDate";
+import { useCoverableOpenState } from "./modalLayer";
 import { Popover, popoverOffset } from "./Popover";
 import { useToday } from "./VultoProvider";
 
@@ -307,6 +308,42 @@ export function CalendarGridView({
       </CalendarGrid>
     </>
   );
+}
+
+/** Shared hook for DatePicker and DateRangePicker open state, bounds, placeholder, and unavailable check. */
+export function useDatePickerBase({
+  minValue,
+  maxValue,
+  placeholder,
+  isDateUnavailable,
+  isOpen,
+  defaultOpen,
+  onOpenChange,
+}: {
+  minValue?: BusinessDate;
+  maxValue?: BusinessDate;
+  placeholder?: string;
+  isDateUnavailable?: (date: BusinessDate) => boolean;
+  isOpen?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
+}) {
+  const providerToday = useToday();
+  const [open, setOpen] = useCoverableOpenState(isOpen, defaultOpen, onOpenChange);
+  const minCal = toCalendarDate(minValue);
+  const maxCal = toCalendarDate(maxValue);
+  const placeholderValue = resolvePlaceholderValue(placeholder, providerToday);
+  const unavailable = isDateUnavailable
+    ? (date: { toString(): string }) => isDateUnavailable(date.toString() as BusinessDate)
+    : undefined;
+  return {
+    open,
+    setOpen,
+    minCal,
+    maxCal,
+    placeholderValue,
+    isDateUnavailable: unavailable,
+  };
 }
 
 /** Shared popover wrapper for DatePicker and DateRangePicker. */

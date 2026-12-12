@@ -19,6 +19,7 @@ import { X } from "../icons";
 import type { Key, Selection } from "../types";
 import { Announcement } from "./Announcement";
 import { Button } from "./Button";
+import { useControlledState } from "./internal/useControlledState";
 import { List, ListRow, type ListRowProps, type ListSelectionMode } from "./List";
 
 function toKeySet(selection: Selection | undefined): Set<string> {
@@ -106,13 +107,13 @@ export function GroupedList({
   formatSelectionAnnouncement = defaultFormatSelectionAnnouncement,
   children,
 }: GroupedListProps) {
-  const isControlled = selectedKeys !== undefined;
-  const [uncontrolledKeys, setUncontrolledKeys] = useState<Set<string>>(() =>
-    toKeySet(defaultSelectedKeys),
+  const [effectiveKeys, setEffectiveKeys] = useControlledState<Selection>(
+    selectedKeys,
+    () => toKeySet(defaultSelectedKeys),
+    onSelectionChange as ((value: Selection) => void) | undefined,
   );
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const effectiveKeys: Selection = isControlled ? selectedKeys : uncontrolledKeys;
   const disabledSet = new Set(disabledKeys ? [...disabledKeys].map(String) : []);
   const selectedCount =
     effectiveKeys === "all"
@@ -129,14 +130,11 @@ export function GroupedList({
   }, [selectedCount, formatSelectionAnnouncement]);
 
   const handleSelectionChange = (next: Set<string>) => {
-    if (!isControlled) setUncontrolledKeys(next);
-    onSelectionChange?.(next);
+    setEffectiveKeys(next);
   };
 
   const handleClear = () => {
-    const empty = new Set<string>();
-    if (!isControlled) setUncontrolledKeys(empty);
-    onSelectionChange?.(empty);
+    setEffectiveKeys(new Set<string>());
   };
 
   // Traverse both GroupBand headers and enabled ListRows with ArrowUp, ArrowDown, Home, End.

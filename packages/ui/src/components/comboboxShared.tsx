@@ -2,22 +2,17 @@
 // ADR-013; PLT-98). Keeps the popover, list, item variants (text, person, project),
 // loading/empty states, and polite result-count announcements in one place.
 import { useContext, useEffect, type ReactNode } from "react";
-import {
-  ComboBoxStateContext,
-  ListBox,
-  ListBoxItem,
-  VisuallyHidden,
-} from "react-aria-components";
+import { ComboBoxStateContext, ListBoxItem, VisuallyHidden } from "react-aria-components";
 import { Check, Icon, Search } from "../icons";
 import type { RegistryIcon } from "../icons/Icon";
 import type { Key } from "../types";
 import { Announcement } from "./Announcement";
 import { Avatar } from "./Avatar";
 import { EmptyState } from "./EmptyState";
+import { ListBoxPopover } from "./internal/ListBoxPopover";
 import type { LabelChipColor } from "./LabelChip";
 import { LoadingState } from "./LoadingState";
 import { useCoverableOpenState } from "./modalLayer";
-import { Popover } from "./Popover";
 import { Spinner } from "./Spinner";
 
 export type ComboboxItemVariant = "text" | "person" | "project";
@@ -137,59 +132,59 @@ export function ComboboxPopoverList({
   hint?: string;
 }) {
   return (
-    <Popover
-      className="vps-combobox__popover"
-      placement="bottom start"
+    <ListBoxPopover<ComboboxItem>
+      popoverClassName="vps-combobox__popover"
+      listClassName="vps-combobox__list"
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-    >
-      {hint ? (
-        <div className="vps-combobox__hint" role="note">
-          {hint}
-        </div>
-      ) : null}
-      {isPending && items.length > 0 ? (
-        <div className="vps-combobox__loading-bar">
-          <Spinner size="sm" label={`Loading ${loadingLabel}`} />
-        </div>
-      ) : null}
-      <ListBox<ComboboxItem>
-        className="vps-combobox__list"
-        renderEmptyState={() =>
-          isPending ? (
-            <div className="vps-combobox__empty">
-              <VisuallyHidden>{`Loading ${loadingLabel}`}</VisuallyHidden>
-              <LoadingState shape="list" label={loadingLabel} />
+      beforeList={
+        <>
+          {hint ? (
+            <div className="vps-combobox__hint" role="note">
+              {hint}
             </div>
-          ) : (
-            <div className="vps-combobox__empty">
-              {renderEmptyState ? (
-                renderEmptyState()
-              ) : (
-                <EmptyState
-                  size="inline"
-                  icon={Search}
-                  title="No results"
-                  description="Try a different search."
-                />
-              )}
+          ) : null}
+          {isPending && items.length > 0 ? (
+            <div className="vps-combobox__loading-bar">
+              <Spinner size="sm" label={`Loading ${loadingLabel}`} />
             </div>
-          )
-        }
-      >
-        {(item) => (
-          <ListBoxItem
-            id={item.id}
-            textValue={item.label}
-            isDisabled={item.isDisabled}
-            className="vps-combobox__item"
-          >
-            {({ isSelected }) => (
-              <ComboboxItemContent item={item} isSelected={isSelected} />
+          ) : null}
+        </>
+      }
+      renderEmptyState={() =>
+        isPending ? (
+          <div className="vps-combobox__empty">
+            <VisuallyHidden>{`Loading ${loadingLabel}`}</VisuallyHidden>
+            <LoadingState shape="list" label={loadingLabel} />
+          </div>
+        ) : (
+          <div className="vps-combobox__empty">
+            {renderEmptyState ? (
+              renderEmptyState()
+            ) : (
+              <EmptyState
+                size="inline"
+                icon={Search}
+                title="No results"
+                description="Try a different search."
+              />
             )}
-          </ListBoxItem>
-        )}
-      </ListBox>
-    </Popover>
+          </div>
+        )
+      }
+    >
+      {(item) => (
+        <ListBoxItem
+          id={item.id}
+          textValue={item.label}
+          isDisabled={item.isDisabled}
+          className="vps-combobox__item"
+        >
+          {({ isSelected }) => (
+            <ComboboxItemContent item={item} isSelected={isSelected} />
+          )}
+        </ListBoxItem>
+      )}
+    </ListBoxPopover>
   );
 }

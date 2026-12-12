@@ -52,39 +52,7 @@
   color: var(--color-text-disabled);
 }
 
-.vps-date-picker__trigger {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  block-size: var(--size-control-sm);
-  inline-size: var(--size-control-sm);
-  padding: 0;
-  color: var(--color-icon-muted);
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-control);
-  cursor: pointer;
-  outline: none;
-}
-.vps-date-picker__trigger[data-hovered] {
-  color: var(--color-icon-default);
-  background: var(--color-bg-hover);
-}
-.vps-date-picker__trigger[data-pressed] {
-  color: var(--color-icon-default);
-  background: var(--color-bg-pressed);
-}
-.vps-date-picker__trigger[data-focus-visible] {
-  outline: var(--focus-ring);
-  outline-offset: calc(var(--focus-ring-offset) * -1);
-}
-.vps-date-picker__trigger[data-disabled] {
-  color: var(--color-text-disabled);
-  background: transparent;
-  cursor: not-allowed;
-}
+/* Trigger button geometry/states live in internal/icon-button.css. */
 
 .vps-date-picker__popover {
   padding: var(--space-8);
@@ -116,36 +84,9 @@
   font-weight: var(--type-subtitle-weight);
 }
 
+/* Nav button geometry/states live in internal/icon-button.css. */
 .vps-calendar__nav {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  block-size: var(--size-control-sm);
-  inline-size: var(--size-control-sm);
-  padding: 0;
   color: var(--color-icon-default);
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-control);
-  cursor: pointer;
-  outline: none;
-}
-.vps-calendar__nav[data-hovered] {
-  background: var(--color-bg-hover);
-}
-.vps-calendar__nav[data-pressed] {
-  background: var(--color-bg-pressed);
-}
-.vps-calendar__nav[data-focus-visible] {
-  outline: var(--focus-ring);
-  outline-offset: calc(var(--focus-ring-offset) * -1);
-}
-.vps-calendar__nav[data-disabled] {
-  color: var(--color-text-disabled);
-  background: transparent;
-  cursor: not-allowed;
 }
 
 .vps-calendar__grid {

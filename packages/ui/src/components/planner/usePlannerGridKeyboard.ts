@@ -10,11 +10,12 @@ import {
   type MouseEvent,
 } from "react";
 import type { Key } from "../../types";
-import { isRtlElement, plannerCellKey, totalNavKey } from "./plannerMath";
+import { plannerCellKey, totalNavKey } from "./plannerMath";
 import { weekPageStep, type IndexedRow, type NavRow, type PlannerWeek } from "./types";
 
 export function usePlannerGridKeyboard(params: {
   gridRef: React.RefObject<HTMLDivElement | null>;
+  isRtl: boolean;
   navRows: readonly NavRow[];
   flatRows: readonly IndexedRow[];
   weeks: readonly PlannerWeek[];
@@ -29,6 +30,7 @@ export function usePlannerGridKeyboard(params: {
 }) {
   const {
     gridRef,
+    isRtl,
     navRows,
     flatRows,
     weeks,
@@ -196,7 +198,7 @@ export function usePlannerGridKeyboard(params: {
 
       const isGroup = kind === "group";
       const effectiveCol = isGroup ? activeFocusRef.current.col : colIdx;
-      const rtl = isRtlElement(gridRef.current);
+      const rtl = isRtl;
 
       switch (event.key) {
         case "ArrowRight": {

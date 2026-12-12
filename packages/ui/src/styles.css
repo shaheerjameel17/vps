@@ -15,6 +15,8 @@
 @import "./components/Keycap.css";
 @import "./components/Tooltip.css";
 @import "./components/Field.css";
+@import "./components/internal/categorical.css";
+@import "./components/internal/icon-button.css";
 
 /* Components. */
 @import "./components/Checkbox.css";

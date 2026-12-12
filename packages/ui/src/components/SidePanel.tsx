@@ -9,12 +9,12 @@ import {
   createContext,
   useContext,
   useId,
-  useState,
   type PropsWithChildren,
   type ReactNode,
 } from "react";
 import { PanelRight } from "../icons";
 import { IconButton, type ButtonSize, type ButtonVariant } from "./Button";
+import { useControlledState } from "./internal/useControlledState";
 import { PanelStack } from "./PanelSection";
 import type { Placement } from "../types";
 
@@ -47,12 +47,10 @@ export function SidePanelProvider({
   onOpenChange,
   children,
 }: PropsWithChildren<SidePanelProviderProps>) {
-  const [openByDefault, setOpenByDefault] = useState(defaultOpen);
-  const open = isOpen ?? openByDefault;
+  const [open, setOpen] = useControlledState(isOpen, defaultOpen, onOpenChange);
   const panelId = useId();
   const toggle = () => {
-    if (isOpen === undefined) setOpenByDefault(!open);
-    onOpenChange?.(!open);
+    setOpen(!open);
   };
   return (
     <SidePanelContext value={{ isOpen: open, toggle, panelId }}>

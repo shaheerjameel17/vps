@@ -14,9 +14,9 @@ import {
 import {
   Button as AriaButton,
   ComboBox as AriaComboBox,
-  Group,
   Input,
   useFilter,
+  useLocale,
 } from "react-aria-components";
 import { ChevronDown, Icon, X } from "../icons";
 import { sizeColumnBoard } from "../tokens/generated/numbers";
@@ -29,7 +29,9 @@ import {
   itemTextValue,
   type ComboboxItem,
 } from "./comboboxShared";
-import { Description, FieldError, Label } from "./Field";
+import { FieldBox } from "./internal/FieldBox";
+import { FieldShell } from "./internal/FieldShell";
+import { useControlledState } from "./internal/useControlledState";
 import { useCoverableOpenState } from "./modalLayer";
 import { selectedSet } from "./selection";
 
@@ -114,12 +116,17 @@ export function MultiSelect({
   maxVisibleChips,
   ...behaviour
 }: MultiSelectProps) {
+  const { direction } = useLocale();
   const [open, setOpen] = useCoverableOpenState(isOpen, defaultOpen, onOpenChange);
   const hasExplicitOpen = isOpen !== undefined || defaultOpen !== undefined;
   const [internalKeys, setInternalKeys] = useState<Set<string>>(() =>
     resolveKeySet(defaultSelectedKeys, items),
   );
-  const [internalInput, setInternalInput] = useState(defaultInputValue ?? "");
+  const [currentInput, handleInputChange] = useControlledState(
+    inputValue,
+    defaultInputValue ?? "",
+    onInputChange,
+  );
   const [isNarrow, setIsNarrow] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [announcements, setAnnouncements] = useState<Array<{ id: number; text: string }>>(
@@ -141,7 +148,6 @@ export function MultiSelect({
     [isControlledKeys, selectedKeys, items, internalKeys],
   );
   const selectedValue = useMemo(() => [...activeKeySet], [activeKeySet]);
-  const currentInput = isControlledInput ? inputValue : internalInput;
   const { contains } = useFilter({ sensitivity: "base" });
   const visiblePool =
     currentInput && !isControlledInput
@@ -214,11 +220,6 @@ export function MultiSelect({
   const commitKeys = (next: Set<string>) => {
     if (!isControlledKeys) setInternalKeys(next);
     onSelectionChange?.(next);
-  };
-
-  const handleInputChange = (next: string) => {
-    if (!isControlledInput) setInternalInput(next);
-    onInputChange?.(next);
   };
 
   const handleAriaSelectionChange = (next: "all" | Iterable<string | number>) => {
@@ -333,10 +334,7 @@ export function MultiSelect({
     index: number,
   ) => {
     if (behaviour.isDisabled) return;
-    const isRtl =
-      chipGroupRef.current !== null &&
-      typeof getComputedStyle === "function" &&
-      getComputedStyle(chipGroupRef.current).direction === "rtl";
+    const isRtl = direction === "rtl";
     const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
     const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
 
@@ -389,94 +387,95 @@ export function MultiSelect({
       inputValue={currentInput}
       onInputChange={handleInputChange}
     >
-      <Label>{label}</Label>
-      <Group ref={boxRef} className="vps-control vps-multi-select__box">
-        <div ref={chipGroupRef} className="vps-multi-select__chips">
-          {visibleItems.map((item, index) => (
-            <span
-              key={item.id}
-              data-chip-id={item.id}
-              tabIndex={
-                behaviour.isDisabled
-                  ? focusableByScript
-                  : item.id === activeRovingId
-                    ? focusableInOrder
-                    : focusableByScript
-              }
-              aria-label={item.label}
-              className="vps-selection-chip vps-multi-select__chip"
-              data-shape="pill"
-              data-disabled={behaviour.isDisabled || undefined}
-              aria-disabled={behaviour.isDisabled || undefined}
-              onFocus={() => setRovingChipId(item.id)}
-              onKeyDown={(event) => handleChipKeyDown(event, item, index)}
-            >
-              {item.variant === "person" ? (
-                <Avatar name={item.label} src={item.avatarSrc} size="xs" decorative />
-              ) : item.variant === "project" ? (
-                <span
-                  className="vps-combobox__project-mark"
-                  data-color={item.color ?? "neutral"}
-                  aria-hidden="true"
-                />
-              ) : item.icon ? (
-                <Icon icon={item.icon} size="sm" color="inherit" />
-              ) : null}
-              <span className="vps-selection-chip__label">{item.label}</span>
+      <FieldShell label={label} description={description} errorMessage={errorMessage}>
+        <FieldBox as="group" ref={boxRef} className="vps-control vps-multi-select__box">
+          <div ref={chipGroupRef} className="vps-multi-select__chips">
+            {visibleItems.map((item, index) => (
+              <span
+                key={item.id}
+                data-chip-id={item.id}
+                tabIndex={
+                  behaviour.isDisabled
+                    ? focusableByScript
+                    : item.id === activeRovingId
+                      ? focusableInOrder
+                      : focusableByScript
+                }
+                aria-label={item.label}
+                className="vps-selection-chip vps-multi-select__chip"
+                data-shape="pill"
+                data-disabled={behaviour.isDisabled || undefined}
+                aria-disabled={behaviour.isDisabled || undefined}
+                onFocus={() => setRovingChipId(item.id)}
+                onKeyDown={(event) => handleChipKeyDown(event, item, index)}
+              >
+                {item.variant === "person" ? (
+                  <Avatar name={item.label} src={item.avatarSrc} size="xs" decorative />
+                ) : item.variant === "project" ? (
+                  <span
+                    className="vps-combobox__project-mark"
+                    data-color={item.color ?? "neutral"}
+                    aria-hidden="true"
+                  />
+                ) : item.icon ? (
+                  <Icon icon={item.icon} size="sm" color="inherit" />
+                ) : null}
+                <span className="vps-selection-chip__label">{item.label}</span>
+                <button
+                  type="button"
+                  tabIndex={focusableByScript}
+                  className="vps-selection-chip__remove"
+                  aria-label={`Remove ${item.label}`}
+                  disabled={behaviour.isDisabled || behaviour.isReadOnly}
+                  onClick={() => {
+                    const nextFocus: Key | "input" =
+                      visibleItems[index + 1]?.id ??
+                      visibleItems[index - 1]?.id ??
+                      "input";
+                    removeKeys(new Set([item.id]), nextFocus);
+                  }}
+                >
+                  <Icon icon={X} size="sm" color="inherit" />
+                </button>
+              </span>
+            ))}
+            {hiddenCount > 0 ? (
               <button
                 type="button"
-                tabIndex={focusableByScript}
-                className="vps-selection-chip__remove"
-                aria-label={`Remove ${item.label}`}
-                disabled={behaviour.isDisabled || behaviour.isReadOnly}
-                onClick={() => {
-                  const nextFocus: Key | "input" =
-                    visibleItems[index + 1]?.id ?? visibleItems[index - 1]?.id ?? "input";
-                  removeKeys(new Set([item.id]), nextFocus);
-                }}
+                className="vps-selection-chip vps-multi-select__overflow"
+                data-shape="pill"
+                data-overflow="true"
+                aria-label={`Show ${hiddenCount} more selected`}
+                disabled={behaviour.isDisabled}
+                onClick={() => setIsExpanded(true)}
+              >
+                +{hiddenCount}
+              </button>
+            ) : null}
+            <Input
+              ref={inputRef}
+              className="vps-combobox__input vps-multi-select__input"
+              placeholder={selectedItems.length === 0 ? placeholder : ""}
+              onKeyDown={handleKeyDown}
+            />
+          </div>
+          <span className="vps-combobox__actions">
+            {canClear ? (
+              <button
+                type="button"
+                className="vps-combobox__clear"
+                aria-label={clearLabel}
+                onClick={handleClearAll}
               >
                 <Icon icon={X} size="sm" color="inherit" />
               </button>
-            </span>
-          ))}
-          {hiddenCount > 0 ? (
-            <button
-              type="button"
-              className="vps-selection-chip vps-multi-select__overflow"
-              data-shape="pill"
-              data-overflow="true"
-              aria-label={`Show ${hiddenCount} more selected`}
-              disabled={behaviour.isDisabled}
-              onClick={() => setIsExpanded(true)}
-            >
-              +{hiddenCount}
-            </button>
-          ) : null}
-          <Input
-            ref={inputRef}
-            className="vps-combobox__input vps-multi-select__input"
-            placeholder={selectedItems.length === 0 ? placeholder : ""}
-            onKeyDown={handleKeyDown}
-          />
-        </div>
-        <span className="vps-combobox__actions">
-          {canClear ? (
-            <button
-              type="button"
-              className="vps-combobox__clear"
-              aria-label={clearLabel}
-              onClick={handleClearAll}
-            >
-              <Icon icon={X} size="sm" color="inherit" />
-            </button>
-          ) : null}
-          <AriaButton className="vps-combobox__trigger" aria-label="Toggle options">
-            <Icon icon={ChevronDown} size="md" color="inherit" />
-          </AriaButton>
-        </span>
-      </Group>
-      {description ? <Description>{description}</Description> : null}
-      <FieldError>{errorMessage}</FieldError>
+            ) : null}
+            <AriaButton className="vps-combobox__trigger" aria-label="Toggle options">
+              <Icon icon={ChevronDown} size="md" color="inherit" />
+            </AriaButton>
+          </span>
+        </FieldBox>
+      </FieldShell>
       <ComboboxAnnouncer isPending={isPending} loadingLabel={loadingLabel} />
       {announcements.map((item) => (
         <Announcement key={item.id} text={item.text} />

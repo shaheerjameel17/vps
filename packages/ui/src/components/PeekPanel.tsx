@@ -10,17 +10,12 @@
 // Keys, while it is open: Escape closes it from anywhere on the page, and J and K step to the
 // next and previous item (PRD-008 §5 list keys). A key another control has used, a modal, a
 // menu, a list box or a text field keeps its own meaning.
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type FocusEvent,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useRef, type FocusEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, X } from "../icons";
 import { Breadcrumb, type BreadcrumbItem } from "./Breadcrumb";
 import { IconButton } from "./Button";
+import { useControlledState } from "./internal/useControlledState";
+import { useFocusReturn } from "./internal/useFocusReturn";
 import { hasOpenModal, useIsModalOpen } from "./modalLayer";
 
 /** The list keys of PRD-008 §5 that step through items, and the key that closes. */
@@ -87,40 +82,34 @@ export function PeekPanel({
   returnFocus,
   children,
 }: PeekPanelProps) {
-  const [openByDefault, setOpenByDefault] = useState(defaultOpen);
-  const open = isOpen ?? openByDefault;
+  const [open, setOpen] = useControlledState(isOpen, defaultOpen, onOpenChange);
   const panelRef = useRef<HTMLDivElement>(null);
-  const openerRef = useRef<HTMLElement | null>(null);
   const hasStepped = useRef(false);
   const hadFocus = useRef(false);
-  const wasOpen = useRef(isOpen === undefined && defaultOpen);
   const current = breadcrumb.at(-1)?.label ?? "";
   const stepping = onPrevious !== undefined || onNext !== undefined;
+
+  // Focus moves into the panel when it opens. If it is closed from outside while focus was in
+  // it, focus goes back to the element that opened it rather than being lost.
+  const openerRef = useFocusReturn(open, {
+    initialOpen: isOpen === undefined && defaultOpen,
+    containerRef: panelRef,
+    onOpen: () => panelRef.current?.focus({ preventScroll: true }),
+    shouldRestore: () => {
+      if (hadFocus.current && document.activeElement === document.body) {
+        hadFocus.current = false;
+        return true;
+      }
+      return false;
+    },
+  });
 
   const close = useCallback(() => {
     const target = returnFocus?.() ?? openerRef.current;
     hadFocus.current = false;
-    if (isOpen === undefined) setOpenByDefault(false);
-    onOpenChange?.(false);
+    setOpen(false);
     if (target?.isConnected) target.focus();
-  }, [returnFocus, isOpen, onOpenChange]);
-
-  // Focus moves into the panel when it opens. If it is closed from outside while focus was in
-  // it, focus goes back to the element that opened it rather than being lost.
-  useEffect(() => {
-    if (open === wasOpen.current) return;
-    wasOpen.current = open;
-    if (open) {
-      const active = document.activeElement;
-      if (active instanceof HTMLElement && !panelRef.current?.contains(active)) {
-        openerRef.current = active;
-      }
-      panelRef.current?.focus({ preventScroll: true });
-    } else if (hadFocus.current && document.activeElement === document.body) {
-      hadFocus.current = false;
-      openerRef.current?.focus();
-    }
-  }, [open]);
+  }, [returnFocus, setOpen, openerRef]);
 
   // A step button that reaches the end is disabled, and a disabled button drops focus. After
   // a step, keep focus in the panel.
