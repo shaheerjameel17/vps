@@ -84,6 +84,7 @@ export function InboxList({
   return (
     <ActionsContext value={{ onDone, onSnooze, onToggleRead }}>
       {/* The wrapper only listens: key events bubble up to it from the rows. It adds no box. */}
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- event delegation wrapper catching bubbling row keydown events */}
       <div className="vps-inbox-list" onKeyDown={onKeyDown}>
         <List {...props} selectionMode="none" onAction={onAction}>
           {children}

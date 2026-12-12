@@ -165,6 +165,7 @@ export function MultiSelect({
   // Cache seen items for selected keys so chips survive async search narrowing.
   for (const key of activeKeySet) {
     const fresh = itemsById.get(key) ?? getItem?.(key);
+    // eslint-disable-next-line react-hooks/refs -- caches last seen item objects by key so selected chips keep labels across async search narrowing without extra state renders
     if (fresh) seenItemsRef.current.set(key, fresh);
   }
 
@@ -182,7 +183,15 @@ export function MultiSelect({
     seenItemsRef.current.get(key) ?? { id: key, label: key };
 
   const selectedItems = useMemo(
-    () => [...activeKeySet].map(resolveItem),
+    () =>
+      [...activeKeySet].map(
+        // eslint-disable-next-line react-hooks/refs -- reads cached item labels populated above for keys temporarily absent from async search results
+        (key): ComboboxItem =>
+          itemsById.get(key) ??
+          getItem?.(key) ??
+          // eslint-disable-next-line react-hooks/refs -- reads cached item labels populated above for keys temporarily absent from async search results
+          seenItemsRef.current.get(key) ?? { id: key, label: key },
+      ),
     [activeKeySet, itemsById, getItem],
   );
 
@@ -391,6 +400,7 @@ export function MultiSelect({
         <FieldBox as="group" ref={boxRef} className="vps-control vps-multi-select__box">
           <div ref={chipGroupRef} className="vps-multi-select__chips">
             {visibleItems.map((item, index) => (
+              /* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- roving-tabindex chip managed by Arrow/Backspace keyboard handler inside composite input group */
               <span
                 key={item.id}
                 data-chip-id={item.id}

@@ -78,6 +78,7 @@ export function Tooltip({
 
   useEffect(() => {
     if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- arms exit-animation guard when tooltip opens
       setAllowExit(true);
       return undefined;
     }

@@ -141,6 +141,7 @@ function Content({
           <Icon icon={Search} size="md" color="inherit" />
         </span>
         {context ? <ContextChip text={context} onRemove={removeContext} /> : null}
+        {/* eslint-disable-next-line jsx-a11y/no-autofocus -- command palette modal moves focus straight to its search input on open */}
         <SearchField autoFocus aria-label={searchLabel} className="vps-palette__field">
           <Input
             ref={input}
@@ -158,6 +159,7 @@ function Content({
       <div
         ref={results}
         className="vps-palette__results"
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region is focusable only while it overflows (axe scrollable-region-focusable)
         tabIndex={resultsScroll ? 0 : undefined}
       >
         <Menu

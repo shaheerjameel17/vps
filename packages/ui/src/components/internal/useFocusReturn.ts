@@ -32,7 +32,9 @@ export function useFocusReturn(
   const openerRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(initialOpen);
   const callbacksRef = useRef({ onOpen, shouldRestore });
-  callbacksRef.current = { onOpen, shouldRestore };
+  useEffect(() => {
+    callbacksRef.current = { onOpen, shouldRestore };
+  });
 
   useEffect(() => {
     if (isOpen === wasOpenRef.current) return;

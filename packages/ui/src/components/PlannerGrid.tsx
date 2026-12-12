@@ -86,7 +86,10 @@ export function PlannerGrid({
 
   const isModalOpen = useIsModalOpen();
   useEffect(() => {
-    if (isModalOpen && openCellKey !== null) setOpenCellKey(null);
+    if (isModalOpen && openCellKey !== null) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- close open cell popover permanently when a modal layer opens above it
+      setOpenCellKey(null);
+    }
   }, [isModalOpen, openCellKey]);
 
   const model = usePlannerModel({ weeks, rows, groups, showTotals, copy });
@@ -103,6 +106,7 @@ export function PlannerGrid({
     selectCell,
   });
 
+  const { closePopoverAndReturnFocus } = keyboard;
   const openCellContext = useMemo((): PlannerCellContext | null => {
     if (!openCellKey) return null;
     const pos = model.cellPositionByKey.get(openCellKey);
@@ -120,9 +124,9 @@ export function PlannerGrid({
       tentativePercent: entry.derived.tentativePercent,
       capacityMinutes: entry.derived.capacityMinutes,
       band: entry.derived.band,
-      close: () => keyboard.closePopoverAndReturnFocus(openCellKey),
+      close: () => closePopoverAndReturnFocus(openCellKey),
     };
-  }, [openCellKey, model, weeks, keyboard.closePopoverAndReturnFocus]);
+  }, [openCellKey, model, weeks, closePopoverAndReturnFocus]);
 
   return (
     <div className="vps-planner">
@@ -153,6 +157,7 @@ export function PlannerGrid({
         </div>
       ) : (
         <div className="vps-planner__scroll">
+          {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus -- roving tabindex lives on gridcells per WAI-ARIA Grid Pattern */}
           <div
             ref={gridRef}
             className="vps-planner__table"

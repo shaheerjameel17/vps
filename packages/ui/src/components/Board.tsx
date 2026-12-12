@@ -43,6 +43,7 @@ export function Board<T extends object>({
   const lastFocusedKey = useRef<Key | null>(null);
   const { direction } = useLocale();
   // After every render, as columns can change places without joining or leaving.
+  // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect -- intentionally re-measure DOM order after every render so in-place column reordering updates the tab stop
   useLayoutEffect(() => setFirstColumn(firstInDocument(occupied)));
   const activeColumn =
     focusedColumn !== undefined && occupied.has(focusedColumn)

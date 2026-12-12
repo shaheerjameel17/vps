@@ -168,6 +168,7 @@ export function useCoverableOpenState(
 
   useEffect(() => {
     if (open && covered && isOpen === undefined) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- dismisses uncontrolled overlay when a modal layer opens above it
       setUncontrolled(false);
       onOpenChange?.(false);
     }

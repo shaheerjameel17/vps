@@ -9,6 +9,7 @@ export function useIsScrollable(ref: RefObject<HTMLElement | null>): boolean {
   const [scrolls, setScrolls] = useState(false);
   // After every render, so content that grows or shrinks is measured even where the browser
   // pauses resize observers (a page in the background).
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally re-measure scrollHeight/clientHeight after every render when ResizeObserver may be paused
   useLayoutEffect(() => {
     const element = ref.current;
     if (element) setScrolls(element.scrollHeight > element.clientHeight);
