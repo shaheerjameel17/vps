@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { objectPageStackWidth } from "./breakpoints";
 import type { HeadingLevel } from "../types";
+import { SidePanelSurface } from "./SidePanel";
 
 export { objectPageStackWidth };
 
@@ -93,15 +94,15 @@ export function ObjectPage({
       </div>
 
       {hasPanel ? (
-        <aside
+        <SidePanelSurface
           id={panelId}
           className="vps-object-page__panel"
+          innerClassName="vps-object-page__panel-inner"
           aria-label={panelLabel}
-          data-open={isPanelOpen ? "" : undefined}
-          inert={!isPanelOpen}
+          isOpen={isPanelOpen}
         >
-          <div className="vps-object-page__panel-inner">{panel}</div>
-        </aside>
+          {panel}
+        </SidePanelSurface>
       ) : null}
     </div>
   );

@@ -61,6 +61,15 @@
   align-self: stretch;
 }
 
+.vps-app-shell[data-sidebar-mode="overlay"] {
+  --vps-drawer-shift: -100%;
+}
+
+.vps-app-shell[data-sidebar-mode="overlay"]:dir(rtl),
+.vps-app-shell[data-sidebar-mode="overlay"][dir="rtl"] {
+  --vps-drawer-shift: 100%;
+}
+
 .vps-app-shell[data-sidebar-mode="overlay"] .vps-app-shell__sidebar {
   position: fixed;
   inset-block: 0;
@@ -73,7 +82,7 @@
   box-shadow: var(--elevation-3);
   visibility: hidden;
   pointer-events: none;
-  transform: translateX(-100%);
+  transform: translateX(var(--vps-drawer-shift));
 }
 
 .vps-app-shell[data-sidebar-mode="overlay"][data-sidebar-open="true"]
@@ -81,6 +90,13 @@
   visibility: visible;
   pointer-events: auto;
   transform: none;
+  outline: none;
+}
+
+.vps-app-shell[data-sidebar-mode="overlay"][data-sidebar-open="true"]
+  .vps-app-shell__sidebar:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
 }
 
 .vps-app-shell__sidebar-host {
@@ -139,43 +155,12 @@
   outline-offset: calc(var(--focus-ring-offset) * -1);
 }
 
-/* Collapsed sidebar overlay drawer: modal over bg.scrim, docked to inline-start. */
+/* Collapsed sidebar overlay drawer: modal scrim and close button row. */
 .vps-app-shell__drawer-overlay {
   position: fixed;
   inset: 0;
   z-index: var(--z-modal);
-  display: flex;
-  align-items: stretch;
-  justify-content: flex-start;
   background: var(--color-bg-scrim);
-}
-.vps-app-shell__drawer-overlay[data-entering] {
-  animation: vps-app-shell-fade var(--motion-fast) var(--motion-easing-standard);
-}
-.vps-app-shell__drawer-overlay[data-exiting] {
-  animation: vps-app-shell-fade var(--motion-fast) var(--motion-easing-exit) reverse;
-}
-
-.vps-app-shell__drawer-modal {
-  display: flex;
-  inline-size: var(--size-nav-sidebar);
-  max-inline-size: 100%;
-  min-block-size: 0;
-  outline: none;
-}
-
-.vps-app-shell__drawer {
-  position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-inline-size: 0;
-  min-block-size: 0;
-  box-sizing: border-box;
-  background: var(--color-bg-canvas);
-  border-inline-end: var(--border-width-default) solid var(--color-border-default);
-  box-shadow: var(--elevation-3);
-  outline: none;
 }
 
 .vps-app-shell__drawer-close {
@@ -184,23 +169,4 @@
   justify-content: flex-end;
   padding-block-start: var(--space-8);
   padding-inline: var(--space-8);
-}
-
-.vps-app-shell__drawer-body {
-  display: flex;
-  flex: 1;
-  min-block-size: 0;
-}
-
-@keyframes vps-app-shell-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vps-app-shell__drawer-overlay[data-entering],
-  .vps-app-shell__drawer-overlay[data-exiting] {
-    animation: none;
-  }
 }

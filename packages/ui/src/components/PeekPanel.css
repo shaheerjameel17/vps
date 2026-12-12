@@ -71,12 +71,6 @@
   outline-offset: calc(var(--focus-ring-offset) * -1);
 }
 
-@media (pointer: coarse) {
-  .vps-peek__link {
-    min-block-size: var(--size-touch);
-  }
-}
-
 @keyframes vps-peek-in {
   from {
     opacity: 0;

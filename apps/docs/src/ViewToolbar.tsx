@@ -212,7 +212,7 @@ export function ViewToolbarPage() {
         ],
         [
           "Side panel toggle",
-          "Circle ToggleButton (PanelRight) with aria-pressed and optional aria-controls.",
+          "Circle PanelToggle (PanelRight) with aria-expanded and optional aria-controls.",
         ],
         [
           "Narrow overflow",
@@ -249,7 +249,7 @@ export function ViewToolbarPage() {
           </SpecimenRow>
         </>
       }
-      statesNote="Active toggles carry aria-pressed with bg.pressed + border.field (3:1+ in both themes). Logical CSS properties mirror the toolbar automatically in RTL."
+      statesNote="Active Insights toggle carries aria-pressed; Side panel renders PanelToggle with aria-expanded and aria-controls. Both use bg.pressed + border.field (3:1+ in both themes). Logical CSS properties mirror the toolbar automatically in RTL."
       states={
         <SpecimenRow label="Right-to-left (RTL)">
           <ToolbarFrame dir="rtl">
@@ -292,7 +292,7 @@ export function ViewToolbarPage() {
       ]}
       accessibility={[
         "The toolbar uses role='toolbar' with an accessible label (default 'View options').",
-        "Insights and Side panel use React Aria ToggleButton with aria-pressed and optional aria-controls.",
+        "Insights uses React Aria ToggleButton with aria-pressed; Side panel renders PanelToggle with disclosure semantics (aria-expanded and aria-controls).",
         "When collapsed at narrow widths, Insights and Side panel remain toggleable inside the 'More view options' menu.",
       ]}
       doItems={[

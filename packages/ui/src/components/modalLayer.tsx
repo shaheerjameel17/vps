@@ -76,9 +76,14 @@ function getServerSnapshot(): readonly string[] {
   return emptyStack;
 }
 
-/** Whether any Vulto modal (Dialog, ConfirmDialog, CommandPalette) is currently open. */
+/** Whether any Vulto modal (Dialog, ConfirmDialog, CommandPalette, AppShell drawer) is currently open. */
 export function hasOpenModal(): boolean {
   return getModalStore().stack.length > 0;
+}
+
+/** Whether the given modal layer id is currently the topmost open modal. */
+export function isTopModal(id: string): boolean {
+  return getModalStore().stack.at(-1) === id;
 }
 
 /**
@@ -92,7 +97,7 @@ export function useIsModalOpen(): boolean {
 }
 
 /** The modal an overlay's trigger is in: null on the page itself. */
-const ModalContext = createContext<string | null>(null);
+export const ModalContext = createContext<string | null>(null);
 
 /** Where a trigger is when it is drawn above every modal, so nothing covers it. */
 const aboveModals = "above-modals";
@@ -102,11 +107,16 @@ export function AboveModals({ children }: PropsWithChildren) {
   return <ModalContext.Provider value={aboveModals}>{children}</ModalContext.Provider>;
 }
 
-/** Wraps a modal's content for as long as it is on screen. */
-export function ModalLayer({ children }: PropsWithChildren) {
+/**
+ * Registers a modal layer on the global stack while `isActive` is true, returning its id (or
+ * `null` while inactive). Lets a persistent host such as the `AppShell` overlay drawer join
+ * the modal stack without unmounting and remounting its children when it opens or closes.
+ */
+export function useModalLayer(isActive: boolean): string | null {
   // Unique across React roots and duplicate package copies via the shared global counter.
   const [id] = useState(() => `vps-modal-${++getModalStore().nextId}`);
   useLayoutEffect(() => {
+    if (!isActive) return undefined;
     const store = getModalStore();
     store.stack.push(id);
     notify(store);
@@ -115,7 +125,13 @@ export function ModalLayer({ children }: PropsWithChildren) {
       if (index !== -1) store.stack.splice(index, 1);
       notify(store);
     };
-  }, [id]);
+  }, [id, isActive]);
+  return isActive ? id : null;
+}
+
+/** Wraps a modal's content for as long as it is on screen. */
+export function ModalLayer({ children }: PropsWithChildren) {
+  const id = useModalLayer(true);
   return <ModalContext.Provider value={id}>{children}</ModalContext.Provider>;
 }
 

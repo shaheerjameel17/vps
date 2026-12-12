@@ -115,16 +115,16 @@ export const KeyboardWalkthrough: Story = {
     );
     await waitFor(() => expect(displayBtn).toHaveFocus());
 
-    // Insights and Side panel toggle aria-pressed via Space.
+    // Insights toggles aria-pressed; Side panel (PanelToggle) toggles aria-expanded via Space.
     await expect(insightsBtn).toHaveAttribute("aria-pressed", "false");
     insightsBtn.focus();
     await userEvent.keyboard(" ");
     await expect(insightsBtn).toHaveAttribute("aria-pressed", "true");
 
-    await expect(panelBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(panelBtn).toHaveAttribute("aria-expanded", "true");
     panelBtn.focus();
     await userEvent.keyboard(" ");
-    await expect(panelBtn).toHaveAttribute("aria-pressed", "false");
+    await expect(panelBtn).toHaveAttribute("aria-expanded", "false");
   },
 };
 

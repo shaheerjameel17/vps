@@ -82,10 +82,10 @@ describe("PLT-53 ObjectPage markup and landmarks", () => {
     );
     expect(html).toContain('<h2 class="vps-object-page__section-title">Comments</h2>');
     expect(html).toContain(
-      '<aside id="task-props-panel" class="vps-object-page__panel" aria-label="Task properties" data-open="">',
+      '<aside id="task-props-panel" class="vps-side-panel vps-object-page__panel" aria-label="Task properties" data-open="">',
     );
     expect(html).not.toContain(
-      'id="task-props-panel" class="vps-object-page__panel" aria-label="Task properties" inert=""',
+      'id="task-props-panel" class="vps-side-panel vps-object-page__panel" aria-label="Task properties" inert=""',
     );
   });
 

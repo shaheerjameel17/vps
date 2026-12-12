@@ -18,6 +18,7 @@
 }
 
 .vps-view-toolbar__item[data-active] .vps-button,
+.vps-view-toolbar__item[data-expanded] .vps-button,
 .vps-view-toolbar__toggle[data-selected] {
   --vps-button-bg: var(--color-bg-pressed);
   --vps-button-border: var(--color-border-field);

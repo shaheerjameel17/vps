@@ -81,9 +81,3 @@
   align-items: center;
   gap: var(--space-4);
 }
-
-@media (pointer: coarse) {
-  .vps-page-header__link {
-    min-block-size: var(--size-topbar);
-  }
-}

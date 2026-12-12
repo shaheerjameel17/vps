@@ -1,5 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { AppShell, VultoProvider } from "@vps/ui";
+import {
+  AppShell,
+  Button,
+  Dialog,
+  MenuItem,
+  PageHeader,
+  Sidebar,
+  SidebarSwitcher,
+  VultoProvider,
+} from "@vps/ui";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AppShellPage, RealisticAppShell, ShellFrame } from "./AppShell";
 import { LiveVpsSidebar } from "./Sidebar";
@@ -158,6 +167,123 @@ export const OverlaySidebar: Story = {
     );
     await expect(dialog).toBeInTheDocument();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(
+        within(document.body).queryByRole("dialog", { name: "Navigation" }),
+      ).not.toBeInTheDocument(),
+    );
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() => expect(toggle).toHaveFocus());
+  },
+};
+
+/** RTL overlay drawer driven by `VultoProvider locale="ar"` (logical placement and Escape). */
+export const RtlOverlayDrawer: Story = {
+  name: "RTL overlay drawer",
+  ...noFrame,
+  parameters: { layout: "padded" },
+  render: () => (
+    <VultoProvider locale="ar" platform="other">
+      <ShellFrame narrow>
+        <RealisticAppShell sidebarMode="overlay" />
+      </ShellFrame>
+    </VultoProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    const shell = canvasElement.querySelector(".vps-app-shell");
+    await expect(shell).toHaveAttribute("dir", "rtl");
+    const toggle = view.getByRole("button", { name: "Open navigation" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    toggle.focus();
+    await userEvent.keyboard("{Enter}");
+    const drawer = await waitFor(() =>
+      within(document.body).getByRole("dialog", { name: "Navigation" }),
+    );
+    await expect(drawer).toBeInTheDocument();
+    await expect(document.documentElement).toHaveAttribute("data-modal-open", "true");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(
+        within(document.body).queryByRole("dialog", { name: "Navigation" }),
+      ).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(toggle).toHaveFocus());
+  },
+};
+
+/** Nested overlays inside the AppShell drawer: Escape closes only the topmost overlay. */
+export const OverlayDrawerNestedOverlays: Story = {
+  name: "Overlay drawer nested overlays",
+  ...noFrame,
+  parameters: { layout: "padded" },
+  render: () => (
+    <ShellFrame narrow>
+      <AppShell
+        sidebarMode="overlay"
+        header={<PageHeader breadcrumb={[{ label: "Overview" }]} />}
+        sidebar={
+          <Sidebar
+            aria-label="Primary"
+            header={
+              <SidebarSwitcher label="Vulto" mark="V">
+                <MenuItem id="workspace-settings">Workspace settings</MenuItem>
+              </SidebarSwitcher>
+            }
+          >
+            <Dialog
+              title="Drawer dialog"
+              trigger={<Button variant="secondary">Open dialog</Button>}
+            >
+              <p>Dialog opened from inside the overlay drawer.</p>
+            </Dialog>
+          </Sidebar>
+        }
+      >
+        <p>Main workspace content area.</p>
+      </AppShell>
+    </ShellFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    const toggle = view.getByRole("button", { name: "Open navigation" });
+    toggle.focus();
+    await userEvent.keyboard("{Enter}");
+    const drawer = await waitFor(() =>
+      within(document.body).getByRole("dialog", { name: "Navigation" }),
+    );
+
+    // 1. Open switcher menu inside the drawer; Escape closes only the menu.
+    const switcher = within(drawer).getByRole("button", { name: "Vulto" });
+    await userEvent.click(switcher);
+    await waitFor(() =>
+      expect(within(document.body).getByRole("menu")).toBeInTheDocument(),
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(within(document.body).queryByRole("menu")).not.toBeInTheDocument(),
+    );
+    await expect(drawer).toBeInTheDocument();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    // 2. Open a Dialog from inside the drawer; Escape closes only the dialog.
+    const openDialogBtn = within(drawer).getByRole("button", { name: "Open dialog" });
+    await userEvent.click(openDialogBtn);
+    const innerDialog = await waitFor(() =>
+      within(document.body).getByRole("dialog", { name: "Drawer dialog" }),
+    );
+    await expect(innerDialog).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(
+        within(document.body).queryByRole("dialog", { name: "Drawer dialog" }),
+      ).not.toBeInTheDocument(),
+    );
+    await expect(drawer).toBeInTheDocument();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    // 3. Next Escape closes the drawer itself and returns focus to the toggle.
     await userEvent.keyboard("{Escape}");
     await waitFor(() =>
       expect(

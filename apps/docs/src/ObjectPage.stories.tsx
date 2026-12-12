@@ -48,14 +48,15 @@ export const CombinedObjectPage: Story = {
     const panel = view.getByRole("complementary", { name: "Task properties" });
     await expect(panel).toBeVisible();
 
-    // 2. Panel toggle hides and shows the whole properties panel.
+    // 2. Panel toggle (disclosure semantics) hides and shows the whole properties panel.
     const toggle = view.getByRole("button", { name: "Properties panel" });
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(toggle).toHaveAttribute("aria-controls", panel.id);
     await userEvent.click(toggle);
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(panel).toHaveAttribute("inert");
     await userEvent.click(toggle);
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(panel).not.toHaveAttribute("inert");
 
     // 3. Collapsible PanelSection disclosure toggles aria-expanded via keyboard.
@@ -91,12 +92,13 @@ export const PanelHidden: Story = {
   play: async ({ canvasElement }) => {
     const view = within(canvasElement);
     const toggle = view.getByRole("button", { name: "Properties panel" });
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
     const panel = canvasElement.querySelector('aside[aria-label="Task properties"]');
     await expect(panel).not.toBeNull();
+    await expect(toggle).toHaveAttribute("aria-controls", panel?.id ?? "");
     await expect(panel).toHaveAttribute("inert");
     await userEvent.click(toggle);
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
     const visiblePanel = view.getByRole("complementary", { name: "Task properties" });
     await expect(visiblePanel).not.toHaveAttribute("inert");
   },
