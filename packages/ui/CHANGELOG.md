@@ -5,6 +5,8 @@ Breaking changes are marked **BREAKING**.
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-13
+
 ### Fixed
 
 - **`DurationField` form submit and reset (`PLT-121`, `ENG-006` §19.7, §20.2; audit `B-02`):** commits valid drafts synchronously on owning-form `submit` (capture-phase `submit` listener updating the hidden input synchronously, with microtask restore for controlled values, so Enter, submit button click without blur, and `form.requestSubmit()` all submit canonical integer minutes), blocks invalid drafts with the existing `FieldShell` error path, and listens for owning-form `reset` with cleanup to restore `defaultValue` (or empty), clear draft text and internal error, and reset the hidden input.
@@ -130,11 +132,11 @@ Breaking changes are marked **BREAKING**.
   skeleton loading state.
 - **`ViewToolbar` (`PLT-51`, `PLT-35`):** view toolbar pattern for `PageHeader`'s `tabBarActions`
   slot, holding circle icon buttons for filter (menu or popover), display options, insights
-  (`aria-pressed`), and side panel toggle (`aria-pressed`). Collapses secondary toggles into a
+  (`aria-pressed`), and side panel toggle (`aria-expanded` and `aria-controls` via `PanelToggle`). Collapses secondary toggles into a
   "More view options" overflow menu below `size.overlay.dialog-sm` (400 px) so narrow widths never
   overflow.
 - **`DisplayOptions` (`PLT-51`, `PLT-35`):** Display options popover pattern with a minimal
-  segmented List / Board / Timeline layout switcher (pending `PLT-62`), grouping, sub-grouping,
+  segmented List / Board layout switcher (`SegmentedControl`), grouping, sub-grouping,
   and ordering selects, boolean switches, and selectable display-property pills with a non-colour
   check cue.
 - **`GroupedList` (`PLT-51`):** list with collapsible `GroupBand` headers (adding `ArrowLeft` /
