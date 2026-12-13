@@ -120,3 +120,111 @@ describe("PLT-107 calendar target size >= 24 px (WCAG 2.5.8)", () => {
     }
   }
 });
+
+describe("PLT-123 B-06 calendar day cell accessible names (localized, no SR span)", () => {
+  it("announces today, holiday, non-working day, selected, and unavailable in en-US", async () => {
+    render(
+      <VultoProvider locale="en-US" today={day("2026-12-15")}>
+        <DatePicker
+          label="Due date"
+          defaultOpen
+          defaultValue={day("2026-12-14")}
+          holidays={[
+            day("2026-12-24"),
+            { date: day("2026-12-25"), label: "Christmas Day" },
+          ]}
+          isNonWorkingDay={(d) => d === "2026-12-19"}
+          isDateUnavailable={(d) => d === "2026-12-17"}
+        />
+      </VultoProvider>,
+    );
+
+    const grid = await within(document.body).findByRole("grid");
+    expect(grid.querySelector(".vps-calendar__sr")).toBeNull();
+
+    const selected = within(grid).getByRole("button", { name: /December 14, 2026/ });
+    expect(selected.getAttribute("aria-label")).toBe(
+      "Monday, December 14, 2026 selected",
+    );
+
+    const today = within(grid).getByRole("button", { name: /December 15, 2026/ });
+    expect(today.getAttribute("aria-label")).toBe("Tuesday, December 15, 2026, today");
+
+    const unavailable = within(grid).getByRole("button", { name: /December 17, 2026/ });
+    expect(unavailable.getAttribute("aria-label")).toBe(
+      "Thursday, December 17, 2026, unavailable",
+    );
+
+    const nonWorking = within(grid).getByRole("button", { name: /December 19, 2026/ });
+    expect(nonWorking.getAttribute("aria-label")).toBe(
+      "Saturday, December 19, 2026, non-working day",
+    );
+
+    const unnamedHoliday = within(grid).getByRole("button", {
+      name: /December 24, 2026/,
+    });
+    expect(unnamedHoliday.getAttribute("aria-label")).toBe(
+      "Thursday, December 24, 2026, holiday",
+    );
+
+    const namedHoliday = within(grid).getByRole("button", { name: /December 25, 2026/ });
+    expect(namedHoliday.getAttribute("aria-label")).toBe(
+      "Friday, December 25, 2026, Christmas Day, holiday",
+    );
+  });
+
+  it("announces today, holiday, non-working day, selected, and unavailable in de-DE", async () => {
+    render(
+      <VultoProvider locale="de-DE" today={day("2026-12-15")}>
+        <DatePicker
+          label="Fälligkeitsdatum"
+          defaultOpen
+          defaultValue={day("2026-12-14")}
+          holidays={[
+            day("2026-12-24"),
+            { date: day("2026-12-25"), label: "Weihnachten" },
+          ]}
+          isNonWorkingDay={(d) => d === "2026-12-19"}
+          isDateUnavailable={(d) => d === "2026-12-17"}
+        />
+      </VultoProvider>,
+    );
+
+    const grid = await within(document.body).findByRole("grid");
+    expect(grid.querySelector(".vps-calendar__sr")).toBeNull();
+
+    const selected = within(grid).getByRole("button", { name: /14\. Dezember 2026/ });
+    expect(selected.getAttribute("aria-label")).toBe(
+      "Montag, 14. Dezember 2026 ausgewählt",
+    );
+
+    const today = within(grid).getByRole("button", { name: /15\. Dezember 2026/ });
+    expect(today.getAttribute("aria-label")).toBe("Dienstag, 15. Dezember 2026, heute");
+
+    const unavailable = within(grid).getByRole("button", {
+      name: /17\. Dezember 2026/,
+    });
+    expect(unavailable.getAttribute("aria-label")).toBe(
+      "Donnerstag, 17. Dezember 2026, nicht verfügbar",
+    );
+
+    const nonWorking = within(grid).getByRole("button", { name: /19\. Dezember 2026/ });
+    expect(nonWorking.getAttribute("aria-label")).toBe(
+      "Samstag, 19. Dezember 2026, arbeitsfreier Tag",
+    );
+
+    const unnamedHoliday = within(grid).getByRole("button", {
+      name: /24\. Dezember 2026/,
+    });
+    expect(unnamedHoliday.getAttribute("aria-label")).toBe(
+      "Donnerstag, 24. Dezember 2026, Feiertag",
+    );
+
+    const namedHoliday = within(grid).getByRole("button", {
+      name: /25\. Dezember 2026/,
+    });
+    expect(namedHoliday.getAttribute("aria-label")).toBe(
+      "Freitag, 25. Dezember 2026, Weihnachten, Feiertag",
+    );
+  });
+});

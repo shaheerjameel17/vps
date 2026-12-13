@@ -39,6 +39,7 @@ describe("PLT-51 ViewToolbar markup", () => {
           defaultSelectedGroupingKey: "status",
         }}
         isInsightsSelected={false}
+        insightsControlsId="insights-panel"
         isPanelSelected={true}
         panelControlsId="details-panel"
       />,
@@ -56,8 +57,11 @@ describe("PLT-51 ViewToolbar markup", () => {
     expect(html).toContain('data-active=""');
   });
 
-  it("sets aria-pressed on Insights and disclosure aria-expanded + aria-controls on PanelToggle", () => {
-    expect(html).toMatch(/aria-label="Insights"[^>]*aria-pressed="false"/);
+  it("sets aria-pressed on Insights and disclosure aria-expanded + aria-controls on PanelToggle (B-07)", () => {
+    expect(html).toMatch(
+      /aria-label="Insights"[^>]*aria-controls="insights-panel"[^>]*aria-pressed="false"/,
+    );
+    expect(html).not.toMatch(/aria-label="Insights"[^>]*aria-expanded/);
     expect(html).toMatch(
       /aria-label="Side panel"[^>]*aria-expanded="true"[^>]*aria-controls="details-panel"/,
     );
