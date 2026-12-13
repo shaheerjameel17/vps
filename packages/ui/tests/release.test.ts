@@ -5,9 +5,50 @@ import { join, posix } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
 const packageDir = join(import.meta.dirname, "..");
+const repoRoot = join(packageDir, "../..");
+const releaseWorkflowPath = join(repoRoot, ".github/workflows/release.yml");
 const scriptPath = join(packageDir, "scripts/prepare-release.mjs");
 const releaseDir = join(packageDir, ".release");
 const releaseDistDir = join(releaseDir, "dist");
+
+const NPM_PUBLISH_VALUE_FLAGS = new Set([
+  "--access",
+  "--otp",
+  "--provenance-file",
+  "--registry",
+  "--tag",
+  "--userconfig",
+  "--workspace",
+]);
+
+function findBareNpmPublishPaths(yamlContent: string): string[] {
+  const barePaths: string[] = [];
+  for (const rawLine of yamlContent.split(/\r?\n/)) {
+    const trimmed = rawLine.trim();
+    if (!trimmed || trimmed.startsWith("#") || /^description:/.test(trimmed)) continue;
+
+    const match = /\bnpm\s+publish\b(.*)$/.exec(trimmed);
+    if (!match) continue;
+
+    const rest = match[1] ?? "";
+    const tokens = rest.match(/"[^"]*"|'[^']*'|[^\s]+/g) ?? [];
+    for (let i = 0; i < tokens.length; i++) {
+      const rawToken = tokens[i];
+      if (!rawToken) continue;
+      if (rawToken.startsWith("-")) {
+        if (!rawToken.includes("=") && NPM_PUBLISH_VALUE_FLAGS.has(rawToken)) {
+          i += 1;
+        }
+        continue;
+      }
+      const value = rawToken.replace(/^["']|["']$/g, "");
+      if (value.includes("/") && !value.startsWith("./") && !value.startsWith("/")) {
+        barePaths.push(value);
+      }
+    }
+  }
+  return barePaths;
+}
 
 function walkFiles(dir: string, prefix = ""): string[] {
   const results: string[] = [];
@@ -192,5 +233,12 @@ describe("PLT-75 staged release manifest", () => {
       }
     }
     expect(leaks).toEqual([]);
+  });
+});
+
+describe("PLT-126 release workflow publish paths", () => {
+  it("passes local tarball arguments to npm publish with a leading ./ or /", () => {
+    const workflow = readFileSync(releaseWorkflowPath, "utf8");
+    expect(findBareNpmPublishPaths(workflow)).toEqual([]);
   });
 });

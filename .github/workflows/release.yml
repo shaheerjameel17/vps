@@ -235,7 +235,7 @@ jobs:
             printf '//npm.pkg.github.com/:_authToken=%s\n' "${NODE_AUTH_TOKEN}"
           } > "$NPMRC"
           echo "Dry run: skipping tag and GitHub release creation."
-          npm publish --userconfig "$NPMRC" --dry-run "release-artifact/${TARBALL}"
+          npm publish --userconfig "$NPMRC" --dry-run "./release-artifact/${TARBALL}"
 
       - name: Publish package
         id: publish
@@ -254,7 +254,7 @@ jobs:
             printf '@shaheerjameel17:registry=https://npm.pkg.github.com\n'
             printf '//npm.pkg.github.com/:_authToken=%s\n' "${NODE_AUTH_TOKEN}"
           } > "$NPMRC"
-          npm publish --userconfig "$NPMRC" "release-artifact/${TARBALL}"
+          npm publish --userconfig "$NPMRC" "./release-artifact/${TARBALL}"
 
       - name: Print release recovery instructions
         if: ${{ failure() && steps.publish.outcome == 'failure' }}
