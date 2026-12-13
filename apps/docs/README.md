@@ -58,10 +58,15 @@ mise exec -- pnpm test:browser dark-compact
 
 ## Production and previews
 
-Every push to `main` that changes `apps/docs`, `packages/ui`, `pnpm-lock.yaml` or the two
-docs workflows is built and deployed by
-`.github/workflows/docs-production.yml` to https://vulto-docs.pages.dev, which always
-shows what is on `main`.
+Production deploys to https://vulto-docs.pages.dev are gated by
+`.github/workflows/docs-production.yml` (no path filter):
+
+1. It runs on `workflow_run` after the `CI` workflow finishes on `main`, or via manual
+   `workflow_dispatch` (which defaults to `dry_run: true`).
+2. The `production gate` job runs `scripts/ci/should-deploy.mjs` to verify `CI` succeeded on
+   the current tip of `main` and that Cloudflare secrets are available.
+3. Only when the gate approves does the `docs production` job build `apps/docs/dist` and
+   deploy it to Cloudflare Pages (or print a dry-run summary when `dry_run: true`).
 
 A pull request that changes `apps/docs`, `packages/ui`, `pnpm-lock.yaml` or
 `.github/workflows/docs-preview.yml` is built and uploaded to the Cloudflare Pages

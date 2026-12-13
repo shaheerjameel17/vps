@@ -1,5 +1,5 @@
-// pnpm --filter @vps/ui tokens:build   writes the generated files
-// pnpm --filter @vps/ui tokens:check   fails if the committed files are stale
+// mise exec -- pnpm --filter @vps/ui tokens:build   writes the generated files
+// mise exec -- pnpm --filter @vps/ui tokens:check   fails if the committed files are stale
 import {
   existsSync,
   mkdirSync,
@@ -38,7 +38,7 @@ if (process.argv.includes("--check")) {
     if (stale.length > 0) {
       console.error(
         `Stale generated token files: ${stale.join(", ")}\n` +
-          "Run: pnpm --filter @vps/ui tokens:build",
+          "Run: mise exec -- pnpm --filter @vps/ui tokens:build",
       );
       process.exitCode = 1;
     } else {

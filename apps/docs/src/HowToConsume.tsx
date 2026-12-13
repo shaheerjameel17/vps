@@ -137,6 +137,40 @@ export function HowToConsumePage() {
           <li>The prototype upgrades its pinned version in its own small PR.</li>
         </ol>
       </Section>
+
+      <Section
+        id="release-checklist"
+        title="5. Release checklist"
+        note="Manual release steps for @shaheerjameel17/vps-ui (ADR-014, PLT-117, PLT-126)."
+      >
+        <ol style={local.list}>
+          <li>
+            Confirm <code style={local.inlineCode}>packages/ui/package.json</code> version
+            and <code style={local.inlineCode}>packages/ui/CHANGELOG.md</code> heading
+            match the release version.
+          </li>
+          <li>
+            Run a manual VoiceOver (macOS) / NVDA (Windows) assistive-technology pass on
+            the final <code style={local.inlineCode}>apps/docs</code> build before
+            releasing.
+          </li>
+          <li>
+            Run <code style={local.inlineCode}>.github/workflows/release.yml</code> on{" "}
+            <code style={local.inlineCode}>main</code> with{" "}
+            <code style={local.inlineCode}>dry_run: true</code> first. If a release or CI
+            workflow file changed, always run a post-merge{" "}
+            <code style={local.inlineCode}>dry_run: true</code> before the real release
+            (PLT-126).
+          </li>
+          <li>
+            After the dry run passes, re-run{" "}
+            <code style={local.inlineCode}>release.yml</code> on{" "}
+            <code style={local.inlineCode}>main</code> with{" "}
+            <code style={local.inlineCode}>dry_run: false</code> to publish the package,
+            tag, and GitHub release.
+          </li>
+        </ol>
+      </Section>
     </main>
   );
 }
