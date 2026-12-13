@@ -48,6 +48,7 @@ function formatCanonical(minutes: number | null | undefined): string {
   return minutes !== null && minutes !== undefined ? String(minutes) : "";
 }
 
+/** Duration input storing canonical integer minutes and formatting with `formatDuration`. */
 export function DurationField({
   label,
   description,

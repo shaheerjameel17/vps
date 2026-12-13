@@ -111,7 +111,9 @@ describe("public surface", () => {
   // product cannot use one without. Adding to this list is a decision (A-04).
   const functions = [
     "createToastQueue",
+    "formatDuration",
     "parseBusinessDate",
+    "parseDuration",
     "parsePlannerCellKey",
     "plannerCellKey",
     "useCommandPaletteShortcut",
@@ -135,6 +137,7 @@ describe("public surface", () => {
 
   it("keeps the static surfaces and the bare popover inside", () => {
     for (const name of [
+      "CheckboxMark",
       "DialogSurface",
       "ToastSurface",
       "PopoverSurface",

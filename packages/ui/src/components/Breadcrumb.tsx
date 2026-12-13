@@ -33,6 +33,7 @@ export interface BreadcrumbProps {
   className?: string;
 }
 
+/** Accessible breadcrumb trail marking the final item as the current page or location. */
 export function Breadcrumb({
   items,
   label = "Breadcrumb",

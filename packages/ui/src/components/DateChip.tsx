@@ -127,6 +127,7 @@ function NoDate(): ReactNode {
   );
 }
 
+/** Formatted business-date chip with urgency toning relative to today. */
 export function DateChip({ date, onPress, ...behaviour }: DateChipProps) {
   const today = useToday();
   const locale = useVultoLocale();

@@ -45,11 +45,14 @@ Breaking changes are marked **BREAKING**.
 
 ### Breaking
 
+- **BREAKING — `CheckboxMark` moved to `@vps/ui/internal` (`PLT-125`; audit `B-09`):** removed the internal checkmark SVG helper `CheckboxMark` from the public `@vps/ui` exports (`@vps/ui/internal` still re-exports it for package docs and tests). **Migration:** no external consumer or docs use it; use `Checkbox` instead.
 - **BREAKING — `RadioGroup` and `CheckboxGroup` selection props (`PLT-104`, `ENG-006` §19.7):** renamed `value`, `defaultValue`, and `onChange` to `selectedKey`, `defaultSelectedKey`, and `onSelectionChange` on `RadioGroup`, and to `selectedKeys`, `defaultSelectedKeys`, and `onSelectionChange(Set<string>)` on `CheckboxGroup`. **Migration:** replace `value`/`defaultValue`/`onChange` with `selectedKey`/`defaultSelectedKey`/`onSelectionChange` on `RadioGroup`, and use `Set<string>` with `selectedKeys`/`defaultSelectedKeys`/`onSelectionChange` on `CheckboxGroup`.
 - **BREAKING — `resolvedThemes` and `resolvedDensities` moved to `@vps/ui/internal` (`PLT-104`):** removed `resolvedThemes` and `resolvedDensities` from the public `@vps/ui` entry so primitive token maps stay internal. **Migration:** use CSS custom properties or semantic token constants (`color`, `space`, `size`, etc.) from `@vps/ui`.
 
 ### Added
 
+- **Duration helpers exported from `@vps/ui` (`PLT-125`, `ENG-006` §20.1; audit `B-08`):** re-exported `formatDuration`, `parseDuration`, and `DurationStyle` from the public `@vps/ui` entry with JSDoc; `@vps/ui/internal` keeps re-exporting them.
+- **Component JSDoc (`PLT-125`; audit `B-12`):** added concise `/** ... */` JSDoc directly above exported PascalCase component declarations that lacked it so hover tooltips show descriptions in consumers' editors.
 - **`PlannerGrid` localisation props (`PLT-111`, part 1 of 2; `ENG-006` §19.7; audit `A-34`):** added optional `legendLabel`, `closedLabel`, `closeDetailsLabel`, `allocationsLabel`, and `labels?: Partial<PlannerGridLabels>` props (with `PlannerGridLabels` exported from `@vps/ui`) so all visible and accessible PlannerGrid strings can be overridden without hard-coded English defaults.
 - **`NoPermissionState` and `Lock` icon (`PLT-108`, `ENG-006` §7, §8, §19.7, §20.3, §20.4; `PRD-008`; audit `A-09`):**
   - Added `NoPermissionState` (built on `StateBlock` primitives, with `page` and `inline` sizes, `HeadingLevel`, optional `action` with keyless `onAction` and optional `link`, no retry button, and one-time polite announcement via `Announcement`), exported from `@vps/ui` alongside `NoPermissionStateProps`, `NoPermissionStateAction`, and `NoPermissionStateLink`.

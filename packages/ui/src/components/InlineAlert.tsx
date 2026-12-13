@@ -32,6 +32,7 @@ export interface InlineAlertProps {
   raisedBy?: CalloutRaisedBy;
 }
 
+/** Inline contextual callout for neutral, warning, danger, or success feedback. */
 export function InlineAlert({
   tone = defaultCalloutTone,
   title,

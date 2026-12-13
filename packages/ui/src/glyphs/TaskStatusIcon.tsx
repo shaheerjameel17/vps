@@ -50,6 +50,7 @@ const dashes = Array.from({ length: 8 }, (_, index) => {
 const half = "M8 8V5A3 3 0 0 1 8 11Z";
 const threeQuarters = "M8 8V5A3 3 0 1 1 5 8Z";
 
+/** Renders the status glyph for a task status token. */
 export function TaskStatusIcon({ status, ...rest }: TaskStatusIconProps) {
   const tone = taskStatusColors[status];
   return (

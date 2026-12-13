@@ -38,6 +38,7 @@ export interface ObjectPageProps {
   panelLayout?: ObjectPagePanelLayout;
 }
 
+/** Detail page layout pairing a reading column with an optional collapsible side panel. */
 export function ObjectPage({
   title,
   titleMeta,
@@ -121,6 +122,7 @@ export interface ObjectPageSectionProps {
   children: ReactNode;
 }
 
+/** Titled content section inside an `ObjectPage`. */
 export function ObjectPageSection({
   title,
   headingLevel = 2,

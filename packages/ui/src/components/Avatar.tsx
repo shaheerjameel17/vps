@@ -75,6 +75,7 @@ export interface AvatarProps {
   decorative?: boolean;
 }
 
+/** Circular user avatar rendering an image or deterministic initials fallback. */
 export function Avatar({
   name,
   src,
@@ -141,6 +142,7 @@ export const defaultOverflowLabel = (hidden: number) => `${hidden} more`;
 /** What the "+N" shows. Three characters are the most a circle holds, so 100 or more is "99+". */
 export const overflowText = (hidden: number) => (hidden > 99 ? "99+" : `+${hidden}`);
 
+/** Stacked row of avatars with an overflow count badge when exceeding `max`. */
 export function AvatarGroup({
   "aria-label": label,
   people,

@@ -35,6 +35,7 @@ export interface RadioGroupProps {
   children: ReactNode;
 }
 
+/** Mutually exclusive radio group controlled by `selectedKey` and `onSelectionChange`. */
 export function RadioGroup({
   selectedKey,
   defaultSelectedKey,
@@ -74,6 +75,7 @@ export interface RadioProps {
   description?: ReactNode;
 }
 
+/** Single radio option inside a `RadioGroup`. */
 export function Radio({ children, description, ...behaviour }: RadioProps) {
   return (
     <RadioField {...behaviour} className="vps-choice vps-radio">

@@ -29,6 +29,7 @@ function useIsMounted() {
   );
 }
 
+/** Status column inside a `Board` rendering a header, count, and cards. */
 export function BoardColumn<T extends object>({
   status,
   name = taskStatusLabels[status],

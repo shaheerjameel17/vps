@@ -38,6 +38,7 @@ export interface PanelSectionProps {
   headingLevel?: HeadingLevel;
 }
 
+/** Titled section inside a side panel or `PanelStack` with an optional add action. */
 export function PanelSection({
   title,
   children,

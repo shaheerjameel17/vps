@@ -111,6 +111,7 @@ export interface AppShellProps {
   onSidebarOpenChange?: (isOpen: boolean) => void;
 }
 
+/** Top-level application frame with a persistent sidebar, responsive drawer, header, and main area. */
 export function AppShell({
   sidebar,
   header,

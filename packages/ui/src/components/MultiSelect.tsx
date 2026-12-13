@@ -92,6 +92,7 @@ function resolveKeySet(
   return new Set(selection);
 }
 
+/** Searchable multi-selection picker displaying selected items as removable chips with roving focus. */
 export function MultiSelect({
   label,
   description,

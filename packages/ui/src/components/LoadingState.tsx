@@ -18,6 +18,7 @@ export interface LoadingStateProps {
   rows?: number;
 }
 
+/** Skeleton loading placeholder matching the expected list, table, or card layout. */
 export function LoadingState({
   label,
   shape = "list",

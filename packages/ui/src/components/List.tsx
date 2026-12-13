@@ -130,6 +130,7 @@ export interface ListRowProps {
   children?: ReactNode;
 }
 
+/** Single row inside a `List`, supporting selection, status, metadata, and row actions. */
 export function ListRow({
   id,
   title,

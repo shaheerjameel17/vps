@@ -71,6 +71,7 @@ export interface DatePickerProps extends FieldTextProps {
   triggerLabel?: string;
 }
 
+/** Single business-date picker (`YYYY-MM-DD`) with a Monday-first calendar popover. */
 export function DatePicker({
   label,
   description,

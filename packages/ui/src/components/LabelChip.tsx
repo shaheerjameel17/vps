@@ -24,6 +24,7 @@ export interface LabelChipProps {
   color?: LabelChipColor;
 }
 
+/** Compact coloured dot chip for categorical labels and tags. */
 export function LabelChip({
   children,
   color: dotColor = defaultLabelChipColor,

@@ -164,6 +164,7 @@ function Action({
   );
 }
 
+/** Notification row inside an `InboxList` with unread state and inline actions. */
 export function InboxItem({
   id,
   title,

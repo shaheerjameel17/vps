@@ -36,6 +36,7 @@ export interface EmptyStateProps {
   headingLevel?: HeadingLevel;
 }
 
+/** Placeholder block shown when a view or collection has no items. */
 export function EmptyState({
   icon,
   title,

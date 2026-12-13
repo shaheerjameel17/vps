@@ -53,6 +53,7 @@ export {
   defaultButtonSize,
   defaultButtonVariant,
 } from "./components/Button";
+export { CheckboxMark } from "./components/Checkbox";
 export { currentDate, noDateText } from "./components/businessDate";
 export {
   calloutIcons,

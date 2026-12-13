@@ -1,6 +1,7 @@
 // How a duration reads and parses (Linear ENG-006 §19.6, DOM-006, DOM-008; PLT-86, PLT-97).
 // "2 h 30 m" in prose and in accessible text, `2:30` in a grid. Values are integer minutes.
 
+/** Formatting style for durations: `"prose"` (`"2 h 30 m"`) or `"grid"` (`"2:30"`). */
 export type DurationStyle = "prose" | "grid";
 
 /** Upper bound for parsed durations (10,000 hours in minutes) to reject overflow values. */

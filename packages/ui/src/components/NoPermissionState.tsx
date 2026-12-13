@@ -49,6 +49,7 @@ function announcementMessage(title: ReactNode, description: ReactNode): string {
     .join(". ");
 }
 
+/** Access-denied state block with optional recovery action and polite announcement. */
 export function NoPermissionState({
   icon = Lock,
   title,
