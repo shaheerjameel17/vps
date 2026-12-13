@@ -41,7 +41,7 @@ const npmrcExample = `@shaheerjameel17:registry=https://npm.pkg.github.com
 
 const packageJsonExample = `{
   "dependencies": {
-    "@vps/ui": "npm:@shaheerjameel17/vps-ui@0.2.0"
+    "@vps/ui": "npm:@shaheerjameel17/vps-ui@0.2.1"
   }
 }`;
 

@@ -5,9 +5,11 @@ Breaking changes are marked **BREAKING**.
 
 ## Unreleased
 
+## 0.2.1 - 2026-12-13
+
 ### Fixed
 
-- **`MultiSelect` seen-items cache (`PLT-124`, `ENG-006` §20.2, `ADR-013`; audit `B-13`):** replaced the render-time mutation of `seenItemsRef.current` with React state updated in `useEffect` and `handleAriaSelectionChange`, so the component is safe under concurrent rendering and the React Compiler while keeping selected chip labels across async search item changes (`PLT-103`).
+- **`MultiSelect` seen-items cache (`PLT-124`, `ENG-006` §20.2, `ADR-013`; audit `B-13`):** replaced the render-time mutation of `seenItemsRef.current` with React state adjusted during render (shallow-equality guard) and also updated when the user picks an item (no `useEffect`), so the component is safe under concurrent rendering and the React Compiler while keeping selected chip labels across async search item changes (`PLT-103`).
 - **Calendar day labels localised (`PLT-123`, `ENG-006` §20.2, §21.2; audit `B-06`):** `CalendarDayCell` now builds day cells directly with React Aria's `useCalendarCell` and `useLocalizedStringFormatter` instead of mutating `aria-label` in a dependency-less `useLayoutEffect` with hard-coded English strings and regexes. Appended status words (`today`, `holiday`, `non-working day`, `unavailable`) are localised (`en-US`, `de-DE`, `ar`; `en-GB` falls back to `en-US`), `en-US` announcements remain unchanged, and the redundant shadowed `.vps-calendar__sr` span and CSS rule are removed.
 
 ### Changed
