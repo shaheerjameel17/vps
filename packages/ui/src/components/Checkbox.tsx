@@ -47,6 +47,7 @@ export interface CheckboxProps {
   errorMessage?: ReactNode;
 }
 
+/** Checkbox input with label, optional description, error message, and indeterminate state. */
 export function Checkbox({
   children,
   description,
@@ -97,6 +98,7 @@ export interface CheckboxGroupProps {
   children: ReactNode;
 }
 
+/** Group of checkboxes managed as a `Set<string>` via `selectedKeys` and `onSelectionChange`. */
 export function CheckboxGroup({
   selectedKeys,
   defaultSelectedKeys,

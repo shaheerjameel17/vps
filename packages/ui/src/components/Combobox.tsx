@@ -55,6 +55,7 @@ export interface ComboboxProps {
   clearLabel?: string;
 }
 
+/** Searchable single-selection picker supporting plain, person, and project items and async loading. */
 export function Combobox({
   label,
   description,

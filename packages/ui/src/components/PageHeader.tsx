@@ -58,6 +58,7 @@ export interface PageHeaderProps {
   tabBarActions?: ReactNode;
 }
 
+/** Page header bar with optional breadcrumb, title, status metadata, and action slot. */
 export function PageHeader({
   breadcrumb,
   breadcrumbLabel = "Breadcrumb",

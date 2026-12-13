@@ -59,6 +59,7 @@ export function TooltipContent({
   );
 }
 
+/** Accessible tooltip wrapping a focusable trigger, with optional shortcut keycaps. */
 export function Tooltip({
   label,
   shortcut,

@@ -54,6 +54,7 @@ export interface SelectProps {
   onSelectionChange?: (key: Key | null) => void;
 }
 
+/** Single-selection dropdown built on React Aria Select. */
 export function Select({
   label,
   description,

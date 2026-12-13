@@ -27,6 +27,7 @@ export interface BannerProps {
   raisedBy?: CalloutRaisedBy;
 }
 
+/** Full-width persistent notice banner for page- or app-level messages. */
 export function Banner({
   tone = defaultCalloutTone,
   description,

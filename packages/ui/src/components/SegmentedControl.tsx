@@ -49,6 +49,7 @@ export interface SegmentedControlProps {
   name?: string;
 }
 
+/** Compact single-choice segmented toggle group with validation support. */
 export function SegmentedControl({
   "aria-label": ariaLabel,
   items,

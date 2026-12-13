@@ -45,6 +45,7 @@ export {
   type PlannerWeek,
 } from "./planner/types";
 
+/** Resource capacity planner grid with sticky headers, utilisation heat bands, and keyboard navigation. */
 export function PlannerGrid({
   "aria-label": ariaLabel,
   weeks,

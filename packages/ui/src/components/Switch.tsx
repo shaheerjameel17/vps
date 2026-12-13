@@ -29,6 +29,7 @@ export interface SwitchProps {
   errorMessage?: ReactNode;
 }
 
+/** Binary toggle switch for immediate-effect settings. */
 export function Switch({
   children,
   description,

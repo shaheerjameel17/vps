@@ -36,6 +36,7 @@ export interface GroupBandProps {
   children?: ReactNode;
 }
 
+/** Collapsible group header band showing a label, item count, and optional actions. */
 export function GroupBand({
   label,
   count,

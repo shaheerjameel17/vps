@@ -12,6 +12,7 @@ import { useToday, useVultoLocale } from "../VultoProvider";
 import { boardCardDescription, isClosedStatus, isSet } from "./boardText";
 import { ColumnContext, type BoardCardProps } from "./types";
 
+/** Draggable card item displayed inside a `BoardColumn`. */
 export function BoardCard(props: BoardCardProps) {
   const {
     id,

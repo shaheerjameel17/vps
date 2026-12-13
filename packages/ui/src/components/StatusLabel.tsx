@@ -20,6 +20,7 @@ export interface StatusLabelProps {
   tone?: StatusLabelTone;
 }
 
+/** Semantic tone badge for workflow or health statuses. */
 export function StatusLabel({
   children,
   tone = defaultStatusLabelTone,

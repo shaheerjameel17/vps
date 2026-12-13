@@ -37,6 +37,7 @@ const bars = [
   { x: 11.5, y: 3, height: 11 },
 ] as const;
 
+/** Renders the bar or urgent glyph for a priority level. */
 export function PriorityIcon({ priority, ...rest }: PriorityIconProps) {
   return (
     <Glyph

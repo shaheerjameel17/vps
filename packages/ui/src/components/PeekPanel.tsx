@@ -67,6 +67,7 @@ function isTyping(target: Element): boolean {
   );
 }
 
+/** Slide-over preview panel with breadcrumb, previous/next navigation, and `J`/`K`/`Escape` keys. */
 export function PeekPanel({
   breadcrumb,
   "aria-label": ariaLabel,

@@ -69,6 +69,7 @@ function Spinner({ size, label }: { size: IconSize; label: string }) {
   );
 }
 
+/** Action button built on React Aria Button with variant, size, icon, and loading states. */
 export function Button({
   variant = defaultButtonVariant,
   size = defaultButtonSize,
@@ -116,6 +117,7 @@ export interface IconButtonProps extends SharedProps {
   "aria-label"?: never;
 }
 
+/** Square icon-only button requiring an accessible `label` and optional shortcut tooltip. */
 export function IconButton({
   icon,
   label,

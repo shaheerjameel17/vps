@@ -45,6 +45,7 @@ export interface TextFieldProps extends SharedProps {
   icon?: RegistryIcon;
 }
 
+/** Single-line text input with label, description, validation, and error message. */
 export function TextField({
   label,
   description,
@@ -77,6 +78,7 @@ export interface TextAreaProps extends SharedProps {
   rows?: number;
 }
 
+/** Multi-line text input with label, description, validation, and error message. */
 export function TextArea({
   label,
   description,

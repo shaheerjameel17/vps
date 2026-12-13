@@ -42,6 +42,7 @@ export interface TabsProps {
   onSelectionChange?: (key: Key) => void;
 }
 
+/** Horizontal tab bar built on React Aria Tabs. */
 export function Tabs({
   tabs,
   selectedKey,

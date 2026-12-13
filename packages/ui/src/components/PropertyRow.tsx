@@ -121,6 +121,7 @@ function Content({
   );
 }
 
+/** Label-value row for inspector or object-page panels, optionally inline-editable. */
 export function PropertyRow(props: PropertyRowProps) {
   const { label, value, valueText, leading, children } = props;
   const editable = props.options !== undefined || props.menu !== undefined;

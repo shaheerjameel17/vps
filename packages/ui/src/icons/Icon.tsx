@@ -41,6 +41,7 @@ export interface IconProps {
   label?: string;
 }
 
+/** Renders a registered icon glyph at a design-system icon size and token color. */
 export function Icon({
   icon: Glyph,
   size = defaultIconSize,

@@ -85,6 +85,7 @@ function ariaChipSelection(props: SelectionChipGroupProps) {
   };
 }
 
+/** Group of removable selection chips with roving keyboard navigation. */
 export function SelectionChipGroup(props: SelectionChipGroupProps) {
   const { label, items, onRemove, isDisabled } = props;
   return (

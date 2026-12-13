@@ -95,6 +95,7 @@ export interface GroupedListProps {
   children: ReactNode;
 }
 
+/** Grouped list view with collapsible bands, row selection, and a bulk-action toolbar. */
 export function GroupedList({
   "aria-label": ariaLabel,
   selectionMode = "multiple",

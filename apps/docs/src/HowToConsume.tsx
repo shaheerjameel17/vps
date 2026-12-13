@@ -41,7 +41,7 @@ const npmrcExample = `@shaheerjameel17:registry=https://npm.pkg.github.com
 
 const packageJsonExample = `{
   "dependencies": {
-    "@vps/ui": "npm:@shaheerjameel17/vps-ui@0.1.0"
+    "@vps/ui": "npm:@shaheerjameel17/vps-ui@0.2.0"
   }
 }`;
 
@@ -111,8 +111,8 @@ export function HowToConsumePage() {
       >
         <ol style={local.list}>
           <li>
-            Read <code style={local.inlineCode}>packages/ui/CHANGELOG.md</code> for the
-            target release and check for any <strong>BREAKING</strong> notes.
+            Read <code style={local.inlineCode}>node_modules/@vps/ui/CHANGELOG.md</code>{" "}
+            for the target release and check for any <strong>BREAKING</strong> notes.
           </li>
           <li>
             Bump the single pinned version in{" "}
@@ -122,11 +122,7 @@ export function HowToConsumePage() {
         </ol>
       </Section>
 
-      <Section
-        id="change-policy"
-        title="4. Change policy"
-        note="Note: this policy is not yet written into AGENTS.md or ENG-006 (tracked as a follow-up)."
-      >
+      <Section id="change-policy" title="4. Change policy">
         <ol style={local.list}>
           <li>
             The prototype never forks or copies a component. A missing or wrong piece

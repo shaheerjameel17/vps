@@ -171,6 +171,7 @@ export interface TableProps {
 const widthsOf = (widths: Map<string | number, ColumnSize>): ColumnWidths =>
   new Map([...widths].map(([key, width]) => [keyOf(key), width]));
 
+/** Data table built on React Aria Table with sorting, selection, sticky header, and loading announcements. */
 export function Table({
   selectionMode = "none",
   isStickyHeader = false,

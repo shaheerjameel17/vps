@@ -86,6 +86,7 @@ function toCalendarRange(range: DateRange | null | undefined) {
   return { start, end };
 }
 
+/** Business-date range picker (`{ start, end }`) with a calendar popover and optional presets. */
 export function DateRangePicker({
   label,
   description,

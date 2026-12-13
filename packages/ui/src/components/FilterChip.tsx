@@ -25,6 +25,7 @@ export interface FilterChipProps {
   count?: number;
 }
 
+/** Pill toggle button used to enable or disable a view filter, with optional count. */
 export function FilterChip({ children, icon, count, ...behaviour }: FilterChipProps) {
   return (
     <ToggleButton {...behaviour} className="vps-filter-chip" data-shape="pill">

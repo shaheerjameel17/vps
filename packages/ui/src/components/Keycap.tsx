@@ -12,6 +12,7 @@ export interface KeycapProps {
   keys: string;
 }
 
+/** Renders a platform-aware keyboard shortcut hint as styled keycaps. */
 export function Keycap({ keys }: KeycapProps) {
   const chords = parseShortcut(keys, usePlatform());
   return (

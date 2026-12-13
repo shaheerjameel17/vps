@@ -39,6 +39,7 @@ export interface ErrorStateProps {
   detailsLabel?: string;
 }
 
+/** Error feedback block with optional retry action and expandable details. */
 export function ErrorState({
   title,
   description,

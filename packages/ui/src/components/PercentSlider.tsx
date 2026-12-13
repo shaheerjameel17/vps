@@ -42,6 +42,7 @@ export interface PercentSliderProps {
 const MIN_PERCENT = 0;
 const MAX_PERCENT = 100;
 
+/** Percentage range slider with numeric display and validation support. */
 export function PercentSlider({
   label,
   description,
