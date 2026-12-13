@@ -140,6 +140,38 @@ describe("PLT-103 MultiSelect async & chip resolution (A-03)", () => {
     expect(screen.getByRole("button", { name: "Remove Beacon Mobile App" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Remove unknown-id" })).toBeTruthy();
   });
+
+  it("keeps selected chip labels after the item list changes (PLT-124 B-13)", () => {
+    const selected = new Set(["atlas", "cobalt"]);
+    const { rerender } = render(
+      provided(
+        <MultiSelect
+          label="Projects"
+          items={projects.filter((p) => p.id !== "beacon")}
+          selectedKeys={selected}
+        />,
+      ),
+    );
+
+    expect(screen.getByRole("button", { name: "Remove Atlas Rebrand" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Remove Cobalt Migration" })).toBeTruthy();
+
+    // Replace items with a disjoint list: previously selected chips must keep their labels.
+    rerender(
+      provided(
+        <MultiSelect
+          label="Projects"
+          items={projects.filter((p) => p.id === "beacon")}
+          selectedKeys={selected}
+        />,
+      ),
+    );
+
+    expect(screen.getByRole("button", { name: "Remove Atlas Rebrand" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Remove Cobalt Migration" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Remove atlas" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Remove cobalt" })).toBeNull();
+  });
 });
 
 describe("PLT-103 MultiSelect chip keyboard model, announcements, and maxSelections (A-21)", () => {

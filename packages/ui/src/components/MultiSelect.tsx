@@ -92,6 +92,18 @@ function resolveKeySet(
   return new Set(selection);
 }
 
+function sameCachedItem(a: ComboboxItem | undefined, b: ComboboxItem): boolean {
+  return (
+    a !== undefined &&
+    a.id === b.id &&
+    a.label === b.label &&
+    a.variant === b.variant &&
+    a.color === b.color &&
+    a.avatarSrc === b.avatarSrc &&
+    a.icon === b.icon
+  );
+}
+
 /** Searchable multi-selection picker displaying selected items as removable chips with roving focus. */
 export function MultiSelect({
   label,
@@ -137,7 +149,7 @@ export function MultiSelect({
   const boxRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const chipGroupRef = useRef<HTMLDivElement>(null);
-  const seenItemsRef = useRef<Map<Key, ComboboxItem>>(new Map());
+  const [seenItems, setSeenItems] = useState<Map<Key, ComboboxItem>>(() => new Map());
   const announcementIdRef = useRef(0);
   const pendingChipFocusRef = useRef<Key | "input" | null>(null);
   const [rovingChipId, setRovingChipId] = useState<Key | null>(null);
@@ -163,37 +175,41 @@ export function MultiSelect({
     return map;
   }, [items]);
 
-  // Cache seen items for selected keys so chips survive async search narrowing.
+  // Cache seen items for selected keys in state so chips survive async search
+  // narrowing safely under concurrent rendering and the React Compiler.
+  let nextSeenItems: Map<Key, ComboboxItem> | null = null;
   for (const key of activeKeySet) {
     const fresh = itemsById.get(key) ?? getItem?.(key);
-    // eslint-disable-next-line react-hooks/refs -- caches last seen item objects by key so selected chips keep labels across async search narrowing without extra state renders
-    if (fresh) seenItemsRef.current.set(key, fresh);
-  }
-
-  useEffect(() => {
-    for (const key of seenItemsRef.current.keys()) {
-      if (!activeKeySet.has(key)) {
-        seenItemsRef.current.delete(key);
-      }
+    if (fresh && !sameCachedItem(seenItems.get(key), fresh)) {
+      nextSeenItems ??= new Map(seenItems);
+      nextSeenItems.set(key, fresh);
     }
-  }, [activeKeySet]);
+  }
+  for (const key of seenItems.keys()) {
+    if (!activeKeySet.has(key)) {
+      nextSeenItems ??= new Map(seenItems);
+      nextSeenItems.delete(key);
+    }
+  }
+  const resolvedSeenItems = nextSeenItems ?? seenItems;
+  if (nextSeenItems !== null) {
+    setSeenItems(nextSeenItems);
+  }
 
   const resolveItem = (key: Key): ComboboxItem =>
     itemsById.get(key) ??
     getItem?.(key) ??
-    seenItemsRef.current.get(key) ?? { id: key, label: key };
+    resolvedSeenItems.get(key) ?? { id: key, label: key };
 
   const selectedItems = useMemo(
     () =>
       [...activeKeySet].map(
-        // eslint-disable-next-line react-hooks/refs -- reads cached item labels populated above for keys temporarily absent from async search results
         (key): ComboboxItem =>
           itemsById.get(key) ??
           getItem?.(key) ??
-          // eslint-disable-next-line react-hooks/refs -- reads cached item labels populated above for keys temporarily absent from async search results
-          seenItemsRef.current.get(key) ?? { id: key, label: key },
+          resolvedSeenItems.get(key) ?? { id: key, label: key },
       ),
-    [activeKeySet, itemsById, getItem],
+    [activeKeySet, itemsById, getItem, resolvedSeenItems],
   );
 
   const atMaxSelections =
@@ -240,8 +256,24 @@ export function MultiSelect({
     const added = [...nextSet].filter((key) => !activeKeySet.has(key));
     const removed = [...activeKeySet].filter((key) => !nextSet.has(key));
     const batch: string[] = [];
+    const addedEntries: Array<[Key, ComboboxItem]> = [];
     for (const key of added) {
-      batch.push(`${resolveItem(key).label} added, ${nextSet.size} selected`);
+      const fresh = itemsById.get(key) ?? getItem?.(key);
+      if (fresh) addedEntries.push([key, fresh]);
+      const resolved = fresh ?? seenItems.get(key) ?? { id: key, label: key };
+      batch.push(`${resolved.label} added, ${nextSet.size} selected`);
+    }
+    if (addedEntries.length > 0) {
+      setSeenItems((prev) => {
+        let next: Map<Key, ComboboxItem> | null = null;
+        for (const [key, item] of addedEntries) {
+          if (prev.get(key) !== item) {
+            next ??= new Map(prev);
+            next.set(key, item);
+          }
+        }
+        return next ?? prev;
+      });
     }
     for (const key of removed) {
       batch.push(`${resolveItem(key).label} removed`);
