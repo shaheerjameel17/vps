@@ -138,9 +138,7 @@ describe("PLT-99 DatePicker", () => {
     expect(
       holidayCell.querySelector('.vps-calendar__cue[data-kind="holiday"]'),
     ).not.toBeNull();
-    expect(holidayCell.querySelector(".vps-calendar__sr")?.textContent).toBe(
-      "Company closure",
-    );
+    expect(holidayCell.querySelector(".vps-calendar__sr")).toBeNull();
 
     const nonWorkingCell = within(grid).getByRole("button", {
       name: /19 December 2026/i,
@@ -152,9 +150,7 @@ describe("PLT-99 DatePicker", () => {
     expect(
       nonWorkingCell.querySelector('.vps-calendar__cue[data-kind="non-working"]'),
     ).not.toBeNull();
-    expect(nonWorkingCell.querySelector(".vps-calendar__sr")?.textContent).toBe(
-      "Non-working day",
-    );
+    expect(nonWorkingCell.querySelector(".vps-calendar__sr")).toBeNull();
   });
 
   it("marks VultoProvider today and disables unavailable dates", async () => {
@@ -312,9 +308,10 @@ describe("PLT-99 DateRangePicker", () => {
     const unnamedHoliday = within(grid).getByRole("button", {
       name: /24 December 2026, holiday/i,
     });
-    expect(unnamedHoliday.querySelector(".vps-calendar__sr")?.textContent).toBe(
-      "Holiday",
+    expect(unnamedHoliday.getAttribute("aria-label")).toBe(
+      "Thursday, 24 December 2026, holiday",
     );
+    expect(unnamedHoliday.querySelector(".vps-calendar__sr")).toBeNull();
 
     const christmas = within(grid).getByRole("button", {
       name: /25 December 2026, Christmas Day, holiday/i,

@@ -7,9 +7,11 @@
 // (insights and panel toggle) collapse into a "More view options" overflow menu so the
 // toolbar never overflows while filter and display options stay one click away.
 //
-// Contract (ENG-006 §20.2, §20.3; A-36): buttons and menu triggers only. React Aria
+// Contract (ENG-006 §20.2, §20.3, §21.2; A-36): buttons and menu triggers only. React Aria
 // Toolbar roving focus captures Left/Right arrow keys across its children, so text inputs
 // and comboboxes do not keep Left/Right caret movement inside it and belong outside.
+// Insights is a view toggle (`aria-pressed`, optional `aria-controls`), while the Side panel
+// button is a disclosure rendered through `PanelToggle` (`aria-expanded` + `aria-controls`).
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ToggleButton, Toolbar } from "react-aria-components";
 import {
@@ -80,14 +82,16 @@ export interface ViewToolbarProps {
   onInsightsChange?: (isSelected: boolean) => void;
   insightsLabel?: string;
   insightsShortcut?: string;
+  /** Optional ID of the region updated by the Insights view toggle (`aria-controls`). */
   insightsControlsId?: string;
 
-  /** Controlled pressed state of the Side panel toggle (§19.7). */
+  /** Controlled expanded state of the Side panel disclosure (`aria-expanded`, §19.7, §21.2). */
   isPanelSelected?: boolean;
   defaultPanelSelected?: boolean;
   onPanelChange?: (isSelected: boolean) => void;
   panelLabel?: string;
   panelShortcut?: string;
+  /** ID of the side panel element controlled by the disclosure (`aria-controls`). */
   panelControlsId?: string;
 
   /** Accessible name and tooltip of the narrow-width overflow menu button. */
@@ -101,6 +105,10 @@ export interface ViewToolbarProps {
  * **Buttons and menu triggers only.** React Aria `Toolbar` captures Left/Right arrow keys
  * for roving focus, so text inputs and comboboxes lose caret movement inside it and belong
  * outside the toolbar (ENG-006 §20.2, §20.3; A-36).
+ *
+ * **Toggle vs disclosure semantics (ENG-006 §21.2):** the Insights control is a view toggle
+ * and keeps `aria-pressed` (with optional `aria-controls`), while the Side panel control is a
+ * disclosure rendered through `PanelToggle` with `aria-expanded` and `aria-controls`.
  */
 export function ViewToolbar({
   label = "View options",

@@ -1,17 +1,29 @@
 // Shared calendar, BusinessDate conversion, and holiday helpers for DatePicker and
 // DateRangePicker (Linear ENG-006 §6, §8, §19.4, §19.7; DOM-006; ADR-013; PLT-99).
-import { parseDate, type CalendarDate } from "@internationalized/date";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import {
+  isSameDay,
+  isSameMonth,
+  isToday,
+  parseDate,
+  type CalendarDate,
+} from "@internationalized/date";
+import { useContext, useRef, type ReactNode } from "react";
+import { useCalendarCell } from "react-aria/useCalendar";
+import { useFocusRing } from "react-aria/useFocusRing";
+import { useHover } from "react-aria/useHover";
+import { useLocalizedStringFormatter } from "react-aria/useLocalizedStringFormatter";
+import { mergeProps } from "react-aria/mergeProps";
 import {
   Button as AriaButton,
-  CalendarCell,
   CalendarGrid,
   CalendarGridBody,
   CalendarGridHeader,
   CalendarHeaderCell,
   CalendarHeading,
+  CalendarStateContext,
   DateInput,
   DateSegment,
+  RangeCalendarStateContext,
 } from "react-aria-components";
 import { ChevronLeft, ChevronRight, Icon } from "../icons";
 import type { BusinessDate, Key, Placement } from "../types";
@@ -167,91 +179,195 @@ export function SegmentedDateInput({ slot }: { slot?: "start" | "end" }) {
   );
 }
 
-/** Calendar cell wrapper that appends holiday, non-working, today, and unavailable status to RAC's computed aria-label. */
-function CalendarDayCell({
+const CALENDAR_CELL_STRINGS = {
+  "en-US": {
+    today: "today",
+    holiday: "holiday",
+    holidayTitle: "Holiday",
+    nonWorkingDay: "non-working day",
+    unavailable: "unavailable",
+  },
+  "de-DE": {
+    today: "heute",
+    holiday: "Feiertag",
+    holidayTitle: "Feiertag",
+    nonWorkingDay: "arbeitsfreier Tag",
+    unavailable: "nicht verfügbar",
+  },
+  ar: {
+    today: "اليوم",
+    holiday: "عطلة",
+    holidayTitle: "عطلة",
+    nonWorkingDay: "يوم غير عمل",
+    unavailable: "غير متاح",
+  },
+} as const;
+
+type AnyCalendarState = NonNullable<
+  | React.ContextType<typeof CalendarStateContext>
+  | React.ContextType<typeof RangeCalendarStateContext>
+>;
+
+/** Computes the localized aria-label suffix list for a calendar day cell. */
+function buildCalendarCellLabel(
+  baseLabel: string,
+  {
+    isVultoToday,
+    isSystemToday,
+    holidayLabel,
+    isNonWorking,
+    isUnavailable,
+  }: {
+    isVultoToday: boolean;
+    isSystemToday: boolean;
+    holidayLabel?: string;
+    isNonWorking: boolean;
+    isUnavailable: boolean;
+  },
+  strings: ReturnType<
+    typeof useLocalizedStringFormatter<keyof (typeof CALENDAR_CELL_STRINGS)["en-US"]>
+  >,
+): string {
+  const parts: string[] = [];
+  if (isVultoToday && !isSystemToday) {
+    parts.push(strings.format("today"));
+  }
+  if (holidayLabel) {
+    const holidayWord = strings.format("holiday");
+    const normalized = holidayLabel.toLowerCase();
+    const isDefaultHoliday =
+      normalized === "holiday" || normalized === holidayWord.toLowerCase();
+    if (isDefaultHoliday) {
+      parts.push(holidayWord);
+    } else {
+      parts.push(holidayLabel);
+      if (!normalized.includes(holidayWord.toLowerCase())) {
+        parts.push(holidayWord);
+      }
+    }
+  } else if (isNonWorking) {
+    parts.push(strings.format("nonWorkingDay"));
+  }
+  if (isUnavailable) {
+    parts.push(strings.format("unavailable"));
+  }
+  return parts.length > 0 ? `${baseLabel}, ${parts.join(", ")}` : baseLabel;
+}
+
+function CalendarDayCellInner({
+  state,
   date,
   holidayLabel,
   isNonWorking,
   isVultoToday,
 }: {
+  state: AnyCalendarState;
   date: CalendarDate;
   holidayLabel?: string;
   isNonWorking: boolean;
   isVultoToday: boolean;
 }) {
-  const cellRef = useRef<HTMLTableCellElement>(null);
-  const appliedSuffixRef = useRef<string>("");
-  const cueLabel = holidayLabel ?? (isNonWorking ? "Non-working day" : undefined);
+  const buttonRef = useRef<HTMLDivElement>(null);
+  const strings = useLocalizedStringFormatter(CALENDAR_CELL_STRINGS, "@vps/ui/calendar");
 
-  useLayoutEffect(() => {
-    const button = cellRef.current?.querySelector<HTMLElement>('[role="button"]');
-    if (!button) return;
-    const domLabel = button.getAttribute("aria-label");
-    if (!domLabel) return;
+  const isOutsideMonth =
+    state.visibleDuration.days || state.visibleDuration.weeks
+      ? false
+      : !isSameMonth(state.visibleRange.start, date);
+  const isSystemToday = isToday(date, state.timeZone);
 
-    // Recover RAC's computed label when React reuses the attribute across renders.
-    const prevSuffix = appliedSuffixRef.current;
-    const baseLabel =
-      prevSuffix && domLabel.endsWith(prevSuffix)
-        ? domLabel.slice(0, -prevSuffix.length)
-        : domLabel;
-
-    const parts: string[] = [];
-    if (isVultoToday && !/\btoday\b/i.test(baseLabel)) {
-      parts.push("today");
-    }
-    if (holidayLabel) {
-      if (holidayLabel.toLowerCase() === "holiday") {
-        parts.push("holiday");
-      } else {
-        parts.push(holidayLabel);
-        if (!/\bholiday\b/i.test(holidayLabel)) {
-          parts.push("holiday");
-        }
-      }
-    } else if (isNonWorking) {
-      parts.push("non-working day");
-    }
-    if (button.hasAttribute("data-unavailable") && !/\bunavailable\b/i.test(baseLabel)) {
-      parts.push("unavailable");
-    }
-
-    const suffix = parts.length > 0 ? `, ${parts.join(", ")}` : "";
-    const nextLabel = `${baseLabel}${suffix}`;
-    if (domLabel !== nextLabel) {
-      button.setAttribute("aria-label", nextLabel);
-    }
-    appliedSuffixRef.current = suffix;
+  const { cellProps, buttonProps, ...states } = useCalendarCell(
+    { date, isOutsideMonth },
+    state,
+    buttonRef,
+  );
+  const { hoverProps, isHovered } = useHover({
+    isDisabled: states.isDisabled || states.isUnavailable,
   });
+  const { focusProps, isFocusVisible: focusRingVisible } = useFocusRing();
+  const isFocusVisible = focusRingVisible && states.isFocused;
+
+  let isSelectionStart = false;
+  let isSelectionEnd = false;
+  if ("highlightedRange" in state && state.highlightedRange) {
+    isSelectionStart = isSameDay(date, state.highlightedRange.start);
+    isSelectionEnd = isSameDay(date, state.highlightedRange.end);
+  }
+
+  const holidayTitle =
+    holidayLabel && holidayLabel.toLowerCase() === "holiday"
+      ? strings.format("holidayTitle")
+      : holidayLabel;
+  const cueLabel =
+    holidayTitle ?? (isNonWorking ? strings.format("nonWorkingDay") : undefined);
+
+  const baseLabel =
+    typeof buttonProps["aria-label"] === "string" ? buttonProps["aria-label"] : "";
+  const ariaLabel = baseLabel
+    ? buildCalendarCellLabel(
+        baseLabel,
+        {
+          isVultoToday,
+          isSystemToday,
+          holidayLabel,
+          isNonWorking,
+          isUnavailable: states.isUnavailable,
+        },
+        strings,
+      )
+    : undefined;
 
   return (
-    <CalendarCell
-      ref={cellRef}
-      date={date}
-      className="vps-calendar__cell"
-      data-holiday={holidayLabel ? "" : undefined}
-      data-non-working={!holidayLabel && isNonWorking ? "" : undefined}
-      data-vulto-today={isVultoToday ? "" : undefined}
-    >
-      {({ formattedDate }) => (
-        <>
-          <span className="vps-calendar__day" title={cueLabel}>
-            {formattedDate}
-          </span>
-          {cueLabel ? (
-            <>
-              <span
-                className="vps-calendar__cue"
-                data-kind={holidayLabel ? "holiday" : "non-working"}
-                aria-hidden="true"
-              />
-              <span className="vps-calendar__sr">{cueLabel}</span>
-            </>
-          ) : null}
-        </>
-      )}
-    </CalendarCell>
+    <td {...cellProps}>
+      <div
+        {...mergeProps(buttonProps, focusProps, hoverProps)}
+        ref={buttonRef}
+        className="vps-calendar__cell"
+        aria-label={ariaLabel}
+        data-focused={states.isFocused || undefined}
+        data-hovered={isHovered || undefined}
+        data-pressed={states.isPressed || undefined}
+        data-unavailable={states.isUnavailable || undefined}
+        data-disabled={states.isDisabled || undefined}
+        data-focus-visible={isFocusVisible || undefined}
+        data-outside-visible-range={states.isOutsideVisibleRange || undefined}
+        data-outside-month={isOutsideMonth || undefined}
+        data-selected={states.isSelected || undefined}
+        data-selection-start={isSelectionStart || undefined}
+        data-selection-end={isSelectionEnd || undefined}
+        data-invalid={states.isInvalid || undefined}
+        data-today={isSystemToday || undefined}
+        data-holiday={holidayLabel ? "" : undefined}
+        data-non-working={!holidayLabel && isNonWorking ? "" : undefined}
+        data-vulto-today={isVultoToday ? "" : undefined}
+      >
+        <span className="vps-calendar__day" title={cueLabel}>
+          {states.formattedDate}
+        </span>
+        {cueLabel ? (
+          <span
+            className="vps-calendar__cue"
+            data-kind={holidayLabel ? "holiday" : "non-working"}
+            aria-hidden="true"
+          />
+        ) : null}
+      </div>
+    </td>
   );
+}
+
+/** Calendar cell using React Aria's `useCalendarCell` with localized holiday, non-working, today, and unavailable labels (B-06). */
+function CalendarDayCell(props: {
+  date: CalendarDate;
+  holidayLabel?: string;
+  isNonWorking: boolean;
+  isVultoToday: boolean;
+}) {
+  const calendarState = useContext(CalendarStateContext);
+  const rangeCalendarState = useContext(RangeCalendarStateContext);
+  const state = calendarState ?? rangeCalendarState;
+  if (!state) return null;
+  return <CalendarDayCellInner state={state} {...props} />;
 }
 
 /** Shared calendar header + Monday-first grid with holiday, non-working, and today cues. */

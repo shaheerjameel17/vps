@@ -184,12 +184,3 @@
 .vps-calendar__cell[data-selected] .vps-calendar__cue[data-kind="non-working"] {
   border-color: var(--color-accent-on);
 }
-
-.vps-calendar__sr {
-  position: absolute;
-  inline-size: var(--border-width-default);
-  block-size: var(--border-width-default);
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}

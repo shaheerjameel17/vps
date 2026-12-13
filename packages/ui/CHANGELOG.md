@@ -5,6 +5,14 @@ Breaking changes are marked **BREAKING**.
 
 ## Unreleased
 
+### Fixed
+
+- **Calendar day labels localised (`PLT-123`, `ENG-006` §20.2, §21.2; audit `B-06`):** `CalendarDayCell` now builds day cells directly with React Aria's `useCalendarCell` and `useLocalizedStringFormatter` instead of mutating `aria-label` in a dependency-less `useLayoutEffect` with hard-coded English strings and regexes. Appended status words (`today`, `holiday`, `non-working day`, `unavailable`) are localised (`en-US`, `de-DE`, `ar`; `en-GB` falls back to `en-US`), `en-US` announcements remain unchanged, and the redundant shadowed `.vps-calendar__sr` span and CSS rule are removed.
+
+### Changed
+
+- **`ViewToolbar` docs (`PLT-123`, `ENG-006` §21.2; audit `B-07`):** documented the semantic distinction between the Insights view toggle (`aria-pressed`, optional `aria-controls`) and the Side panel disclosure rendered through `PanelToggle` (`aria-expanded` + `aria-controls`), and fixed the stale JSDoc on `isPanelSelected`.
+
 ## 0.2.0 - 2026-12-13
 
 ### Fixed
