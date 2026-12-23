@@ -31,14 +31,14 @@
     "tokens:check": "node scripts/build-tokens.ts --check"
   },
   "devDependencies": {
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@vps/config": "workspace:*",
     "react": "19.3.1",
-    "vite": "8.4.1"
+    "vite": "8.4.4"
   },
   "dependencies": {
     "@internationalized/date": "3.12.4",
-    "lucide-react": "1.88.0",
+    "lucide-react": "1.94.0",
     "react-aria": "3.54.0",
     "react-aria-components": "1.23.0"
   },
