@@ -55,6 +55,7 @@
 }
 
 .vps-peek__body {
+  position: relative;
   flex: 1;
   box-sizing: border-box;
   min-block-size: 0;

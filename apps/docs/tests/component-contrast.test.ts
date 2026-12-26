@@ -16,7 +16,13 @@ import {
   markContrastMinimum,
   textContrastMinimum,
 } from "@vps/ui/internal";
-import { stripCssComments } from "./css";
+import {
+  mediaBlock,
+  readComponentCss,
+  ruleBodies,
+  ruleDeclarations,
+  stripCssComments,
+} from "./css";
 import { describe, expect, it } from "vitest";
 
 type ContrastPair = readonly [
@@ -374,7 +380,6 @@ const nonTextIndicatorPairs: readonly ContrastPair[] = [
   mark("switch on track pressed on surface", "accent.pressed", "bg.surface"),
 
   // SegmentedControl & PercentSlider
-  mark("segmented control selected border on surface", "border.field", "bg.surface"),
   mark("percent slider rail border on subtle", "border.field", "bg.subtle"),
   mark("percent slider fill on subtle", "accent.default", "bg.subtle"),
   mark("percent slider thumb border on surface", "accent.default", "bg.surface"),
@@ -423,6 +428,37 @@ const nonTextIndicatorPairs: readonly ContrastPair[] = [
   ),
 ];
 
+/**
+ * ENG-006 §22.1, the accepted exception to the 3:1 non-text rule of §20.3. The selected
+ * sidebar item, tab and segment show bg.pressed with no visible outline, so the fill alone
+ * is below 3:1. Text and icon carry the state with it (secondary to primary, muted to
+ * default), and so do aria-current, aria-selected and aria-checked. The border.field stroke
+ * comes back under prefers-contrast: more. Nothing else may use this exception.
+ */
+const selectionException: readonly (readonly [
+  name: string,
+  file: string,
+  selected: string,
+  border: string,
+  parent: string,
+])[] = [
+  [
+    "sidebar item",
+    "Sidebar.css",
+    ".vps-sidebar__item[data-current]",
+    "--vps-sidebar-border",
+    "bg.canvas",
+  ],
+  ["tab", "Tabs.css", ".vps-tab[data-selected]", "--vps-tab-border", "bg.surface"],
+  [
+    "segment",
+    "SegmentedControl.css",
+    ".vps-segmented-control__segment[data-selected]",
+    "--vps-segment-border",
+    "bg.subtle",
+  ],
+];
+
 const plannerBands: readonly (readonly [band: string, bg: string])[] = [
   ["empty", "bg.surface"],
   ["low", "data.util.low"],
@@ -432,6 +468,61 @@ const plannerBands: readonly (readonly [band: string, bg: string])[] = [
   ["closed", "bg.subtle"],
   ["tentative", "status.info.bg"],
 ];
+
+describe.each(selectionException)(
+  "PLT-155 selected %s: the accepted exception of ENG-006 §22.1",
+  (_name, file, selected, border, parent) => {
+    const css = readComponentCss(file);
+
+    it("has no visible outline at rest and keeps the border's width", () => {
+      const rule = ruleDeclarations(css, selected, { stripMedia: true });
+      expect(rule.get(border) ?? "transparent").toBe("transparent");
+      expect(rule.has("border")).toBe(false);
+      expect(rule.has("border-width")).toBe(false);
+      expect(rule.has("font-weight")).toBe(false);
+    });
+
+    it("brings the border.field stroke back for more contrast, at 3:1", () => {
+      const more = mediaBlock(css, "(prefers-contrast: more)");
+      expect(ruleDeclarations(more, selected).get(border)).toBe(
+        "var(--color-border-field)",
+      );
+      for (const theme of ["light", "dark"] as const) {
+        const values: Record<string, string> = resolvedThemes[theme];
+        expect(
+          contrastRatio(
+            values["color.border.field"] ?? "",
+            values[`color.${parent}`] ?? "",
+          ),
+          `${theme} border.field on ${parent}`,
+        ).toBeGreaterThanOrEqual(markContrastMinimum);
+      }
+    });
+
+    it("has an outline in a system colour in forced colours, and only when selected", () => {
+      const forced = mediaBlock(css, "(forced-colors: active)");
+      const rest = selected.replace(/\[[^\]]+\]$/, "");
+      expect(ruleDeclarations(forced, selected).get(border)).toBe("Highlight");
+      expect(ruleDeclarations(forced, rest).get(border)).toBe("Canvas");
+    });
+
+    it("steps the text to primary, at 4.5:1 on the pressed fill", () => {
+      for (const theme of ["light", "dark"] as const) {
+        const values: Record<string, string> = resolvedThemes[theme];
+        expect(
+          contrastRatio(
+            values["color.text.primary"] ?? "",
+            values["color.bg.pressed"] ?? "",
+          ),
+        ).toBeGreaterThanOrEqual(textContrastMinimum);
+      }
+      expect(css).toContain("var(--color-text-secondary)");
+      expect(ruleBodies(css, selected, { stripMedia: true })).toContain(
+        "var(--color-text-primary)",
+      );
+    });
+  },
+);
 
 describe.each(["light", "dark"] as const)(
   "PLT-105 non-text state indicator contrast, %s",

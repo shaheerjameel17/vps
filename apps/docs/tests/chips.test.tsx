@@ -114,14 +114,15 @@ describe("PLT-61 filter chip", () => {
     expect(html).toContain('data-disabled="true"');
   });
 
-  it("is a pill at size.control.sm with a quiet hairline (§14.1)", () => {
+  it("is a pill at size.control.sm with a quiet fill and hairline (§14.1, §22.2)", () => {
     const base = rule(filter, ".vps-filter-chip");
     expect(base.get("border-radius")).toBe("var(--radius-pill)");
     expect(base.get("block-size")).toBe("var(--size-control-sm)");
     expect(base.get("border")).toBe(
       "var(--border-width-default) solid var(--vps-chip-border)",
     );
-    expect(base.get("--vps-chip-border")).toBe("var(--color-border-default)");
+    expect(base.get("--vps-chip-border")).toBe("var(--color-border-subtle)");
+    expect(base.get("--vps-chip-bg")).toBe("var(--color-bg-subtle)");
     expect(base.get("font-weight")).toBe("var(--type-label-weight)");
     expect(base.get("font-size")).toBe("var(--type-label-size)");
   });
@@ -287,7 +288,8 @@ describe("PLT-61 selection chip", () => {
     const base = rule(selection, ".vps-selection-chip");
     expect(base.get("border-radius")).toBe("var(--radius-pill)");
     expect(base.get("block-size")).toBe("var(--size-control-sm)");
-    expect(base.get("--vps-chip-border")).toBe("var(--color-border-default)");
+    expect(base.get("--vps-chip-border")).toBe("var(--color-border-subtle)");
+    expect(base.get("--vps-chip-bg")).toBe("var(--color-bg-subtle)");
     const selected = rule(selection, ".vps-selection-chip[data-selected]");
     expect(selected.get("--vps-chip-bg")).toBe("var(--color-bg-selected)");
     expect(selected.get("--vps-chip-border")).toBe("var(--color-border-selected)");
@@ -354,11 +356,11 @@ describe("PLT-61 label chip", () => {
     },
   );
 
-  it("has no fill, a hairline, a pill shape and the 22 px height derived from tokens (§13.3, §13.4)", () => {
+  it("has a quiet fill and hairline (§22.2), a pill shape and the 22 px height derived from tokens (§13.3, §13.4)", () => {
     const base = rule(label, ".vps-label-chip");
-    expect(base.get("background")).toBe("transparent");
+    expect(base.get("background")).toBe("var(--color-bg-subtle)");
     expect(base.get("border")).toBe(
-      "var(--border-width-default) solid var(--color-border-default)",
+      "var(--border-width-default) solid var(--color-border-subtle)",
     );
     expect(base.get("border-radius")).toBe("var(--radius-pill)");
     expect(base.get("block-size")).toBe("var(--size-label)");
@@ -629,14 +631,15 @@ describe("PLT-61 date chip markup", () => {
 });
 
 describe("PLT-61 date chip style", () => {
-  it("is an outlined pill at size.control.sm (§14.1, §16)", () => {
+  it("is a quiet pill at size.control.sm (§14.1, §16, §22.2)", () => {
     const base = rule(date, ".vps-date-chip");
     expect(base.get("border-radius")).toBe("var(--radius-pill)");
     expect(base.get("block-size")).toBe("var(--size-control-sm)");
     expect(base.get("border")).toBe(
       "var(--border-width-default) solid var(--vps-date-border)",
     );
-    expect(base.get("--vps-date-border")).toBe("var(--color-border-default)");
+    expect(base.get("--vps-date-border")).toBe("var(--color-border-subtle)");
+    expect(base.get("--vps-date-bg")).toBe("var(--color-bg-subtle)");
   });
 
   it("colours the text, glyph and border from the tone", () => {

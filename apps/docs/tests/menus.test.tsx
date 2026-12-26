@@ -434,22 +434,23 @@ describe("PLT-64 Tabs", () => {
     expect(rule(tabs, ".vps-tabs__panel[data-empty]").get("display")).toBe("none");
   });
 
-  it("is a pill at size.control.sm with a hairline outline (§13.4, §14.1)", () => {
+  it("is a quiet pill at size.control.sm: bg.subtle with a border.subtle hairline (§13.4, §22.2)", () => {
     const tab = rule(tabs, ".vps-tab");
     expect(tab.get("block-size")).toBe("var(--size-control-sm)");
     expect(tab.get("border-radius")).toBe("var(--radius-pill)");
     expect(tab.get("border")).toBe(
       "var(--border-width-default) solid var(--vps-tab-border)",
     );
-    expect(tab.get("--vps-tab-border")).toBe("var(--color-border-default)");
-    expect(tab.get("--vps-tab-bg")).toBe("transparent");
+    expect(tab.get("--vps-tab-border")).toBe("var(--color-border-subtle)");
+    expect(tab.get("--vps-tab-bg")).toBe("var(--color-bg-subtle)");
   });
 
-  it("selects neutrally: bg.pressed, primary text, the field border, and no accent (§13.4)", () => {
+  it("selects neutrally: bg.pressed, primary text, no visible outline and no accent (§13.4, §22.1)", () => {
     const selected = rule(tabs, ".vps-tab[data-selected]");
     expect(selected.get("--vps-tab-bg")).toBe("var(--color-bg-pressed)");
     expect(selected.get("--vps-tab-text")).toBe("var(--color-text-primary)");
-    expect(selected.get("--vps-tab-border")).toBe("var(--color-border-field)");
+    // Transparent, not gone, so nothing moves: the accepted exception of ENG-006 §22.1.
+    expect(selected.get("--vps-tab-border")).toBe("transparent");
     expect(tabs).not.toMatch(/accent/);
   });
 

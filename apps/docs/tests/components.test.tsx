@@ -84,10 +84,10 @@ describe("PLT-59 button variants and sizes", () => {
     ).toBe("var(--color-accent-pressed)");
   });
 
-  it("secondary is a surface with a hairline, ghost has no border (§13.4, §14.1)", () => {
+  it("secondary is a quiet fill with a hairline, ghost has no border (§13.4, §14.1, §22.2)", () => {
     const secondary = rule(button, '.vps-button[data-variant="secondary"]');
-    expect(secondary.get("--vps-button-bg")).toBe("var(--color-bg-surface)");
-    expect(secondary.get("--vps-button-border")).toBe("var(--color-border-default)");
+    expect(secondary.get("--vps-button-bg")).toBe("var(--color-bg-subtle)");
+    expect(secondary.get("--vps-button-border")).toBe("var(--color-border-subtle)");
     const ghost = rule(button, '.vps-button[data-variant="ghost"]');
     expect(ghost.get("--vps-button-bg")).toBe("transparent");
     expect(ghost.get("--vps-button-border")).toBe("transparent");

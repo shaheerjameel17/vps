@@ -26,8 +26,8 @@
   outline: none;
   user-select: none;
   --vps-chip-text: var(--color-text-secondary);
-  --vps-chip-bg: var(--color-bg-surface);
-  --vps-chip-border: var(--color-border-default);
+  --vps-chip-bg: var(--color-bg-subtle);
+  --vps-chip-border: var(--color-border-subtle);
   transition:
     background-color var(--motion-fast) var(--motion-easing-standard),
     border-color var(--motion-fast) var(--motion-easing-standard);
@@ -77,8 +77,8 @@
 /* Disabled: text.disabled is for inactive controls only (ENG-006 §3.2). */
 .vps-filter-chip[data-disabled] {
   --vps-chip-text: var(--color-text-disabled);
-  --vps-chip-bg: var(--color-bg-surface);
-  --vps-chip-border: var(--color-border-default);
+  --vps-chip-bg: var(--color-bg-subtle);
+  --vps-chip-border: var(--color-border-subtle);
   cursor: not-allowed;
 }
 .vps-filter-chip[data-disabled] .vps-filter-chip__count {

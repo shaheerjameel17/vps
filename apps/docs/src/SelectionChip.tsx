@@ -61,7 +61,10 @@ export function SelectionChipPage() {
       }
       anatomy={[
         ["Group", "A grid of chips that wraps. It is one tab stop, named by its label."],
-        ["Chip", "A pill at size.control.sm with the pill radius and a quiet hairline."],
+        [
+          "Chip",
+          "A pill at size.control.sm with the pill radius, bg.subtle and a border.subtle hairline (§22.2).",
+        ],
         [
           "Icon",
           "Optional, 14 px, before the label. A check replaces it while the chip is selected.",

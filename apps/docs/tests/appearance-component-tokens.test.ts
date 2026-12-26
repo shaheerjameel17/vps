@@ -409,6 +409,19 @@ describe("ENG-006 §1, §5, §19.2 component files use tokens only", () => {
     }
   });
 
+  it("uses a system colour only in forced colours, where tokens are not drawn (§22.1)", () => {
+    const systemColour = /\b(Canvas|CanvasText|Highlight|HighlightText|ButtonBorder)\b/;
+    for (const [name, source] of componentFiles.filter(([file]) =>
+      file.endsWith(".css"),
+    )) {
+      const outside = source.replaceAll(
+        /@media \(forced-colors: active\)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,
+        "",
+      );
+      expect(outside, name).not.toMatch(systemColour);
+    }
+  });
+
   it("sets radius, spacing and sizes from the token variables", () => {
     for (const [name, source] of componentFiles.filter(([file]) =>
       file.endsWith(".css"),

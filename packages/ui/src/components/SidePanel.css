@@ -32,6 +32,7 @@
 
 /* The padding keeps the cards' shadows and focus rings inside the scrolling area. */
 .vps-side-panel__scroll {
+  position: relative;
   box-sizing: border-box;
   flex: none;
   inline-size: var(--size-panel-properties);

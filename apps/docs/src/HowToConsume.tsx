@@ -56,6 +56,13 @@ export function App() {
   );
 }`;
 
+const pageHeightExample = `html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}`;
+
 export function HowToConsumePage() {
   return (
     <main style={styles.page}>
@@ -105,8 +112,23 @@ export function HowToConsumePage() {
       </Section>
 
       <Section
+        id="page-height"
+        title="3. Give the page a height"
+        note="AppShell fills its parent, so the host app gives html, body and the root element a height of 100% (ENG-006 §22.3)."
+      >
+        <pre style={local.block}>
+          <code>{pageHeightExample}</code>
+        </pre>
+        <p style={styles.note}>
+          Then the document is as tall as the window: the sheet keeps its four corners in
+          view, only its body scrolls, and the sidebar footer stays at the bottom. Without
+          it the whole page grows and scrolls.
+        </p>
+      </Section>
+
+      <Section
         id="upgrades"
-        title="3. Pinned versions and upgrades"
+        title="4. Pinned versions and upgrades"
         note="Always pin an exact x.y.z version (no ^ or ~ ranges) so the prototype never breaks on an upstream release."
       >
         <ol style={local.list}>
@@ -122,7 +144,7 @@ export function HowToConsumePage() {
         </ol>
       </Section>
 
-      <Section id="change-policy" title="4. Change policy">
+      <Section id="change-policy" title="5. Change policy">
         <ol style={local.list}>
           <li>
             The prototype never forks or copies a component. A missing or wrong piece
@@ -140,7 +162,7 @@ export function HowToConsumePage() {
 
       <Section
         id="release-checklist"
-        title="5. Release checklist"
+        title="6. Release checklist"
         note="Manual release steps for @shaheerjameel17/vps-ui (ADR-014, PLT-117, PLT-126)."
       >
         <ol style={local.list}>

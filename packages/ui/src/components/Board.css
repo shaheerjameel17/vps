@@ -208,14 +208,13 @@
 }
 
 /* The small outlined pill of §16 item 9, the height of a label chip. The date chip and the
-   label chip are drawn at the same height and on the same fill, so the row is even and text
-   keeps its contrast on a hovered or pressed card. */
+   label chip are drawn at the same height and, like it, are quiet (§22.2). Every chip has its
+   own fill, so text keeps its contrast on a hovered or pressed card. */
 .vps-board-chip,
 .vps-board-card__chips .vps-date-chip,
 .vps-board-card__chips .vps-label-chip {
   box-sizing: border-box;
   block-size: var(--size-label);
-  background: var(--color-bg-surface);
 }
 .vps-board-chip {
   display: inline-flex;
@@ -223,7 +222,8 @@
   gap: var(--space-4);
   padding: 0 var(--space-8);
   color: var(--color-text-secondary);
-  border: var(--border-width-default) solid var(--color-border-default);
+  background: var(--color-bg-subtle);
+  border: var(--border-width-default) solid var(--color-border-subtle);
   border-radius: var(--radius-pill);
   font-family: var(--type-label-family);
   font-size: var(--type-label-size);
@@ -237,6 +237,7 @@
 }
 .vps-board-chip[data-tone="blocked"] {
   color: var(--color-status-warning-text);
+  background: var(--color-bg-surface);
   border-color: var(--color-status-warning-border);
 }
 .vps-board-chip__text {

@@ -69,7 +69,7 @@ export function ButtonPage() {
           rows={[
             [
               "Container",
-              "A pill at a size.control.* height, with a hairline when outlined.",
+              "A pill at a size.control.* height. Secondary is bg.subtle with a border.subtle hairline (§22.2).",
             ],
             [
               "Icon start, icon end",

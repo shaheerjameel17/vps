@@ -140,8 +140,11 @@
   flex: none;
 }
 
-/* Content rhythm (§15.3): inset space.8 from the panel edge and space.8 below the tabs. */
+/* Content rhythm (§15.3): inset space.8 from the panel edge and space.8 below the tabs.
+   It scrolls, so it is positioned: visually hidden content inside it stays inside it and
+   never makes the document taller than the window (§22.3). */
 .vps-app-shell__main {
+  position: relative;
   flex: 1;
   min-inline-size: 0;
   min-block-size: 0;

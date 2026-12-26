@@ -4,6 +4,7 @@
  * properties panel (size.panel.properties, 320 px). Logical properties only for RTL.
  */
 .vps-object-page {
+  position: relative;
   display: flex;
   flex-direction: row;
   box-sizing: border-box;
@@ -14,7 +15,9 @@
   background: var(--color-bg-surface);
 }
 
+/* It scrolls, so it is positioned: visually hidden content stays inside it (§22.3). */
 .vps-object-page__main {
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -148,6 +151,7 @@
 }
 
 .vps-object-page__panel-inner {
+  position: relative;
   box-sizing: border-box;
   flex: none;
   inline-size: var(--size-panel-properties);

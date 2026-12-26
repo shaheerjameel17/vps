@@ -33,8 +33,8 @@
   outline: none;
   user-select: none;
   --vps-chip-text: var(--color-text-secondary);
-  --vps-chip-bg: var(--color-bg-surface);
-  --vps-chip-border: var(--color-border-default);
+  --vps-chip-bg: var(--color-bg-subtle);
+  --vps-chip-border: var(--color-border-subtle);
   transition:
     background-color var(--motion-fast) var(--motion-easing-standard),
     border-color var(--motion-fast) var(--motion-easing-standard);
@@ -79,8 +79,8 @@ button.vps-selection-chip:focus-visible {
 
 .vps-selection-chip[data-disabled] {
   --vps-chip-text: var(--color-text-disabled);
-  --vps-chip-bg: var(--color-bg-surface);
-  --vps-chip-border: var(--color-border-default);
+  --vps-chip-bg: var(--color-bg-subtle);
+  --vps-chip-border: var(--color-border-subtle);
   cursor: not-allowed;
 }
 

@@ -94,8 +94,8 @@
 
 .vps-button[data-variant="secondary"] {
   --vps-button-text: var(--color-text-primary);
-  --vps-button-bg: var(--color-bg-surface);
-  --vps-button-border: var(--color-border-default);
+  --vps-button-bg: var(--color-bg-subtle);
+  --vps-button-border: var(--color-border-subtle);
 }
 .vps-button[data-variant="secondary"][data-hovered] {
   --vps-button-bg: var(--color-bg-hover);
@@ -150,7 +150,8 @@
   --vps-button-bg: var(--color-bg-subtle);
 }
 .vps-button[data-disabled][data-variant="secondary"] {
-  --vps-button-bg: var(--color-bg-surface);
+  --vps-button-bg: var(--color-bg-subtle);
+  --vps-button-border: var(--color-border-subtle);
 }
 .vps-button[data-disabled][data-variant="ghost"] {
   --vps-button-bg: transparent;

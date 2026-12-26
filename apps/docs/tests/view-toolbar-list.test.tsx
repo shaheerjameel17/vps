@@ -230,7 +230,7 @@ describe("PLT-51 styles, RTL logical properties, and contrast", () => {
         contrastRatio(tokens["color.text.primary"], tokens["color.bg.pressed"]),
         `${theme}: text.primary on bg.pressed`,
       ).toBeGreaterThanOrEqual(textContrastMinimum);
-      // Selected layout segment text and border on bg.surface / bg.subtle.
+      // Display menu text and the toggles' field stroke on bg.surface / bg.subtle.
       expect(
         contrastRatio(tokens["color.text.primary"], tokens["color.bg.surface"]),
         `${theme}: text.primary on bg.surface`,

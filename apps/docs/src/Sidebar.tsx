@@ -360,7 +360,7 @@ export function SidebarPage() {
         ],
         [
           "Search and new buttons",
-          "Optional, after the switcher's name (§14.5): a ghost circle search button that opens the command palette, and an outlined circle new button. Each has a name and a tooltip with keycaps, Mod+K and C.",
+          "Optional, after the switcher's name (§14.5): a ghost circle search button that opens the command palette, and a quiet circle new button. Each has a name and a tooltip with keycaps, Mod+K and C.",
         ],
         [
           "Item",
@@ -368,11 +368,11 @@ export function SidebarPage() {
         ],
         [
           "Current item",
-          "aria-current page, on a neutral bg.pressed fill with primary text and the field stroke. No accent.",
+          "aria-current page, on a neutral bg.pressed fill with primary text and no visible outline (§22.1). No accent.",
         ],
         [
           "Section",
-          "A muted 12 px label with a chevron. It collapses and expands its items, and it can be controlled or uncontrolled.",
+          "A muted 12 px label with a chevron. It collapses and expands its items, and it can be controlled or uncontrolled. It starts 12 px further from the group above it.",
         ],
         [
           "Nested item",
@@ -437,13 +437,13 @@ export function SidebarPage() {
       accessibility={[
         "The sidebar is a nav landmark with a name, such as Primary. Items are links in lists, and the current one has aria-current page.",
         "The search and new buttons are icon buttons: each has an accessible name, and its tooltip adds the keycaps. They are reached by Tab after the switcher, and a press runs the same action as the shortcut.",
-        "The current item is shown by a fill and a stroke, never by colour alone (§8).",
+        "The current item has aria-current, a fill and primary text, with no visible outline: the accepted exception of §22.1. The outline returns with prefers-contrast: more and in forced colours.",
         "A section label is a button in a heading, with aria-expanded and aria-controls that point at its items.",
         "The chevron turns within motion.fast. With reduced motion nothing turns: the chevron is swapped for the one that points the right way.",
         "A count is part of the item's name, so a screen reader hears Inbox 3.",
         "A long label is cut with an ellipsis only on screen. The markup keeps the whole label, so the accessible name is not shortened, and the title shows it on hover.",
         "The item action is reachable by Tab: it is hidden until the row is hovered or has focus inside, not removed. It has a name and a tooltip. It is a shortcut: the page the item opens offers the same action.",
-        "Text meets 4.5:1 and icons, the stroke and the focus ring 3:1, in both themes and on the canvas, hover and pressed fills.",
+        "Text meets 4.5:1 and icons and the focus ring 3:1, in both themes and on the canvas, hover and pressed fills.",
         "Items are at least 44 px tall on touch screens, and the item action is always shown where there is no hover.",
       ]}
       doItems={[

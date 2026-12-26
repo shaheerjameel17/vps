@@ -1,10 +1,9 @@
 /*
  * Sidebar (ENG-006 §5, §13.4, §14.5, §16 item 1; PLT-65). The width is size.nav.sidebar. An
  * item is size.nav.item tall (30 Comfortable, 28 Compact), with a 16 px icon and 13 px text.
- * The current item is neutral: bg.pressed with primary text and the border.field stroke
- * (3:1 on the canvas), so it is not shown by fill alone (§8), and the accent is not used
- * (§13.3). Every item keeps a transparent border of the same width, so the stroke does not
- * move anything. React Aria writes the state attributes: data-hovered, data-pressed,
+ * The current item is neutral: bg.pressed with primary text and the default icon colour,
+ * with no visible outline (§22.1), and the accent is not used (§13.3). Every item keeps a
+ * transparent border of the same width, so an outline that returns does not move anything. React Aria writes the state attributes: data-hovered, data-pressed,
  * data-focus-visible, data-current, data-expanded, data-pressed.
  */
 .vps-sidebar {
@@ -34,12 +33,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding-block-start: var(--space-8);
-  border-block-start: var(--border-width-default) solid var(--color-border-subtle);
 }
 
-/* The items scroll on their own; the switcher stays at the top. */
+/* The items scroll on their own; the switcher stays at the top and the footer at the bottom. */
 .vps-sidebar__body {
+  position: relative;
   flex: 1;
   min-block-size: 0;
   overflow-y: auto;
@@ -211,12 +209,27 @@
   --vps-sidebar-bg: var(--color-bg-pressed);
 }
 
-/* Current: neutral fill, primary text and the field stroke. No accent (§13.3, §16). */
+/* Current: neutral fill, primary text, no visible outline. No accent (§13.3, §22.1). */
 .vps-sidebar__item[data-current] {
   --vps-sidebar-text: var(--color-text-primary);
   --vps-sidebar-icon: var(--color-icon-default);
   --vps-sidebar-bg: var(--color-bg-pressed);
-  --vps-sidebar-border: var(--color-border-field);
+}
+
+/* The stroke comes back when the user asks for more contrast, and as a system colour in
+   forced colours, where fills are not drawn (ENG-006 §22.1). */
+@media (prefers-contrast: more) {
+  .vps-sidebar__item[data-current] {
+    --vps-sidebar-border: var(--color-border-field);
+  }
+}
+@media (forced-colors: active) {
+  .vps-sidebar__item {
+    --vps-sidebar-border: Canvas;
+  }
+  .vps-sidebar__item[data-current] {
+    --vps-sidebar-border: Highlight;
+  }
 }
 
 /* Focus: the ring sits inside the item, because the scrolling list clips outside it. */
@@ -260,6 +273,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+/* A section starts space.12 further from the group above it (§22.3). */
+.vps-sidebar__entry + .vps-sidebar__entry > .vps-sidebar__section {
+  margin-block-start: var(--space-12);
 }
 .vps-sidebar__heading {
   display: flex;

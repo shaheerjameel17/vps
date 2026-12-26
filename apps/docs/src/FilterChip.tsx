@@ -55,7 +55,7 @@ export function FilterChipPage() {
       anatomy={[
         [
           "Pill",
-          "A button at size.control.sm with the pill radius and a quiet hairline.",
+          "A button at size.control.sm with the pill radius, bg.subtle and a border.subtle hairline (§22.2).",
         ],
         [
           "Icon",

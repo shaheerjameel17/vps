@@ -37,7 +37,7 @@ export function LabelChipPage() {
   return (
     <UsagePage
       title="Label chip"
-      summary="A coloured dot and a word in a pill with a hairline and no fill. It tags a row, card or property with one label."
+      summary="A coloured dot and a word in a quiet pill with a hairline. It tags a row, card or property with one label."
       links="Linear ENG-006 §3.3, §6, §13.3, §13.4, §14.1 · ADR-013 §3.4"
       purposeNote="Use a label chip for a tag on an object, such as a project label. For a status, use a status label. For a due date, use a date chip."
       purpose={
@@ -58,7 +58,7 @@ export function LabelChipPage() {
         ],
         [
           "Pill",
-          "A hairline at border.default, the pill radius, no fill, a label line plus space.6 high.",
+          "bg.subtle with a border.subtle hairline (§22.2), the pill radius, a label line plus space.6 high.",
         ],
       ]}
       variantsNote="Neutral and the ten categorical colours. The colour is a key, never a colour value."

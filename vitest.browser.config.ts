@@ -35,6 +35,25 @@ const setCpuThrottlingRate: BrowserCommand<[rate: number]> = async (ctx, rate) =
   await cdp.send("Emulation.setCPUThrottlingRate", { rate });
 };
 
+/**
+ * Emulates the user's contrast settings, so the outlines that ENG-006 §22.1 brings back can
+ * be measured in the browser (Linear PLT-155). `null` puts a setting back.
+ */
+const emulateContrast: BrowserCommand<
+  [
+    settings: {
+      forcedColors?: "active" | "none" | null;
+      contrast?: "more" | "no-preference" | null;
+    },
+  ]
+> = async (ctx, settings) => {
+  await (
+    ctx as unknown as {
+      page: { emulateMedia: (options: Record<string, unknown>) => Promise<void> };
+    }
+  ).page.emulateMedia(settings);
+};
+
 export default defineConfig({
   // Found by the browser only once it runs, and Vite would then reload the tests.
   optimizeDeps: { include: ["react-dom/client"] },
@@ -53,7 +72,7 @@ export default defineConfig({
       headless: true,
       provider: playwright({ contextOptions: { reducedMotion: "reduce" } }),
       instances: [{ browser: "chromium" }],
-      commands: { setCpuThrottlingRate },
+      commands: { setCpuThrottlingRate, emulateContrast },
       // A desktop window: Vitest's own default is the width of a phone.
       viewport: { width: 1280, height: 720 },
       screenshotFailures: false,
