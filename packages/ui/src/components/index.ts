@@ -44,6 +44,8 @@ export { FilterChip } from "./FilterChip";
 export type { FilterChipProps } from "./FilterChip";
 export { SelectionChipGroup } from "./SelectionChip";
 export type { SelectionChipGroupProps, SelectionChipItem } from "./SelectionChip";
+export { TextLink } from "./TextLink";
+export type { TextLinkProps, TextLinkVariant } from "./TextLink";
 export { LabelChip } from "./LabelChip";
 export type { LabelChipColor, LabelChipProps } from "./LabelChip";
 export { StatusLabel } from "./StatusLabel";
@@ -149,11 +151,17 @@ export type {
   SidePanelProviderProps,
 } from "./SidePanel";
 export { PeekPanel } from "./PeekPanel";
-export type { PeekBreadcrumbItem, PeekPanelProps } from "./PeekPanel";
+export type { PeekBreadcrumbItem, PeekPanelPosition, PeekPanelProps } from "./PeekPanel";
 export { usePeekList } from "./usePeekList";
 export type { UsePeekListOptions, UsePeekListResult } from "./usePeekList";
 export { Board, BoardCard, BoardColumn } from "./Board";
-export type { BoardCardProps, BoardColumnProps, BoardProps } from "./Board";
+export type {
+  BoardCardProps,
+  BoardCardTitle,
+  BoardColumnSizing,
+  BoardColumnProps,
+  BoardProps,
+} from "./Board";
 export { ConfirmDialog, Dialog } from "./Dialog";
 export type { ConfirmDialogProps, DialogProps, DialogRender, DialogSize } from "./Dialog";
 export { useIsModalOpen } from "./modalLayer";

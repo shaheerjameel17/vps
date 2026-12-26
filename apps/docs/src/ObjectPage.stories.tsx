@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ObjectPage, VultoProvider } from "@vps/ui";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { docsNow, docsToday } from "./day";
-import { ObjectPageDocsPage, RealisticObjectPage } from "./ObjectPage";
+import { EditableTitlePage, ObjectPageDocsPage, RealisticObjectPage } from "./ObjectPage";
 import { longDescriptionParagraphs } from "./object-page-data";
 
 const meta = {
@@ -101,6 +101,54 @@ export const PanelHidden: Story = {
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     const visiblePanel = view.getByRole("complementary", { name: "Task properties" });
     await expect(visiblePanel).not.toHaveAttribute("inert");
+  },
+};
+
+const onTitleChange = fn();
+
+/** Press or Enter edits the title; Enter or leaving saves; Escape cancels (§22.5). */
+export const EditableTitle: Story = {
+  name: "Editable title",
+  parameters: { layout: "padded" },
+  render: () => (
+    <EditableTitlePage initialTitle="Harbour audit" onTitleChange={onTitleChange} />
+  ),
+  play: async ({ canvasElement }) => {
+    onTitleChange.mockClear();
+    const view = within(canvasElement);
+    const heading = () => view.getByRole("heading", { level: 1 });
+    const title = (name: string) => within(heading()).getByRole("button", { name });
+    const field = () => within(heading()).getByRole("textbox", { name: "Edit title" });
+
+    // A press edits, and Enter saves the trimmed title and gives focus back.
+    await expect(title("Harbour audit")).toHaveAccessibleDescription("Edit title");
+    await userEvent.click(title("Harbour audit"));
+    await waitFor(() => expect(field()).toHaveFocus());
+    await userEvent.keyboard(" 2027  {Enter}");
+    await expect(onTitleChange).toHaveBeenLastCalledWith("Harbour audit 2027");
+    await waitFor(() => expect(title("Harbour audit 2027")).toHaveFocus());
+
+    // Enter edits, and Escape brings the old title back.
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(field()).toHaveFocus());
+    await userEvent.clear(field());
+    await userEvent.type(field(), "Nothing");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(title("Harbour audit 2027")).toHaveFocus());
+
+    // An empty title is not saved.
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(field()).toHaveFocus());
+    await userEvent.clear(field());
+    await userEvent.tab();
+    await waitFor(() => expect(title("Harbour audit 2027")).toBeVisible());
+
+    // Leaving the field saves.
+    await userEvent.click(title("Harbour audit 2027"));
+    await userEvent.type(field(), "!");
+    await userEvent.tab();
+    await waitFor(() => expect(title("Harbour audit 2027!")).toBeVisible());
+    await expect(onTitleChange).toHaveBeenCalledTimes(2);
   },
 };
 

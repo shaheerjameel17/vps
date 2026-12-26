@@ -18,7 +18,11 @@ import {
   peekKeys,
   textContrastMinimum,
 } from "@vps/ui/internal";
-import { firstRuleDeclarations as rule, readComponentCss as sheet } from "./css";
+import {
+  firstRuleDeclarations as rule,
+  readComponentCss as sheet,
+  ruleDeclarations,
+} from "./css";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -99,6 +103,19 @@ describe("Side panel and Panel toggle markup", () => {
     }
   });
 
+  it("shows the open toggle with a neutral fill and no visible outline, in or out of a toolbar (§22.1)", () => {
+    expect(tag(render(true), /aria-label="Side panel"/)).toContain("data-panel-toggle");
+    const open = ruleDeclarations(
+      sheet("SidePanel"),
+      '.vps-button[data-panel-toggle][aria-expanded="true"]',
+      { stripMedia: true },
+    );
+    expect(open.get("--vps-button-bg")).toBe("var(--color-bg-pressed)");
+    expect(open.get("--vps-button-text")).toBe("var(--color-text-primary)");
+    expect(open.get("--vps-button-border")).toBe("var(--vps-toggle-border)");
+    expect(open.get("--vps-toggle-border")).toBe("transparent");
+  });
+
   it("makes a closed panel inert", () => {
     expect(tag(render(false), /^<aside/)).toContain("inert");
   });
@@ -172,12 +189,16 @@ describe("Peek panel markup", () => {
 });
 
 describe("PLT-76 styles", () => {
-  it("draws a section as a §14.2 card: surface, hairline, panel radius, elevation 1", () => {
+  it("draws a section as a §22.5 card: bg.subtle, a border.subtle hairline and no shadow", () => {
     const card = rule(section, ".vps-panel-section");
-    expect(card.get("background")).toBe("var(--color-bg-surface)");
-    expect(card.get("border")).toContain("var(--color-border-default)");
+    expect(card.get("background")).toBe("var(--color-bg-subtle)");
+    expect(card.get("border")).toContain("var(--color-border-subtle)");
     expect(card.get("border-radius")).toBe("var(--radius-panel)");
-    expect(card.get("box-shadow")).toBe("var(--elevation-1)");
+    expect(section).not.toContain("box-shadow");
+    const title = rule(section, ".vps-panel-section__toggle");
+    expect(title.get("color")).toBe("var(--color-text-muted)");
+    expect(title.get("font-size")).toBe("var(--type-label-size)");
+    expect(title.get("font-weight")).toBe("var(--type-label-weight)");
     expect(rule(section, ".vps-panel-stack").get("gap")).toBe("var(--space-8)");
   });
 

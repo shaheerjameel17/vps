@@ -3,7 +3,7 @@ import { Board, BoardCard, BoardColumn, Button, taskStatuses } from "@vps/ui";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { boardTasks, TaskCard, tasksOf } from "./BoardCard";
-import { BoardColumnPage, columnMenu, DocsBoard } from "./BoardColumn";
+import { BoardColumnPage, columnMenu, DocsBoard, FluidBoard } from "./BoardColumn";
 
 const meta = {
   title: "Components/Board column",
@@ -143,6 +143,18 @@ export const KeyboardWalkthrough: Story = {
     await waitFor(() =>
       expect(card(canvasElement, /^PLN-217 /)).toHaveAttribute("aria-current", "true"),
     );
+  },
+};
+
+/** Five fluid columns in 1200 px with full titles; the browser test measures them. */
+export const FluidColumnsFullTitles: Story = {
+  parameters: { layout: "padded" },
+  render: () => <FluidBoard />,
+  play: async ({ canvasElement }) => {
+    const board = within(canvasElement).getByRole("group", { name: "Fluid board" });
+    await expect(board).toHaveAttribute("data-column-sizing", "fluid");
+    await expect(board).toHaveAttribute("data-card-title", "full");
+    await expect(board.querySelectorAll(".vps-board-column")).toHaveLength(5);
   },
 };
 

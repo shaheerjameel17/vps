@@ -1,22 +1,31 @@
 // Components / Panel section (PLT-76). The usage page, the state matrix and the sections the
 // side panel stories share.
 import {
+  Avatar,
+  AvatarGroup,
+  Calendar,
   color,
+  Icon,
   LabelChip,
   PanelSection,
   PanelStack,
+  PriorityIcon,
+  PropertyList,
+  PropertyRow,
   size,
   space,
+  TaskStatusIcon,
   type,
   type LabelChipColor,
+  Users,
 } from "@vps/ui";
 import { type PropsWithChildren, useState } from "react";
 import { stylesheetOf } from "./component-data";
-import { SpecimenRow, StateMatrix, UsagePage } from "./component-page";
+import { SpecimenRow, StateMatrix, ThemePair, UsagePage } from "./component-page";
 import { styles as base, textStyle } from "./foundation-page";
 import { TaskSidePanel } from "./PropertyRow";
 
-/** The app canvas behind the cards, as wide as the properties panel. */
+/** The sheet behind the cards (§22.5), as wide as the properties panel. */
 export function SectionFrame({ children }: PropsWithChildren) {
   return (
     <div
@@ -25,7 +34,7 @@ export function SectionFrame({ children }: PropsWithChildren) {
         maxInlineSize: "100%",
         boxSizing: "border-box",
         padding: space[8],
-        background: color.bg.canvas,
+        background: color.bg.surface,
       }}
     >
       {children}
@@ -139,6 +148,99 @@ export function TaskSections({
   );
 }
 
+const members = [
+  { name: "Ayesha Khan" },
+  { name: "Grace Hopper" },
+  { name: "Priya Raman" },
+  { name: "Tomás Silva" },
+];
+
+const calendar = <Icon icon={Calendar} size="sm" color="muted" />;
+
+/**
+ * The panel of a project (§22.5): soft cards on the sheet, muted titles, and values that lead
+ * with a status glyph, a priority icon, an avatar or a calendar icon.
+ */
+export function ProjectPanel({
+  name,
+  headingLevel,
+}: {
+  name: string;
+  headingLevel?: 2 | 3 | 4;
+}) {
+  return (
+    <PanelStack>
+      <PanelSection title="Properties" headingLevel={headingLevel}>
+        <PropertyList aria-label={`${name}: properties`}>
+          <PropertyRow
+            label="Status"
+            value="In progress"
+            leading={<TaskStatusIcon status="in_progress" decorative />}
+          />
+          <PropertyRow
+            label="Priority"
+            value="High"
+            leading={<PriorityIcon priority="high" decorative />}
+          />
+          <PropertyRow
+            label="Lead"
+            value="Ayesha Khan"
+            leading={<Avatar name="Ayesha Khan" decorative />}
+          />
+          <PropertyRow label="Members" valueText="4 people">
+            <AvatarGroup aria-label={`${name}: members`} people={members} />
+          </PropertyRow>
+          <PropertyRow label="Start date" value="5 Oct 2026" leading={calendar} />
+          <PropertyRow label="Target date" value="29 Jan 2027" leading={calendar} />
+          <PropertyRow label="Team">
+            <LabelChip leading={<Icon icon={Users} size="sm" color="inherit" />}>
+              Delivery
+            </LabelChip>
+          </PropertyRow>
+        </PropertyList>
+      </PanelSection>
+      <PanelSection
+        title="Labels"
+        headingLevel={headingLevel}
+        add={{ label: "Add label", onAction: () => {} }}
+      >
+        <ul aria-label={`${name}: labels`} style={labelList}>
+          <li>
+            <LabelChip color="7">Finance</LabelChip>
+          </li>
+          <li>
+            <LabelChip color="4">Audit</LabelChip>
+          </li>
+          <li>
+            <LabelChip leading={<Avatar name="Grace Hopper" size="xs" decorative />}>
+              Client owner
+            </LabelChip>
+          </li>
+        </ul>
+      </PanelSection>
+      <PanelSection title="Milestones" headingLevel={headingLevel}>
+        <PropertyList aria-label={`${name}: milestones`}>
+          <PropertyRow label="Billing cutover" value="18 Dec 2026" leading={calendar} />
+          <PropertyRow label="Sign-off" value="29 Jan 2027" leading={calendar} />
+        </PropertyList>
+      </PanelSection>
+      <ActivitySection headingLevel={headingLevel} />
+    </PanelStack>
+  );
+}
+
+export function ProjectPanelInBothThemes() {
+  return (
+    <ThemePair>
+      {(theme) => (
+        <SectionFrame>
+          <ProjectPanel name={`Harbour audit, ${theme}`} />
+        </SectionFrame>
+      )}
+    </ThemePair>
+  );
+}
+
 const rows = ["expanded", "collapsed", "with add"] as const;
 const states = ["default", "hover", "pressed", "focus-visible"] as const;
 
@@ -174,8 +276,8 @@ export function PanelSectionPage() {
   return (
     <UsagePage
       title="Panel section"
-      summary="A rounded card with a title that collapses it, an optional + button and a body. Side and properties panels are stacks of these."
-      links="Linear ENG-006 §5, §8, §14.2, §16 item 6 · ADR-013 · PLT-33 · PLT-76"
+      summary="A soft card with a quiet title that collapses it, an optional + button and a body. Side and properties panels are stacks of these."
+      links="Linear ENG-006 §5, §8, §16 item 6, §22.5 · ADR-013 · PLT-33 · PLT-76 · PLT-157"
       purposeNote="Use a section to group related facts in a panel, so a person can close what they do not need."
       purpose={
         <SectionFrame>
@@ -188,11 +290,11 @@ export function PanelSectionPage() {
       anatomy={[
         [
           "Card",
-          "bg.surface with a border.default hairline, radius panel and elevation 1.",
+          "bg.subtle with a border.subtle hairline and radius panel, and no shadow. It sits on the sheet.",
         ],
         [
           "Title",
-          "A heading that holds the disclosure button, with a chevron that points down when open and right when closed.",
+          "A type.label in text.muted. It is a heading that holds the disclosure button, with a chevron that points down when open and right when closed.",
         ],
         [
           "Add button",

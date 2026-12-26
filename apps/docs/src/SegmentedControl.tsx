@@ -59,7 +59,7 @@ export function SegmentedControlPage() {
   return (
     <UsagePage
       title="Segmented control"
-      summary="A single-select group of 2 to 5 segments. Arrow keys move and select, Home/End jump to the ends, and the selected segment uses both surface fill, border, and bold weight."
+      summary="A single-select group of 2 to 5 segments. Arrow keys move and select, Home/End jump to the ends, and the selected segment is a neutral fill with primary text."
       links="Linear ENG-006 §6, §8, §19.5, §19.7 · ADR-013 · PLT-97"
       purposeNote="Use Segmented control for switching between 2 to 5 mutually exclusive views or modes (for example List / Board / Timeline in Display options). Use Tabs for page navigation, and Select when there are more than 5 options."
       purpose={
@@ -70,12 +70,12 @@ export function SegmentedControlPage() {
         />
       }
       anatomy={[
-        ["Track", "Subtle container with border.subtle and radius.control."],
+        ["Track", "A bg.subtle container with radius.control and no visible border."],
         ["Segment", "Interactive segment at size.control.sm or size.control.md."],
         ["Icon", "Optional leading icon at size.icon.sm."],
         [
           "Selected cue",
-          "Surface fill, border.field stroke, and bold weight (non-colour cues).",
+          "A bg.pressed fill with primary text, no visible outline and the same weight, so nothing moves (§22.1).",
         ],
       ]}
       variantsNote="Supports 2 to 5 segments, optional leading icons, and sm or md density-token heights."
@@ -118,7 +118,7 @@ export function SegmentedControlPage() {
       accessibility={[
         "Requires aria-label on the group.",
         "Built on React Aria RadioGroup + Radio with roving tabindex and automatic RTL mirroring.",
-        "Selected state combines surface fill, border.field stroke, and strong font weight so colour is never the only cue.",
+        "The selected segment is a checked radio. It shows a fill and primary text with no visible outline, the accepted exception of §22.1; the outline returns with prefers-contrast: more and in forced colours.",
       ]}
       doItems={[
         "Keep segment labels short (one or two words) and limit groups to 2 to 5 segments.",

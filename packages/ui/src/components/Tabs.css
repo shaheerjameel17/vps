@@ -1,8 +1,8 @@
 /*
- * Tabs, in the one tab style: small outlined pills at size.control.sm, with a quiet hairline (ENG-006
- * §13.4, §14.1). The selected tab is neutral: bg.pressed with primary text and the
- * border.field stroke (3:1 on the page), so it is not shown by fill alone (§8); the accent is
- * not used (§13.3).
+ * Tabs, in the one tab style: small quiet pills at size.control.sm, bg.subtle with a
+ * border.subtle hairline (ENG-006 §13.4, §14.1, §22.2). The selected tab is neutral:
+ * bg.pressed with primary text and no visible outline (§22.1); the accent is not used
+ * (§13.3). Its border keeps its width, so selecting a tab moves nothing.
  * The list scrolls sideways when the tabs do not fit (§6). React Aria writes the state
  * attributes: data-hovered, data-pressed, data-selected, data-focus-visible, data-disabled.
  */
@@ -57,8 +57,8 @@
   outline: none;
   user-select: none;
   --vps-tab-text: var(--color-text-secondary);
-  --vps-tab-bg: transparent;
-  --vps-tab-border: var(--color-border-default);
+  --vps-tab-bg: var(--color-bg-subtle);
+  --vps-tab-border: var(--color-border-subtle);
   transition:
     background-color var(--motion-fast) var(--motion-easing-standard),
     border-color var(--motion-fast) var(--motion-easing-standard);
@@ -89,11 +89,11 @@
   --vps-tab-bg: var(--color-bg-pressed);
 }
 
-/* Selected: neutral fill, primary text and the field border. */
+/* Selected: neutral fill and primary text, with no visible outline (§22.1). */
 .vps-tab[data-selected] {
   --vps-tab-text: var(--color-text-primary);
   --vps-tab-bg: var(--color-bg-pressed);
-  --vps-tab-border: var(--color-border-field);
+  --vps-tab-border: transparent;
 }
 
 /* Focus: the ring sits inside the pill, because the scrolling list clips anything outside
@@ -112,6 +112,22 @@
 }
 .vps-tab[data-disabled] .vps-tab__count {
   color: var(--color-text-disabled);
+}
+
+/* The stroke comes back when the user asks for more contrast, and as a system colour in
+   forced colours, where fills are not drawn (ENG-006 §22.1). */
+@media (prefers-contrast: more) {
+  .vps-tab[data-selected] {
+    --vps-tab-border: var(--color-border-field);
+  }
+}
+@media (forced-colors: active) {
+  .vps-tab {
+    --vps-tab-border: Canvas;
+  }
+  .vps-tab[data-selected] {
+    --vps-tab-border: Highlight;
+  }
 }
 
 /* The panel takes focus when it has nothing focusable inside, so it shows the ring too. */

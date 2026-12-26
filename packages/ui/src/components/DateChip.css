@@ -1,6 +1,6 @@
 /*
  * Date chip: an outlined pill at size.control.sm with the calendar glyph (ENG-006 §14.1,
- * §16 item 5). The tone sets the text, the glyph and the border: default is quiet, soon
+ * §16 item 5). The tone sets the text, the glyph and the border: default is quiet (§22.2), soon
  * uses the attention status and overdue the warning status (§3.2). The words "Due",
  * "soon" and "overdue" are in the accessible name, so the tone is not colour alone (§8).
  * An interactive chip is a React Aria button and reads its data attributes.
@@ -8,8 +8,8 @@
 .vps-date-chip {
   --vps-date-text: var(--color-text-secondary);
   --vps-date-icon: var(--color-icon-muted);
-  --vps-date-border: var(--color-border-default);
-  --vps-date-bg: var(--color-bg-surface);
+  --vps-date-border: var(--color-border-subtle);
+  --vps-date-bg: var(--color-bg-subtle);
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -35,11 +35,13 @@
   --vps-date-text: var(--color-status-attention-text);
   --vps-date-icon: var(--color-status-attention-icon);
   --vps-date-border: var(--color-status-attention-border);
+  --vps-date-bg: var(--color-bg-surface);
 }
 .vps-date-chip[data-tone="overdue"] {
   --vps-date-text: var(--color-status-warning-text);
   --vps-date-icon: var(--color-status-warning-icon);
   --vps-date-border: var(--color-status-warning-border);
+  --vps-date-bg: var(--color-bg-surface);
 }
 
 /* A value that is not a date: muted, with no tone. */
@@ -97,8 +99,8 @@
 .vps-date-chip[data-interactive][data-disabled] {
   --vps-date-text: var(--color-text-disabled);
   --vps-date-icon: var(--color-text-disabled);
-  --vps-date-border: var(--color-border-default);
-  --vps-date-bg: var(--color-bg-surface);
+  --vps-date-border: var(--color-border-subtle);
+  --vps-date-bg: var(--color-bg-subtle);
   cursor: not-allowed;
 }
 

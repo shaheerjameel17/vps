@@ -64,6 +64,20 @@ export function firstRuleDeclarations(
   throw new Error(`No rule for ${selector}`);
 }
 
+/** The CSS inside the first `@media` block with this query, such as `(forced-colors: active)`. */
+export function mediaBlock(css: string, query: string): string {
+  const start = css.indexOf(`@media ${query} {`);
+  if (start === -1) throw new Error(`No @media ${query}`);
+  const open = css.indexOf("{", start);
+  let depth = 0;
+  for (let index = open; index < css.length; index += 1) {
+    if (css[index] === "{") depth += 1;
+    if (css[index] === "}") depth -= 1;
+    if (depth === 0) return css.slice(open + 1, index);
+  }
+  throw new Error(`Unclosed @media ${query}`);
+}
+
 /**
  * Return merged declarations from every rule block whose selector list includes `selector`.
  * Later declarations overwrite earlier ones, matching cascade order within a stylesheet.

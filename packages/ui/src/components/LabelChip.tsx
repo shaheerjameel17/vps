@@ -1,5 +1,5 @@
-// Label chip (Linear ENG-006 §6, §13.3, §13.4, §14.1; PLT-61): a coloured dot and text in a
-// pill with a hairline and no fill. It is static, so it needs no React Aria (ADR-013 §3.4).
+// Label chip (Linear ENG-006 §6, §13.3, §13.4, §14.1, §22.2, §22.5; PLT-61, PLT-157): a
+// coloured dot, or an icon or avatar in its place, and text in a quiet pill. It is static, so it needs no React Aria (ADR-013 §3.4).
 // It is named LabelChip because `Label` is the form field label of PLT-60.
 import type { ReactNode } from "react";
 import { color } from "../tokens/generated/tokens";
@@ -20,18 +20,30 @@ export const defaultLabelChipColor: LabelChipColor = "neutral";
 export interface LabelChipProps {
   /** The label's text, in sentence case. The dot never replaces it. */
   children: ReactNode;
-  /** A colour key, not a colour value. */
+  /** A colour key, not a colour value. It colours the dot, so it does nothing with `leading`. */
   color?: LabelChipColor;
+  /**
+   * An `Icon` at size `sm` or an `Avatar` at size `xs`, in place of the dot: a team, an
+   * owner, a project. Decoration: it is hidden from assistive technology, so the text says it.
+   */
+  leading?: ReactNode;
 }
 
-/** Compact coloured dot chip for categorical labels and tags. */
+/** Compact chip for labels and tags: a coloured dot, or an icon or avatar, and text. */
 export function LabelChip({
   children,
   color: dotColor = defaultLabelChipColor,
+  leading,
 }: LabelChipProps) {
   return (
     <span className="vps-label-chip" data-color={dotColor} data-shape="pill">
-      <span className="vps-label-chip__dot" aria-hidden="true" />
+      {leading ? (
+        <span className="vps-label-chip__leading" aria-hidden="true">
+          {leading}
+        </span>
+      ) : (
+        <span className="vps-label-chip__dot" aria-hidden="true" />
+      )}
       <span className="vps-label-chip__text">{children}</span>
     </span>
   );

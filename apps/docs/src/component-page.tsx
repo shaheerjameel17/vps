@@ -496,3 +496,41 @@ export function SurfaceMatrix({
     </table>
   );
 }
+
+/**
+ * The same specimen in Light and Dark, one above the other on bg.surface, for a story whose
+ * point is that both themes work. Each side sets data-theme itself. `children` gets the
+ * theme, so names that must be unique on the page can hold it.
+ */
+export function ThemePair({
+  children,
+}: {
+  children: (theme: "light" | "dark") => ReactNode;
+}) {
+  return (
+    <div style={{ display: "grid", gap: space["16"] }}>
+      {(["light", "dark"] as const).map((theme) => (
+        <div
+          key={theme}
+          role="group"
+          aria-label={`${theme} theme`}
+          data-theme={theme}
+          style={{
+            display: "grid",
+            justifyItems: "start",
+            gap: space["12"],
+            boxSizing: "border-box",
+            maxInlineSize: "100%",
+            padding: space["16"],
+            color: color.text.primary,
+            background: color.bg.surface,
+            border: `${border.width.default} solid ${color.border.default}`,
+            borderRadius: radius.card,
+          }}
+        >
+          {children(theme)}
+        </div>
+      ))}
+    </div>
+  );
+}

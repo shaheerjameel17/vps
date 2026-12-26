@@ -10,7 +10,7 @@ import {
   avatarInitials,
   overflowText,
 } from "@vps/ui/internal";
-import { readComponentCss as read } from "./css";
+import { readComponentCss as read, ruleDeclarations } from "./css";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -109,22 +109,25 @@ describe("AvatarGroup", () => {
 
 describe("Avatar styles", () => {
   const css = read("Avatar.css");
-  const categorical = read("internal/categorical.css");
   it("sizes the circle from tokens and trims the text box to centre the capitals", () => {
     expect(css).toContain("--vps-avatar-size: var(--size-avatar-row)");
     expect(css).toContain("text-box: trim-both cap alphabetic");
     expect(css).toContain("border-radius: var(--radius-pill)");
   });
-  it("has a fill and a stroke for each of the ten categories", () => {
+  it("has a solid fill for each of the ten colours, with white initials (§22.4)", () => {
     for (let n = 1; n <= 10; n += 1) {
-      expect(categorical).toContain(`--vps-cat-tint: var(--color-data-cat-${n}-tint)`);
-      expect(categorical).toContain(
-        `--vps-cat-border: var(--color-data-cat-${n}-border)`,
-      );
+      expect(css).toContain(`--vps-avatar-fill: var(--color-avatar-${n})`);
     }
+    expect(css).toMatch(/\.vps-avatar \{[^}]*color: var\(--color-avatar-on\)/);
+    expect(css).not.toMatch(/data-cat|vps-cat/);
   });
-  it("puts the initials in the primary text colour, which clears 4.5:1 on every tint", () => {
-    expect(css).toMatch(/color:\s*var\(--color-text-primary\)/);
+  it("draws no border and no ring, on an avatar or on the +N (§22.4)", () => {
+    expect(css).toMatch(/\.vps-avatar \{[^}]*border: 0;/);
+    expect(css.match(/^\s*border(?!-radius)[\w-]*:/gm)).toHaveLength(1);
+    expect(css).not.toMatch(/box-shadow|outline/);
+    expect(css).toMatch(
+      /\.vps-avatar--overflow \{[^}]*--vps-avatar-fill: var\(--color-bg-pressed\);[^}]*color: var\(--color-text-secondary\)/,
+    );
   });
 });
 
@@ -213,15 +216,25 @@ describe("List and GroupBand styles", () => {
     expect(list).toContain("var(--size-row-default)");
     expect(band).toContain("var(--size-row-group)");
   });
-  it("shows the current row with a neutral fill and the field stroke, with no accent", () => {
-    expect(list).toMatch(
-      /\[data-current\][^{]*\{[^}]*--vps-row-bg:\s*var\(--color-bg-pressed\)/,
+  it("shows the current row with a neutral fill, no visible outline and no accent (§22.1)", () => {
+    const current = ruleDeclarations(list, ".vps-list-row[data-current]", {
+      stripMedia: true,
+    });
+    expect([...current]).toEqual([["--vps-row-bg", "var(--color-bg-pressed)"]]);
+    // The row's own transparent border stays, so an outline that returns moves nothing.
+    const row = ruleDeclarations(list, ".vps-list-row", { stripMedia: true });
+    expect(row.get("border")).toBe(
+      "var(--border-width-default) solid var(--vps-row-border)",
     );
-    expect(list).toMatch(
-      /\[data-current\][^{]*\{[^}]*--vps-row-border:\s*var\(--color-border-field\)/,
-    );
+    expect(row.get("--vps-row-border")).toBe("transparent");
     expect(list).not.toMatch(/accent/);
     expect(band).not.toMatch(/accent/);
+  });
+  it("keeps the field stroke on a row that is both checked and current (§22.1)", () => {
+    const both = ruleDeclarations(list, ".vps-list-row[data-selected][data-current]", {
+      stripMedia: true,
+    });
+    expect(both.get("--vps-row-border")).toBe("var(--color-border-field)");
   });
   it("shows a checked row with the selected fill and stroke", () => {
     expect(list).toContain("var(--color-bg-selected)");

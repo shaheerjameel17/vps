@@ -105,17 +105,21 @@ export function PanelToggleStateMatrix() {
   return (
     <StateMatrix
       label="Panel toggle states"
-      rows={["closed"]}
+      rows={["closed", "open"]}
       rowHeading="Toggle"
       states={toggleStates}
-      render={(_, state) => (
-        <SidePanelProvider defaultOpen={false}>
-          <PanelToggle label={`Side panel, ${state}`} />
-          <SidePanel aria-label={`States: ${state}`}>
-            <LabelsSection headingLevel={3} />
-          </SidePanel>
-        </SidePanelProvider>
-      )}
+      render={(row, state) =>
+        row === "open" ? (
+          <PanelToggle label={`Side panel, open, ${state}`} isOpen />
+        ) : (
+          <SidePanelProvider defaultOpen={false}>
+            <PanelToggle label={`Side panel, ${state}`} />
+            <SidePanel aria-label={`States: ${state}`}>
+              <LabelsSection headingLevel={3} />
+            </SidePanel>
+          </SidePanelProvider>
+        )
+      }
     />
   );
 }
@@ -141,7 +145,7 @@ export function SidePanelPage() {
         ],
         [
           "Panel toggle",
-          "An outlined circle icon button with a tooltip, aria-expanded and aria-controls.",
+          "A circle icon button with a tooltip, aria-expanded and aria-controls. While the panel is open it is bg.pressed with primary text and no visible outline (§22.1).",
         ],
         [
           "Side panel",
@@ -160,7 +164,7 @@ export function SidePanelPage() {
           </SidePanelProvider>
         </SpecimenRow>
       }
-      statesNote="Default, hover, pressed and focus-visible of the toggle. Hover, pressed and focus-visible are held here for the picture."
+      statesNote="Default, hover, pressed and focus-visible of the toggle, closed and open. Hover, pressed and focus-visible are held here for the picture."
       states={<PanelToggleStateMatrix />}
       keyboard={[
         ["Enter or Space on the toggle", "Shows or hides the panel."],
@@ -169,6 +173,7 @@ export function SidePanelPage() {
       accessibility={[
         "The panel is a complementary landmark with an accessible name.",
         "The toggle keeps one name and says whether the panel is open with aria-expanded; aria-controls points at the panel.",
+        "The open toggle has no visible outline: the accepted exception of §22.1. The outline returns with prefers-contrast: more and in forced colours.",
         "A hidden panel is inert and not visible, so it leaves the tab order and the accessibility tree.",
         "Opacity and width change within motion.fast. With reduced motion only the opacity changes.",
         "PRD-008 names no shortcut for the toggle, so the tooltip shows none.",

@@ -52,7 +52,7 @@ export function DateChipPage() {
   return (
     <UsagePage
       title="Date chip"
-      summary="A due date as an outlined pill with a calendar glyph. Its tone, quiet, soon or overdue, comes from the date and today's date."
+      summary="A due date as a quiet pill with a calendar glyph. Its tone, quiet, soon or overdue, comes from the date and today's date."
       links="Linear ENG-006 §3.2, §6, §8, §16 item 5 · PLT-32 · ADR-013"
       purposeNote="Use a date chip for a due date in a row, a card or a property. Created and updated dates are plain muted text, not a chip."
       purpose={
@@ -63,7 +63,10 @@ export function DateChipPage() {
         </>
       }
       anatomy={[
-        ["Pill", "An outlined pill at size.control.sm with the pill radius."],
+        [
+          "Pill",
+          "A pill at size.control.sm with the pill radius: bg.subtle and a border.subtle hairline when quiet (§22.2), the tone's border when soon or overdue.",
+        ],
         [
           "Glyph",
           "14 px, in the tone's icon colour, and it follows the tone: Calendar for default, AlarmClock for soon, CircleAlert for overdue.",

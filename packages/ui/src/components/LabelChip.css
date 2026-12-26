@@ -1,5 +1,6 @@
 /*
- * Label chip: a dot and text with a hairline and no fill (ENG-006 §13.3, §13.4, §14.1).
+ * Label chip: a dot and text on bg.subtle with a border.subtle hairline (ENG-006
+ * §13.3, §13.4, §14.1, §22.2).
  * The height is a label line plus one space.6 above and below, which is the 22 px of
  * §13.4 without a separate size.
  */
@@ -12,8 +13,8 @@
   block-size: var(--size-label);
   padding: 0 var(--space-8);
   color: var(--color-text-secondary);
-  background: transparent;
-  border: var(--border-width-default) solid var(--color-border-default);
+  background: var(--color-bg-subtle);
+  border: var(--border-width-default) solid var(--color-border-subtle);
   border-radius: var(--radius-pill);
   font-family: var(--type-label-family);
   font-size: var(--type-label-size);
@@ -28,6 +29,14 @@
   block-size: var(--space-8);
   background: var(--vps-label-dot);
   border-radius: var(--radius-pill);
+}
+
+/* An icon or an avatar in place of the dot (§22.5). It is muted unless it has a colour. */
+.vps-label-chip__leading {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--color-icon-muted);
 }
 
 .vps-label-chip__text {

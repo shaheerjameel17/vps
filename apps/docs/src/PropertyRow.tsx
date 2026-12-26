@@ -3,6 +3,7 @@
 import { day, docsToday } from "./day";
 import {
   Avatar,
+  border,
   color,
   DateChip,
   FolderKanban,
@@ -29,9 +30,8 @@ import { formatChipDate, dateChipName, dateChipTone } from "@vps/ui/internal";
 import { Fragment, type PropsWithChildren, useState } from "react";
 import { stylesheetOf } from "./component-data";
 import { SpecimenRow, StateMatrix, UsagePage } from "./component-page";
-import { hairline } from "./foundation-page";
 
-/** The properties panel is a card, as wide as the panel token (§13.4). */
+/** The properties card, as wide as the panel token (§13.4, §22.5). */
 export function PanelFrame({
   children,
   width = size.panel.properties,
@@ -43,9 +43,9 @@ export function PanelFrame({
         maxInlineSize: "100%",
         boxSizing: "border-box",
         padding: `${space[16]} ${space[16]}`,
-        border: hairline,
+        border: `${border.width.default} solid ${color.border.subtle}`,
         borderRadius: radius.panel,
-        background: color.bg.surface,
+        background: color.bg.subtle,
       }}
     >
       {children}

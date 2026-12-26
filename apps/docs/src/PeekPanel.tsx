@@ -182,6 +182,45 @@ export function TaskPeek({
   );
 }
 
+const longList = Array.from({ length: 60 }, (_, position) => ({
+  id: `long-${position + 1}`,
+  title: `${(peekTasks[position % peekTasks.length] as PeekTask).title}, part ${position + 1}`,
+}));
+
+/** A list longer than the window, with the peek docked to the window (PLT-153). */
+export function PeekOverLongList() {
+  const [open, setOpen] = useState<string | undefined>("long-1");
+  const shown = longList.find((row) => row.id === open);
+  return (
+    <div style={{ background: color.bg.surface, color: color.text.primary }}>
+      <List aria-label="All tasks">
+        {longList.map((row) => (
+          <ListRow
+            key={row.id}
+            id={row.id}
+            title={row.title}
+            textValue={row.title}
+            isCurrent={row.id === open}
+            onAction={() => setOpen(row.id)}
+          />
+        ))}
+      </List>
+      <PeekPanel
+        position="viewport"
+        breadcrumb={crumbsFor(shown?.title ?? "")}
+        isOpen={shown !== undefined}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setOpen(undefined);
+        }}
+      >
+        {longList.map((row) => (
+          <p key={row.id}>{row.title}</p>
+        ))}
+      </PeekPanel>
+    </div>
+  );
+}
+
 function StaticPeek({
   title,
   breadcrumbLabel,
@@ -216,7 +255,7 @@ export function PeekPanelPage() {
     <UsagePage
       title="Peek panel"
       summary="An object opened from a list, in a floating card at the end of the content. It is not modal: the list stays usable, J and K step through it and Escape closes the card."
-      links="Linear ENG-006 §5, §7, §8, §13.4, §14.2, §15.2, §16 item 4 · PRD-008 §4, §5 · ADR-013 · PLT-76"
+      links="Linear ENG-006 §5, §7, §8, §13.4, §14.2, §15.2, §16 item 4 · PRD-008 §4, §5 · ADR-013 · PLT-76 · PLT-153"
       purposeNote="Open an object from a list in the peek first; Enter or Open full page goes to the page. Open the Task peek story to try it."
       purpose={<TaskPeek height={size.panel.peek} />}
       anatomy={[
@@ -232,7 +271,7 @@ export function PeekPanelPage() {
         ["Actions", "Your icon buttons and a … menu, then Close with Esc."],
         ["Body", "Scrolls on its own, in the reading type."],
       ]}
-      variantsNote="With or without previous and next."
+      variantsNote="With or without previous and next. Docked to the content area, which must be positioned and have a height, or with position viewport to the window: then it keeps the window's height and its place while a long page scrolls. See the Over a long list story."
       variants={
         <SpecimenRow label="header">
           <StaticPeek
@@ -275,6 +314,7 @@ export function PeekPanelPage() {
       doItems={[
         "Keep the list usable beside it.",
         "Disable previous and next at the ends.",
+        "Use position viewport when the list is as long as its rows, so the page is what scrolls.",
         "Pass returnFocus when J and K move to another row.",
       ]}
       dontItems={[

@@ -287,7 +287,7 @@ export function InboxItemPage() {
         ],
         [
           "Current item",
-          "The item open next to the list: bg.pressed with the border.field stroke, and aria-current=true. No accent and no bar (PLT-28).",
+          "The item open next to the list: bg.pressed with no visible outline (§22.1), and aria-current=true. No accent and no bar (PLT-28).",
         ],
       ]}
       variantsNote="A read item, an unread item, the current item, an unread and current item, an item with a description, an item with an icon and an item with a long title."
@@ -329,6 +329,7 @@ export function InboxItemPage() {
         "The current item is aria-current=true, not selected: it is the item that is open, which is not the same as chosen.",
         "The actions are real buttons with names and tooltips. They are hidden by opacity, so they stay reachable by keyboard and screen reader, and focus inside the row shows them. While hidden they take no pointer, so a click at the row's end opens the item.",
         "Text holds 4.5:1 and the dot, icons and focus rings 3:1 on every fill an item takes, in both themes.",
+        "The current item has no visible outline: the accepted exception of §22.1. The outline returns with prefers-contrast: more and in forced colours.",
         "Touch screens get a 44 px minimum row, and the actions are always shown.",
       ]}
       doItems={[

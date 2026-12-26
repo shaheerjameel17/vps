@@ -1,6 +1,6 @@
 <!-- Title must start with the Linear issue ID, e.g. "PAC-42 Create staffing demand" -->
 
-Closes <ISSUE-ID>            <!-- exactly one issue; an issue never has two PRs -->
+Closes <ISSUE-ID>            <!-- one line per issue the prompt names; an issue never has two PRs -->
 
 ## What and why
 <!-- One paragraph. Link the issue; do not restate the specification. -->

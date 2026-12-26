@@ -2,10 +2,12 @@
 // ADR-013; PLT-53). A centred reading column (max 760 px, derived from size.overlay.dialog-lg
 // + space.40) beside an inline-end complementary properties panel (size.panel.properties,
 // 320 px). Hiding the panel via `isPanelOpen={false}` keeps the reading column centred. Below
-// `objectPageStackWidth` (720 px) the panel stacks beneath the reading column.
+// `objectPageStackWidth` (720 px) the panel stacks beneath the reading column. With
+// `onTitleChange` the title is edited in place (§22.5, PLT-135).
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { objectPageStackWidth } from "./breakpoints";
 import type { HeadingLevel } from "../types";
+import { EditableTitle } from "./internal/EditableTitle";
 import { SidePanelSurface } from "./SidePanel";
 
 export { objectPageStackWidth };
@@ -15,6 +17,14 @@ export type ObjectPagePanelLayout = "auto" | "side" | "stacked";
 export interface ObjectPageProps {
   /** The object's title, rendered as the page's level-1 heading (`<h1>`). */
   title: string;
+  /**
+   * Makes the title editable in place, and hears the new one. Press the title, or Enter on it,
+   * to edit; Enter or leaving the field saves; Escape cancels. The new title is trimmed. An
+   * empty one restores the old title and an unchanged one is not reported.
+   */
+  onTitleChange?: (title: string) => void;
+  /** With `onTitleChange`: says what pressing the title does, and names the field. */
+  editTitleLabel?: string;
   /** Optional metadata rendered above the title (object key, status label, badges). */
   titleMeta?: ReactNode;
   /** Long-form description rendered in `type/reading` (15/24), `space.8` below the title (§15.3). */
@@ -27,7 +37,11 @@ export interface ObjectPageProps {
   panelLabel?: string;
   /** Optional id for the `<aside>` landmark, for wiring `aria-controls` on a panel toggle. */
   panelId?: string;
-  /** Whether the properties panel is shown. Defaults to `true`. */
+  /**
+   * Whether the properties panel is shown. Defaults to `true`. This is the way to hide the
+   * panel for one view, such as a tab that needs the whole width: keep `panel` and pass
+   * `isPanelOpen={false}`, and the panel leaves the tab order and the accessibility tree.
+   */
   isPanelOpen?: boolean;
   /**
    * Controls whether the properties panel sits beside the reading column or stacks below it:
@@ -41,6 +55,8 @@ export interface ObjectPageProps {
 /** Detail page layout pairing a reading column with an optional collapsible side panel. */
 export function ObjectPage({
   title,
+  onTitleChange,
+  editTitleLabel = "Edit title",
   titleMeta,
   description,
   children,
@@ -85,7 +101,17 @@ export function ObjectPage({
         <article className="vps-object-page__reading">
           <header className="vps-object-page__header">
             {titleMeta ? <div className="vps-object-page__meta">{titleMeta}</div> : null}
-            <h1 className="vps-object-page__title">{title}</h1>
+            <h1 className="vps-object-page__title">
+              {onTitleChange ? (
+                <EditableTitle
+                  title={title}
+                  onTitleChange={onTitleChange}
+                  editLabel={editTitleLabel}
+                />
+              ) : (
+                title
+              )}
+            </h1>
             {description ? (
               <div className="vps-object-page__description">{description}</div>
             ) : null}

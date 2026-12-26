@@ -41,7 +41,7 @@ const npmrcExample = `@shaheerjameel17:registry=https://npm.pkg.github.com
 
 const packageJsonExample = `{
   "dependencies": {
-    "@vps/ui": "npm:@shaheerjameel17/vps-ui@0.2.1"
+    "@vps/ui": "npm:@shaheerjameel17/vps-ui@0.3.0"
   }
 }`;
 
@@ -54,6 +54,25 @@ export function App() {
       <Button variant="primary">Save</Button>
     </VultoProvider>
   );
+}`;
+
+const routerExample = `import { VultoProvider } from "@vps/ui";
+import { Outlet, useHref, useNavigate } from "react-router";
+
+export function Root() {
+  const navigate = useNavigate();
+  return (
+    <VultoProvider locale="en-GB" navigate={navigate} useHref={useHref}>
+      <Outlet />
+    </VultoProvider>
+  );
+}`;
+
+const pageHeightExample = `html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
 }`;
 
 export function HowToConsumePage() {
@@ -105,8 +124,42 @@ export function HowToConsumePage() {
       </Section>
 
       <Section
+        id="router"
+        title="3. Connect your router"
+        note="Give VultoProvider your router's navigate and useHref, inside the router, and every link with an href changes the page without a reload (PLT-145)."
+      >
+        <pre style={local.block}>
+          <code>{routerExample}</code>
+        </pre>
+        <p style={styles.note}>
+          The example is React Router; @vps/ui depends on no router. Pass{" "}
+          <code style={local.inlineCode}>href</code> to{" "}
+          <code style={local.inlineCode}>SidebarItem</code>,{" "}
+          <code style={local.inlineCode}>Breadcrumb</code> and{" "}
+          <code style={local.inlineCode}>TextLink</code>, not a router component. Without
+          these two props a link loads its page as any link does. Links to another site, a
+          new tab or a download always stay with the browser.
+        </p>
+      </Section>
+
+      <Section
+        id="page-height"
+        title="4. Give the page a height"
+        note="AppShell fills its parent, so the host app gives html, body and the root element a height of 100% (ENG-006 §22.3)."
+      >
+        <pre style={local.block}>
+          <code>{pageHeightExample}</code>
+        </pre>
+        <p style={styles.note}>
+          Then the document is as tall as the window: the sheet keeps its four corners in
+          view, only its body scrolls, and the sidebar footer stays at the bottom. Without
+          it the whole page grows and scrolls.
+        </p>
+      </Section>
+
+      <Section
         id="upgrades"
-        title="3. Pinned versions and upgrades"
+        title="5. Pinned versions and upgrades"
         note="Always pin an exact x.y.z version (no ^ or ~ ranges) so the prototype never breaks on an upstream release."
       >
         <ol style={local.list}>
@@ -122,7 +175,7 @@ export function HowToConsumePage() {
         </ol>
       </Section>
 
-      <Section id="change-policy" title="4. Change policy">
+      <Section id="change-policy" title="6. Change policy">
         <ol style={local.list}>
           <li>
             The prototype never forks or copies a component. A missing or wrong piece
@@ -140,7 +193,7 @@ export function HowToConsumePage() {
 
       <Section
         id="release-checklist"
-        title="5. Release checklist"
+        title="7. Release checklist"
         note="Manual release steps for @shaheerjameel17/vps-ui (ADR-014, PLT-117, PLT-126)."
       >
         <ol style={local.list}>

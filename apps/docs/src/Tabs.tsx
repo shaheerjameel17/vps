@@ -89,7 +89,7 @@ export function TabsPage() {
   return (
     <UsagePage
       title="Tabs"
-      summary="The only tab style: small outlined pills in a row, the selected one on a neutral fill. They sit in the page header's tab bar, never under the title. There is no underline style."
+      summary="The only tab style: small quiet pills in a row, the selected one on a stronger neutral fill. They sit in the page header's tab bar, never under the title. There is no underline style."
       links="Linear ENG-006 §6, §8, §13.4, §14.1, §14.5, §16 item 7 · ADR-013 · PLT-34 (all tab bars use pills) · PLT-64"
       purposeNote="Use tabs to switch between views of the same page or panel: Overview, Activity, Issues. Use a segmented control for a setting, and a menu for actions."
       purpose={
@@ -98,11 +98,11 @@ export function TabsPage() {
       anatomy={[
         [
           "Tab",
-          "A pill at size.control.sm with a quiet hairline. An optional 16 px icon, the label, and an optional count in muted text.",
+          "A pill at size.control.sm on bg.subtle with a border.subtle hairline. An optional 16 px icon, the label, and an optional count in muted text.",
         ],
         [
           "Selected",
-          "A neutral bg.pressed fill with primary text and a stronger border. The accent is not used (§13.3).",
+          "A neutral bg.pressed fill with primary text and no visible outline (§22.1). The accent is not used (§13.3).",
         ],
         [
           "List",
@@ -138,9 +138,9 @@ export function TabsPage() {
       accessibility={[
         "The list is role tablist, each tab is role tab with aria-selected, and the panel is role tabpanel; each tab and its panel name each other.",
         "Only the selected tab is in the tab order (roving tab stop); the arrow keys reach the others.",
-        "The selected tab has a stronger border as well as a fill, so it is not shown by colour alone (§8).",
+        "The selected tab has aria-selected, a fill and primary text, with no visible outline: the accepted exception of §22.1. The outline returns with prefers-contrast: more and in forced colours.",
         "A count is part of the tab's name, so a screen reader hears Issues 12.",
-        "Text meets 4.5:1 and the borders and ring 3:1, in both themes.",
+        "Text meets 4.5:1 and the focus ring 3:1, in both themes.",
         "Tabs are at least 44 px tall on touch screens.",
       ]}
       doItems={[

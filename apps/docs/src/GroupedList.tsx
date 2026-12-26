@@ -350,7 +350,7 @@ export function GroupedListPage() {
       title="List with group bands"
       summary="Assembles collapsible GroupBand headers, ListRows with neutral current highlighting, an inset bulk action bar when rows are checked, arrow-key navigation across bands and rows, and polite live-region selection announcements (ENG-006 §15.3, §16.1, §16.8)."
       links="ENG-006 §13.4, §14.2, §15.3, §16.1, §16.8, §19.5, §19.7 · ADR-013 · PLT-51 · PLT-69"
-      purposeNote="Checking rows reveals the inset bulk action bar (count, actions, Clear). Current row (DEL-142) stays neutral (bg.pressed + border.field, no accent bar) and independent of checked selection."
+      purposeNote="Checking rows reveals the inset bulk action bar (count, actions, Clear). Current row (DEL-142) stays neutral (bg.pressed, no visible outline and no accent bar) and independent of checked selection."
       purpose={
         <ListViewFrame>
           <LiveGroupedList
@@ -407,7 +407,7 @@ export function GroupedListPage() {
       doItems={[
         "Group rows under collapsible GroupBand headers with counts; keep no extra gap between groups.",
         "Show the bulk bar only when one or more rows are checked, with count, bulk actions, and Clear.",
-        "Keep current row highlighting neutral (bg.pressed + border.field, aria-current='true') and separate from checked rows.",
+        "Keep current row highlighting neutral (bg.pressed with no visible outline, §22.1, and aria-current='true') and separate from checked rows.",
       ]}
       dontItems={[
         "Do not draw an accent bar on the current row (PLT-28, ENG-006 §16.1).",

@@ -147,12 +147,14 @@ describe("PLT-65 Sidebar items", () => {
   });
 });
 
-describe("PLT-65 Sidebar current state (§13.3, §16 item 1)", () => {
-  it("is neutral: bg.pressed, primary text and the border.field stroke", () => {
+describe("PLT-65 Sidebar current state (§13.3, §16 item 1, §22.1)", () => {
+  it("is neutral: bg.pressed, primary text, default icon and no visible outline", () => {
     const current = rule(".vps-sidebar__item[data-current]");
     expect(current.get("--vps-sidebar-bg")).toBe("var(--color-bg-pressed)");
     expect(current.get("--vps-sidebar-text")).toBe("var(--color-text-primary)");
-    expect(current.get("--vps-sidebar-border")).toBe("var(--color-border-field)");
+    expect(current.get("--vps-sidebar-icon")).toBe("var(--color-icon-default)");
+    // The item's own transparent border stays: the accepted exception of ENG-006 §22.1.
+    expect(current.has("--vps-sidebar-border")).toBe(false);
   });
 
   it("does not use the accent anywhere", () => {
@@ -160,12 +162,23 @@ describe("PLT-65 Sidebar current state (§13.3, §16 item 1)", () => {
     expect(css).not.toMatch(/color-bg-selected|color-border-selected/);
   });
 
-  it("keeps a transparent border on every item, so the stroke moves nothing", () => {
+  it("keeps a transparent border on every item, so an outline that returns moves nothing", () => {
     const item = rule(".vps-sidebar__item");
     expect(item.get("border")).toBe(
       "var(--border-width-default) solid var(--vps-sidebar-border)",
     );
     expect(item.get("--vps-sidebar-border")).toBe("transparent");
+  });
+
+  it("gives the workspace mark a neutral fill, primary text and no border (§22.3)", () => {
+    const mark = rule(".vps-sidebar__mark");
+    expect(mark.get("background")).toBe("var(--color-bg-pressed)");
+    expect(mark.get("color")).toBe("var(--color-text-primary)");
+    expect([...mark.keys()].filter((name) => /^border(?!-radius)/.test(name))).toEqual(
+      [],
+    );
+    expect(mark.get("inline-size")).toBe("var(--size-avatar-row)");
+    expect(mark.get("block-size")).toBe("var(--size-avatar-row)");
   });
 
   it("changes no font weight, so the current item does not reflow its label", () => {
@@ -344,5 +357,7 @@ describe("PLT-108 Sidebar footer", () => {
     expect(footerIndex).toBeGreaterThan(bodyIndex);
     expect(withFooter).toContain('href="#/help"');
     expect(rule(".vps-sidebar__footer").get("flex")).toBe("none");
+    // No line above the footer (§22.3).
+    expect([...rule(".vps-sidebar__footer").keys()].join(" ")).not.toContain("border");
   });
 });

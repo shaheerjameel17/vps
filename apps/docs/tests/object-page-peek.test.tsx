@@ -144,6 +144,11 @@ describe("ENG-006 §5, §7 ObjectPage stylesheet tokens and logical RTL properti
   it("uses size.panel.properties (320) and logical properties only (no physical left/right)", () => {
     const panelOpen = rule(css, ".vps-object-page__panel[data-open]");
     expect(panelOpen.get("inline-size")).toBe("var(--size-panel-properties)");
+    // No fill and no side line: the cards sit on the sheet (§22.5, PLT-157).
+    const panel = [rule(css, ".vps-object-page__panel"), panelOpen];
+    for (const declarations of panel) {
+      expect([...declarations.keys()].join(" ")).not.toMatch(/border|background/);
+    }
     expect(css).not.toMatch(/\b(margin|padding|border|inset)-(left|right)\b/);
     expect(sheet("PeekPanel.css")).not.toMatch(
       /\b(margin|padding|border|inset)-(left|right)\b/,

@@ -1,4 +1,4 @@
-// WCAG 2.2 contrast: the maths and the pairs of ENG-006 §8. Pure: callers pass
+// WCAG 2.2 contrast: the maths and the pairs of ENG-006 §8 and §22.4. Pure: callers pass
 // resolved hex values. Used by the token tests and by the docs.
 
 export interface ContrastPair {
@@ -13,6 +13,7 @@ export const textContrastMinimum = 4.5;
 export const markContrastMinimum = 3;
 
 const surfaces = ["surface", "subtle", "canvas"];
+const avatarColours = Array.from({ length: 10 }, (_, index) => `avatar.${index + 1}`);
 
 const pair = (foreground: string, background: string, minimum: number): ContrastPair => ({
   foreground,
@@ -38,6 +39,11 @@ export const contrastPairs: readonly ContrastPair[] = [
   ...["border.field", "focus.ring"].flatMap((mark) =>
     surfaces.map((bg) => pair(mark, `bg.${bg}`, markContrastMinimum)),
   ),
+  // §22.4: white initials on every avatar colour, and every circle on the sheet.
+  ...avatarColours.flatMap((avatar) => [
+    pair("avatar.on", avatar, textContrastMinimum),
+    pair(avatar, "bg.surface", markContrastMinimum),
+  ]),
 ];
 
 /** Shown but not required: `text.disabled` is for inactive controls only (§3.2). */

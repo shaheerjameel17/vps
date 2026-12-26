@@ -1,6 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Avatar, PropertyList, PropertyRow, TaskStatusIcon } from "@vps/ui";
+import {
+  Avatar,
+  Calendar,
+  Icon,
+  PriorityIcon,
+  PropertyList,
+  PropertyRow,
+  TaskStatusIcon,
+} from "@vps/ui";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { ThemePair } from "./component-page";
 import {
   PanelFrame,
   PropertyRowPage,
@@ -62,6 +71,46 @@ export const Playground: Story = {
 export const StateMatrix: Story = {
   parameters: { layout: "padded" },
   render: () => <PropertyRowStateMatrix />,
+};
+
+/** A value leads with a status glyph, a priority icon, an avatar or a calendar icon (§22.5). */
+export const LeadingGlyphs: Story = {
+  parameters: { layout: "padded" },
+  render: () => (
+    <ThemePair>
+      {(theme) => (
+        <PanelFrame>
+          <PropertyList aria-label={`Leading glyphs, ${theme}`}>
+            <PropertyRow
+              label="Status"
+              value="In progress"
+              leading={<TaskStatusIcon status="in_progress" decorative />}
+            />
+            <PropertyRow
+              label="Priority"
+              value="High"
+              leading={<PriorityIcon priority="high" decorative />}
+            />
+            <PropertyRow
+              label="Assignee"
+              value="Ayesha Khan"
+              leading={<Avatar name="Ayesha Khan" decorative />}
+            />
+            <PropertyRow
+              label="Due date"
+              value="11 Dec 2026"
+              leading={<Icon icon={Calendar} size="sm" color="muted" />}
+            />
+          </PropertyList>
+        </PanelFrame>
+      )}
+    </ThemePair>
+  ),
+  play: async ({ canvasElement }) => {
+    const leads = canvasElement.querySelectorAll(".vps-property-row__leading");
+    await expect(leads).toHaveLength(8);
+    for (const lead of leads) await expect(lead).toHaveAttribute("aria-hidden", "true");
+  },
 };
 
 const onChange = fn();

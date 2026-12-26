@@ -78,6 +78,17 @@ export type HeadingLevel = 2 | 3 | 4;
  */
 export type ColumnSize = number | `${number}` | `${number}%` | `${number}fr`;
 
+/**
+ * What a link hands the app's router beside its `href`. React Router's `navigate` takes it as
+ * it is; another router reads what it needs.
+ */
+export interface RouterOptions {
+  /** Take the place of the current entry in the history, so Back skips it. */
+  replace?: boolean;
+  /** Data for the page that opens, kept out of its address. */
+  state?: unknown;
+}
+
 declare const businessDate: unique symbol;
 
 /**

@@ -1,7 +1,7 @@
-// Avatar and Avatar group (Linear ENG-006 §5, §6, §13.4, §14.1, §16 item 3; PLT-30, PLT-69).
-// Initials centred on a soft filled circle, with an image when there is one and the initials
+// Avatar and Avatar group (Linear ENG-006 §5, §6, §13.4, §14.1, §16 item 3, §22.4; PLT-30,
+// PLT-69, PLT-156). White initials centred on a solid circle, with an image when there is one and the initials
 // as the fallback. It is static, so it needs no React Aria (ADR-013 §3.4). The colour is one
-// of the ten categorical colours of §3.3, chosen from the name, so a person keeps the same
+// of the ten avatar colours of §22.4, chosen from the name, so a person keeps the same
 // colour in every list and every session.
 import { useEffect, useRef, useState } from "react";
 import { color } from "../tokens/generated/tokens";
@@ -25,8 +25,10 @@ export const avatarLetters: Readonly<Record<AvatarSize, 1 | 2>> = {
   lg: 2,
 };
 
-/** The number of categorical colours: `data.cat.1` to `data.cat.10` (§3.3). */
-export const avatarColorCount = Object.keys(color.data.cat).length;
+/** The number of avatar colours: `avatar.1` to `avatar.10` (§22.4). `avatar.on` is the text. */
+export const avatarColorCount = Object.keys(color.avatar).filter(
+  (key) => key !== "on",
+).length;
 
 const wordStart = /[\p{L}\p{N}]/u;
 
@@ -50,7 +52,7 @@ export function avatarInitials(name: string, letters: 1 | 2 = 2): string {
 
 /**
  * The colour of a name, 1 to 10: FNV-1a over the name with its case and spacing removed,
- * taken modulo the ten categories. The same name always gets the same colour.
+ * taken modulo the ten colours. The same name always gets the same colour.
  */
 export function avatarColor(name: string): number {
   let hash = 0x811c9dc5;

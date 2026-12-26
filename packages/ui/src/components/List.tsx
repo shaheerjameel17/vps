@@ -8,7 +8,8 @@
 //    checkbox, bulk actions. It is shown by a tick as well as a fill (§8).
 //  * current is the row whose object is open in the peek or the page next to the list. It is
 //    not selection: nothing is chosen, and more than one row can be checked while one is
-//    current. It is aria-current="true" on the row, and a neutral fill with a stroke (PLT-28).
+//    current. It is aria-current="true" on the row, and a neutral fill with no visible
+//    outline (PLT-28, §22.1).
 import { useRef, type ReactNode } from "react";
 import {
   CheckboxButton,
@@ -117,7 +118,7 @@ export interface ListRowProps {
   meta?: ReactNode;
   /** At the end of the row: a date chip, an avatar. */
   trailing?: ReactNode;
-  /** The row's object is open next to the list. Neutral fill and stroke, aria-current. */
+  /** The row's object is open next to the list. Neutral fill, aria-current. */
   isCurrent?: boolean;
   isDisabled?: boolean;
   /** Runs on Enter and on a press of the row. */

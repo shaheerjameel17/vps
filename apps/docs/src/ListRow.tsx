@@ -381,7 +381,7 @@ export function ListRowPage() {
         ],
         [
           "Current row",
-          "The row whose object is open next to the list: bg.pressed with the border.field stroke, and aria-current=true. No accent and no bar (PLT-28).",
+          "The row whose object is open next to the list: bg.pressed with no visible outline (§22.1), and aria-current=true. No accent and no bar (PLT-28).",
         ],
         [
           "Checked row",
@@ -436,6 +436,7 @@ export function ListRowPage() {
         "The list is a grid with an accessible name; each row is a row with its own name: the title, then what the glyphs and chips say, such as Reconcile Q3 timesheets, In progress, High priority, Finance, Due 8 Dec, overdue.",
         "A checked row is aria-selected, and the checkbox has a name. The tick is a shape, so checked is never colour alone.",
         "The current row is aria-current=true, not selected: it is the row whose object is open, which is not the same as chosen. A screen reader announces it as current.",
+        "The current row has no visible outline: the accepted exception of §22.1. The outline returns with prefers-contrast: more and in forced colours. A row that is both checked and current keeps the border.field stroke.",
         "A long title is cut for the eye only. The accessible name holds the whole text.",
         "Text holds 4.5:1 and glyphs, strokes and focus rings 3:1 on every fill a row takes, in both themes.",
         "Every row has a visible focus ring. Touch screens get a 44 px row and a 44 px checkbox target.",

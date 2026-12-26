@@ -1,7 +1,8 @@
 /*
  * Segmented control (ENG-006 §6, §14.1, §19.5; PLT-97).
- * Single-select group of 2 to 5 segments. Selected state uses bg.surface + border.field
- * (>= 3:1 in Light and Dark) + bold weight as non-colour cues. Logical properties only.
+ * Single-select group of 2 to 5 segments on a bg.subtle track with no visible border
+ * (§22.2). The selected segment is bg.pressed with primary text, no visible outline and the
+ * same weight as the others, so choosing it moves nothing (§22.1). Logical properties only.
  */
 .vps-segmented-control {
   display: grid;
@@ -10,11 +11,12 @@
   gap: var(--space-2);
   padding: var(--space-2);
   background: var(--color-bg-subtle);
-  border: var(--border-width-default) solid var(--color-border-subtle);
+  border: var(--border-width-default) solid transparent;
   border-radius: var(--radius-control);
 }
 
 .vps-segmented-control__segment {
+  --vps-segment-border: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -26,7 +28,7 @@
   padding-inline: var(--space-8);
   color: var(--color-text-secondary);
   background: transparent;
-  border: var(--border-width-default) solid transparent;
+  border: var(--border-width-default) solid var(--vps-segment-border);
   border-radius: var(--radius-control);
   font-family: var(--type-label-family);
   font-size: var(--type-label-size);
@@ -57,12 +59,26 @@
   background: var(--color-bg-hover);
 }
 
-/* Selected segment uses bg.surface + border.field (>= 3:1 in Light and Dark) + bold weight. */
+/* Selected: neutral fill and primary text, with no visible outline (§22.1). */
 .vps-segmented-control__segment[data-selected] {
   color: var(--color-text-primary);
-  background: var(--color-bg-surface);
-  border-color: var(--color-border-field);
-  font-weight: var(--type-body-strong-weight);
+  background: var(--color-bg-pressed);
+}
+
+/* The stroke comes back when the user asks for more contrast, and as a system colour in
+   forced colours, where fills are not drawn (ENG-006 §22.1). */
+@media (prefers-contrast: more) {
+  .vps-segmented-control__segment[data-selected] {
+    --vps-segment-border: var(--color-border-field);
+  }
+}
+@media (forced-colors: active) {
+  .vps-segmented-control__segment {
+    --vps-segment-border: Canvas;
+  }
+  .vps-segmented-control__segment[data-selected] {
+    --vps-segment-border: Highlight;
+  }
 }
 
 .vps-segmented-control__segment[data-focus-visible] {

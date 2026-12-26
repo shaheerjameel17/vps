@@ -111,10 +111,11 @@ describe("Table row states match the list row (PLT-28, PLT-69)", () => {
     );
   });
 
-  it("makes the current row neutral: bg.pressed with the border.field stroke, no accent", () => {
+  it("makes the current row neutral: bg.pressed, no visible outline and no accent (§22.1)", () => {
     const current = tableRule(".vps-table__row[data-current]");
     expect(current.get("--vps-row-fill")).toBe("var(--color-bg-pressed)");
-    expect(current.get("--vps-row-stroke")).toBe("var(--color-border-field)");
+    expect(current.has("--vps-row-stroke")).toBe(false);
+    expect(tableRule(".vps-table__row").get("--vps-row-stroke")).toBe("transparent");
     expect([...current.values()].join(" ")).not.toMatch(/accent/);
   });
 

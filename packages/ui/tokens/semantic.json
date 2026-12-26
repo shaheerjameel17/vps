@@ -391,6 +391,50 @@
       "light": "{categorical.10.fg}",
       "dark": "{categorical.10.dark-fg}"
     },
+    "color/avatar/1": {
+      "light": "#3E5BD9",
+      "dark": "#3E5BD9"
+    },
+    "color/avatar/2": {
+      "light": "#0A78B5",
+      "dark": "#0A78B5"
+    },
+    "color/avatar/3": {
+      "light": "#7A5AF8",
+      "dark": "#7A5AF8"
+    },
+    "color/avatar/4": {
+      "light": "#D42A8A",
+      "dark": "#D42A8A"
+    },
+    "color/avatar/5": {
+      "light": "#96690A",
+      "dark": "#96690A"
+    },
+    "color/avatar/6": {
+      "light": "#B02CCB",
+      "dark": "#B02CCB"
+    },
+    "color/avatar/7": {
+      "light": "#0B8276",
+      "dark": "#0B8276"
+    },
+    "color/avatar/8": {
+      "light": "#C9470F",
+      "dark": "#C9470F"
+    },
+    "color/avatar/9": {
+      "light": "#3F8210",
+      "dark": "#3F8210"
+    },
+    "color/avatar/10": {
+      "light": "#C6393F",
+      "dark": "#C6393F"
+    },
+    "color/avatar/on": {
+      "light": "{neutral.0}",
+      "dark": "{neutral.0}"
+    },
     "color/border/field": {
       "light": "{neutral.450}",
       "dark": "{ink.10}"

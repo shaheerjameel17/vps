@@ -35,7 +35,11 @@ import {
   type SelectOption,
   type ThemeName,
 } from "@vps/ui";
-import { contrastRatio, markContrastMinimum } from "@vps/ui/internal";
+import {
+  contrastRatio,
+  markContrastMinimum,
+  textContrastMinimum,
+} from "@vps/ui/internal";
 import { userEvent } from "vitest/browser";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -343,15 +347,17 @@ describe.each(modes)(
         `${theme} ${density} switch hover border`,
       ).toBeGreaterThanOrEqual(markContrastMinimum);
 
-      // SegmentedControl selected segment
+      // SegmentedControl selected segment: no visible outline, the accepted exception of
+      // ENG-006 §22.1 to the 3:1 rule. The text carries the state on the pressed fill.
       const selectedSeg = must(
         container.querySelector(".vps-segmented-control__segment[data-selected]"),
         "selected SegmentedControl segment",
       );
       const segStyle = getComputedStyle(selectedSeg);
+      expect(parseCssColor(segStyle.borderTopColor).a).toBe(0);
       expect(
-        measuredContrast(segStyle.borderTopColor, segStyle.backgroundColor),
-      ).toBeGreaterThanOrEqual(markContrastMinimum);
+        measuredContrast(segStyle.color, segStyle.backgroundColor),
+      ).toBeGreaterThanOrEqual(textContrastMinimum);
 
       // PercentSlider rail & thumb
       const sliderRail = must(
