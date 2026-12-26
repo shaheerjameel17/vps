@@ -112,6 +112,7 @@ export const House: RegistryIcon = RawHouse as unknown as RegistryIcon;
 export const Inbox: RegistryIcon = RawInbox as unknown as RegistryIcon;
 export const Info: RegistryIcon = RawInfo as unknown as RegistryIcon;
 export const Keyboard: RegistryIcon = RawKeyboard as unknown as RegistryIcon;
+/** The chain icon, for "Copy link". A link that is text is the component `TextLink`. */
 export const Link: RegistryIcon = RawLink as unknown as RegistryIcon;
 export const ListFilter: RegistryIcon = RawListFilter as unknown as RegistryIcon;
 export const ListTodo: RegistryIcon = RawListTodo as unknown as RegistryIcon;

@@ -288,6 +288,11 @@ const inheritedPairs: readonly ContrastPair[] = [
   text("empty state link on canvas", "text.link", "bg.canvas"),
   text("empty state link on subtle", "text.link", "bg.subtle"),
 
+  // Text link (§22.5, PLT-152); inline shares the three pairs above, and a hovered or a
+  // standalone link is text.primary
+  text("standalone link on surface", "text.primary", "bg.surface"),
+  text("inline link on overlay", "text.link", "bg.overlay"),
+
   // Chips, labels, dates, tabs, sidebar, avatar, board, table (inherited parent surfaces)
   text("chip count on surface", "text.muted", "bg.surface"),
   text("chip count on hover", "text.muted", "bg.hover"),

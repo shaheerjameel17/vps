@@ -1,0 +1,45 @@
+/*
+ * Text link (ENG-006 §8, §22.5; PLT-152). Inline is text.link and underlined; standalone is
+ * text.primary and underlined on hover and focus. A visited link looks like any other. The
+ * link is positioned, so its unseen text stays with it in a page that scrolls.
+ */
+.vps-text-link {
+  position: relative;
+  color: var(--color-text-link);
+  border-radius: var(--radius-mark);
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--border-width-default);
+  text-underline-offset: var(--space-2);
+  cursor: pointer;
+  outline: none;
+}
+.vps-text-link[data-hovered] {
+  color: var(--color-text-primary);
+}
+.vps-text-link[data-variant="standalone"] {
+  color: var(--color-text-primary);
+  text-decoration-line: none;
+}
+.vps-text-link[data-variant="standalone"][data-hovered],
+.vps-text-link[data-variant="standalone"][data-focus-visible] {
+  text-decoration-line: underline;
+}
+.vps-text-link[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.vps-text-link__icon {
+  display: inline-flex;
+  margin-inline-start: var(--space-4);
+  vertical-align: text-bottom;
+}
+
+/* A link in a sentence keeps the line height of the text; one on its own is a target (§8). */
+@media (pointer: coarse) {
+  .vps-text-link[data-variant="standalone"] {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--size-touch);
+  }
+}
