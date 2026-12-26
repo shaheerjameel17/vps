@@ -32,26 +32,26 @@ Post the specific question as a comment on the Linear Issue and stop.
 - Lint gate: `mise exec -- pnpm lint` (inside `pnpm check`) runs ESLint (including `eslint-plugin-react-hooks` and `eslint-plugin-jsx-a11y`) and Prettier.
 - Releases: follow the manual release checklist in `apps/docs` (**Guides / How to consume**), including a dry run first on `main`, a post-merge dry run after any workflow change (PLT-126), and a manual VoiceOver/NVDA assistive-technology pass on the final docs build.
 - Run `git fetch`, `pull` and `checkout` only inside your own worktree, never in the main checkout or another worktree. Stop at the first failing command in any sequence (ENG-003 §9).
-- Exception: after a merge, fast-forward the main checkout (`git fetch`, `git pull --ff-only`) only when the founder's merge prompt asks for it (ENG-003 §9).
+- Exception: after a merge, fast-forward the main checkout (`git fetch`, `git merge --ff-only`) only when the prompt asks for it (ENG-003 §9).
 - Checkpoint often: after each completed step and at least every ~30 minutes, commit and push to the issue branch and update the Handoff comment on the Linear Issue. If your usage limit is approaching, stop and write the handoff immediately.
 
 ## Never
 - Contradict an Accepted document or ADR silently. Architectural changes need a Linear document update or a new ADR first.
 - Copy specifications into code comments or Markdown files in this repository. Cite the Linear ID instead.
-- Post an approval comment (`Claude review: …` or `Founder: merge approved`). The founder posts both himself (ENG-003 §9).
-- Merge unless the founder has told you `Merge approved: <PR>` and both of his approval comments are on that PR (ENG-003 §9).
+- Post an approval comment on a PR. Approvals are not recorded on PRs (ENG-003 §9).
+- Merge unless the founder has pasted `Claude: merge approved for PR <N> at <full SHA>` in this session and that SHA is the PR head (ENG-003 §9).
 - Rebase or force-push a pushed branch (ENG-003 §9).
-- Push directly to `main`; deploy; edit Linear documents; or mark Issues Done.
+- Push directly to `main`; deploy; edit Linear documents; or mark Issues Done, except after a merge when the automation missed them.
 - Read, print or commit the Cloudflare secrets used by the docs preview (ADR-012 §2.6).
 - Keep progress only in your own memory or in uncommitted local files — the next agent must be able to continue from Linear, the branch and the PR alone.
 - Log personal data, rates, secrets or file contents.
 
 ## Merging and CI
-- Merge with a squash merge locked to the reviewed head SHA. New commits void the approvals. If `main` moves and the PR is no longer clean, merge `main` into the branch with a normal merge commit and return to review (ENG-003 §9).
+- Merge with a squash merge locked to the approved head SHA. New commits void the approval. If `main` moves and the PR is no longer clean, merge `main` into the branch with a normal merge commit and return to review (ENG-003 §9).
 - `ci` and `browser` are process rules, because the free GitHub plan does not enforce them: no merge unless both the `ci` check and the `browser` check are green on the PR head (ENG-004 §4).
-- Dependabot PRs need no Linear Issue or issue ID in the title and keep their own branch names. They still need both approvals and green `ci`. An agent-authored fix on top of one follows the normal rules (ENG-004 §3).
+- Dependabot PRs need no Linear Issue or issue ID in the title and keep their own branch names. They still need Claude's merge line and green `ci`. An agent-authored fix on top of one follows the normal rules (ENG-004 §3).
 - The automated docs preview is permitted: the `docs-preview.yml` workflow and its bot comment. That comment is not an approval (ADR-012 §2.6).
 
 ## When the work is done
-Title the PR with the Linear issue ID first; put `Closes <ID>` in the description; keep the agent attribution block from the PR template (Linear ENG-004). One Issue has exactly one PR and one PR closes exactly one Issue: if the work does not fit in one PR, stop and ask for the Issue to be split.
-Then reply with the Completion Report from Linear ENG-003 §9 — documents relied on (ID@revision), documents needing updates, tests and results, risks and deviations, open questions — ending with "Merge approval requested". Then wait.
+Title the PR with the first Linear issue ID; put one `Closes <ID>` line per Issue in the description; keep the agent attribution block from the PR template (Linear ENG-004). One PR may close several Issues only when the prompt names them together: if the work does not fit in one PR, stop and say so.
+Then reply with the Completion Report from Linear ENG-003 §9 — documents relied on (ID@revision), documents needing updates, tests and results, risks and deviations, open questions — ending with "Ready for Claude review". Then wait.
