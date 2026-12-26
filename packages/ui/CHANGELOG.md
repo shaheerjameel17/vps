@@ -5,6 +5,54 @@ Breaking changes are marked **BREAKING**.
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-26
+
+Quieter chrome, solid avatars and softer panels (`ENG-006` r23 §22). Every new prop is optional and nothing is removed or renamed, so code written for 0.2.1 compiles as it is. The look changes in many places.
+
+### What a consumer changes
+
+1. **Give the page a height (needed, `PLT-155`).** `AppShell` fills its parent, so `html`, `body` and the root element need `height: 100%`. Then the sheet scrolls and the page does not. A wrapper of your own that was only there to position the content can go: the shell's scrollers are positioned now.
+2. **Connect the router (recommended, `PLT-145`).** Pass your router's functions to `VultoProvider`, inside the router, and remove your own React Aria `RouterProvider` and the `react-aria-components` dependency. With React Router:
+
+   ```tsx
+   import { VultoProvider } from "@vps/ui";
+   import { Outlet, useHref, useNavigate } from "react-router";
+
+   export function Root() {
+     const navigate = useNavigate();
+     return (
+       <VultoProvider locale="en-GB" navigate={navigate} useHref={useHref}>
+         <Outlet />
+       </VultoProvider>
+     );
+   }
+   ```
+
+3. **Replace overrides of `.vps-*` classes (recommended).** Use `columnSizing="fluid"` and `cardTitle="full"` on `Board`, `position="viewport"` on `PeekPanel`, and `isPanelOpen={false}` on `ObjectPage` to hide the panel for one view.
+4. **Replace home-made text links (recommended, `PLT-152`).** Use `TextLink`. `Link` is still the chain icon, not a link.
+
+### Added
+
+- **`VultoProvider` `navigate` and `useHref` (`PLT-145`):** `Sidebar` items, `Breadcrumb` crumbs, `TextLink` and every other link with an `href` go through the app's router without loading a document. A new tab, a download and another site stay with the browser. The type `RouterOptions` is exported. Without these props, links are plain links, as before.
+- **`TextLink` (`PLT-152`, `ENG-006` §22.5):** `variant="inline"` for a sentence (underlined) and `variant="standalone"` for a value or a list entry (underlined on hover and focus). `isExternal` opens a new tab with an icon, `rel="noopener noreferrer"` and words for screen readers. `routerOptions` is handed to `navigate`.
+- **`ObjectPage` `onTitleChange` (`PLT-135`):** the title is edited in place. Press it, or Enter on it, to edit; Enter or leaving the field saves; Escape cancels; an empty title restores the old one. It stays an `h1`. `editTitleLabel` sets the words for assistive technology.
+- **`Board` `columnSizing` and `cardTitle` (`PLT-153`):** `fluid` columns share the board's width, down to three quarters of `size.column.board`; `full` shows whole titles. The defaults, `fixed` and `clamp`, are what 0.2.1 did.
+- **`PeekPanel` `position` (`PLT-153`):** `viewport` docks the card to the window with its own scroll. The default, `container`, is what 0.2.1 did.
+- **`LabelChip` `leading` (`PLT-157`):** an icon or an avatar in place of the dot.
+- **Tokens (`PLT-156`):** `color/avatar/1` to `color/avatar/10` and `color/avatar/on`.
+
+### Changed
+
+- **Selected tab, segment and sidebar item (`PLT-155`, §22.1):** a neutral fill with no visible outline. The outline returns under `prefers-contrast: more` and `forced-colors: active`. Focus rings are the same.
+- **Tabs, secondary buttons and chips (`PLT-155`, §22.2):** quiet fills and hairlines. Nothing changes size.
+- **`Sidebar` (`PLT-155`, §22.3):** no line above the footer, and more space between groups.
+- **`Avatar` (`PLT-156`, §22.4):** solid fills with white initials, no border and no ring. A person keeps the same colour number.
+- **`PanelSection` and `ObjectPage` (`PLT-157`, §22.5):** a section is a soft card with a muted title and no shadow, and the panel column has no fill and no side line.
+
+### Fixed
+
+- **Scrollers in `AppShell`, `ObjectPage`, `SidePanel`, `PeekPanel` and `Sidebar` (`PLT-155`):** they are positioned, so visually hidden content inside them no longer makes the document taller than the window.
+
 ## 0.2.1 - 2026-12-13
 
 ### Fixed
