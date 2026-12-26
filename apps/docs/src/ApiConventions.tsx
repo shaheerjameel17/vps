@@ -63,8 +63,8 @@ export const conventions: readonly Convention[] = [
   },
   {
     id: "provider",
-    rule: "Platform, locale and the clock come from one provider, never from per-component props.",
-    example: `<VultoProvider locale="en-GB">\n  <App />\n</VultoProvider>`,
+    rule: "Platform, locale, the clock and the router come from one provider, never from per-component props. A link takes an href, not a router component.",
+    example: `<VultoProvider locale="en-GB" navigate={navigate} useHref={useHref}>\n  <App />\n</VultoProvider>`,
   },
   {
     id: "dates",
@@ -95,6 +95,7 @@ export const sharedTypes: readonly SharedType[] = [
   { name: "HeadingLevel", shape: "2 | 3 | 4" },
   { name: "BusinessDate", shape: "a YYYY-MM-DD string from parseBusinessDate" },
   { name: "Instant", shape: "Date | number | ISO 8601 text with Z or an offset" },
+  { name: "RouterOptions", shape: "{ replace?: boolean; state?: unknown }" },
   { name: "ColumnSize", shape: "number | `${number}` | `${number}%` | `${number}fr`" },
 ];
 

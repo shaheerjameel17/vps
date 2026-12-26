@@ -56,6 +56,18 @@ export function App() {
   );
 }`;
 
+const routerExample = `import { VultoProvider } from "@vps/ui";
+import { Outlet, useHref, useNavigate } from "react-router";
+
+export function Root() {
+  const navigate = useNavigate();
+  return (
+    <VultoProvider locale="en-GB" navigate={navigate} useHref={useHref}>
+      <Outlet />
+    </VultoProvider>
+  );
+}`;
+
 const pageHeightExample = `html,
 body,
 #root {
@@ -112,8 +124,27 @@ export function HowToConsumePage() {
       </Section>
 
       <Section
+        id="router"
+        title="3. Connect your router"
+        note="Give VultoProvider your router's navigate and useHref, inside the router, and every link with an href changes the page without a reload (PLT-145)."
+      >
+        <pre style={local.block}>
+          <code>{routerExample}</code>
+        </pre>
+        <p style={styles.note}>
+          The example is React Router; @vps/ui depends on no router. Pass{" "}
+          <code style={local.inlineCode}>href</code> to{" "}
+          <code style={local.inlineCode}>SidebarItem</code>,{" "}
+          <code style={local.inlineCode}>Breadcrumb</code> and{" "}
+          <code style={local.inlineCode}>TextLink</code>, not a router component. Without
+          these two props a link loads its page as any link does. Links to another site, a
+          new tab or a download always stay with the browser.
+        </p>
+      </Section>
+
+      <Section
         id="page-height"
-        title="3. Give the page a height"
+        title="4. Give the page a height"
         note="AppShell fills its parent, so the host app gives html, body and the root element a height of 100% (ENG-006 §22.3)."
       >
         <pre style={local.block}>
@@ -128,7 +159,7 @@ export function HowToConsumePage() {
 
       <Section
         id="upgrades"
-        title="4. Pinned versions and upgrades"
+        title="5. Pinned versions and upgrades"
         note="Always pin an exact x.y.z version (no ^ or ~ ranges) so the prototype never breaks on an upstream release."
       >
         <ol style={local.list}>
@@ -144,7 +175,7 @@ export function HowToConsumePage() {
         </ol>
       </Section>
 
-      <Section id="change-policy" title="5. Change policy">
+      <Section id="change-policy" title="6. Change policy">
         <ol style={local.list}>
           <li>
             The prototype never forks or copies a component. A missing or wrong piece
@@ -162,7 +193,7 @@ export function HowToConsumePage() {
 
       <Section
         id="release-checklist"
-        title="6. Release checklist"
+        title="7. Release checklist"
         note="Manual release steps for @shaheerjameel17/vps-ui (ADR-014, PLT-117, PLT-126)."
       >
         <ol style={local.list}>

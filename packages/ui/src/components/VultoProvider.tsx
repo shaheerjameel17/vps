@@ -1,7 +1,8 @@
 // What the app around the components knows and they should not be told one by one: the
 // platform, the locale and the clock (Linear ENG-006 §19.7; PLT-85). The locale is React
 // Aria's own (I18nProvider), so the arrow keys of a Board and the date on a card never
-// disagree. Without a provider every value has a default, so nothing throws.
+// disagree. Without a provider every value has a default, so nothing throws. The app's router
+// comes in here too (PLT-145), so links take an `href` and the package knows no router.
 import {
   createContext,
   useContext,
@@ -9,8 +10,8 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { I18nProvider, useLocale } from "react-aria-components";
-import type { BusinessDate, Instant } from "../types";
+import { I18nProvider, RouterProvider, useLocale } from "react-aria-components";
+import type { BusinessDate, Instant, RouterOptions } from "../types";
 import { PersistentAnnouncerHost } from "./Announcement";
 import { currentDate, parseBusinessDate } from "./businessDate";
 import { readInstant } from "./relativeTime";
@@ -25,7 +26,30 @@ export interface VultoProviderProps {
   today?: BusinessDate;
   /** The moment relative times are measured from. The current time unless set. */
   now?: Instant;
+  /**
+   * The app router's own way to go to a page. With it, every link inside changes the page
+   * without loading a document. A new tab, a download and another site stay the browser's.
+   * Without it, links are plain links. Set it for the life of the app: adding or removing it
+   * later mounts the content again.
+   */
+  navigate?: (href: string, options?: RouterOptions) => void;
+  /**
+   * A hook that turns a link's `href` into the address the browser shows, for a router with a
+   * base path. It is used with `navigate`, and only for paths of the app.
+   */
+  useHref?: (href: string) => string;
   children: ReactNode;
+}
+
+/** Has a scheme or a host of its own, such as "https:", "mailto:" or "//cdn". */
+const leavesTheApp = /^(?:[a-z][a-z\d+.-]*:|\/\/)/i;
+
+/** A router reads every address as a path of the app, so other ones are kept from it. */
+function forAppPaths(useRouterHref: (href: string) => string) {
+  return function useAppHref(href: string): string {
+    const resolved = useRouterHref(href);
+    return href === "" || leavesTheApp.test(href) ? href : resolved;
+  };
 }
 
 type Environment = Pick<VultoProviderProps, "platform" | "today" | "now">;
@@ -33,7 +57,7 @@ type Environment = Pick<VultoProviderProps, "platform" | "today" | "now">;
 const EnvironmentContext = createContext<Environment>({});
 
 /**
- * Sets the platform, the locale and the clock for every Vulto component inside it. Put one
+ * Sets the platform, the locale, the clock and the router for every Vulto component inside it. Put one
  * near the root of the app. A provider inside another keeps what it does not set.
  */
 export function VultoProvider({
@@ -41,6 +65,8 @@ export function VultoProvider({
   locale,
   today,
   now,
+  navigate,
+  useHref,
   children,
 }: VultoProviderProps) {
   const outer = useContext(EnvironmentContext);
@@ -54,12 +80,19 @@ export function VultoProvider({
     }),
     [outer, platform, today, now],
   );
-  return (
+  const useAppHref = useMemo(() => useHref && forAppPaths(useHref), [useHref]);
+  const content = (
     <I18nProvider locale={locale ?? inherited}>
       <EnvironmentContext value={environment}>
         <PersistentAnnouncerHost>{children}</PersistentAnnouncerHost>
       </EnvironmentContext>
     </I18nProvider>
+  );
+  if (!navigate) return content;
+  return (
+    <RouterProvider navigate={navigate} useHref={useAppHref}>
+      {content}
+    </RouterProvider>
   );
 }
 

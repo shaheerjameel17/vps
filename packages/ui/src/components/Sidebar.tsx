@@ -1,7 +1,7 @@
 // Sidebar (Linear ENG-006 §6, §8, §13.4, §14.5, §16; ADR-013; PLT-65). The app's navigation:
 // a nav landmark with a switcher row at the top and, below it, items and collapsible
 // sections. Built on React Aria Components: items are Links (router-agnostic: they take an
-// `href`, so React Aria's RouterProvider makes them client-side navigation), a section is a
+// `href`, and VultoProvider's `navigate` makes them client-side navigation), a section is a
 // Disclosure with aria-expanded and aria-controls, and the switcher opens the PLT-64 Menu.
 // The look and the anatomy are ours.
 import type { RegistryIcon } from "../icons/Icon";
@@ -158,7 +158,7 @@ export interface SidebarItemAction {
 }
 
 interface RowProps {
-  /** Where the item goes. With React Aria's RouterProvider it navigates without a reload. */
+  /** Where the item goes. With `navigate` on `VultoProvider` it goes without a reload. */
   href: string;
   label: string;
   icon: RegistryIcon;
