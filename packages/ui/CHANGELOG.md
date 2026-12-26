@@ -47,7 +47,7 @@ Quieter chrome, solid avatars and softer panels (`ENG-006` r23 §22). Every new 
 - **Tabs, secondary buttons and chips (`PLT-155`, §22.2):** quiet fills and hairlines. Nothing changes size.
 - **`Sidebar` (`PLT-155`, §22.3):** no line above the footer, and more space between groups.
 - **`Avatar` (`PLT-156`, §22.4):** solid fills with white initials, no border and no ring. A person keeps the same colour number.
-- **`PanelSection` and `ObjectPage` (`PLT-157`, §22.5):** a section is a soft card with a muted title and no shadow, and the panel column has no fill and no side line.
+- **`PanelSection` and `ObjectPage` (`PLT-157`, §22.5):** a section is a soft card with a muted title and no shadow, and the panel column has no fill and no side line. A `List` in a section takes the card's fill.
 
 ### Fixed
 

@@ -1,7 +1,7 @@
-// Real-browser checks of layout a consumer used to override (Linear PLT-153), of the title
-// edited in place (PLT-135) and of a text link's hidden words (PLT-152).
+// Real-browser checks of layout a consumer used to override (Linear PLT-153), of a list in a
+// panel card (PLT-157), of the title edited in place (PLT-135) and of a text link's hidden words (PLT-152).
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { ObjectPage, TextLink } from "@vps/ui";
+import { List, ListRow, ObjectPage, PanelSection, TextLink } from "@vps/ui";
 import { userEvent } from "vitest/browser";
 import { afterEach, describe, expect, it } from "vitest";
 import { DocsBoard, FluidBoard } from "../src/BoardColumn";
@@ -81,6 +81,23 @@ describe("PeekPanel docked to the window (PLT-153)", () => {
     body.scrollTop = 200;
     expect(body.scrollTop).toBe(200);
     expect(window.scrollY).toBe(400);
+  });
+});
+
+describe("Panel section (PLT-157)", () => {
+  it("gives a list in a card the card's own fill", () => {
+    render(
+      <PanelSection title="Relations">
+        <List aria-label="Relations">
+          <ListRow id="a" title="Run the dry-run" />
+        </List>
+      </PanelSection>,
+    );
+    const list = screen.getByRole("grid", { name: "Relations" });
+    const card = list.closest(".vps-panel-section") as Element;
+    expect(getComputedStyle(list).backgroundColor).toBe(
+      getComputedStyle(card).backgroundColor,
+    );
   });
 });
 

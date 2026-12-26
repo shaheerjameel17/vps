@@ -330,6 +330,9 @@ const inheritedPairs: readonly ContrastPair[] = [
   text("sidebar item on canvas", "text.secondary", "bg.canvas"),
   text("sidebar item count on canvas", "text.muted", "bg.canvas"),
   mark("sidebar item icon on canvas", "icon.muted", "bg.canvas"),
+  // A list in a panel section lies on the card (§22.5, PLT-157)
+  mark("current row border on a panel card", "border.field", "bg.subtle"),
+  mark("selected row border on a panel card", "border.selected", "bg.subtle"),
   text("column / property muted text on subtle", "text.muted", "bg.subtle"),
   mark("row / icon muted on hover", "icon.muted", "bg.hover"),
   mark("row / icon muted on pressed", "icon.muted", "bg.pressed"),
