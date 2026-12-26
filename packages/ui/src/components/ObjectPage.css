@@ -59,6 +59,82 @@
   font-variant-numeric: var(--type-title-lg-variant-numeric);
 }
 
+/* Editable in place (§22.5): a button at rest and a text area while editing, with the same
+   type, width and padding, so the text does not move. The padding hangs outside the column,
+   so an editable title lines up with a plain one. */
+.vps-object-page__title-button,
+.vps-object-page__title-field,
+.vps-object-page__title-editor::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: calc(var(--space-8) - var(--border-width-default));
+  border: var(--border-width-default) solid transparent;
+  border-radius: var(--radius-control);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.vps-object-page__title-button,
+.vps-object-page__title-editor {
+  margin-block: calc(var(--border-width-default) * -1);
+  margin-inline: calc(var(--space-8) * -1);
+}
+.vps-object-page__title-button {
+  display: block;
+  max-inline-size: calc(100% + var(--space-16));
+  color: var(--color-text-primary);
+  background: transparent;
+  cursor: text;
+  outline: none;
+  transition: background-color var(--motion-fast) var(--motion-easing-standard);
+}
+.vps-object-page__title-button[data-hovered] {
+  background: var(--color-bg-hover);
+}
+.vps-object-page__title-button[data-pressed] {
+  background: var(--color-bg-pressed);
+}
+.vps-object-page__title-button[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+/* The field is as tall as its text: an unseen copy of the text sits in the same grid cell. */
+.vps-object-page__title-editor {
+  display: grid;
+}
+.vps-object-page__title-editor::after {
+  content: attr(data-value) " ";
+  visibility: hidden;
+}
+.vps-object-page__title-field,
+.vps-object-page__title-editor::after {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+.vps-object-page__title-field {
+  justify-self: stretch;
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+  border-color: var(--color-border-field);
+  overflow: hidden;
+  resize: none;
+  outline: none;
+}
+.vps-object-page__title-field:focus {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+@media (pointer: coarse) {
+  .vps-object-page__title-button {
+    min-block-size: var(--size-touch);
+  }
+}
+
 /* ENG-006 §15.2 & §15.3: reading text 15/24, 8 px below title. */
 .vps-object-page__description {
   margin-block-start: var(--space-8);
@@ -192,6 +268,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .vps-object-page__title-button {
+    transition: none;
+  }
   .vps-object-page__panel {
     transition:
       inline-size var(--motion-instant) linear var(--motion-fast),

@@ -354,6 +354,32 @@ export function ObjectPropertiesPanel({
   );
 }
 
+/** An object page with a title that is edited in place (§22.5); it keeps the last title. */
+export function EditableTitlePage({
+  initialTitle = primaryTask.title,
+  onTitleChange,
+}: {
+  initialTitle?: string;
+  onTitleChange?: (title: string) => void;
+}) {
+  const [title, setTitle] = useState(initialTitle);
+  return (
+    <div style={local.frame}>
+      <ObjectPage
+        title={title}
+        onTitleChange={(next) => {
+          setTitle(next);
+          onTitleChange?.(next);
+        }}
+        titleMeta={<span style={local.keyText}>{primaryTask.key}</span>}
+        description={
+          <p>Press the title to rename the task. The page around it does not move.</p>
+        }
+      />
+    </div>
+  );
+}
+
 /** Combined AppShell + PageHeader + ViewToolbar panel toggle + ObjectPage. */
 export function RealisticObjectPage({
   task = primaryTask,
@@ -504,7 +530,7 @@ export function ObjectPageDocsPage() {
     <UsagePage
       title="Object page"
       summary="A centred reading column (max 760) using type/reading for description, comments and activity, paired with a 320 inline-end complementary properties panel holding collapsible Panel sections."
-      links="ENG-006 §7, §13.4, §14.2, §15.2, §15.3, §16.6, §19.5, §19.7 · ADR-013 · PLT-53"
+      links="ENG-006 §7, §13.4, §14.2, §15.2, §15.3, §16.6, §19.5, §19.7, §22.5 · ADR-013 · PLT-53 · PLT-135"
       outerLandmark={false}
       purposeNote="Single-object view for tasks, deliverables and change orders inside AppShell and PageHeader. Toggle the properties panel from the tab bar; the reading column stays centred."
       purpose={
@@ -519,12 +545,16 @@ export function ObjectPageDocsPage() {
           "Centred column (max 760, derived from size.overlay.dialog-lg + space.40) holding the page h1 title, type/reading description (8 below title), and sections spaced 32 apart.",
         ],
         [
+          "Title",
+          "The page h1. With onTitleChange it is edited in place: at rest it looks the same, with a hover fill, and while editing it is a field of the same size with the field border.",
+        ],
+        [
           "Properties panel",
           "Inline-end complementary aside (320, size.panel.properties) containing a PanelStack of collapsible PanelSection cards: Properties, Labels, Project and Relations. The column has no fill and no side line; its cards sit on the sheet (§22.5).",
         ],
         [
           "Panel toggle",
-          "ViewToolbar panel toggle in PageHeader tabBarActions hides and shows the entire properties panel while keeping the reading column centred.",
+          "ViewToolbar panel toggle in PageHeader tabBarActions hides and shows the entire properties panel while keeping the reading column centred. Pass isPanelOpen={false} to hide the panel for one view, such as a tab that needs the whole width.",
         ],
         [
           "Comments and activity",
@@ -553,9 +583,12 @@ export function ObjectPageDocsPage() {
           </SpecimenRow>
         </div>
       }
-      statesNote="Empty comments, long multi-paragraph reading text, and collapsed panel sections."
+      statesNote="An editable title, empty comments, long multi-paragraph reading text, and collapsed panel sections."
       states={
         <div style={{ display: "grid", gap: space["16"], inlineSize: "100%" }}>
+          <SpecimenRow label="Editable title">
+            <EditableTitlePage />
+          </SpecimenRow>
           <SpecimenRow label="Empty comments">
             <RealisticObjectPage
               comments={[]}
@@ -575,6 +608,16 @@ export function ObjectPageDocsPage() {
         </div>
       }
       keyboard={[
+        ["Enter / Space on an editable title", "Edits it, with the caret at the end."],
+        ["Enter while editing", "Saves the title and returns focus to it."],
+        [
+          "Escape while editing",
+          "Cancels, brings the old title back and returns focus to it.",
+        ],
+        [
+          "Tab while editing",
+          "Leaves the field, which saves. An empty title is not saved.",
+        ],
         [
           "Tab / Shift+Tab",
           "Move across header controls, reading column, composer and panel sections.",
@@ -590,6 +633,7 @@ export function ObjectPageDocsPage() {
       ]}
       accessibility={[
         "The object title is the page h1; reading-column sections and PanelSection cards use h2 so heading levels never skip.",
+        "An editable title is a button inside the h1, described as Edit title, and the field that replaces it is inside the same h1, so the heading never leaves the page.",
         "The properties panel is a named complementary landmark (<aside aria-label=...>) wired to the tab bar toggle via aria-controls; when hidden it is marked inert.",
         "Every collapsible PanelSection header is a disclosure button with aria-expanded.",
         "All layout CSS uses logical properties (inline-size, margin-inline, inset-inline-end) so RTL mirrors cleanly.",
