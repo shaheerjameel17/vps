@@ -1,6 +1,14 @@
 // Components / Avatar (PLT-69; findings PLT-30). The usage page and the specimens the
 // stories share.
-import { Avatar, AvatarGroup, space, type AvatarSize } from "@vps/ui";
+import {
+  Avatar,
+  AvatarGroup,
+  border,
+  color,
+  radius,
+  space,
+  type AvatarSize,
+} from "@vps/ui";
 import { avatarColor, avatarColorCount, avatarSizes } from "@vps/ui/internal";
 import { stylesheetOf } from "./component-data";
 import {
@@ -64,7 +72,7 @@ export function AvatarColourGrid() {
       columns={["Colour", "Token", "Example"]}
       rows={colourPeople.map((name) => [
         String(avatarColor(name)),
-        `data.cat.${avatarColor(name)}`,
+        `avatar.${avatarColor(name)}`,
         <span
           key={name}
           style={{ display: "inline-flex", alignItems: "center", gap: space["8"] }}
@@ -74,6 +82,45 @@ export function AvatarColourGrid() {
         </span>,
       ])}
     />
+  );
+}
+
+/** All ten colours in every size, in both themes side by side (§22.4). */
+export function AvatarColourSizes() {
+  return (
+    <div style={{ display: "grid", gap: space["16"] }}>
+      {(["light", "dark"] as const).map((theme) => (
+        <div
+          key={theme}
+          role="group"
+          aria-label={`${theme} theme`}
+          data-theme={theme}
+          style={{
+            display: "grid",
+            justifyItems: "start",
+            gap: space["12"],
+            padding: space["16"],
+            background: color.bg.surface,
+            border: `${border.width.default} solid ${color.border.default}`,
+            borderRadius: radius.card,
+          }}
+        >
+          {avatarSizes.map((size) => (
+            <div key={size} style={{ display: "flex", gap: space["8"] }}>
+              {colourPeople.map((name) => (
+                <Avatar key={name} name={name} size={size} />
+              ))}
+              <AvatarGroup
+                aria-label={`Overflow, ${size}, ${theme}`}
+                people={people}
+                max={1}
+                size={size}
+              />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -113,8 +160,8 @@ export function AvatarPage() {
   return (
     <UsagePage
       title="Avatar"
-      summary="A person as initials centred on a soft filled circle, or a photo when there is one. The colour comes from the name, so a person looks the same everywhere. Avatars stack in a group with a +N for the rest."
-      links="Linear ENG-006 §3.3, §5, §6, §8, §13.4, §14.1, §16 item 3 · PLT-30 · ADR-013 · PLT-69"
+      summary="A person as white initials centred on a solid circle, or a photo when there is one. The colour comes from the name, so a person looks the same everywhere. Avatars stack in a group with a +N for the rest."
+      links="Linear ENG-006 §3.3, §5, §6, §8, §13.4, §14.1, §16 item 3, §22.4 · PLT-30 · ADR-013 · PLT-69 · PLT-156"
       purposeNote="Use an avatar for a person: an assignee, an author, a member. Show the name beside it where there is room; an avatar alone is named for assistive technology."
       purpose={
         <>
@@ -125,11 +172,11 @@ export function AvatarPage() {
       anatomy={[
         [
           "Circle",
-          "A circle at the pill radius on a soft fill: the tint of one categorical colour, with a hairline of that colour. Four sizes: xs 16, sm 20 (size.avatar.row), md 24 and lg 32.",
+          "A solid circle at the pill radius, with no border and no ring. The colours are the same in Light and Dark (§22.4). Four sizes: xs 16, sm 20 (size.avatar.row), md 24 and lg 32.",
         ],
         [
           "Initials",
-          "The first letter of the first and the last word of the name, in capitals; one letter at xs. Centred on both axes, never clipped, in text.primary.",
+          "The first letter of the first and the last word of the name, in capitals; one letter at xs. Centred on both axes, never clipped, in white (avatar.on).",
         ],
         [
           "Image",
@@ -137,7 +184,7 @@ export function AvatarPage() {
         ],
         [
           "Colour",
-          "One of the ten categorical colours of §3.3, from a fixed hash of the name: the same name always has the same colour.",
+          "One of the ten avatar colours, avatar.1 to avatar.10, from a fixed hash of the name: the same name always has the same colour.",
         ],
         [
           "Avatar group",
@@ -145,7 +192,7 @@ export function AvatarPage() {
         ],
         [
           "Overflow",
-          "A neutral circle with +N for the people the group does not show. Its name is the count, such as 2 more, and the hidden names are in its tooltip.",
+          "A bg.pressed circle with +N in text.secondary, with no border, for the people the group does not show. Its name is the count, such as 2 more, and the hidden names are in its tooltip.",
         ],
       ]}
       variantsNote="Four sizes, initials and image, the ten colours, and a group with an overflow. Every example below uses a wide name, because two wide capitals are what clip."
@@ -197,7 +244,7 @@ export function AvatarPage() {
         "An avatar is an image with the person's name as its name, such as Ada Lovelace. The initials and the photo are hidden from assistive technology, so the name is read once.",
         "Set decorative when the name is written beside the avatar, so it is not read twice.",
         "A group is a group named by its label, such as Assignees. Each avatar in it is named, and the overflow is named by the hidden count, such as 2 more.",
-        "The initials are text.primary on the tint: 4.5:1 on every colour in both themes. The hairline is a decoration; the person is identified by the name, never by the colour.",
+        "The initials are white on a solid colour: 4.5:1 on all ten, and each circle is 3:1 on the sheet in both themes. The person is identified by the name, never by the colour.",
         "The colour is never the only signal: the initials and the name say who it is.",
         "The initials fit at every size, wide capitals such as WM included, and neither a container nor a neighbour in a group covers them.",
         "Initials are the one text smaller than 11 px; the full name is always the accessible name, never the initials.",

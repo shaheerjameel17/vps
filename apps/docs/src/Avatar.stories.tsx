@@ -4,6 +4,7 @@ import { avatarSizes } from "@vps/ui/internal";
 import { expect, waitFor, within } from "storybook/test";
 import {
   AvatarColourGrid,
+  AvatarColourSizes,
   AvatarPage,
   AvatarStateMatrix,
   AvatarSurfaceMatrix,
@@ -155,6 +156,24 @@ export const Colours: Story = {
       (name) => view.getAllByRole("img", { name })[0]?.getAttribute("data-color") ?? "",
     );
     await expect(new Set(found).size).toBe(10);
+  },
+};
+
+/** All ten solid colours in every size, in Light and Dark; the colours do not change (§22.4). */
+export const ColoursInEverySize: Story = {
+  parameters: { layout: "padded" },
+  render: () => <AvatarColourSizes />,
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    const painted = (theme: string) =>
+      within(view.getByRole("group", { name: `${theme} theme` }))
+        .getAllByRole("img")
+        .filter((avatar) => avatar.dataset.color)
+        .map((avatar) => getComputedStyle(avatar).backgroundColor);
+    await expect(painted("dark")).toEqual(painted("light"));
+    for (const avatar of view.getAllByRole("img")) {
+      await expect(Number.parseFloat(getComputedStyle(avatar).borderTopWidth)).toBe(0);
+    }
   },
 };
 

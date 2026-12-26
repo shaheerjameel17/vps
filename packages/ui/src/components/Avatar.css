@@ -1,8 +1,8 @@
 /*
- * Avatar and avatar group (ENG-006 §5, §13.4, §14.1, §16 item 3; PLT-30, PLT-69). A circle at
- * radius.pill on a soft fill: the tint of one of the ten categorical colours, with a hairline
- * of the same colour. The initials are text.primary, so every colour passes 4.5:1 on its tint
- * in both themes (the fg colours do not: eight of them fail on their own tint in Light).
+ * Avatar and avatar group (ENG-006 §5, §13.4, §14.1, §16 item 3, §22.4; PLT-30, PLT-69,
+ * PLT-156). A solid circle at radius.pill: one of the ten color.avatar colours, the same in
+ * Light and Dark, with white initials and no border or ring. Every colour passes 4.5:1 with
+ * the initials and 3:1 on bg.surface.
  *
  * The initials are centred on both axes: the circle is a grid with the text in its centre,
  * the line is one em tall, and where the browser can trim a line to the height of a capital
@@ -17,8 +17,7 @@
 .vps-avatar {
   --vps-avatar-size: var(--size-avatar-row);
   --vps-avatar-initials-size: var(--size-avatar-initials-sm);
-  --vps-avatar-fill: var(--vps-cat-tint, var(--color-bg-pressed));
-  --vps-avatar-stroke: var(--vps-cat-border, var(--color-border-field));
+  --vps-avatar-fill: var(--color-avatar-1);
   position: relative;
   display: inline-grid;
   flex: none;
@@ -29,9 +28,9 @@
   margin: 0;
   padding: 0;
   overflow: hidden;
-  color: var(--color-text-primary);
+  color: var(--color-avatar-on);
   background: var(--vps-avatar-fill);
-  border: var(--border-width-default) solid var(--vps-avatar-stroke);
+  border: 0;
   border-radius: var(--radius-pill);
   font-family: var(--type-caption-family);
   font-weight: var(--type-caption-weight);
@@ -39,6 +38,34 @@
   line-height: 1;
   vertical-align: middle;
   user-select: none;
+}
+
+.vps-avatar[data-color="2"] {
+  --vps-avatar-fill: var(--color-avatar-2);
+}
+.vps-avatar[data-color="3"] {
+  --vps-avatar-fill: var(--color-avatar-3);
+}
+.vps-avatar[data-color="4"] {
+  --vps-avatar-fill: var(--color-avatar-4);
+}
+.vps-avatar[data-color="5"] {
+  --vps-avatar-fill: var(--color-avatar-5);
+}
+.vps-avatar[data-color="6"] {
+  --vps-avatar-fill: var(--color-avatar-6);
+}
+.vps-avatar[data-color="7"] {
+  --vps-avatar-fill: var(--color-avatar-7);
+}
+.vps-avatar[data-color="8"] {
+  --vps-avatar-fill: var(--color-avatar-8);
+}
+.vps-avatar[data-color="9"] {
+  --vps-avatar-fill: var(--color-avatar-9);
+}
+.vps-avatar[data-color="10"] {
+  --vps-avatar-fill: var(--color-avatar-10);
 }
 
 .vps-avatar[data-size="xs"] {
@@ -87,10 +114,10 @@
   visibility: hidden;
 }
 
-/* The "+N": neutral, with the field stroke so it reads as a circle on every row fill. */
+/* The "+N": neutral, with no border (§22.4). */
 .vps-avatar--overflow {
   --vps-avatar-fill: var(--color-bg-pressed);
-  --vps-avatar-stroke: var(--color-border-field);
+  color: var(--color-text-secondary);
 }
 .vps-avatar--overflow[data-chars="3"] {
   font-size: calc(var(--vps-avatar-initials-size) * 0.75);

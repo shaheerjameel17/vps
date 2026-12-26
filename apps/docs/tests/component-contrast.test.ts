@@ -318,9 +318,10 @@ const inheritedPairs: readonly ContrastPair[] = [
       mark(`${tone} status dot on ${surface}`, `status.${tone}.icon`, `bg.${surface}`),
     ),
   ]),
-  ...categories.map((n) =>
-    text(`avatar initials on category ${n} tint`, "text.primary", `data.cat.${n}.tint`),
-  ),
+  ...categories.flatMap((n) => [
+    text(`avatar initials on colour ${n}`, "avatar.on", `avatar.${n}`),
+    mark(`avatar colour ${n} on surface`, `avatar.${n}`, "bg.surface"),
+  ]),
   text("sidebar item on canvas", "text.secondary", "bg.canvas"),
   text("sidebar item count on canvas", "text.muted", "bg.canvas"),
   mark("sidebar item icon on canvas", "icon.muted", "bg.canvas"),

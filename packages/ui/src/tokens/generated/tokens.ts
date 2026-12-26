@@ -407,6 +407,19 @@ export const color = {
       }
     }
   },
+  "avatar": {
+    "1": "var(--color-avatar-1)",
+    "2": "var(--color-avatar-2)",
+    "3": "var(--color-avatar-3)",
+    "4": "var(--color-avatar-4)",
+    "5": "var(--color-avatar-5)",
+    "6": "var(--color-avatar-6)",
+    "7": "var(--color-avatar-7)",
+    "8": "var(--color-avatar-8)",
+    "9": "var(--color-avatar-9)",
+    "10": "var(--color-avatar-10)",
+    "on": "var(--color-avatar-on)"
+  },
   "shadow": {
     "1": "var(--color-shadow-1)",
     "2": "var(--color-shadow-2)",
@@ -659,6 +672,17 @@ export const tokenNames = [
   "color.data.cat.10.fg",
   "color.data.cat.10.tint",
   "color.data.cat.10.border",
+  "color.avatar.1",
+  "color.avatar.2",
+  "color.avatar.3",
+  "color.avatar.4",
+  "color.avatar.5",
+  "color.avatar.6",
+  "color.avatar.7",
+  "color.avatar.8",
+  "color.avatar.9",
+  "color.avatar.10",
+  "color.avatar.on",
   "color.border.field",
   "color.border.field-hover",
   "color.shadow.1",

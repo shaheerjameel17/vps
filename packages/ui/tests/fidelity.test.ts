@@ -109,6 +109,8 @@ const differences = {
     "size/column/reading",
     // PLT-105: >= 3:1 hover/open border for fields, choices and calendar today (ENG-006 r21).
     "color/border/field-hover",
+    // PLT-156 (ENG-006@r23 §22.4): solid avatar colours, the same in Light and Dark.
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, "on"].map((key) => `color/avatar/${key}`),
   ]),
   // ENG-006@r20 §19.3 value changes in Light.
   primitives: new Map([["categorical/9/fg", "#428F0B"]]),

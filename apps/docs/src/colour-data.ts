@@ -46,7 +46,7 @@ export interface ColourData {
   };
 }
 
-// The order of ENG-006 §3.2 and §3.3. A category not listed here is still shown, last.
+// The order of ENG-006 §3.2, §3.3 and §22.4. A category not listed here is still shown, last.
 const categoryOrder = [
   "bg",
   "text",
@@ -57,6 +57,7 @@ const categoryOrder = [
   "accent",
   "status",
   "data",
+  "avatar",
 ];
 
 // The order of ENG-006 §2.
