@@ -5,6 +5,7 @@ import {
   LabelsSection,
   PanelSectionPage,
   PanelSectionStateMatrix,
+  ProjectPanelInBothThemes,
   SectionFrame,
   SubTasksSection,
 } from "./PanelSection";
@@ -55,6 +56,25 @@ export const Playground: Story = {
 export const StateMatrix: Story = {
   parameters: { layout: "padded" },
   render: () => <PanelSectionStateMatrix />,
+};
+
+/** A whole project panel in Light and Dark: soft cards, muted titles, values with a lead. */
+export const FullProjectPanel: Story = {
+  parameters: { layout: "padded" },
+  render: () => <ProjectPanelInBothThemes />,
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    for (const theme of ["light", "dark"]) {
+      const side = within(view.getByRole("group", { name: `${theme} theme` }));
+      for (const title of ["Properties", "Labels", "Milestones", "Activity"]) {
+        await expect(side.getByRole("heading", { level: 2, name: title })).toBeVisible();
+      }
+      for (const label of ["Status", "Priority", "Lead", "Start date", "Target date"]) {
+        const row = side.getByRole("term", { name: label }).parentElement;
+        await expect(row?.querySelector(".vps-property-row__leading")).not.toBeNull();
+      }
+    }
+  },
 };
 
 const onAdd = fn();

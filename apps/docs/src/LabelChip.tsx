@@ -1,8 +1,8 @@
 // Components / Label chip (PLT-61). Named Label chip because Label is the field label.
-import { LabelChip } from "@vps/ui";
+import { Avatar, FolderKanban, Icon, LabelChip, space, Users } from "@vps/ui";
 import { labelChipColors } from "@vps/ui/internal";
 import { stylesheetOf } from "./component-data";
-import { SpecimenRow, SurfaceMatrix, UsagePage } from "./component-page";
+import { SpecimenRow, SurfaceMatrix, ThemePair, UsagePage } from "./component-page";
 
 const names: Record<string, string> = {
   neutral: "Internal",
@@ -33,12 +33,42 @@ export function LabelChipSurfaceMatrix() {
   );
 }
 
+/** One chip of each kind: a dot, an icon and an avatar (§22.5). */
+export function LabelChipKinds() {
+  return (
+    <>
+      <LabelChip color="7">Finance</LabelChip>
+      <LabelChip leading={<Icon icon={Users} size="sm" color="inherit" />}>
+        Delivery team
+      </LabelChip>
+      <LabelChip leading={<Icon icon={FolderKanban} size="sm" color="inherit" />}>
+        Harbour audit
+      </LabelChip>
+      <LabelChip leading={<Avatar name="Ayesha Khan" size="xs" decorative />}>
+        Ayesha Khan
+      </LabelChip>
+    </>
+  );
+}
+
+export function LabelChipKindsInBothThemes() {
+  return (
+    <ThemePair>
+      {() => (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: space["8"] }}>
+          <LabelChipKinds />
+        </div>
+      )}
+    </ThemePair>
+  );
+}
+
 export function LabelChipPage() {
   return (
     <UsagePage
       title="Label chip"
       summary="A coloured dot and a word in a quiet pill with a hairline. It tags a row, card or property with one label."
-      links="Linear ENG-006 §3.3, §6, §13.3, §13.4, §14.1 · ADR-013 §3.4"
+      links="Linear ENG-006 §3.3, §6, §13.3, §13.4, §14.1, §22.2, §22.5 · ADR-013 §3.4 · PLT-157"
       purposeNote="Use a label chip for a tag on an object, such as a project label. For a status, use a status label. For a due date, use a date chip."
       purpose={
         <>
@@ -53,6 +83,10 @@ export function LabelChipPage() {
           "8 px, one of the ten categorical colours or neutral. Decorative: the text says it.",
         ],
         [
+          "Leading",
+          "Optional, in place of the dot: an Icon at size sm or an Avatar at size xs. Decorative too.",
+        ],
+        [
           "Text",
           "The label in sentence case, in text.secondary. It truncates with an ellipsis.",
         ],
@@ -61,11 +95,14 @@ export function LabelChipPage() {
           "bg.subtle with a border.subtle hairline (§22.2), the pill radius, a label line plus space.6 high.",
         ],
       ]}
-      variantsNote="Neutral and the ten categorical colours. The colour is a key, never a colour value."
+      variantsNote="Neutral, the ten categorical colours, and an icon or an avatar in place of the dot. The colour is a key, never a colour value."
       variants={
         <>
           <SpecimenRow label="neutral">
             <LabelChip>Internal</LabelChip>
+          </SpecimenRow>
+          <SpecimenRow label="dot, icon, avatar">
+            <LabelChipKinds />
           </SpecimenRow>
           <SpecimenRow label="categorical">
             {labelChipColors

@@ -121,7 +121,8 @@
   min-inline-size: 0;
 }
 
-/* Inline-end properties panel (320 px, size.panel.properties). */
+/* Inline-end properties panel (320 px, size.panel.properties). It has no fill and no side
+   line: its cards sit on the sheet (§22.5). */
 .vps-object-page__panel {
   box-sizing: border-box;
   display: flex;
@@ -131,8 +132,6 @@
   overflow: hidden;
   opacity: 0;
   visibility: hidden;
-  background: var(--color-bg-canvas);
-  border-inline-start: 0 solid transparent;
   transition:
     inline-size var(--motion-fast) var(--motion-easing-exit),
     opacity var(--motion-fast) var(--motion-easing-exit),
@@ -143,7 +142,6 @@
   inline-size: var(--size-panel-properties);
   opacity: 1;
   visibility: visible;
-  border-inline-start: var(--border-width-default) solid var(--color-border-subtle);
   transition:
     inline-size var(--motion-fast) var(--motion-easing-standard),
     opacity var(--motion-fast) var(--motion-easing-standard),
@@ -175,7 +173,6 @@
 .vps-object-page[data-panel-layout="stacked"] .vps-object-page__panel {
   display: none;
   width: 100%;
-  border-inline-start: 0 solid transparent;
   transition: none;
 }
 
@@ -184,8 +181,6 @@
   justify-content: center;
   width: 100%;
   overflow: visible;
-  border-inline-start: 0 solid transparent;
-  border-block-start: var(--border-width-default) solid var(--color-border-subtle);
 }
 
 .vps-object-page[data-panel-layout="stacked"] .vps-object-page__panel-inner {

@@ -1,14 +1,6 @@
 // Components / Avatar (PLT-69; findings PLT-30). The usage page and the specimens the
 // stories share.
-import {
-  Avatar,
-  AvatarGroup,
-  border,
-  color,
-  radius,
-  space,
-  type AvatarSize,
-} from "@vps/ui";
+import { Avatar, AvatarGroup, space, type AvatarSize } from "@vps/ui";
 import { avatarColor, avatarColorCount, avatarSizes } from "@vps/ui/internal";
 import { stylesheetOf } from "./component-data";
 import {
@@ -16,6 +8,7 @@ import {
   SpecimenRow,
   StateMatrix,
   SurfaceMatrix,
+  ThemePair,
   UsagePage,
 } from "./component-page";
 
@@ -88,39 +81,23 @@ export function AvatarColourGrid() {
 /** All ten colours in every size, in both themes side by side (§22.4). */
 export function AvatarColourSizes() {
   return (
-    <div style={{ display: "grid", gap: space["16"] }}>
-      {(["light", "dark"] as const).map((theme) => (
-        <div
-          key={theme}
-          role="group"
-          aria-label={`${theme} theme`}
-          data-theme={theme}
-          style={{
-            display: "grid",
-            justifyItems: "start",
-            gap: space["12"],
-            padding: space["16"],
-            background: color.bg.surface,
-            border: `${border.width.default} solid ${color.border.default}`,
-            borderRadius: radius.card,
-          }}
-        >
-          {avatarSizes.map((size) => (
-            <div key={size} style={{ display: "flex", gap: space["8"] }}>
-              {colourPeople.map((name) => (
-                <Avatar key={name} name={name} size={size} />
-              ))}
-              <AvatarGroup
-                aria-label={`Overflow, ${size}, ${theme}`}
-                people={people}
-                max={1}
-                size={size}
-              />
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
+    <ThemePair>
+      {(theme) =>
+        avatarSizes.map((size) => (
+          <div key={size} style={{ display: "flex", gap: space["8"] }}>
+            {colourPeople.map((name) => (
+              <Avatar key={name} name={name} size={size} />
+            ))}
+            <AvatarGroup
+              aria-label={`Overflow, ${size}, ${theme}`}
+              people={people}
+              max={1}
+              size={size}
+            />
+          </div>
+        ))
+      }
+    </ThemePair>
   );
 }
 

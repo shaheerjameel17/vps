@@ -520,7 +520,7 @@ export function ObjectPageDocsPage() {
         ],
         [
           "Properties panel",
-          "Inline-end complementary aside (320, size.panel.properties) containing a PanelStack of collapsible PanelSection cards: Properties, Labels, Project and Relations.",
+          "Inline-end complementary aside (320, size.panel.properties) containing a PanelStack of collapsible PanelSection cards: Properties, Labels, Project and Relations. The column has no fill and no side line; its cards sit on the sheet (§22.5).",
         ],
         [
           "Panel toggle",
@@ -592,7 +592,7 @@ export function ObjectPageDocsPage() {
         "The object title is the page h1; reading-column sections and PanelSection cards use h2 so heading levels never skip.",
         "The properties panel is a named complementary landmark (<aside aria-label=...>) wired to the tab bar toggle via aria-controls; when hidden it is marked inert.",
         "Every collapsible PanelSection header is a disclosure button with aria-expanded.",
-        "All layout CSS uses logical properties (inline-size, margin-inline, border-inline-start) so RTL mirrors cleanly.",
+        "All layout CSS uses logical properties (inline-size, margin-inline, inset-inline-end) so RTL mirrors cleanly.",
       ]}
       doItems={[
         "Use type/reading (15/24) for descriptions, comments and activity bodies.",

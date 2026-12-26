@@ -1,8 +1,7 @@
 /*
- * Panel section and Panel stack (ENG-006 §5, §14.2, §16 item 6; PLT-33, PLT-76). A section is
- * a card: bg.surface, a border.default hairline, radius panel and elevation 1 (§14.2; the
- * shadow is transparent in Dark, so the hairline and the surface step carry the edge). The
- * stack has one gap between cards. The chevron follows the sidebar's choice (PLT-65): it
+ * Panel section and Panel stack (ENG-006 §5, §16 item 6, §22.5; PLT-33, PLT-76, PLT-157). A
+ * section is a soft card on the sheet: bg.subtle, a border.subtle hairline, radius panel and
+ * no shadow. Its title is a quiet label in text.muted. The stack has one gap between cards. The chevron follows the sidebar's choice (PLT-65): it
  * turns within motion.fast, and with reduced motion it is swapped, not turned.
  */
 .vps-panel-stack {
@@ -17,10 +16,9 @@
   flex: none;
   min-inline-size: 0;
   color: var(--color-text-primary);
-  background: var(--color-bg-surface);
-  border: var(--border-width-default) solid var(--color-border-default);
+  background: var(--color-bg-subtle);
+  border: var(--border-width-default) solid var(--color-border-subtle);
   border-radius: var(--radius-panel);
-  box-shadow: var(--elevation-1);
 }
 
 .vps-panel-section__header {
@@ -34,7 +32,7 @@
   flex: 1;
   min-inline-size: 0;
   margin: 0;
-  font-size: var(--type-subtitle-size);
+  font-size: var(--type-label-size);
   font-weight: inherit;
 }
 
@@ -48,14 +46,14 @@
   min-block-size: var(--size-control-md);
   margin: 0;
   padding: 0 var(--space-8);
-  color: var(--color-text-primary);
+  color: var(--color-text-muted);
   background: transparent;
   border: 0;
   border-radius: var(--radius-control);
-  font-family: var(--type-subtitle-family);
-  font-size: var(--type-subtitle-size);
-  line-height: var(--type-subtitle-line-height);
-  font-weight: var(--type-subtitle-weight);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
   text-align: start;
   cursor: pointer;
   outline: none;

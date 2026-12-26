@@ -31,6 +31,14 @@
   border-radius: var(--radius-pill);
 }
 
+/* An icon or an avatar in place of the dot (§22.5). It is muted unless it has a colour. */
+.vps-label-chip__leading {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--color-icon-muted);
+}
+
 .vps-label-chip__text {
   overflow: hidden;
   text-overflow: ellipsis;
