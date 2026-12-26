@@ -133,7 +133,10 @@ export interface PanelToggleProps {
   "aria-controls"?: string;
 }
 
-/** The icon button that shows and hides the panel (§14.5: an outlined circle in the tab bar). */
+/**
+ * The icon button that shows and hides the panel (§14.5: a circle in the tab bar). While the
+ * panel is open it has a neutral fill and no visible outline (§22.1).
+ */
 export function PanelToggle({
   label = "Side panel",
   variant = "secondary",
@@ -162,6 +165,7 @@ export function PanelToggle({
       variant={variant}
       size={size}
       tooltipPlacement={tooltipPlacement}
+      data-panel-toggle=""
       aria-expanded={expanded}
       aria-controls={controls}
       onPress={handlePress}

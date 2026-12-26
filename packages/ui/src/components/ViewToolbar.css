@@ -1,7 +1,8 @@
 /*
  * View toolbar (ENG-006 §14.5, §15.3, §16.8, §19.4; PLT-35, PLT-51).
- * Circle icon buttons aligned on the inline-end of the tab bar. Active toggles use
- * bg.pressed + border.field (≥ 3:1 in both themes) so state is never colour alone.
+ * Circle icon buttons aligned on the inline-end of the tab bar. A button that is on, active
+ * or open is bg.pressed with primary text and no visible outline (§22.1); aria-pressed or
+ * aria-expanded says it too. Its border keeps its width, so nothing moves.
  * Logical properties only so RTL mirrors automatically.
  */
 .vps-view-toolbar {
@@ -17,10 +18,33 @@
   align-items: center;
 }
 
+/* On, active or open: neutral fill and primary text, with no visible outline (§22.1). */
 .vps-view-toolbar__item[data-active] .vps-button,
-.vps-view-toolbar__item[data-expanded] .vps-button,
-.vps-view-toolbar__toggle[data-selected] {
+.vps-view-toolbar .vps-button[aria-expanded="true"],
+.vps-view-toolbar .vps-view-toolbar__toggle[data-selected] {
+  --vps-toggle-border: transparent;
   --vps-button-bg: var(--color-bg-pressed);
-  --vps-button-border: var(--color-border-field);
+  --vps-button-border: var(--vps-toggle-border);
   --vps-button-text: var(--color-text-primary);
+}
+
+/* The stroke comes back when the user asks for more contrast, and as a system colour in
+   forced colours, where fills are not drawn (ENG-006 §22.1). */
+@media (prefers-contrast: more) {
+  .vps-view-toolbar__item[data-active] .vps-button,
+  .vps-view-toolbar .vps-button[aria-expanded="true"],
+  .vps-view-toolbar .vps-view-toolbar__toggle[data-selected] {
+    --vps-toggle-border: var(--color-border-field);
+  }
+}
+@media (forced-colors: active) {
+  .vps-view-toolbar .vps-button {
+    --vps-toggle-border: Canvas;
+    --vps-button-border: var(--vps-toggle-border);
+  }
+  .vps-view-toolbar__item[data-active] .vps-button,
+  .vps-view-toolbar .vps-button[aria-expanded="true"],
+  .vps-view-toolbar .vps-view-toolbar__toggle[data-selected] {
+    --vps-toggle-border: Highlight;
+  }
 }

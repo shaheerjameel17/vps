@@ -10,10 +10,12 @@ Docs: <IDs@revision relied on, e.g. DOM-007@r1, DOM-010@r1>
 Docs updated: <IDs changed, or "none needed — reason">
 
 ## Verification
-- [ ] pnpm check
-- [ ] pnpm test
-- [ ] pnpm test:db
-- [ ] pnpm test:e2e (if UI changed)
+- [ ] `mise exec -- pnpm check`
+- [ ] `mise exec -- pnpm test`
+- [ ] `mise exec -- pnpm test:stories` (if `packages/ui` or `apps/docs` changed)
+- [ ] `mise exec -- pnpm docs:build` (if `packages/ui` or `apps/docs` changed)
+- [ ] `mise exec -- pnpm test:browser` (if `packages/ui` or `apps/docs` changed)
+- [ ] `mise exec -- pnpm size` (if `packages/ui` changed)
 <!-- Paste results or links to the CI run. -->
 
 ## Risks and deviations

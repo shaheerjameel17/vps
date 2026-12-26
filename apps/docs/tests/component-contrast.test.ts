@@ -331,7 +331,7 @@ const inheritedPairs: readonly ContrastPair[] = [
   text("sidebar item count on canvas", "text.muted", "bg.canvas"),
   mark("sidebar item icon on canvas", "icon.muted", "bg.canvas"),
   // A list in a panel section lies on the card (§22.5, PLT-157)
-  mark("current row border on a panel card", "border.field", "bg.subtle"),
+  mark("checked and current row border on a panel card", "border.field", "bg.subtle"),
   mark("selected row border on a panel card", "border.selected", "bg.subtle"),
   text("column / property muted text on subtle", "text.muted", "bg.subtle"),
   mark("row / icon muted on hover", "icon.muted", "bg.hover"),
@@ -438,33 +438,120 @@ const nonTextIndicatorPairs: readonly ContrastPair[] = [
 ];
 
 /**
- * ENG-006 §22.1, the accepted exception to the 3:1 non-text rule of §20.3. The selected
- * sidebar item, tab and segment show bg.pressed with no visible outline, so the fill alone
- * is below 3:1. Text and icon carry the state with it (secondary to primary, muted to
- * default), and so do aria-current, aria-selected and aria-checked. The border.field stroke
- * comes back under prefers-contrast: more. Nothing else may use this exception.
+ * ENG-006 §22.1, the accepted exception to the 3:1 non-text rule of §20.3. These show
+ * bg.pressed with no visible outline, so the fill alone is below 3:1: the selected sidebar
+ * item, tab and segment; a toggle or toolbar button that is on, active or open; and the
+ * current row of a List, a Table or the Inbox, whose items are List rows. The text and icon
+ * step from secondary to primary where they do, and aria-current, aria-selected,
+ * aria-checked, aria-pressed or aria-expanded always says it. The border.field stroke comes
+ * back under prefers-contrast: more. Nothing else may use this exception.
  */
-const selectionException: readonly (readonly [
-  name: string,
-  file: string,
-  selected: string,
-  border: string,
-  parent: string,
-])[] = [
+interface SelectionException {
+  file: string;
+  /** The rule of the state. */
+  selected: string;
+  /** The rule every element has, state or not. */
+  rest: string;
+  /** The custom property that colours the outline. */
+  border: string;
+  parent: string;
+  /** Text that is primary at rest too has no step; the rest rule sets it. */
+  text: "steps" | "always primary";
+  /** A Table row has no outline of its own in forced colours unless it is current. */
+  hidesRestOutline?: false;
+}
+
+const toolbarButton = {
+  file: "ViewToolbar.css",
+  rest: ".vps-view-toolbar .vps-button",
+  border: "--vps-toggle-border",
+  parent: "bg.surface",
+  text: "always primary",
+} as const;
+
+const selectionException: readonly (readonly [string, SelectionException])[] = [
   [
     "sidebar item",
-    "Sidebar.css",
-    ".vps-sidebar__item[data-current]",
-    "--vps-sidebar-border",
-    "bg.canvas",
+    {
+      file: "Sidebar.css",
+      selected: ".vps-sidebar__item[data-current]",
+      rest: ".vps-sidebar__item",
+      border: "--vps-sidebar-border",
+      parent: "bg.canvas",
+      text: "steps",
+    },
   ],
-  ["tab", "Tabs.css", ".vps-tab[data-selected]", "--vps-tab-border", "bg.surface"],
+  [
+    "tab",
+    {
+      file: "Tabs.css",
+      selected: ".vps-tab[data-selected]",
+      rest: ".vps-tab",
+      border: "--vps-tab-border",
+      parent: "bg.surface",
+      text: "steps",
+    },
+  ],
   [
     "segment",
-    "SegmentedControl.css",
-    ".vps-segmented-control__segment[data-selected]",
-    "--vps-segment-border",
-    "bg.subtle",
+    {
+      file: "SegmentedControl.css",
+      selected: ".vps-segmented-control__segment[data-selected]",
+      rest: ".vps-segmented-control__segment",
+      border: "--vps-segment-border",
+      parent: "bg.subtle",
+      text: "steps",
+    },
+  ],
+  [
+    "toolbar button with something active (Filter)",
+    { ...toolbarButton, selected: ".vps-view-toolbar__item[data-active] .vps-button" },
+  ],
+  [
+    "open toolbar button (Filter, Display, panel toggle)",
+    {
+      ...toolbarButton,
+      selected: '.vps-view-toolbar .vps-button[aria-expanded="true"]',
+    },
+  ],
+  [
+    "toolbar toggle that is on (Insights)",
+    {
+      ...toolbarButton,
+      selected: ".vps-view-toolbar .vps-view-toolbar__toggle[data-selected]",
+    },
+  ],
+  [
+    "panel toggle outside the toolbar",
+    {
+      ...toolbarButton,
+      file: "SidePanel.css",
+      selected: '.vps-button[data-panel-toggle][aria-expanded="true"]',
+      rest: ".vps-button[data-panel-toggle]",
+    },
+  ],
+  [
+    "current List and Inbox row",
+    {
+      file: "List.css",
+      selected: ".vps-list-row[data-current]",
+      rest: ".vps-list-row",
+      border: "--vps-row-border",
+      parent: "bg.surface",
+      text: "always primary",
+    },
+  ],
+  [
+    "current Table row",
+    {
+      file: "Table.css",
+      selected: ".vps-table__row[data-current]",
+      rest: ".vps-table__row",
+      border: "--vps-row-stroke",
+      parent: "bg.surface",
+      text: "always primary",
+      hidesRestOutline: false,
+    },
   ],
 ];
 
@@ -479,13 +566,15 @@ const plannerBands: readonly (readonly [band: string, bg: string])[] = [
 ];
 
 describe.each(selectionException)(
-  "PLT-155 selected %s: the accepted exception of ENG-006 §22.1",
-  (_name, file, selected, border, parent) => {
+  "PLT-155 %s: the accepted exception of ENG-006 §22.1",
+  (_name, { file, selected, rest, border, parent, text: textRule, hidesRestOutline }) => {
     const css = readComponentCss(file);
 
     it("has no visible outline at rest and keeps the border's width", () => {
       const rule = ruleDeclarations(css, selected, { stripMedia: true });
-      expect(rule.get(border) ?? "transparent").toBe("transparent");
+      const outline =
+        rule.get(border) ?? ruleDeclarations(css, rest, { stripMedia: true }).get(border);
+      expect(outline).toBe("transparent");
       expect(rule.has("border")).toBe(false);
       expect(rule.has("border-width")).toBe(false);
       expect(rule.has("font-weight")).toBe(false);
@@ -510,12 +599,15 @@ describe.each(selectionException)(
 
     it("has an outline in a system colour in forced colours, and only when selected", () => {
       const forced = mediaBlock(css, "(forced-colors: active)");
-      const rest = selected.replace(/\[[^\]]+\]$/, "");
       expect(ruleDeclarations(forced, selected).get(border)).toBe("Highlight");
-      expect(ruleDeclarations(forced, rest).get(border)).toBe("Canvas");
+      if (hidesRestOutline === false) {
+        expect(() => ruleDeclarations(forced, rest)).toThrow();
+      } else {
+        expect(ruleDeclarations(forced, rest).get(border)).toBe("Canvas");
+      }
     });
 
-    it("steps the text to primary, at 4.5:1 on the pressed fill", () => {
+    it("has primary text, at 4.5:1 on the pressed fill", () => {
       for (const theme of ["light", "dark"] as const) {
         const values: Record<string, string> = resolvedThemes[theme];
         expect(
@@ -525,10 +617,18 @@ describe.each(selectionException)(
           ),
         ).toBeGreaterThanOrEqual(textContrastMinimum);
       }
-      expect(css).toContain("var(--color-text-secondary)");
-      expect(ruleBodies(css, selected, { stripMedia: true })).toContain(
-        "var(--color-text-primary)",
-      );
+      const bodies = (selector: string) =>
+        ruleBodies(css, selector, { stripMedia: true });
+      expect(bodies(selected)).toContain("var(--color-bg-pressed)");
+      if (textRule === "steps") {
+        expect(css).toContain("var(--color-text-secondary)");
+        expect(bodies(selected)).toContain("var(--color-text-primary)");
+      } else {
+        const own = bodies(selected);
+        expect(own.includes("--color-text") ? own : bodies(rest)).toContain(
+          "var(--color-text-primary)",
+        );
+      }
     });
   },
 );

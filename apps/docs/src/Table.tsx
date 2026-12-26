@@ -639,7 +639,7 @@ export function TablePage() {
         ],
         [
           "Current row",
-          "The row whose object is open next to the table: bg.pressed with the border.field stroke, and aria-current=true. No accent and no bar (PLT-28).",
+          "The row whose object is open next to the table: bg.pressed with no visible outline (§22.1), and aria-current=true. No accent and no bar (PLT-28).",
         ],
         [
           "Selected row",
@@ -700,6 +700,7 @@ export function TablePage() {
         "A sorted header has aria-sort of ascending or descending. The glyph is a shape, so the order is never colour alone.",
         "A selected row is aria-selected, and the checkbox has a name that says which row. The tick is a shape, so selected is never colour alone.",
         "The current row is aria-current=true, not selected: it is the row whose object is open, which is not the same as chosen.",
+        "The current row has no visible outline: the accepted exception of §22.1. The outline returns with prefers-contrast: more and in forced colours. A row that is both checked and current keeps the border.field stroke.",
         "A long text is cut for the eye only. The cell holds the whole text, and the title attribute repeats it.",
         "An empty value is announced as None.",
         "Text holds 4.5:1 and glyphs, strokes and focus rings 3:1 on every fill a row or header takes, in both themes.",

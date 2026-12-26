@@ -5,8 +5,8 @@
 //
 // The row keeps the three states of the List row apart (PLT-69):
 //  * hover is a neutral fill;
-//  * current is the row whose object is open next to the table: a neutral fill with the
-//    border.field stroke, and aria-current="true". It is not selection (PLT-28);
+//  * current is the row whose object is open next to the table: a neutral fill with
+//    no visible outline (§22.1), and aria-current="true". It is not selection (PLT-28);
 //  * selected is the selection model: aria-selected, a ticked checkbox and the accent fill, so
 //    it is never colour alone (§8).
 import {
@@ -443,7 +443,7 @@ export interface TableRowProps {
    * by its row header cell, and the checkbox is named "Select" followed by that name.
    */
   textValue: string;
-  /** The row's object is open next to the table. Neutral fill and stroke, aria-current. */
+  /** The row's object is open next to the table. Neutral fill, aria-current. */
   isCurrent?: boolean;
   isDisabled?: boolean;
   /** Runs on Enter and on a press of the row. */

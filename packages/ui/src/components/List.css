@@ -5,10 +5,11 @@
  * hover (§13.2). React Aria writes the state attributes: data-hovered, data-pressed,
  * data-selected, data-disabled, data-focus-visible. The stylesheet reads them.
  *
- * Current is neutral: bg.pressed with the border.field stroke (3:1 on the surface), as in the
- * PLT-64 tab and the PLT-65 sidebar item, so it is not shown by fill alone (§8) and the accent
- * is not used (PLT-28, §16 item 1). Checked is the accent selection: bg.selected, the
- * border.selected stroke and a ticked box. Every row keeps a transparent border of the same
+ * Current is neutral: bg.pressed with no visible outline (§22.1), as in the tab and the
+ * sidebar item, and the accent is not used (PLT-28, §16 item 1). aria-current says it too, and
+ * the row's object is open beside it. Checked is the accent selection: bg.selected, the
+ * border.selected stroke and a ticked box. A row that is both keeps the border.field stroke,
+ * because its fill already says checked. Every row keeps a transparent border of the same
  * width, so a stroke moves nothing.
  */
 .vps-list {
@@ -56,10 +57,9 @@
   --vps-row-bg: var(--color-bg-pressed);
 }
 
-/* Current: the open row, neutral, with the field stroke. No accent (§13.3, §16). */
+/* Current: the open row, neutral, with no visible outline. No accent (§13.3, §22.1). */
 .vps-list-row[data-current] {
   --vps-row-bg: var(--color-bg-pressed);
-  --vps-row-border: var(--color-border-field);
 }
 
 /* Checked: the accent selection. The tick in the box says it too, so it is not colour alone. */
@@ -70,6 +70,23 @@
 /* Checked and current: the fill says checked and the stroke says current. */
 .vps-list-row[data-selected][data-current] {
   --vps-row-border: var(--color-border-field);
+}
+
+/* The current row's stroke comes back when the user asks for more contrast, and as a system
+   colour in forced colours, where fills are not drawn (ENG-006 §22.1). */
+@media (prefers-contrast: more) {
+  .vps-list-row[data-current] {
+    --vps-row-border: var(--color-border-field);
+  }
+}
+@media (forced-colors: active) {
+  .vps-list-row {
+    --vps-row-border: Canvas;
+  }
+  .vps-list-row[data-current],
+  .vps-list-row[data-selected][data-current] {
+    --vps-row-border: Highlight;
+  }
 }
 
 /* Focus: the ring sits inside the row, because the scrolling list clips outside it. */

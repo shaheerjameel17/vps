@@ -9,8 +9,10 @@
  *
  * A table row cannot take a border, and a sticky cell must be opaque, so each cell paints the
  * row's fill and draws the row's stroke as an inset shadow. Current is neutral: bg.pressed with
- * the border.field stroke. Selected is the accent selection: bg.selected, the border.selected
- * stroke and a ticked box. The accent is never used for current (PLT-28, §16 item 1).
+ * no visible outline (§22.1). Selected is the accent selection: bg.selected, the
+ * border.selected stroke and a ticked box. A row that is both keeps the border.field stroke,
+ * because its fill already says selected. The accent is never used for current (PLT-28, §16
+ * item 1).
  */
 .vps-table-container {
   --vps-table-surface: var(--color-bg-surface);
@@ -269,10 +271,9 @@
   --vps-row-fill: var(--color-bg-pressed);
 }
 
-/* Current: the open row, neutral, with the field stroke. No accent (§13.3, §16). */
+/* Current: the open row, neutral, with no visible outline. No accent (§13.3, §22.1). */
 .vps-table__row[data-current] {
   --vps-row-fill: var(--color-bg-pressed);
-  --vps-row-stroke: var(--color-border-field);
 }
 
 /* Selected: the accent selection. The tick in the box says it too, so it is not colour alone. */
@@ -283,6 +284,43 @@
 /* Selected and current: the fill says selected and the stroke says current. */
 .vps-table__row[data-selected][data-current] {
   --vps-row-stroke: var(--color-border-field);
+}
+
+/* The current row's stroke comes back when the user asks for more contrast, and as a system
+   colour in forced colours, where fills are not drawn (ENG-006 §22.1). Shadows are not drawn
+   there either, so a layer over each cell draws the same stroke. It takes no space and no
+   pointer, and gives way to the focus ring. */
+@media (prefers-contrast: more) {
+  .vps-table__row[data-current] {
+    --vps-row-stroke: var(--color-border-field);
+  }
+}
+@media (forced-colors: active) {
+  .vps-table__row[data-current],
+  .vps-table__row[data-selected][data-current] {
+    --vps-row-stroke: Highlight;
+  }
+  .vps-table__row[data-current] .vps-table__cell {
+    position: relative;
+  }
+  .vps-table__row[data-current] .vps-table__cell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 0 solid var(--vps-row-stroke);
+    border-block-width: var(--vps-row-bw);
+    pointer-events: none;
+  }
+  .vps-table__row[data-current] .vps-table__cell:first-child::after {
+    border-inline-start-width: var(--vps-row-bw);
+  }
+  .vps-table__row[data-current] .vps-table__cell:last-child::after {
+    border-inline-end-width: var(--vps-row-bw);
+  }
+  .vps-table__row[data-focus-visible] .vps-table__cell::after,
+  .vps-table__row .vps-table__cell[data-focus-visible]::after {
+    content: none;
+  }
 }
 
 /* Focus: the ring sits inside the cell, because the scrolling container clips outside it. */

@@ -55,3 +55,29 @@
       visibility var(--motion-instant);
   }
 }
+
+/* The toggle while the panel is open, wherever it is placed: neutral fill and primary text,
+   with no visible outline (§22.1). Its border keeps its width, so nothing moves. */
+.vps-button[data-panel-toggle][aria-expanded="true"] {
+  --vps-toggle-border: transparent;
+  --vps-button-bg: var(--color-bg-pressed);
+  --vps-button-border: var(--vps-toggle-border);
+  --vps-button-text: var(--color-text-primary);
+}
+
+/* The stroke comes back when the user asks for more contrast, and as a system colour in
+   forced colours, where fills are not drawn (ENG-006 §22.1). */
+@media (prefers-contrast: more) {
+  .vps-button[data-panel-toggle][aria-expanded="true"] {
+    --vps-toggle-border: var(--color-border-field);
+  }
+}
+@media (forced-colors: active) {
+  .vps-button[data-panel-toggle] {
+    --vps-toggle-border: Canvas;
+    --vps-button-border: var(--vps-toggle-border);
+  }
+  .vps-button[data-panel-toggle][aria-expanded="true"] {
+    --vps-toggle-border: Highlight;
+  }
+}

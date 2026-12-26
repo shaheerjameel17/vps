@@ -113,6 +113,7 @@
   outline-offset: calc(var(--focus-ring-offset) * -1);
 }
 
+/* The workspace mark: a neutral fill with primary text and no border (§22.3). */
 .vps-sidebar__mark {
   display: inline-flex;
   flex: none;
@@ -123,7 +124,6 @@
   block-size: var(--size-avatar-row);
   color: var(--color-text-primary);
   background: var(--color-bg-pressed);
-  border: var(--border-width-default) solid var(--color-border-field);
   border-radius: var(--radius-pill);
   font-family: var(--type-caption-family);
   font-size: var(--type-caption-size);

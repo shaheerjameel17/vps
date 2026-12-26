@@ -10,7 +10,7 @@ import {
   avatarInitials,
   overflowText,
 } from "@vps/ui/internal";
-import { readComponentCss as read } from "./css";
+import { readComponentCss as read, ruleDeclarations } from "./css";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -216,15 +216,25 @@ describe("List and GroupBand styles", () => {
     expect(list).toContain("var(--size-row-default)");
     expect(band).toContain("var(--size-row-group)");
   });
-  it("shows the current row with a neutral fill and the field stroke, with no accent", () => {
-    expect(list).toMatch(
-      /\[data-current\][^{]*\{[^}]*--vps-row-bg:\s*var\(--color-bg-pressed\)/,
+  it("shows the current row with a neutral fill, no visible outline and no accent (§22.1)", () => {
+    const current = ruleDeclarations(list, ".vps-list-row[data-current]", {
+      stripMedia: true,
+    });
+    expect([...current]).toEqual([["--vps-row-bg", "var(--color-bg-pressed)"]]);
+    // The row's own transparent border stays, so an outline that returns moves nothing.
+    const row = ruleDeclarations(list, ".vps-list-row", { stripMedia: true });
+    expect(row.get("border")).toBe(
+      "var(--border-width-default) solid var(--vps-row-border)",
     );
-    expect(list).toMatch(
-      /\[data-current\][^{]*\{[^}]*--vps-row-border:\s*var\(--color-border-field\)/,
-    );
+    expect(row.get("--vps-row-border")).toBe("transparent");
     expect(list).not.toMatch(/accent/);
     expect(band).not.toMatch(/accent/);
+  });
+  it("keeps the field stroke on a row that is both checked and current (§22.1)", () => {
+    const both = ruleDeclarations(list, ".vps-list-row[data-selected][data-current]", {
+      stripMedia: true,
+    });
+    expect(both.get("--vps-row-border")).toBe("var(--color-border-field)");
   });
   it("shows a checked row with the selected fill and stroke", () => {
     expect(list).toContain("var(--color-bg-selected)");

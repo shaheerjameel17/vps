@@ -7,7 +7,7 @@ Breaking changes are marked **BREAKING**.
 
 ## 0.3.0 - 2026-12-26
 
-Quieter chrome, solid avatars and softer panels (`ENG-006` r23 §22). Every new prop is optional and nothing is removed or renamed, so code written for 0.2.1 compiles as it is. The look changes in many places.
+Quieter chrome, solid avatars and softer panels (`ENG-006` r24 §22). Every new prop is optional and nothing is removed or renamed, so code written for 0.2.1 compiles as it is. The look changes in many places.
 
 ### What a consumer changes
 
@@ -43,9 +43,9 @@ Quieter chrome, solid avatars and softer panels (`ENG-006` r23 §22). Every new 
 
 ### Changed
 
-- **Selected tab, segment and sidebar item (`PLT-155`, §22.1):** a neutral fill with no visible outline. The outline returns under `prefers-contrast: more` and `forced-colors: active`. Focus rings are the same.
+- **Selected tab, segment and sidebar item, toolbar toggles and the current row (`PLT-155`, §22.1):** a neutral fill with no visible outline. This covers every `ViewToolbar` button that is on, active or open, and `PanelToggle` anywhere, which now shows that its panel is open. It also covers the current row of `List`, `GroupedList`, `Table` and the inbox; a row that is both checked and current keeps its stroke. The outline returns under `prefers-contrast: more` and `forced-colors: active`. Focus rings and board cards are the same.
 - **Tabs, secondary buttons and chips (`PLT-155`, §22.2):** quiet fills and hairlines. Nothing changes size.
-- **`Sidebar` (`PLT-155`, §22.3):** no line above the footer, and more space between groups.
+- **`Sidebar` (`PLT-155`, §22.3):** no line above the footer, more space between groups, and no border on the workspace mark.
 - **`Avatar` (`PLT-156`, §22.4):** solid fills with white initials, no border and no ring. A person keeps the same colour number.
 - **`PanelSection` and `ObjectPage` (`PLT-157`, §22.5):** a section is a soft card with a muted title and no shadow, and the panel column has no fill and no side line. A `List` in a section takes the card's fill.
 

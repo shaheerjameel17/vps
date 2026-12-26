@@ -249,7 +249,7 @@ export function ViewToolbarPage() {
           </SpecimenRow>
         </>
       }
-      statesNote="Active Insights toggle carries aria-pressed; Side panel renders PanelToggle with aria-expanded and aria-controls. Both use bg.pressed + border.field (3:1+ in both themes). Logical CSS properties mirror the toolbar automatically in RTL."
+      statesNote="Active Insights toggle carries aria-pressed; Side panel renders PanelToggle with aria-expanded and aria-controls. A button that is on, active or open is bg.pressed with primary text and no visible outline: the accepted exception of §22.1. The outline returns with prefers-contrast: more and in forced colours. Logical CSS properties mirror the toolbar automatically in RTL."
       states={
         <SpecimenRow label="Right-to-left (RTL)">
           <ToolbarFrame dir="rtl">

@@ -108,7 +108,7 @@ export interface InboxItemProps {
   /** An optional line of detail, one line, cut with an ellipsis: the comment's first words. */
   description?: string;
   isUnread?: boolean;
-  /** The item's object is open next to the list. Neutral fill and stroke, aria-current. */
+  /** The item's object is open next to the list. Neutral fill, aria-current. */
   isCurrent?: boolean;
   /** An icon instead of the actor's avatar, for an event with no person: a reminder. */
   icon?: RegistryIcon;

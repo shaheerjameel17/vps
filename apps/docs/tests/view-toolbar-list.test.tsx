@@ -18,7 +18,7 @@ import {
   textContrastMinimum,
   viewToolbarCollapseWidth,
 } from "@vps/ui/internal";
-import { readComponentCss as sheet } from "./css";
+import { readComponentCss as sheet, ruleDeclarations } from "./css";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { provided } from "./provided";
@@ -218,10 +218,24 @@ describe("PLT-51 styles, RTL logical properties, and contrast", () => {
     }
   });
 
+  it.each([
+    [".vps-view-toolbar__item[data-active] .vps-button"],
+    ['.vps-view-toolbar .vps-button[aria-expanded="true"]'],
+    [".vps-view-toolbar .vps-view-toolbar__toggle[data-selected]"],
+  ])("shows %s with a neutral fill and no visible outline (§22.1)", (selector) => {
+    const on = ruleDeclarations(toolbarCss, selector, { stripMedia: true });
+    expect(Object.fromEntries(on)).toEqual({
+      "--vps-toggle-border": "transparent",
+      "--vps-button-bg": "var(--color-bg-pressed)",
+      "--vps-button-border": "var(--vps-toggle-border)",
+      "--vps-button-text": "var(--color-text-primary)",
+    });
+  });
+
   it("meets AA contrast in both Light and Dark themes for active states and bulk bar", () => {
     for (const theme of ["light", "dark"] as const) {
       const tokens = resolvedThemes[theme];
-      // Active toggle button border on surface and text on pressed fill.
+      // The stroke that returns for more contrast (§22.1), and text on the pressed fill.
       expect(
         contrastRatio(tokens["color.border.field"], tokens["color.bg.surface"]),
         `${theme}: border.field on bg.surface`,
@@ -230,7 +244,7 @@ describe("PLT-51 styles, RTL logical properties, and contrast", () => {
         contrastRatio(tokens["color.text.primary"], tokens["color.bg.pressed"]),
         `${theme}: text.primary on bg.pressed`,
       ).toBeGreaterThanOrEqual(textContrastMinimum);
-      // Display menu text and the toggles' field stroke on bg.surface / bg.subtle.
+      // Display menu text, and the field stroke on bg.subtle.
       expect(
         contrastRatio(tokens["color.text.primary"], tokens["color.bg.surface"]),
         `${theme}: text.primary on bg.surface`,

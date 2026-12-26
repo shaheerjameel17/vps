@@ -356,7 +356,7 @@ export function SidebarPage() {
         ],
         [
           "Switcher",
-          "A row at the top: a mark, the workspace or product name and a chevron. It opens a menu.",
+          "A row at the top: a mark (bg.pressed with primary text and no border, §22.3), the workspace or product name and a chevron. It opens a menu.",
         ],
         [
           "Search and new buttons",

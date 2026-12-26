@@ -170,6 +170,17 @@ describe("PLT-65 Sidebar current state (§13.3, §16 item 1, §22.1)", () => {
     expect(item.get("--vps-sidebar-border")).toBe("transparent");
   });
 
+  it("gives the workspace mark a neutral fill, primary text and no border (§22.3)", () => {
+    const mark = rule(".vps-sidebar__mark");
+    expect(mark.get("background")).toBe("var(--color-bg-pressed)");
+    expect(mark.get("color")).toBe("var(--color-text-primary)");
+    expect([...mark.keys()].filter((name) => /^border(?!-radius)/.test(name))).toEqual(
+      [],
+    );
+    expect(mark.get("inline-size")).toBe("var(--size-avatar-row)");
+    expect(mark.get("block-size")).toBe("var(--size-avatar-row)");
+  });
+
   it("changes no font weight, so the current item does not reflow its label", () => {
     expect(rule(".vps-sidebar__item[data-current]").has("font-weight")).toBe(false);
   });

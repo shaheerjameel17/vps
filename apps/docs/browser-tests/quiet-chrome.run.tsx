@@ -5,12 +5,25 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import {
   AppShell,
   Inbox,
+  InboxItem,
+  InboxList,
+  List,
+  ListRow,
+  MenuItem,
   ObjectPage,
+  PanelToggle,
   SegmentedControl,
   Sidebar,
   SidebarItem,
   SidebarSection,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
   Tabs,
+  ViewToolbar,
   VultoProvider,
 } from "@vps/ui";
 import type { ReactNode } from "react";
@@ -222,5 +235,226 @@ describe("PLT-155 selection in navigation (ENG-006 §22.1)", () => {
       expect(new Set(on).size).toBe(1);
       for (const colour of off) expect(colour).not.toBe(on[0]);
     });
+  });
+});
+
+describe("PLT-155 toggles and the current row (ENG-006 §22.1)", () => {
+  const people = [
+    { id: "a", name: "Ananya" },
+    { id: "b", name: "Tariq" },
+    { id: "c", name: "Mira" },
+  ];
+  /** Everything of §22.1 r24, on or off: nothing else differs between the two. */
+  const view = (on: boolean, checked: string[] = []) => (
+    <>
+      <ViewToolbar
+        collapseMode="never"
+        filterMenu={<MenuItem id="status">Status</MenuItem>}
+        isFilterActive={on}
+        displayOptions={{}}
+        isInsightsSelected={on}
+        isPanelSelected={on}
+      />
+      <PanelToggle label="Details" isOpen={on} />
+      <List aria-label="Tasks" selectionMode="multiple" selectedKeys={new Set(checked)}>
+        {people.map(({ id, name }) => (
+          <ListRow key={id} id={id} title={name} isCurrent={on && id === "b"} />
+        ))}
+      </List>
+      <InboxList aria-label="Inbox">
+        {people.map(({ id, name }) => (
+          <InboxItem
+            key={id}
+            id={id}
+            title={name}
+            actor={{ name: "Ada Lovelace" }}
+            action="assigned you"
+            time="2026-12-26T09:00:00Z"
+            isCurrent={on && id === "b"}
+          />
+        ))}
+      </InboxList>
+      <Table aria-label="People" selectionMode="multiple" selectedKeys={new Set(checked)}>
+        <TableHeader>
+          <TableColumn id="name" isRowHeader>
+            Name
+          </TableColumn>
+          <TableColumn id="key">Key</TableColumn>
+        </TableHeader>
+        <TableBody>
+          {people.map(({ id, name }) => (
+            <TableRow key={id} id={id} textValue={name} isCurrent={on && id === "b"}>
+              <TableCell>{name}</TableCell>
+              <TableCell>{id}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </>
+  );
+  const page = (on: boolean, checked?: string[]) => <Page>{view(on, checked)}</Page>;
+  const root = () => {
+    const element = document.createElement("div");
+    element.className = "root";
+    document.body.append(element);
+    return element;
+  };
+
+  const boxes = () =>
+    [
+      ...document.querySelectorAll(
+        ".vps-view-toolbar .vps-button, [data-panel-toggle], .vps-list-row, .vps-list-row *, .vps-table__cell, .vps-table__cell *",
+      ),
+    ].map((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return [x, y, width, height];
+    });
+
+  const button = (name: string) => screen.getByRole("button", { name });
+  const list = (name: string, state: string) =>
+    must(`[aria-label="${name}"] .vps-list-row${state}`);
+  const cell = (state: string) => must(`.vps-table__row${state} .vps-table__cell`);
+  const clear = "rgba(0, 0, 0, 0)";
+  const border = (element: Element) => getComputedStyle(element).borderTopColor;
+  /** A Table row's stroke is a shadow on its cells. */
+  const shadow = (element: Element) => {
+    const colours = getComputedStyle(element).boxShadow.match(/rgba?\([^)]+\)/g) ?? [];
+    expect(new Set(colours).size).toBe(1);
+    return colours[0];
+  };
+
+  const outlines = () => ({
+    filter: border(button("Filter")),
+    insights: border(button("Insights")),
+    panel: border(button("Side panel")),
+    panelOutside: border(button("Details")),
+    listRow: border(list("Tasks", "[data-current]")),
+    inboxItem: border(list("Inbox", "[data-current]")),
+    tableRow: shadow(cell("[data-current]")),
+  });
+
+  it("moves nothing when a toggle turns on and a row becomes current", () => {
+    const { rerender } = render(page(false), { container: root() });
+    const before = boxes();
+    expect(before.length).toBeGreaterThan(30);
+    rerender(page(true));
+    expect(document.querySelectorAll("[data-current]")).not.toHaveLength(0);
+    expect(boxes()).toEqual(before);
+  });
+
+  it("shows the pressed fill and no outline at rest", () => {
+    render(page(true), { container: root() });
+    for (const [name, colour] of Object.entries(outlines())) {
+      expect(colour, name).toBe(clear);
+    }
+    const probe = document.createElement("i");
+    probe.style.background = "var(--color-bg-pressed)";
+    document.body.append(probe);
+    const pressed = getComputedStyle(probe).backgroundColor;
+    for (const element of [
+      button("Filter"),
+      button("Insights"),
+      button("Side panel"),
+      button("Details"),
+      list("Tasks", "[data-current]"),
+      list("Inbox", "[data-current]"),
+      cell("[data-current]"),
+    ]) {
+      expect(getComputedStyle(element).backgroundColor).toBe(pressed);
+    }
+  });
+
+  it("shows an open menu's or popover's button the same way", async () => {
+    render(page(false), { container: root() });
+    for (const name of ["Filter", "Display options"]) {
+      const trigger = button(name);
+      const rest = border(trigger);
+      expect(rest).not.toBe(clear);
+      await userEvent.click(trigger);
+      await waitFor(() => expect(trigger.ariaExpanded).toBe("true"));
+      await waitFor(() => expect(border(trigger)).toBe(clear));
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(trigger.ariaExpanded).toBe("false"));
+      await waitFor(() => expect(border(trigger)).toBe(rest));
+    }
+  });
+
+  it("brings the outline back with more contrast", async () => {
+    render(page(true), { container: root() });
+    await commands.emulateContrast({ contrast: "more" });
+    const probe = document.createElement("i");
+    probe.style.color = "var(--color-border-field)";
+    document.body.append(probe);
+    const field = getComputedStyle(probe).color;
+    await waitFor(() => {
+      for (const [name, colour] of Object.entries(outlines())) {
+        expect(colour, name).toBe(field);
+      }
+    });
+  });
+
+  it("has an outline in a system colour in forced colours, only when on or current", async () => {
+    render(page(true), { container: root() });
+    await commands.emulateContrast({ forcedColors: "active" });
+    const probe = document.createElement("i");
+    probe.style.color = "Highlight";
+    document.body.append(probe);
+    const layer = (element: Element) => getComputedStyle(element, "::after");
+    await waitFor(() => {
+      const highlight = getComputedStyle(probe).color;
+      const on = [
+        button("Filter"),
+        button("Insights"),
+        button("Side panel"),
+        button("Details"),
+        list("Tasks", "[data-current]"),
+        list("Inbox", "[data-current]"),
+      ];
+      for (const element of on) expect(border(element)).toBe(highlight);
+      const off = [button("Display options"), list("Tasks", ":not([data-current])")];
+      for (const element of off) expect(border(element)).not.toBe(highlight);
+
+      // Shadows are not drawn in forced colours, so a layer on the cells draws the stroke.
+      const cells = [
+        ...document.querySelectorAll(".vps-table__row[data-current] .vps-table__cell"),
+      ];
+      expect(cells.length).toBeGreaterThan(1);
+      for (const element of cells) {
+        expect(layer(element).borderTopColor).toBe(highlight);
+        expect(layer(element).borderTopWidth).toBe("1px");
+        expect(layer(element).borderBottomWidth).toBe("1px");
+      }
+      const [first, last] = [cells[0], cells.at(-1)];
+      if (!first || !last) throw new Error("Missing cells");
+      expect(layer(first).borderLeftWidth).toBe("1px");
+      expect(layer(first).borderRightWidth).toBe("0px");
+      expect(layer(last).borderRightWidth).toBe("1px");
+      expect(layer(cell(":not([data-current])")).content).toBe("none");
+    });
+  });
+
+  it("keeps the stroke of a row that is both checked and current", () => {
+    render(page(true, ["b"]), { container: root() });
+    const probe = document.createElement("i");
+    probe.style.color = "var(--color-border-field)";
+    document.body.append(probe);
+    const field = getComputedStyle(probe).color;
+    expect(border(list("Tasks", "[data-selected][data-current]"))).toBe(field);
+    expect(shadow(cell("[data-selected][data-current]"))).toBe(field);
+  });
+
+  it("does not cover the focus ring of a current table row", async () => {
+    render(page(true), { container: root() });
+    const target = must<HTMLElement>(".vps-table__row[data-current] .vps-table__cell");
+    const ring = async () => {
+      target.focus();
+      await userEvent.keyboard("{ArrowRight}");
+      const focused = must(".vps-table__cell[data-focus-visible]");
+      return [focused, getComputedStyle(focused).outlineWidth] as const;
+    };
+    await commands.emulateContrast({ forcedColors: "active" });
+    const [focused, width] = await ring();
+    expect(width).toBe("2px");
+    expect(getComputedStyle(focused, "::after").content).toBe("none");
   });
 });

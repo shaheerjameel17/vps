@@ -68,7 +68,7 @@ export interface ViewToolbarProps {
   filterLabel?: string;
   /** Optional shortcut shown in the filter button's hover tooltip. */
   filterShortcut?: string;
-  /** Signals that one or more filters are active (non-colour border + fill cue). */
+  /** Signals that one or more filters are active (a neutral fill, §22.1). */
   isFilterActive?: boolean;
 
   /** Props for the built-in `DisplayOptions` popover trigger. */
@@ -296,10 +296,7 @@ export function ViewToolbar({
           ) : null}
 
           {showPanel ? (
-            <span
-              className="vps-view-toolbar__item"
-              data-expanded={panelSelected ? "" : undefined}
-            >
+            <span className="vps-view-toolbar__item">
               <PanelToggle
                 label={panelLabel}
                 shortcut={panelShortcut}
