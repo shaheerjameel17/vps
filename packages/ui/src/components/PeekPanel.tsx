@@ -23,6 +23,8 @@ export const peekKeys = { previous: "K", next: "J", close: "Esc" } as const;
 
 export type PeekBreadcrumbItem = BreadcrumbItem;
 
+export type PeekPanelPosition = "container" | "viewport";
+
 export interface PeekPanelProps {
   /** Ancestors first, the item shown last: "Harbour audit", then the task. */
   breadcrumb: readonly PeekBreadcrumbItem[];
@@ -50,6 +52,12 @@ export interface PeekPanelProps {
    * that J and K have moved to, say.
    */
   returnFocus?: () => HTMLElement | null | undefined;
+  /**
+   * What the card is docked to. `container`: the nearest positioned ancestor, so give the
+   * content area a height. `viewport`: the window, so the card keeps the window's height and
+   * its place while a long page or list scrolls under it.
+   */
+  position?: PeekPanelPosition;
   /** The body, which scrolls. Long text reads in `type.reading` (§15.2). */
   children: ReactNode;
 }
@@ -81,6 +89,7 @@ export function PeekPanel({
   isNextDisabled = false,
   actions,
   returnFocus,
+  position = "container",
   children,
 }: PeekPanelProps) {
   const [open, setOpen] = useControlledState(isOpen, defaultOpen, onOpenChange);
@@ -198,6 +207,7 @@ export function PeekPanel({
     <div
       ref={panelRef}
       className="vps-peek"
+      data-position={position}
       role="dialog"
       aria-modal="false"
       aria-label={ariaLabel ?? current}

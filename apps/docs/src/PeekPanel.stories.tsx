@@ -1,7 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PeekPanel, size } from "@vps/ui";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { Area, crumbsFor, PeekActions, PeekPanelPage, TaskPeek } from "./PeekPanel";
+import {
+  Area,
+  crumbsFor,
+  PeekActions,
+  PeekOverLongList,
+  PeekPanelPage,
+  TaskPeek,
+} from "./PeekPanel";
 
 const meta = {
   title: "Components/Peek panel",
@@ -16,6 +23,7 @@ const meta = {
     breadcrumb: { control: "object" },
     isPreviousDisabled: { control: "boolean" },
     isNextDisabled: { control: "boolean" },
+    position: { control: false },
     "aria-label": { control: "text" },
     breadcrumbLabel: { control: "text" },
     isOpen: { control: false },
@@ -86,6 +94,16 @@ export const TaskPeekStory: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(page.queryByRole("menu")).toBeNull(), { timeout: 4000 });
     await expect(view.getByRole("dialog", { name })).toBeVisible();
+  },
+};
+
+/** Docked to the window: the list scrolls with the page and the peek stays (PLT-153). */
+export const OverALongList: Story = {
+  parameters: { layout: "fullscreen" },
+  render: () => <PeekOverLongList />,
+  play: async ({ canvasElement }) => {
+    const peek = await within(canvasElement).findByRole("dialog");
+    await expect(peek).toHaveAttribute("data-position", "viewport");
   },
 };
 

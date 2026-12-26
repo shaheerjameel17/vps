@@ -21,6 +21,9 @@ export interface ColumnContextValue {
 export const BoardContext = createContext<BoardContextValue | undefined>(undefined);
 export const ColumnContext = createContext<ColumnContextValue | undefined>(undefined);
 
+export type BoardColumnSizing = "fixed" | "fluid";
+export type BoardCardTitle = "clamp" | "full";
+
 export interface BoardProps<T extends object = object> {
   /** Names the board for assistive technology: "Tasks". Required. */
   "aria-label": string;
@@ -28,6 +31,14 @@ export interface BoardProps<T extends object = object> {
   onAction?: (key: Key) => void;
   /** Hears the key of the card that currently holds focus, or `null` when focus leaves. */
   onFocusedKeyChange?: (key: Key | null) => void;
+  /**
+   * `fixed`: every column keeps its width and the board scrolls sideways. `fluid`: the
+   * columns share the board's width in equal parts, down to three quarters of the fixed
+   * width, and only then does the board scroll.
+   */
+  columnSizing?: BoardColumnSizing;
+  /** `clamp` cuts a card's title after two lines; `full` shows all of it. */
+  cardTitle?: BoardCardTitle;
   /** The data, when the columns are made by a function. Each needs an `id`. */
   items?: Iterable<T>;
   /** `BoardColumn`s, or a function that makes one from each of `items`. */
@@ -60,7 +71,10 @@ export interface BoardCardProps {
   id: Key;
   /** The task's key as people say it: "NWH-131". */
   taskKey: string;
-  /** The title. Two lines, then an ellipsis; the whole text stays in the card's name. */
+  /**
+   * The title. Two lines, then an ellipsis, unless the board's `cardTitle` is `full`; the
+   * whole text is always in the card's name.
+   */
   title: string;
   status: TaskStatus;
   /** Who the task is assigned to. Left out, no avatar shows. */

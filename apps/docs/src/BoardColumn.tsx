@@ -6,6 +6,8 @@ import {
   MenuItem,
   size,
   taskStatusLabels,
+  type BoardCardTitle,
+  type BoardColumnSizing,
   type Key,
   type TaskStatus,
 } from "@vps/ui";
@@ -37,6 +39,8 @@ export interface DocsBoardProps {
   /** The card that starts as the current one. */
   defaultCurrent?: Key;
   "aria-label"?: string;
+  columnSizing?: BoardColumnSizing;
+  cardTitle?: BoardCardTitle;
 }
 
 /** The fictional board: In review is empty. Opening a card makes it current. */
@@ -48,11 +52,15 @@ export function DocsBoard({
   tasks = boardTasks,
   defaultCurrent,
   "aria-label": label = "Delivery tasks",
+  columnSizing,
+  cardTitle,
 }: DocsBoardProps) {
   const [current, setCurrent] = useState<Key | undefined>(defaultCurrent);
   return (
     <Board
       aria-label={label}
+      columnSizing={columnSizing}
+      cardTitle={cardTitle}
       onAction={(id) => {
         setCurrent(id);
         onAction?.(id);
@@ -72,6 +80,22 @@ export function DocsBoard({
         </BoardColumn>
       ))}
     </Board>
+  );
+}
+
+const fiveStatuses = [...columnStatuses, "cancelled"] as const;
+
+/** Five columns that share a board of 1200 px, with whole titles (PLT-153). */
+export function FluidBoard() {
+  return (
+    <div style={{ inlineSize: "calc(var(--space-8) * 150)" }}>
+      <DocsBoard
+        aria-label="Fluid board"
+        columnSizing="fluid"
+        cardTitle="full"
+        statuses={fiveStatuses}
+      />
+    </div>
   );
 }
 
@@ -123,7 +147,7 @@ export function BoardColumnPage() {
     <UsagePage
       title="Board column"
       summary="One status on a board: a header with the status glyph, name, count, a menu and an add button, over a rounded body that holds the cards."
-      links="Linear ENG-006 §6, §8, §14.2, §16 items 1 and 9 · PLT-36 · ADR-013 · PLT-77"
+      links="Linear ENG-006 §6, §8, §14.2, §16 items 1 and 9 · PLT-36 · ADR-013 · PLT-77 · PLT-153"
       purposeNote="Use a board for work that moves through statuses. Columns sit side by side and the board scrolls sideways when they do not fit. Drag and drop is not part of this component yet."
       purpose={<DocsBoard defaultCurrent="t4" />}
       anatomy={[
@@ -138,7 +162,7 @@ export function BoardColumnPage() {
         ],
         [
           "Width",
-          "size.column.board. A column does not shrink; the board scrolls sideways.",
+          "Fixed, unless set: size.column.board, and the board scrolls sideways. With columnSizing fluid on the Board, the columns share its width in equal parts, down to three quarters of size.column.board, and only then does it scroll.",
         ],
       ]}
       variantsNote="A column with cards, an empty column and a column with no actions."
@@ -175,6 +199,7 @@ export function BoardColumnPage() {
       doItems={[
         "Name the board for what is on it.",
         "Keep columns in the order work moves.",
+        "Use fluid columns with cardTitle full when all the statuses should fit beside the sidebar.",
         "Leave an empty column in place so the flow stays readable.",
         "Compose freely: Fragments, conditions and your own components around columns and cards all work.",
         "Give items and a function to Board or BoardColumn when the columns or cards come from data. Pass dependencies for what the card function reads besides the item.",

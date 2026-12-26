@@ -32,6 +32,13 @@
   min-inline-size: var(--size-column-board);
 }
 
+/* Fluid (PLT-153): equal shares of the board, and never less than three quarters of a fixed
+   column, where the board starts to scroll. */
+.vps-board[data-column-sizing="fluid"] .vps-board-column {
+  flex: 1 1 0;
+  min-inline-size: calc(var(--size-column-board) * 0.75);
+}
+
 .vps-board-column__header {
   display: flex;
   align-items: center;
@@ -194,6 +201,11 @@
   font-size: var(--type-body-strong-size);
   line-height: var(--type-body-strong-line-height);
   font-weight: var(--type-body-strong-weight);
+}
+
+.vps-board[data-card-title="full"] .vps-board-card__title {
+  display: block;
+  overflow: visible;
 }
 
 /* Chips wrap and never leave the card: each may shrink to the card and cut its own text. */

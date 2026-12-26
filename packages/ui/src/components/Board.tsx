@@ -22,7 +22,13 @@ import { rowKeyFromTarget } from "./selection";
 export { BoardCard } from "./board/BoardCard";
 export { BoardColumn } from "./board/BoardColumn";
 export { boardCardDescription, boardColumnName } from "./board/boardText";
-export type { BoardCardProps, BoardColumnProps, BoardProps } from "./board/types";
+export type {
+  BoardCardProps,
+  BoardCardTitle,
+  BoardColumnProps,
+  BoardColumnSizing,
+  BoardProps,
+} from "./board/types";
 
 /**
  * Columns side by side, scrolling sideways when they do not fit. Up and Down move between the
@@ -33,6 +39,8 @@ export function Board<T extends object>({
   "aria-label": label,
   onAction,
   onFocusedKeyChange,
+  columnSizing = "fixed",
+  cardTitle = "clamp",
   items,
   children,
 }: BoardProps<T>) {
@@ -101,6 +109,8 @@ export function Board<T extends object>({
         className="vps-board"
         role="group"
         aria-label={label}
+        data-column-sizing={columnSizing}
+        data-card-title={cardTitle}
         onKeyDownCapture={onKeyDownCapture}
         onFocusCapture={onFocusCapture}
         onBlurCapture={onBlurCapture}

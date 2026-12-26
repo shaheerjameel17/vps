@@ -24,6 +24,11 @@
   outline: none;
   animation: vps-peek-in var(--motion-fast) var(--motion-easing-standard);
 }
+/* Docked to the window (PLT-153): the same inset, so in an AppShell it lies along the sheet's
+   edges. An ancestor with a transform or a filter would take the window's place. */
+.vps-peek[data-position="viewport"] {
+  position: fixed;
+}
 .vps-peek:focus-visible {
   outline: var(--focus-ring);
   outline-offset: calc(var(--focus-ring-offset) * -1);
