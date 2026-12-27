@@ -1,0 +1,45 @@
+/*
+ * The bar of a time chart (Linear ENG-006 §3.3, §23.1; PLT-128, PLT-139, PLT-140), for the
+ * timeline and the day load strip. With `vps-cat` it takes a project's colour. A pattern or a
+ * stroke always tells the kinds apart, so none of them is a colour alone.
+ */
+.vps-bar {
+  --vps-bar-mark: var(--vps-cat-fg, var(--color-icon-muted));
+  --vps-bar-fill: var(--vps-cat-tint, var(--color-bg-pressed));
+
+  box-sizing: border-box;
+  color: var(--color-text-primary);
+  background: var(--vps-bar-fill);
+  border: var(--border-width-default) solid var(--vps-bar-mark);
+}
+
+/* Not confirmed: hatched with its own colour. */
+.vps-bar[data-kind="tentative"] {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--vps-bar-fill) 0,
+    var(--vps-bar-fill) var(--space-4),
+    var(--color-bg-surface) var(--space-4),
+    var(--color-bg-surface) var(--space-8)
+  );
+}
+
+/* Work nobody is staffed for: dashed. */
+.vps-bar[data-kind="unfilled"] {
+  background: var(--color-status-warning-bg);
+  border: var(--border-width-dashed) dashed var(--color-data-alloc-unfilled);
+}
+
+/* Room: an empty dotted outline. */
+.vps-bar[data-kind="free"] {
+  color: var(--color-text-secondary);
+  background: var(--color-bg-surface);
+  border: var(--border-width-dashed) dotted var(--color-data-alloc-free);
+}
+
+/* Over capacity: the thicker outline, and always an icon and a label (§3.3). */
+.vps-bar[data-kind="over"] {
+  color: var(--color-status-danger-text);
+  background: var(--color-status-danger-bg);
+  border: var(--border-width-dashed) solid var(--color-status-danger-border);
+}

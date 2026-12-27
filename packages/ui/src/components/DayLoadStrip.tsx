@@ -152,7 +152,7 @@ export function DayLoadStrip({
               {parts.map(({ project, minutes }) => (
                 <span
                   key={project.id}
-                  className="vps-day-load__part vps-cat"
+                  className="vps-day-load__part vps-bar vps-cat"
                   data-color={project.color}
                   data-new={project.isNew ? "" : undefined}
                   style={share(minutes, scale)}
@@ -178,7 +178,7 @@ export function DayLoadStrip({
         {stacked.map((project) => (
           <li key={project.id} className="vps-day-load__legend-item">
             <span
-              className="vps-day-load__swatch vps-day-load__part vps-cat"
+              className="vps-day-load__swatch vps-day-load__part vps-bar vps-cat"
               data-color={project.color}
               data-new={project.isNew ? "" : undefined}
             />

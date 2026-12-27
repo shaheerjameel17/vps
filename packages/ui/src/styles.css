@@ -16,6 +16,7 @@
 @import "./components/Tooltip.css";
 @import "./components/Field.css";
 @import "./components/internal/categorical.css";
+@import "./components/internal/bar.css";
 @import "./components/internal/icon-button.css";
 
 /* Components. */
@@ -77,4 +78,5 @@
 @import "./components/GroupedList.css";
 @import "./components/PlannerGrid.css";
 @import "./components/DayLoadStrip.css";
+@import "./components/Timeline.css";
 @import "./components/ObjectPage.css";

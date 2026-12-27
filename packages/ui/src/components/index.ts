@@ -250,6 +250,17 @@ export type {
   DayLoadStripLabels,
   DayLoadStripProps,
 } from "./DayLoadStrip";
+export { Timeline } from "./Timeline";
+export type {
+  TimelineBar,
+  TimelineBarKind,
+  TimelineGroup,
+  TimelineLabels,
+  TimelineMarker,
+  TimelineProps,
+  TimelineRow,
+  TimelineScale,
+} from "./Timeline";
 export { parsePlannerCellKey, plannerCellKey, PlannerGrid } from "./PlannerGrid";
 export type {
   PlannerAllocationDetail,

@@ -49,20 +49,14 @@
 }
 
 .vps-day-load__part {
-  --vps-load-mark: var(--vps-cat-fg, var(--color-icon-muted));
-  --vps-load-fill: var(--vps-cat-tint, var(--color-bg-pressed));
-
-  box-sizing: border-box;
   flex: none;
   inline-size: min(100% - var(--space-4), var(--space-24));
   block-size: calc(var(--share) * 100%);
-  background: var(--vps-load-fill);
-  border: var(--border-width-default) solid var(--vps-load-mark);
 }
 
 /* The new allocation is solid, so it stands apart from the tinted ones without its colour. */
 .vps-day-load__part[data-new] {
-  background: var(--vps-load-mark);
+  background: var(--vps-bar-mark);
 }
 
 .vps-day-load__capacity {
