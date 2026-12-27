@@ -1,0 +1,67 @@
+# Local services shared by every worktree on this machine (ENG-001 §4). One PostgreSQL
+# container with one database per worktree. Everything listens on 127.0.0.1 only, and every
+# value here is a local-only value.
+name: vps
+
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - shared_buffers=192MB
+      - -c
+      - max_connections=200
+      - -c
+      - max_wal_size=512MB
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_local
+    ports: ["127.0.0.1:${VPS_POSTGRES_PORT:-54329}:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    shm_size: 128mb
+    mem_limit: 1g
+    memswap_limit: 1g
+    healthcheck:
+      # Over TCP: the first start runs a temporary server that answers on the socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  mail:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    environment:
+      MP_MAX_MESSAGES: 500
+      MP_DISABLE_VERSION_CHECK: "true"
+    ports: ["127.0.0.1:${VPS_MAIL_PORT:-48025}:8025"]
+    mem_limit: 64m
+    memswap_limit: 64m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8025/livez"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  # S3-compatible storage for files (from S1). Nothing uses it yet.
+  storage:
+    image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
+    command: ["--port", ":7070", "--health", "/health", "posix", "/data"]
+    environment:
+      ROOT_ACCESS_KEY: vps_local
+      ROOT_SECRET_KEY: vps_local_storage
+    ports: ["127.0.0.1:${VPS_STORAGE_PORT:-47070}:7070"]
+    volumes: ["storage:/data"]
+    mem_limit: 256m
+    memswap_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7070/health"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+volumes:
+  postgres:
+  storage:

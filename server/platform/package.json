@@ -3,10 +3,27 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./audit": "./audit/public/index.ts",
+    "./authz": "./authz/public/index.ts",
+    "./identity": "./identity/public/index.ts",
+    "./jobs": "./jobs/public/index.ts",
+    "./kernel": "./kernel/public/index.ts",
+    "./tenancy": "./tenancy/public/index.ts"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   },
+  "dependencies": {
+    "@vps/contracts": "workspace:*",
+    "kysely": "0.29.10",
+    "pg": "8.23.1",
+    "uuidv7": "1.2.1",
+    "zod": "4.6.7"
+  },
   "devDependencies": {
-    "@vps/config": "workspace:*"
+    "@types/pg": "8.23.1",
+    "@vps/config": "workspace:*",
+    "@vps/test-kit": "workspace:*"
   }
 }

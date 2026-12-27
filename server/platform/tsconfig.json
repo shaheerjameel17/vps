@@ -1,4 +1,10 @@
 {
   "extends": "@vps/config/tsconfig.base.json",
+  "compilerOptions": {
+    // Web APIs that Node and the Worker runtime share (fetch, crypto, URL). "pg" brings the
+    // Node types with it.
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "types": ["pg"]
+  },
   "include": ["**/*.ts"]
 }

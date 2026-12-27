@@ -1,0 +1,75 @@
+import { randomBytes } from "node:crypto";
+import pg from "pg";
+import { inject } from "vitest";
+
+export type TestDatabaseUrls = {
+  admin: string;
+  owner: string;
+  app: string;
+  maintenance: string;
+};
+
+declare module "vitest" {
+  export interface ProvidedContext {
+    /** Set by ops/db/test-template.ts, the global setup of `pnpm test:db`. */
+    testDatabase: { template: string; prefix: string; urls: TestDatabaseUrls };
+  }
+}
+
+export type TestDatabase = {
+  name: string;
+  urls: TestDatabaseUrls;
+  /** Runs SQL as a role, outside the application's own code. */
+  query: <Row extends pg.QueryResultRow>(
+    role: keyof TestDatabaseUrls,
+    text: string,
+    values?: unknown[],
+  ) => Promise<Row[]>;
+  drop: () => Promise<void>;
+};
+
+/**
+ * Clones the migrated template (ENG-002 §1: real PostgreSQL, no database mocks). Every test
+ * file takes its own clone, so files and worktrees run side by side.
+ */
+export async function createTestDatabase(): Promise<TestDatabase> {
+  const { template, prefix, urls } = inject("testDatabase");
+  const name = `${prefix}_${randomBytes(4).toString("hex")}`;
+  const owner = decodeURIComponent(new URL(urls.owner).username);
+  await run(
+    urls.admin,
+    `create database ${pg.escapeIdentifier(name)} template ${pg.escapeIdentifier(template)} owner ${pg.escapeIdentifier(owner)}`,
+  );
+  const cloneUrls = Object.fromEntries(
+    Object.entries(urls).map(([role, url]) => {
+      const clone = new URL(url);
+      clone.pathname = `/${name}`;
+      return [role, clone.href];
+    }),
+  ) as TestDatabaseUrls;
+  return {
+    name,
+    urls: cloneUrls,
+    query: (role, text, values) => run(cloneUrls[role], text, values),
+    drop: async () => {
+      await run(
+        urls.admin,
+        `drop database if exists ${pg.escapeIdentifier(name)} with (force)`,
+      );
+    },
+  };
+}
+
+async function run<Row extends pg.QueryResultRow>(
+  url: string,
+  text: string,
+  values?: unknown[],
+): Promise<Row[]> {
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  try {
+    return (await client.query<Row>(text, values)).rows;
+  } finally {
+    await client.end();
+  }
+}

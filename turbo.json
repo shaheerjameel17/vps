@@ -33,7 +33,7 @@
       "outputs": []
     },
     "//#typecheck:root": {
-      "inputs": ["tsconfig.json", "*.ts"],
+      "inputs": ["tsconfig.json", "*.ts", "ops/**/*.ts", "{packages,server}/**/*.ts"],
       "outputs": []
     },
     "//#lint": {
@@ -63,6 +63,8 @@
       "dependsOn": ["@vps/ui#build"],
       "inputs": [
         "vitest.config.ts",
+        ".env.example",
+        "ops/**",
         "{apps,packages,server}/**",
         "!**/node_modules/**",
         "!**/dist/**",
