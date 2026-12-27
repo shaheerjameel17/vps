@@ -38,6 +38,8 @@
 @import "./components/TextLink.css";
 @import "./components/StatusLabel.css";
 @import "./components/StatusStepper.css";
+@import "./components/ProgressBar.css";
+@import "./components/MetricTile.css";
 @import "./components/DateChip.css";
 @import "./components/Menu.css";
 @import "./components/Tabs.css";

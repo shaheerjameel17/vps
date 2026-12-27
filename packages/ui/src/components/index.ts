@@ -50,6 +50,13 @@ export { LabelChip } from "./LabelChip";
 export type { LabelChipColor, LabelChipProps } from "./LabelChip";
 export { StatusStepper } from "./StatusStepper";
 export type { StatusStep, StatusStepperProps } from "./StatusStepper";
+export { ProgressBar, type ProgressBarProps } from "./ProgressBar";
+export {
+  MetricTile,
+  type MetricTileDetail,
+  type MetricTileProgress,
+  type MetricTileProps,
+} from "./MetricTile";
 export { StatusLabel } from "./StatusLabel";
 export type { StatusLabelProps, StatusLabelTone } from "./StatusLabel";
 export { DateChip } from "./DateChip";

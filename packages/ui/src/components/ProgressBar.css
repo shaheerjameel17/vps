@@ -1,0 +1,76 @@
+/*
+ * Progress bar (Linear ENG-006 §8, §23.1; PLT-138). A quiet track with a fill in the tone. Over
+ * 100% the track itself is the danger colour, the fill stops at the limit, and a gap with a
+ * taller line marks where the limit is, so being over is a shape as well as a colour.
+ */
+.vps-progress {
+  --vps-progress-tone: var(--color-icon-muted);
+  /* All of its cell, panel row or tile. */
+  --vps-progress-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  inline-size: var(--vps-progress-width);
+  min-inline-size: 0;
+}
+.vps-progress[data-tone="info"] {
+  --vps-progress-tone: var(--color-status-info-icon);
+}
+.vps-progress[data-tone="success"] {
+  --vps-progress-tone: var(--color-status-success-icon);
+}
+.vps-progress[data-tone="attention"] {
+  --vps-progress-tone: var(--color-status-attention-icon);
+}
+.vps-progress[data-tone="warning"] {
+  --vps-progress-tone: var(--color-status-warning-border);
+}
+.vps-progress[data-tone="danger"] {
+  --vps-progress-tone: var(--color-status-danger-border);
+}
+
+.vps-progress__track {
+  position: relative;
+  flex: 1 1 0;
+  min-inline-size: var(--space-32);
+  block-size: var(--space-4);
+  background: var(--color-bg-pressed);
+  border-radius: var(--radius-pill);
+}
+
+.vps-progress__fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 calc((1 - var(--share)) * 100%);
+  background: var(--vps-progress-tone);
+  border-radius: var(--radius-pill);
+}
+
+.vps-progress[data-over] .vps-progress__track {
+  background: var(--color-status-danger-border);
+}
+.vps-progress[data-over] .vps-progress__fill {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+/* The limit: a line taller than the bar, with the surface showing on both sides of it. */
+.vps-progress[data-over] .vps-progress__track::after {
+  content: "";
+  position: absolute;
+  inset-block: calc(var(--space-4) * -1);
+  inset-inline-start: calc(var(--limit) * 100%);
+  inline-size: var(--space-2);
+  margin-inline-start: calc(var(--space-2) / -2);
+  background: var(--color-text-primary);
+  box-shadow: 0 0 0 var(--border-width-default) var(--color-bg-surface);
+}
+
+.vps-progress__value {
+  flex: none;
+  color: var(--color-text-secondary);
+  font-family: var(--type-meta-family);
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line-height);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

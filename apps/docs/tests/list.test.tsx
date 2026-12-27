@@ -123,7 +123,15 @@ describe("Avatar styles", () => {
   });
   it("draws no border and no ring, on an avatar or on the +N (§22.4)", () => {
     expect(css).toMatch(/\.vps-avatar \{[^}]*border: 0;/);
-    expect(css.match(/^\s*border(?!-radius)[\w-]*:/gm)).toHaveLength(1);
+    // The one exception is the seat nobody has yet: its dashed circle is the mark (§23.2).
+    const unfilled = /^\.vps-avatar\[data-unfilled\] \{[^}]*\}/gm;
+    expect(css.match(unfilled)).toHaveLength(1);
+    expect(css.match(unfilled)?.[0]).toMatch(
+      /border: var\(--border-width-dashed\) dashed/,
+    );
+    expect(
+      css.replace(unfilled, "").match(/^\s*border(?!-radius)[\w-]*:/gm),
+    ).toHaveLength(1);
     expect(css).not.toMatch(/box-shadow|outline/);
     expect(css).toMatch(
       /\.vps-avatar--overflow \{[^}]*--vps-avatar-fill: var\(--color-bg-pressed\);[^}]*color: var\(--color-text-secondary\)/,

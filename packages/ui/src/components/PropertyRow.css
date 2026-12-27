@@ -60,6 +60,10 @@
   max-inline-size: 100%;
   color: var(--color-text-primary);
 }
+/* A bar has no width of its own: it takes the room of the value. */
+.vps-property-row__content:has(> .vps-progress) {
+  flex: 1 1 auto;
+}
 .vps-property-row__leading {
   display: inline-flex;
   flex: none;
