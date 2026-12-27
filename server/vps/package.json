@@ -8,5 +8,8 @@
   },
   "devDependencies": {
     "@vps/config": "workspace:*"
+  },
+  "dependencies": {
+    "@vps/domain": "workspace:*"
   }
 }

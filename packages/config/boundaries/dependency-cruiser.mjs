@@ -38,20 +38,23 @@ export default {
       to: { path: "^server/vps/" },
     },
     {
-      name: "server-packages-contracts-only",
+      name: "server-packages-contracts-and-domain",
       severity: "error",
       comment:
-        "The only package a server module may import is contracts; its tests may also import test-kit (ENG-001 §2).",
+        "The only packages a server module may import are contracts and domain; its tests may also import test-kit (ENG-001 §2).",
       from: { path: "^server/", pathNot: "^server/(vps|platform)/[^/]+/tests/" },
-      to: { path: "^(packages|apps)/", pathNot: "^packages/contracts/" },
+      to: { path: "^(packages|apps)/", pathNot: "^packages/(contracts|domain)/" },
     },
     {
-      name: "server-tests-contracts-and-test-kit",
+      name: "server-tests-contracts-domain-and-test-kit",
       severity: "error",
       comment:
-        "The tests of a server module may import only contracts and test-kit (ENG-001 §2).",
+        "The tests of a server module may import only contracts, domain and test-kit (ENG-001 §2).",
       from: { path: "^server/(vps|platform)/[^/]+/tests/" },
-      to: { path: "^(packages|apps)/", pathNot: "^packages/(contracts|test-kit)/" },
+      to: {
+        path: "^(packages|apps)/",
+        pathNot: "^packages/(contracts|domain|test-kit)/",
+      },
     },
     {
       name: "test-kit-in-tests-only",
@@ -72,11 +75,19 @@ export default {
       to: { path: ["node_modules/@cloudflare/", "^cloudflare:", "^@cloudflare/"] },
     },
     {
+      name: "domain-imports-nothing",
+      severity: "error",
+      comment:
+        "domain is pure: it imports no other package, no library and nothing of Node (ENG-001 §2).",
+      from: { path: "^packages/domain/src/" },
+      to: { pathNot: "^packages/domain/src/" },
+    },
+    {
       name: "contracts-ui-not-domain",
       severity: "error",
       comment: "contracts and ui import nothing domain-specific (ENG-001 §2).",
       from: { path: "^packages/(contracts|ui)/" },
-      to: { path: "^(server|apps)/|^packages/feature-" },
+      to: { path: "^(server|apps)/|^packages/(feature-|domain/)" },
     },
     {
       name: "feature-allowed-imports",

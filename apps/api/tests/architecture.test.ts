@@ -39,3 +39,15 @@ function byName(
   const name = (entry: typeof a) => ("name" in entry ? entry.name : entry.key);
   return name(a).localeCompare(name(b));
 }
+
+describe("ENG-001 §2 packages/domain", () => {
+  const folder = join(import.meta.dirname, "../../../packages/domain/src");
+
+  // The boundary rules keep other packages out. No import shows the clock or chance.
+  it.each(readdirSync(folder))("%s reads no clock and uses no chance", (file) => {
+    const source = readFileSync(join(folder, file), "utf8");
+    expect(source).not.toMatch(
+      /Date\.now|new Date\(\s*\)|Math\.random|performance\.|crypto/,
+    );
+  });
+});
