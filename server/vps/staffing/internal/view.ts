@@ -1,20 +1,11 @@
 // The shapes that several answers of this module share.
 import type { UnitOfWork } from "@vps/server-platform/kernel";
 import { organizationSettings } from "@vps/server-platform/tenancy";
-import { addDays, weekStartOf, type BusinessDate, type EffortMode } from "@vps/domain";
+import { addDays, type BusinessDate, type EffortMode } from "@vps/domain";
 import { sql } from "kysely";
+import { firstOfWeek } from "../../shared/public";
 import { loadOf, max, min, type AllocationRow } from "./load";
 import type { Tables } from "./tables";
-
-const weekDays = [
-  "monday",
-  "tuesday",
-  "wednesday",
-  "thursday",
-  "friday",
-  "saturday",
-  "sunday",
-];
 
 /** The first day of each week, and the last day of all. */
 export async function windowOf(
@@ -22,7 +13,7 @@ export async function windowOf(
   input: { startDate: BusinessDate; weeks: number },
 ) {
   const { weekStart } = await organizationSettings(unitOfWork);
-  const first = weekStartOf(input.startDate, weekDays.indexOf(weekStart));
+  const first = firstOfWeek(input.startDate, weekStart);
   const weeks = Array.from({ length: input.weeks }, (_, index) =>
     addDays(first, index * 7),
   );

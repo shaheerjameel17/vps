@@ -1,5 +1,5 @@
 // Small helpers that the command handlers of every VPS module need in the same form.
-import type { Capability } from "@vps/contracts";
+import { weekDays, type Capability } from "@vps/contracts";
 import { can } from "@vps/server-platform/authz";
 import {
   AppError,
@@ -8,6 +8,7 @@ import {
   type MemberActor,
   type UnitOfWork,
 } from "@vps/server-platform/kernel";
+import { weekStartOf, type BusinessDate } from "@vps/domain";
 
 /**
  * Asks for the capability on the whole organization. The refusal comes before any record is
@@ -53,4 +54,11 @@ export const markChanged = (fields: Record<string, unknown>): AuditChanges =>
     Object.entries(fields)
       .filter(([, value]) => value !== undefined)
       .map(([name]) => [name, true as const]),
+  );
+
+/** The first day of a date's week, by the organization's own week (DOM-006 §7). */
+export const firstOfWeek = (date: BusinessDate, weekStart: string): BusinessDate =>
+  weekStartOf(
+    date,
+    weekDays.findIndex((day) => day === weekStart),
   );

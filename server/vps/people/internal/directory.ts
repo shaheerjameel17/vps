@@ -7,24 +7,15 @@ import {
   pageBy,
   type UnitOfWork,
 } from "@vps/server-platform/kernel";
-import { addDays, dateIn, weekStartOf, type BusinessDate } from "@vps/domain";
+import { addDays, dateIn, type BusinessDate } from "@vps/domain";
 import { sql } from "kysely";
 import type { z } from "zod";
+import { firstOfWeek } from "../../shared/public";
 import { capacityOf } from "./capacity";
 import { requireRole } from "./roles";
 import type { Tables } from "./tables";
 
 type DirectoryRequest = z.output<typeof people.people.input>;
-
-const weekdays = [
-  "monday",
-  "tuesday",
-  "wednesday",
-  "thursday",
-  "friday",
-  "saturday",
-  "sunday",
-];
 
 /**
  * What everybody sees: the name and work email of active colleagues (GOV-006 D-081). The
@@ -130,7 +121,7 @@ const directory = handleQuery(
       .orderBy("person.id", page.direction)
       .limit(page.limit)
       .execute();
-    const monday = weekStartOf(today, weekdays.indexOf(weekStart));
+    const monday = firstOfWeek(today, weekStart);
     const week = await capacityOf(
       unitOfWork,
       rows.map(({ id }) => id),
