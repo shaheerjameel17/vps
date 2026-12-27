@@ -94,6 +94,7 @@ export const sharedTypes: readonly SharedType[] = [
   { name: "LabelValue", shape: "{ name: string; color?: LabelChipColor }" },
   { name: "HeadingLevel", shape: "2 | 3 | 4" },
   { name: "BusinessDate", shape: "a YYYY-MM-DD string from parseBusinessDate" },
+  { name: "DayMark", shape: "{ date: BusinessDate; label: string }" },
   { name: "Instant", shape: "Date | number | ISO 8601 text with Z or an offset" },
   { name: "RouterOptions", shape: "{ replace?: boolean; state?: unknown }" },
   { name: "ColumnSize", shape: "number | `${number}` | `${number}%` | `${number}fr`" },

@@ -12,6 +12,12 @@ Components and fixes that the prototype asked for (`ENG-006` r25 §23). Every ne
 - **`DurationField` `allowsNegative` (`PLT-154`):** takes `-2h` for a change to an amount and shows it as "−2 h". Without it, a negative duration is still an error. `parseDuration` has the same option.
 - **`PlannerGrid` day marks and `onFocusedKeyChange` (`PLT-150`):** `PlannerCell` takes `closedDays` and `overDays`, lists of `{ date, label }` (the new type `DayMark`). A closed day is a bar in its place in the week, and an over day adds the alert icon to a week that is not over as a whole. Both are in the cell's description and in the popover. `onFocusedKeyChange` hears the focused cell's key, or `null`. The legend gains an entry for each mark the grid holds.
 - **`DayLoadStrip` (`PLT-140`):** a person's load for each day against capacity, stacked by project, with the new allocation marked. It takes `days` and `projects`, fits a `lg` `Dialog` for up to six weeks, names the days over capacity in text, and has a list that says every day for screen readers.
+- **`StatusStepper` (`PLT-142`):** a read-only ordered list of steps with the current one marked, such as Open, Submitted, Approved.
+- **`Avatar` `isUnfilled` (`PLT-143`):** a dashed circle for a seat that nobody has yet. `PlannerGrid` uses it for unfilled rows.
+- **`ObjectPageSection` `isCollapsible` (`PLT-144`):** the heading closes and opens the section, and `actions` stay. `isExpanded`, `defaultExpanded` and `onExpandedChange` work as on `PanelSection`.
+- **`Tooltip` `rows` (`PLT-147`):** a few rows of label and value under the label, with figures that line up. They are part of the trigger's description.
+- **`CommandPalette` `filter` and `footer` (`PLT-133`):** `filter` replaces the built-in search, and `false` turns it off for an app that ranks its own items. `footer` is a quiet line under the results, for a key hint.
+- **`InboxItem` `decision`, `InboxList` `onFocusedKeyChange` and `renderEmptyState` (`PLT-134`):** a short line and two or three labelled buttons in an item, reached with Arrow Right.
 
 ### Changed behaviour
 
@@ -23,6 +29,7 @@ These are the only changes an existing screen can notice without a new prop (§2
 - **`List`, `GroupedList` and `Table` (`PLT-146`):** Shift+click and Shift+Arrow select the whole range when the selection is controlled too, and clearing it from outside works. `GroupedList` had this fault even when it was not controlled.
 - **Row keys (`PLT-132`):** in `List`, `GroupedList`, `Table`, `Board`, `InboxList` and `PlannerGrid`, J and K move like Arrow Down and Arrow Up, and X toggles the selection of the focused row where selection is on. In `PlannerGrid`, X selects the focused cell without opening it. Typing any other letter no longer moves the focus, so an app shortcut can act on the focused row. The keys do nothing in a text field, and menus, `Select` and `Combobox` keep their type-ahead.
 - **`PlannerGrid` unfilled rows (`PLT-150`):** a row of kind `unfilled` shows the hours that are needed ("16 h") in a dashed cell, not a share of capacity in the load colours. The legend says "Unfilled need".
+- **`StatusLabel` (`PLT-151`):** the warning dot is orange and the danger dot is red in both themes. They were nearly the same colour.
 
 ## 0.3.0 - 2026-12-26
 

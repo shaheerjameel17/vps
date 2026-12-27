@@ -525,6 +525,33 @@ export function RealisticObjectPage({
   );
 }
 
+/** Two sections: one that closes and keeps its action, and a plain one, on the same edge. */
+export function CollapsibleSections({
+  onExpandedChange,
+}: {
+  onExpandedChange?: (isExpanded: boolean) => void;
+}) {
+  return (
+    <div style={{ display: "grid", gap: space["32"], inlineSize: "100%" }}>
+      <ObjectPageSection
+        title="Deliverables"
+        isCollapsible
+        onExpandedChange={onExpandedChange}
+        actions={
+          <Button variant="ghost" size="sm">
+            View all
+          </Button>
+        }
+      >
+        Kick-off report, Data model, Acceptance test plan
+      </ObjectPageSection>
+      <ObjectPageSection title="Notes">
+        Shared with the client every Friday.
+      </ObjectPageSection>
+    </div>
+  );
+}
+
 export function ObjectPageDocsPage() {
   return (
     <UsagePage
@@ -589,6 +616,9 @@ export function ObjectPageDocsPage() {
           <SpecimenRow label="Editable title">
             <EditableTitlePage />
           </SpecimenRow>
+          <SpecimenRow label="Collapsible section">
+            <CollapsibleSections />
+          </SpecimenRow>
           <SpecimenRow label="Empty comments">
             <RealisticObjectPage
               comments={[]}
@@ -624,7 +654,7 @@ export function ObjectPageDocsPage() {
         ],
         [
           "Enter / Space",
-          "Toggle the Properties panel button or expand/collapse a PanelSection disclosure.",
+          "Toggle the Properties panel button, or close and open a PanelSection or an ObjectPageSection with isCollapsible. The section's actions stay.",
         ],
         [
           "ArrowUp / ArrowDown",

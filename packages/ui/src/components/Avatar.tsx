@@ -4,6 +4,7 @@
 // of the ten avatar colours of §22.4, chosen from the name, so a person keeps the same
 // colour in every list and every session.
 import { useEffect, useRef, useState } from "react";
+import { Icon, UserPlus } from "../icons";
 import { color } from "../tokens/generated/tokens";
 import type { Person } from "../types";
 
@@ -75,6 +76,11 @@ export interface AvatarProps {
    * as in a user card, so the name is not read twice.
    */
   decorative?: boolean;
+  /**
+   * A seat that nobody has yet: a dashed circle in place of the person. Give it the words of
+   * the seat as its `name`: "Unfilled".
+   */
+  isUnfilled?: boolean;
 }
 
 /** Circular user avatar rendering an image or deterministic initials fallback. */
@@ -83,6 +89,7 @@ export function Avatar({
   src,
   size = defaultAvatarSize,
   decorative = false,
+  isUnfilled = false,
 }: AvatarProps) {
   const image = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState<string>();
@@ -96,21 +103,29 @@ export function Avatar({
     else setFailed(src);
   }, [src]);
 
-  const showImage = src !== undefined && failed !== src;
+  const showImage = !isUnfilled && src !== undefined && failed !== src;
   const isLoaded = showImage && loaded === src;
   return (
     <span
       className="vps-avatar"
       data-size={size}
-      data-color={avatarColor(name)}
+      data-color={isUnfilled ? undefined : avatarColor(name)}
+      data-unfilled={isUnfilled ? "" : undefined}
       data-image={isLoaded ? "loaded" : undefined}
       role={decorative ? undefined : "img"}
       aria-label={decorative ? undefined : name}
       aria-hidden={decorative ? true : undefined}
     >
-      <span className="vps-avatar__initials" aria-hidden="true">
-        {avatarInitials(name, avatarLetters[size])}
-      </span>
+      {isUnfilled ? (
+        // The smallest circle has no room for an icon: the dashes alone say it.
+        size === "xs" ? null : (
+          <Icon icon={UserPlus} size={size === "lg" ? "lg" : "sm"} color="inherit" />
+        )
+      ) : (
+        <span className="vps-avatar__initials" aria-hidden="true">
+          {avatarInitials(name, avatarLetters[size])}
+        </span>
+      )}
       {showImage ? (
         <img
           ref={image}

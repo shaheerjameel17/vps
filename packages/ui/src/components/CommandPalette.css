@@ -151,6 +151,23 @@
   text-align: center;
 }
 
+/* The footer stays under the results, as quiet as a hint. */
+.vps-palette__footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-16);
+  box-sizing: border-box;
+  padding: var(--space-8) var(--space-16);
+  color: var(--color-text-muted);
+  border-block-start: var(--border-width-default) solid var(--color-border-subtle);
+  font-family: var(--type-caption-family);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--type-caption-weight);
+}
+
 @keyframes vps-palette-in {
   from {
     opacity: 0;

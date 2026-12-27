@@ -117,6 +117,25 @@
   line-height: var(--type-body-line-height);
 }
 
+/* A question with its answers (§23.2): the one part of an item that makes it taller. */
+.vps-inbox-item__decision {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-block-start: var(--space-4);
+}
+.vps-inbox-item__decision-text {
+  color: var(--color-text-primary);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+}
+.vps-inbox-item__decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
 /*
  * The actions float over the row's inline-end, on the title line, and take no block size, so
  * the row is as tall as its text and nothing moves when the pointer arrives (PRD-008 §2

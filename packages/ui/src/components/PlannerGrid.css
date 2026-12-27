@@ -320,20 +320,6 @@
   background: var(--color-bg-hover);
 }
 
-.vps-planner__unfilled-icon {
-  box-sizing: border-box;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: var(--size-avatar-sm);
-  block-size: var(--size-avatar-sm);
-  border-radius: var(--radius-pill);
-  color: var(--color-status-warning-icon);
-  background: var(--color-status-warning-bg);
-  border: var(--border-width-dashed) dashed var(--color-data-alloc-unfilled);
-}
-
 .vps-planner__name-text {
   display: flex;
   flex-direction: column;

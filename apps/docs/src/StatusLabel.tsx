@@ -1,8 +1,14 @@
 // Components / Status label (PLT-61).
-import { StatusLabel, type StatusLabelTone } from "@vps/ui";
+import { space, StatusLabel, type StatusLabelTone } from "@vps/ui";
 import { statusLabelTones } from "@vps/ui/internal";
 import { stylesheetOf } from "./component-data";
-import { SimpleTable, SpecimenRow, SurfaceMatrix, UsagePage } from "./component-page";
+import {
+  SimpleTable,
+  SpecimenRow,
+  SurfaceMatrix,
+  ThemePair,
+  UsagePage,
+} from "./component-page";
 
 /** The words and fixed meanings of ENG-006 §3.2. */
 export const statuses: Record<StatusLabelTone, { text: string; means: string }> = {
@@ -13,6 +19,23 @@ export const statuses: Record<StatusLabelTone, { text: string; means: string }> 
   warning: { text: "Blocked", means: "Needs your action, or a risk." },
   danger: { text: "Overallocated", means: "Conflict or failure." },
 };
+
+/** Every tone side by side, in both themes: no two dots look alike (PLT-151). */
+export function StatusLabelTones() {
+  return (
+    <ThemePair>
+      {() => (
+        <span style={{ display: "flex", flexWrap: "wrap", gap: space["16"] }}>
+          {statusLabelTones.map((tone) => (
+            <StatusLabel key={tone} tone={tone}>
+              {statuses[tone].text}
+            </StatusLabel>
+          ))}
+        </span>
+      )}
+    </ThemePair>
+  );
+}
 
 export function StatusLabelSurfaceMatrix() {
   return (

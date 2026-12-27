@@ -1,7 +1,7 @@
 // Memoised Planner grid cell, sections (group headers + data rows) and totals footer row
 // (PLT-95, PLT-111, A-18, A-34, A-35).
 import { memo, useCallback, useId, type CSSProperties } from "react";
-import { Check, Icon, TriangleAlert, UserPlus } from "../../icons";
+import { Check, Icon, TriangleAlert } from "../../icons";
 import type { Key } from "../../types";
 import { Avatar } from "../Avatar";
 import {
@@ -221,13 +221,13 @@ export function PlannerRows({
                   role="rowheader"
                   aria-colindex={firstColIndex}
                 >
-                  {isUnfilled ? (
-                    <span className="vps-planner__unfilled-icon" aria-hidden="true">
-                      <Icon icon={UserPlus} size="sm" color="inherit" />
-                    </span>
-                  ) : (
-                    <Avatar name={row.name} src={row.avatarSrc} size="sm" decorative />
-                  )}
+                  <Avatar
+                    name={row.name}
+                    src={row.avatarSrc}
+                    size="sm"
+                    decorative
+                    isUnfilled={isUnfilled}
+                  />
                   <span className="vps-planner__name-text">
                     <span className="vps-planner__name" title={row.name}>
                       {row.name}

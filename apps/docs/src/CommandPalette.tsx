@@ -10,6 +10,7 @@ import {
   FolderKanban,
   Icon,
   Inbox,
+  Keycap,
   ListTodo,
   MenuItem,
   MenuSection,
@@ -194,6 +195,65 @@ function ShortcutLauncher({
   );
 }
 
+const registry = [
+  { id: "timesheet", label: "Open my timesheet" },
+  { id: "task", label: "New task" },
+  { id: "invoice", label: "Go to Invoices" },
+  { id: "inbox", label: "Go to Inbox" },
+  { id: "planner", label: "Go to Planner" },
+] as const;
+
+/** Smaller is better: how far apart the typed letters are. `null` when one is missing. */
+function fuzzyScore(label: string, query: string): number | null {
+  const text = label.toLowerCase();
+  const letters = query.toLowerCase().replaceAll(" ", "");
+  let at = -1;
+  let score = 0;
+  for (const letter of letters) {
+    const next = text.indexOf(letter, at + 1);
+    if (next === -1) return null;
+    score += next - at;
+    at = next;
+  }
+  return score;
+}
+
+/** The app's own fuzzy search: the filter is off, and the items come ranked. */
+export function FuzzyPalette({ onAction }: { onAction?: (key: Key) => void }) {
+  const [query, setQuery] = useState("");
+  const ranked = registry
+    .map((item) => ({ ...item, score: fuzzyScore(item.label, query) }))
+    .filter((item) => item.score !== null)
+    .sort((a, b) => Number(a.score) - Number(b.score) || a.label.length - b.label.length);
+  return (
+    <PaletteLauncher
+      buttonLabel="Open palette with fuzzy search"
+      filter={false}
+      onQueryChange={setQuery}
+      onAction={onAction}
+      footer={
+        <>
+          <span>
+            <Keycap keys="Up" /> <Keycap keys="Down" /> move
+          </span>
+          <span>
+            <Keycap keys="Enter" /> run
+          </span>
+          <span>
+            <Keycap keys="Escape" /> close
+          </span>
+        </>
+      }
+    >
+      {ranked.map(({ id, label }) => (
+        <MenuItem key={id} id={id}>
+          {label}
+        </MenuItem>
+      ))}
+    </PaletteLauncher>
+  );
+}
+
 const resultRows = ["result", "result with shortcut", "result with sequence"] as const;
 const resultStates = [
   "default",
@@ -307,8 +367,12 @@ export function CommandPalettePage() {
           "Empty state",
           "No results for the typed text, shown in the list and announced politely to screen readers.",
         ],
+        [
+          "Footer",
+          "Optional. A quiet line under the results for a key hint, made of keycaps and a word each.",
+        ],
       ]}
-      variantsNote="The palette on its own, with a context chip, and with a query that matches nothing. Each button opens that palette in a real modal; the Open, With context and Empty stories show them already open."
+      variantsNote="The palette on its own, with a context chip, with the app's own fuzzy search and a footer hint, and with a query that matches nothing. Each button opens that palette in a real modal; the Open, With context and Empty stories show them already open."
       variants={
         <>
           <SpecimenRow label="plain">
@@ -319,6 +383,9 @@ export function CommandPalettePage() {
               buttonLabel="Open palette in this task"
               context="in this task"
             />
+          </SpecimenRow>
+          <SpecimenRow label="fuzzy search and a footer">
+            <FuzzyPalette />
           </SpecimenRow>
           <SpecimenRow label="empty state">
             <PaletteLauncher buttonLabel="Open palette, no results" defaultQuery="zzz" />
@@ -336,7 +403,7 @@ export function CommandPalettePage() {
         ["Command K, Control K", "Opens the palette from anywhere in the app."],
         [
           "Type",
-          "Filters the results: the text is matched anywhere in a label, ignoring case.",
+          "Filters the results: the text is matched anywhere in a label, ignoring case. Pass filter to match in another way, or filter={false} to rank the items yourself in onQueryChange.",
         ],
         [
           "Arrow Down, Arrow Up",

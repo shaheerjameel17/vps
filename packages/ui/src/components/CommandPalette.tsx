@@ -53,6 +53,13 @@ export interface CommandPaletteProps {
   /** What the field holds when the palette opens, for docs. */
   defaultQuery?: string;
   onQueryChange?: (query: string) => void;
+  /**
+   * Replaces the built-in filter, which finds the typed text anywhere in an item. `false`
+   * turns it off: rank the items yourself in `onQueryChange` and pass the ones to show.
+   */
+  filter?: false | ((textValue: string, query: string) => boolean);
+  /** A quiet line under the results, such as `Keycap`s with what they do. Nothing to press. */
+  footer?: ReactNode;
   /** The empty-state sentence for a query. */
   emptyMessage?: (query: string) => string;
 }
@@ -108,6 +115,8 @@ function Content({
   onRemoveContext,
   defaultQuery = "",
   onQueryChange,
+  filter,
+  footer,
   emptyMessage = defaultEmptyMessage,
   close,
 }: ContentProps) {
@@ -134,7 +143,8 @@ function Content({
         setQuery(value);
         onQueryChange?.(value);
       }}
-      filter={(text, value) => contains(text, value)}
+      // Without a filter, React Aria shows every item it is given.
+      filter={filter === false ? undefined : (filter ?? contains)}
     >
       <div className="vps-palette__bar">
         <span className="vps-palette__search-icon" aria-hidden="true">
@@ -173,6 +183,7 @@ function Content({
           {children}
         </Menu>
       </div>
+      {footer ? <div className="vps-palette__footer">{footer}</div> : null}
       {/* The live region is always in the page, so a change in it is announced. The visible
           empty state is inside the menu, where a screen reader does not browse to it. */}
       <VisuallyHidden>

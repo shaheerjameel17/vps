@@ -5,9 +5,11 @@
 // `objectPageStackWidth` (720 px) the panel stacks beneath the reading column. With
 // `onTitleChange` the title is edited in place (§22.5, PLT-135).
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Disclosure, DisclosurePanel } from "react-aria-components";
 import { objectPageStackWidth } from "./breakpoints";
 import type { HeadingLevel } from "../types";
 import { EditableTitle } from "./internal/EditableTitle";
+import { SectionToggle } from "./internal/SectionToggle";
 import { SidePanelSurface } from "./SidePanel";
 
 export { objectPageStackWidth };
@@ -144,6 +146,13 @@ export interface ObjectPageSectionProps {
   actions?: ReactNode;
   /** Optional id for anchor linking. */
   id?: string;
+  /** Makes the heading a button that closes and opens the section. The actions stay. */
+  isCollapsible?: boolean;
+  /** Controlled, with `isCollapsible`: whether the content is shown. */
+  isExpanded?: boolean;
+  /** Uncontrolled, with `isCollapsible`: whether it starts open. It does, unless this is false. */
+  defaultExpanded?: boolean;
+  onExpandedChange?: (isExpanded: boolean) => void;
   /** Section content, placed `space.12` below the heading (§15.3). */
   children: ReactNode;
 }
@@ -154,18 +163,44 @@ export function ObjectPageSection({
   headingLevel = 2,
   actions,
   id,
+  isCollapsible = false,
+  isExpanded,
+  defaultExpanded = true,
+  onExpandedChange,
   children,
 }: ObjectPageSectionProps) {
   const HeadingTag = `h${headingLevel}` as const;
+  const header = (
+    <div className="vps-object-page__section-header">
+      {isCollapsible ? (
+        <SectionToggle title={title} headingLevel={headingLevel} />
+      ) : (
+        <HeadingTag className="vps-object-page__section-title">{title}</HeadingTag>
+      )}
+      {actions ? <div className="vps-object-page__section-actions">{actions}</div> : null}
+    </div>
+  );
+
+  if (isCollapsible) {
+    return (
+      <section id={id} className="vps-object-page__section">
+        <Disclosure
+          isExpanded={isExpanded}
+          defaultExpanded={isExpanded === undefined ? defaultExpanded : undefined}
+          onExpandedChange={onExpandedChange}
+        >
+          {header}
+          <DisclosurePanel>
+            <div className="vps-object-page__section-body">{children}</div>
+          </DisclosurePanel>
+        </Disclosure>
+      </section>
+    );
+  }
 
   return (
     <section id={id} className="vps-object-page__section">
-      <div className="vps-object-page__section-header">
-        <HeadingTag className="vps-object-page__section-title">{title}</HeadingTag>
-        {actions ? (
-          <div className="vps-object-page__section-actions">{actions}</div>
-        ) : null}
-      </div>
+      {header}
       <div className="vps-object-page__section-body">{children}</div>
     </section>
   );

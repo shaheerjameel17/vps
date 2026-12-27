@@ -114,6 +114,13 @@
   visibility: hidden;
 }
 
+/* A seat nobody has yet (§23.2): the dashes and the warning colours of an unfilled need. */
+.vps-avatar[data-unfilled] {
+  --vps-avatar-fill: var(--color-status-warning-bg);
+  color: var(--color-status-warning-icon);
+  border: var(--border-width-dashed) dashed var(--color-data-alloc-unfilled);
+}
+
 /* The "+N": neutral, with no border (§22.4). */
 .vps-avatar--overflow {
   --vps-avatar-fill: var(--color-bg-pressed);

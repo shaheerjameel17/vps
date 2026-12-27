@@ -7,7 +7,7 @@ export { Keycap } from "./Keycap";
 export type { KeycapProps } from "./Keycap";
 export type { Platform } from "./shortcut";
 export { Tooltip } from "./Tooltip";
-export type { TooltipProps } from "./Tooltip";
+export type { TooltipProps, TooltipRow } from "./Tooltip";
 export { Checkbox, CheckboxGroup } from "./Checkbox";
 export type { CheckboxGroupProps, CheckboxProps } from "./Checkbox";
 export { Description, FieldError, Label } from "./Field";
@@ -48,6 +48,8 @@ export { TextLink } from "./TextLink";
 export type { TextLinkProps, TextLinkVariant } from "./TextLink";
 export { LabelChip } from "./LabelChip";
 export type { LabelChipColor, LabelChipProps } from "./LabelChip";
+export { StatusStepper } from "./StatusStepper";
+export type { StatusStep, StatusStepperProps } from "./StatusStepper";
 export { StatusLabel } from "./StatusLabel";
 export type { StatusLabelProps, StatusLabelTone } from "./StatusLabel";
 export { DateChip } from "./DateChip";
@@ -107,7 +109,12 @@ export type {
   ReadOnlyPropertyRowProps,
 } from "./PropertyRow";
 export { InboxItem, InboxList } from "./InboxItem";
-export type { InboxItemProps, InboxListProps } from "./InboxItem";
+export type {
+  InboxDecision,
+  InboxDecisionAction,
+  InboxItemProps,
+  InboxListProps,
+} from "./InboxItem";
 export { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "./Table";
 export type {
   TableAlign,

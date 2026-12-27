@@ -6,6 +6,7 @@ import {
   InboxFrame,
   InboxItemPage,
   InboxItemStateMatrix,
+  InboxWithDecision,
   inboxEntries,
   VpsInbox,
   type InboxEntry,
@@ -40,6 +41,9 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const onDecide = fn();
+const onFocusedKeyChange = fn();
 
 const entry = (index: number) => inboxEntries[index] as InboxEntry;
 
@@ -292,6 +296,43 @@ export const Actions: Story = {
     await waitFor(() => expect(onDone).toHaveBeenCalledWith("n1"));
     await expect(onOpen).not.toHaveBeenCalled();
     await waitFor(() => expect(rowsOf(list)).toHaveLength(5));
+  },
+};
+
+/**
+ * An item with a question: Arrow Right reaches its answers, pressing one does not open the
+ * item, and the list reports the focused item.
+ */
+export const Decision: Story = {
+  parameters: { layout: "padded" },
+  render: () => (
+    <InboxFrame>
+      <InboxWithDecision
+        onAction={onOpen}
+        onDecide={onDecide}
+        onFocusedKeyChange={onFocusedKeyChange}
+      />
+    </InboxFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const spy of [onOpen, onDecide, onFocusedKeyChange]) spy.mockClear();
+    const list = within(canvasElement).getByRole("grid", {
+      name: "Inbox with a decision",
+    });
+    const first = rowsOf(list)[0] as HTMLElement;
+    await expect(first).toHaveAccessibleName(/not in the agreed scope/);
+    await userEvent.tab();
+    await waitFor(() => expect(first).toHaveFocus());
+    await expect(onFocusedKeyChange).toHaveBeenLastCalledWith("scope");
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(
+      within(first).getByRole("button", { name: "Draft change order" }),
+    ).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}{Enter}");
+    await expect(onDecide).toHaveBeenLastCalledWith("goodwill");
+    await userEvent.click(within(first).getByRole("button", { name: "Hold" }));
+    await expect(onDecide).toHaveBeenLastCalledWith("hold");
+    await expect(onOpen).not.toHaveBeenCalled();
   },
 };
 
