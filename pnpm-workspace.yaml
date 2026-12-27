@@ -21,3 +21,8 @@ packageExtensions:
     peerDependenciesMeta:
       next:
         optional: true
+
+# @types/pg accepts any version of the Node types, and the repository gets them only through
+# it. This picks the ones of the pinned Node instead of an old version already in the lockfile.
+overrides:
+  "@types/pg>@types/node": 26.6.12
