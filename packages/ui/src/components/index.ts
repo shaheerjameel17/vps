@@ -279,3 +279,18 @@ export type {
   ObjectPageProps,
   ObjectPageSectionProps,
 } from "./ObjectPage";
+export { ActivityStream } from "./ActivityStream";
+export type {
+  ActivityChange,
+  ActivityComment,
+  ActivityFilter,
+  ActivityItem,
+  ActivityStreamLabels,
+  ActivityStreamProps,
+} from "./ActivityStream";
+export { CommentComposer } from "./CommentComposer";
+export type {
+  CommentComposerLabels,
+  CommentComposerProps,
+  MentionPerson,
+} from "./CommentComposer";

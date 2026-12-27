@@ -139,3 +139,4 @@ export { defaultDisplayLayouts, DisplayOptionsPanel } from "./components/Display
 export { viewToolbarCollapseWidth } from "./components/ViewToolbar";
 export { objectPageStackWidth } from "./components/ObjectPage";
 export { usePlatform } from "./components/VultoProvider";
+export { mentionParts, mentionQuery } from "./components/internal/mentions";

@@ -205,7 +205,7 @@ export const EmptyComments: Story = {
   render: () => <RealisticObjectPage comments={[]} withShell={false} />,
   play: async ({ canvasElement }) => {
     const view = within(canvasElement);
-    await expect(view.getByText("No comments yet")).toBeVisible();
+    await expect(view.getByText("No activity yet")).toBeVisible();
     await expect(view.getByRole("button", { name: "Comment" })).toBeDisabled();
   },
 };

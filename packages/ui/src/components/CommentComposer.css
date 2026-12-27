@@ -1,0 +1,68 @@
+/*
+ * Comment composer (Linear ENG-006 §6, §14.1, §23.1; PLT-130): one field with its action
+ * inside. The box draws the focus ring for the text area in it.
+ */
+.vps-composer {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+  border: var(--border-width-default) solid var(--color-border-field);
+  border-radius: var(--radius-card);
+}
+.vps-composer:hover {
+  border-color: var(--color-border-field-hover);
+}
+.vps-composer:has(.vps-composer__text[data-focused]) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+.vps-composer[data-disabled] {
+  background: var(--color-bg-subtle);
+  border-color: var(--color-border-default);
+}
+
+.vps-composer__field {
+  display: flex;
+}
+
+/* It grows with the text where the browser can, and scrolls after that. */
+.vps-composer__text {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-block-size: calc(var(--type-body-line-height) * 12);
+  margin: 0;
+  padding: var(--space-12) var(--space-12) var(--space-4);
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+  resize: none;
+  field-sizing: content;
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+/* The box has the ring. */
+.vps-composer .vps-composer__text:focus-visible {
+  outline: none;
+}
+.vps-composer__text::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+.vps-composer__text:disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.vps-composer__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-8) var(--space-8);
+}

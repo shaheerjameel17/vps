@@ -32,11 +32,10 @@ import {
   usePeekList,
   type PeekBreadcrumbItem,
 } from "@vps/ui";
-import { formatRelativeTime } from "@vps/ui/internal";
 import { useMemo, useState, type CSSProperties } from "react";
+import { TaskActivity } from "./ActivityStream";
 import { stylesheetOf } from "./component-data";
 import { SpecimenRow, UsagePage } from "./component-page";
-import { docsNow } from "./day";
 import { hairline, textStyle } from "./foundation-page";
 import { studioObjectTasks, type StudioObjectTask } from "./object-page-data";
 import { LiveVpsSidebar } from "./Sidebar";
@@ -101,29 +100,6 @@ const local = {
     display: "flex",
     flexWrap: "wrap",
     gap: space["6"],
-  },
-  peekSectionHeading: {
-    margin: 0,
-    ...textStyle(type.label),
-    color: color.text.secondary,
-  },
-  peekComment: {
-    display: "flex",
-    flexDirection: "column",
-    gap: space["4"],
-    paddingBlockStart: space["8"],
-    borderBlockStart: hairline,
-  },
-  peekCommentMeta: {
-    display: "flex",
-    alignItems: "center",
-    gap: space["8"],
-    ...textStyle(type.meta),
-    color: color.text.muted,
-  },
-  peekAuthor: {
-    ...textStyle(type["body-strong"]),
-    color: color.text.primary,
   },
 } satisfies Record<string, CSSProperties>;
 
@@ -294,21 +270,11 @@ export function ListWithPeekDemo({
               </div>
             ) : null}
 
-            {(() => {
-              const latest = currentTask.comments[currentTask.comments.length - 1];
-              if (!latest) return null;
-              return (
-                <div style={local.peekComment}>
-                  <h3 style={local.peekSectionHeading}>Latest update</h3>
-                  <div style={local.peekCommentMeta}>
-                    <Avatar name={latest.author} size="xs" />
-                    <span style={local.peekAuthor}>{latest.author}</span>
-                    <span>{formatRelativeTime(latest.createdAt, { now: docsNow })}</span>
-                  </div>
-                  <p style={local.peekDescription}>{latest.body}</p>
-                </div>
-              );
-            })()}
+            <TaskActivity
+              key={currentTask.id}
+              name={`Activity on ${currentTask.key}`}
+              initialItems={currentTask.comments}
+            />
           </div>
         </PeekPanel>
       ) : null}
