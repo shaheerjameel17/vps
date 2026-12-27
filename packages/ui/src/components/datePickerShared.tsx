@@ -15,6 +15,7 @@ import { useLocalizedStringFormatter } from "react-aria/useLocalizedStringFormat
 import { mergeProps } from "react-aria/mergeProps";
 import {
   Button as AriaButton,
+  Calendar,
   CalendarGrid,
   CalendarGridBody,
   CalendarGridHeader,
@@ -423,6 +424,47 @@ export function CalendarGridView({
         </CalendarGridBody>
       </CalendarGrid>
     </>
+  );
+}
+
+/** The calendar on its own, for one day: focus starts on the chosen day, or on today. */
+export function CalendarPanel({
+  value,
+  onChange,
+  minValue,
+  maxValue,
+  isDateUnavailable,
+  holidays,
+  isNonWorkingDay,
+}: {
+  value: BusinessDate | null;
+  onChange: (date: BusinessDate | null) => void;
+  minValue?: BusinessDate;
+  maxValue?: BusinessDate;
+  isDateUnavailable?: (date: BusinessDate) => boolean;
+  holidays?: readonly (BusinessDate | DateHoliday)[];
+  isNonWorkingDay?: (date: BusinessDate) => boolean;
+}) {
+  const chosen = toCalendarDate(value);
+  const today = toCalendarDate(useToday());
+  return (
+    <Calendar
+      className="vps-calendar"
+      firstDayOfWeek="mon"
+      value={chosen}
+      defaultFocusedValue={chosen ?? today}
+      onChange={(next) => onChange(fromCalendarDate(next))}
+      minValue={toCalendarDate(minValue)}
+      maxValue={toCalendarDate(maxValue)}
+      isDateUnavailable={
+        isDateUnavailable &&
+        ((date) => isDateUnavailable(date.toString() as BusinessDate))
+      }
+      // eslint-disable-next-line jsx-a11y/no-autofocus -- it is in a popover that was just opened
+      autoFocus
+    >
+      <CalendarGridView holidays={holidays} isNonWorkingDay={isNonWorkingDay} />
+    </Calendar>
   );
 }
 

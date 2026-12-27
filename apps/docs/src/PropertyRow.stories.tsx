@@ -14,7 +14,9 @@ import {
   PanelFrame,
   PropertyRowPage,
   PropertyRowStateMatrix,
+  TaskEditors,
   TaskSidePanel,
+  type EditorName,
 } from "./PropertyRow";
 
 const meta = {
@@ -32,6 +34,8 @@ const meta = {
     children: { control: false },
     options: { control: false },
     menu: { control: false },
+    calendar: { control: false },
+    duration: { control: false },
     selectedKey: { control: false },
     onSelectionChange: { control: false },
   },
@@ -272,3 +276,115 @@ export const LongValue: Story = {
     ).toBeVisible();
   },
 };
+
+const onEdit = fn();
+const onOpen = fn();
+const editors = () => (
+  <PanelFrame>
+    <TaskEditors onChange={onEdit} onOpenChange={onOpen} />
+  </PanelFrame>
+);
+const page = () => within(document.body);
+const isClosed = () =>
+  waitFor(() => expect(page().queryByRole("dialog")).toBeNull(), { timeout: 4000 });
+
+/** D opens the calendar from the focused row; the arrows and Enter choose a day. */
+export const EditingADate: Story = {
+  parameters: { layout: "padded" },
+  render: editors,
+  play: async ({ canvasElement }) => {
+    onEdit.mockClear();
+    onOpen.mockClear();
+    const view = within(canvasElement);
+    const estimate = view.getByRole("button", { name: "Estimate: 2 h 30 m" });
+    estimate.focus();
+    await userEvent.keyboard("d");
+    const calendar = await page().findByRole("dialog", { name: "Due date" });
+    await waitFor(() =>
+      expect(document.activeElement).toHaveAccessibleName(/11 December 2026/),
+    );
+    await expect(within(calendar).getByRole("grid")).toBeVisible();
+    await userEvent.keyboard("{ArrowRight}{ArrowDown}{Enter}");
+    await isClosed();
+    await expect(onEdit).toHaveBeenLastCalledWith("date", "2026-12-19");
+    // Focus goes back to where the shortcut was pressed.
+    await waitFor(() => expect(estimate).toHaveFocus());
+
+    const due = view.getByRole("button", { name: /^Due date: Due 19 Dec/ });
+    await userEvent.click(due);
+    await userEvent.click(await page().findByRole("button", { name: "Clear date" }));
+    await isClosed();
+    await expect(onEdit).toHaveBeenLastCalledWith("date", null);
+    await expect(view.getByRole("button", { name: "Due date: None" })).toBeVisible();
+    await expect(onOpen).toHaveBeenLastCalledWith(null);
+  },
+};
+
+/** Enter saves, a value that cannot be read keeps the field open, and Escape changes nothing. */
+export const EditingADuration: Story = {
+  parameters: { layout: "padded" },
+  render: editors,
+  play: async ({ canvasElement }) => {
+    onEdit.mockClear();
+    const view = within(canvasElement);
+    view.getByRole("button", { name: "Estimate: 2 h 30 m" }).focus();
+    await userEvent.keyboard("e");
+    const field = await page().findByRole("textbox", { name: "Estimate" });
+    await waitFor(() => expect(field).toHaveFocus());
+    await expect(field).toHaveValue("2 h 30 m");
+    await userEvent.clear(field);
+    await userEvent.type(field, "soon{Enter}");
+    await expect(await page().findByText(/^Enter a duration like/)).toBeVisible();
+    await userEvent.clear(field);
+    await userEvent.type(field, "1.5{Enter}");
+    await isClosed();
+    await expect(onEdit.mock.calls).toEqual([["duration", 90]]);
+    const estimate = view.getByRole("button", { name: "Estimate: 1 h 30 m" });
+    await waitFor(() => expect(estimate).toHaveFocus());
+
+    await userEvent.keyboard("{Enter}");
+    const again = await page().findByRole("textbox", { name: "Estimate" });
+    await waitFor(() => expect(again).toHaveFocus());
+    await userEvent.clear(again);
+    await userEvent.type(again, "9h");
+    await userEvent.keyboard("{Escape}");
+    await isClosed();
+    await waitFor(() => expect(estimate).toHaveFocus());
+    await expect(onEdit).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** The menu stays open while several labels are chosen, and the row shows them all. */
+export const EditingSeveralLabels: Story = {
+  parameters: { layout: "padded" },
+  render: editors,
+  play: async ({ canvasElement }) => {
+    onEdit.mockClear();
+    const view = within(canvasElement);
+    view.getByRole("button", { name: "Labels: Finance" }).focus();
+    await userEvent.keyboard("l");
+    const menu = await page().findByRole("menu");
+    const item = (name: string) => within(menu).getByRole("menuitemcheckbox", { name });
+    await expect(item("Finance")).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(item("Planning"));
+    await expect(onEdit).toHaveBeenLastCalledWith("labels", ["finance", "planning"]);
+    await userEvent.click(item("Finance"));
+    await expect(onEdit).toHaveBeenLastCalledWith("labels", ["planning"]);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(page().queryByRole("menu")).toBeNull(), { timeout: 4000 });
+    await expect(view.getByRole("button", { name: "Labels: Planning" })).toBeVisible();
+  },
+};
+
+const openEditor = (name: EditorName): Story => ({
+  parameters: { layout: "padded" },
+  render: () => (
+    <PanelFrame>
+      <TaskEditors open={name} />
+    </PanelFrame>
+  ),
+});
+
+export const OpenCalendar: Story = openEditor("date");
+export const OpenDuration: Story = openEditor("duration");
+export const OpenLabels: Story = openEditor("labels");

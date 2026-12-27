@@ -340,6 +340,41 @@
   --vps-row-fill: var(--color-bg-selected);
 }
 
+/* ---------------------------------------------------------------- Groups */
+
+/* A group's heading (PLT-137): the group band of the list, across every column. */
+.vps-table__group {
+  cursor: pointer;
+  outline: none;
+}
+.vps-table__group-cell {
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--space-4) var(--space-8);
+  background: var(--vps-table-surface);
+  outline: none;
+}
+.vps-table__group[data-hovered] .vps-group-band {
+  --vps-band-bg: var(--color-bg-hover);
+}
+.vps-table__group[data-pressed] .vps-group-band {
+  --vps-band-bg: var(--color-bg-pressed);
+}
+.vps-table__group[data-focus-visible] .vps-group-band,
+.vps-table__group-cell[data-focus-visible] .vps-group-band {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+/* The label stays in view while the columns scroll sideways. */
+.vps-table__group-label {
+  position: sticky;
+  inset-inline-start: var(--space-16);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}
+
 /* ------------------------------------------------------- Sticky first column */
 
 /* The checkbox column and the first column stay at the start while the table scrolls sideways.

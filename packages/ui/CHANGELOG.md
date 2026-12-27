@@ -15,6 +15,8 @@ Components and fixes that the prototype asked for (`ENG-006` r25 §23). Every ne
 - **`StatusStepper` (`PLT-142`):** a read-only ordered list of steps with the current one marked, such as Open, Submitted, Approved.
 - **`ProgressBar` (`PLT-138`):** how much of an amount is used, as a bar and a text such as "212 of 320 h". It has the status tones, goes past 100 with a line at the limit and the part over it marked, and fits a table cell and a `PropertyRow`.
 - **`MetricTile` (`PLT-129`):** a label, a number with a short unit, an optional `ProgressBar`, and an optional `detail` in a tooltip that is also read by screen readers. Tiles in one row are equally tall.
+- **`PropertyRow` `calendar`, `duration`, `selectionMode="multiple"` and `isOpen` (`PLT-136`):** a value can open a calendar, a duration field or a menu of several choices. Every editor takes `isOpen` and `onOpenChange`, so an app shortcut can open it.
+- **`TableGroup` (`PLT-137`):** group rows in a `Table`, each with a label, a count and a collapse, under the one column header. The arrow keys go through all groups, and a heading is never part of the selection. A table with groups is a `treegrid`; one without stays a `grid`.
 - **`Avatar` `isUnfilled` (`PLT-143`):** a dashed circle for a seat that nobody has yet. `PlannerGrid` uses it for unfilled rows.
 - **`ObjectPageSection` `isCollapsible` (`PLT-144`):** the heading closes and opens the section, and `actions` stay. `isExpanded`, `defaultExpanded` and `onExpandedChange` work as on `PanelSection`.
 - **`Tooltip` `rows` (`PLT-147`):** a few rows of label and value under the label, with figures that line up. They are part of the trigger's description.

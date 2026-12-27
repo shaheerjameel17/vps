@@ -156,6 +156,20 @@
   color: var(--color-text-muted);
 }
 
+/* The editors in the popover (PLT-136). The calendar brings its own layout. */
+.vps-property-row__calendar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-4);
+}
+.vps-property-row__duration {
+  inline-size: var(--size-column-label);
+  margin: 0;
+  padding: var(--space-8);
+}
+
 /* Touch screens get the mobile target (§8). */
 @media (pointer: coarse) {
   .vps-property-row {

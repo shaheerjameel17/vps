@@ -104,7 +104,8 @@
 .vps-group-band__chevron-right {
   display: none;
 }
-.vps-group-band[aria-expanded="true"] .vps-group-band__chevron-down {
+.vps-group-band:is([aria-expanded="true"], [data-expanded])
+  .vps-group-band__chevron-down {
   transform: rotate(0deg);
 }
 
@@ -120,14 +121,17 @@
   }
   /* Nothing turns: the chevron is swapped for the one that points the right way. */
   .vps-group-band__chevron-down,
-  .vps-group-band[aria-expanded="true"] .vps-group-band__chevron-down {
+  .vps-group-band:is([aria-expanded="true"], [data-expanded])
+    .vps-group-band__chevron-down {
     transform: none;
     transition: none;
   }
-  .vps-group-band:not([aria-expanded="true"]) .vps-group-band__chevron-down {
+  .vps-group-band:not([aria-expanded="true"], [data-expanded])
+    .vps-group-band__chevron-down {
     display: none;
   }
-  .vps-group-band:not([aria-expanded="true"]) .vps-group-band__chevron-right {
+  .vps-group-band:not([aria-expanded="true"], [data-expanded])
+    .vps-group-band__chevron-right {
     display: inline-flex;
   }
 }

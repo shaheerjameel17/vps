@@ -10,10 +10,17 @@
 //  * selected is the selection model: aria-selected, a ticked checkbox and the accent fill, so
 //    it is never colour alone (§8).
 import {
+  Children,
   createContext,
+  Fragment,
+  isValidElement,
+  type ComponentProps,
   type ReactNode,
   useContext,
   useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -41,6 +48,8 @@ import {
 import type { ColumnSize, Key, Selection, SortDescriptor } from "../types";
 import { Announcement } from "./Announcement";
 import { CheckboxMark } from "./Checkbox";
+import { GroupBandContent } from "./GroupBand";
+import { useControlledState } from "./internal/useControlledState";
 import { loadingText } from "./loadingText";
 import { useRowKeys, withoutTypeAhead } from "./rowKeys";
 import {
@@ -70,6 +79,9 @@ export const tableFirstColumnWidth = sizeColumnLabel;
 export const tableNumberColumnWidth = sizeColumnNumber;
 /** The checkbox column: `space.48` is the row's start padding, the target and a gap. */
 export const tableCheckColumnWidth = space48;
+
+/** React Aria takes a table with groups for a tree when a column is named. No column is. */
+const groupColumn = "vps-table-group";
 
 /** What a screen reader hears when the table is loading. */
 export const tableLoadingText = "Loading";
@@ -117,6 +129,55 @@ function useScrollsWhenNeeded(ref: React.RefObject<HTMLDivElement | null>) {
     else element.removeAttribute("tabindex");
   }, [ref, scrolls]);
 }
+
+/**
+ * The groups of a table (PLT-137). React Aria keeps the open rows on the table and wants a
+ * group's cell to span every column, so the groups tell the table which of them are open, and
+ * the header says how many columns there are.
+ */
+class TableGroups {
+  columnCount = 0;
+  readonly #toggles = new Map<string, (isExpanded: boolean) => void>();
+  readonly #onChange: (
+    update: (open: ReadonlyMap<string, boolean>) => Map<string, boolean>,
+  ) => void;
+
+  constructor(
+    onChange: (
+      update: (open: ReadonlyMap<string, boolean>) => Map<string, boolean>,
+    ) => void,
+  ) {
+    this.#onChange = onChange;
+  }
+
+  countColumns(count: number) {
+    this.columnCount = count;
+  }
+
+  /** Adds a group, and gives back how to take it away. */
+  add(key: string, isExpanded: boolean) {
+    this.#onChange((open) => new Map(open).set(key, isExpanded));
+    return () =>
+      this.#onChange((open) => {
+        const next = new Map(open);
+        next.delete(key);
+        return next;
+      });
+  }
+
+  onToggle(key: string, toggle: (isExpanded: boolean) => void) {
+    this.#toggles.set(key, toggle);
+    return () => {
+      this.#toggles.delete(key);
+    };
+  }
+
+  toggle(key: string, isExpanded: boolean) {
+    this.#toggles.get(key)?.(isExpanded);
+  }
+}
+const TableGroupsContext = createContext<TableGroups | null>(null);
+const InGroupContext = createContext(false);
 
 /** Every column's width, by the column's `id`. */
 type ColumnWidths = Map<Key, ColumnSize>;
@@ -198,8 +259,17 @@ export function Table({
   const container = useRef<HTMLDivElement>(null);
   const table = useRef<HTMLTableElement | HTMLDivElement>(null);
   const [anchoredKeys, rememberSelection] = useAnchoredSelection(selectedKeys);
+  // The groups, and whether each is open. A table without groups has none and stays a grid.
+  const [groupStates, setGroupStates] = useState<ReadonlyMap<string, boolean>>(
+    () => new Map(),
+  );
+  const [groups] = useState(() => new TableGroups(setGroupStates));
+  const expandedKeys = useMemo(
+    () => [...groupStates].filter(([, isOpen]) => isOpen).map(([key]) => key),
+    [groupStates],
+  );
   useRowKeys(table);
-  useFocusedRowKey(table, '.vps-table__body [role="row"]', onFocusedKeyChange);
+  useFocusedRowKey(table, ".vps-table__body .vps-table__row", onFocusedKeyChange);
   useScrollsWhenNeeded(container);
   // React Aria does not pass aria-busy on, so it is set on the grid element itself.
   useEffect(() => {
@@ -236,7 +306,22 @@ export function Table({
             );
           }}
           disabledKeys={disabledKeys}
-          onRowAction={onAction && ((key) => onAction(keyOf(key)))}
+          // A group is not a row of yours: Enter and a press open and close it.
+          onRowAction={
+            onAction &&
+            ((key) => {
+              if (!groupStates.has(keyOf(key))) onAction(keyOf(key));
+            })
+          }
+          {...(groupStates.size > 0 && {
+            treeColumn: groupColumn,
+            expandedKeys,
+            onExpandedChange: (keys: Set<string | number>) => {
+              for (const [key, isOpen] of groupStates) {
+                if (keys.has(key) !== isOpen) groups.toggle(key, !isOpen);
+              }
+            },
+          })}
           sortDescriptor={sortDescriptor}
           onSortChange={
             onSortChange &&
@@ -249,7 +334,7 @@ export function Table({
           // Checking is by the checkbox and Space; a press on the row runs its action.
           selectionBehavior="toggle"
         >
-          {children}
+          <TableGroupsContext value={groups}>{children}</TableGroupsContext>
         </AriaTable>
       </ResizableTableContainer>
       {isPending ? (
@@ -283,10 +368,24 @@ export interface TableHeaderProps {
   children: ReactNode;
 }
 
+/** How many columns these are, also inside fragments. */
+function columnsIn(children: ReactNode): number {
+  return Children.toArray(children).reduce<number>(
+    (count, child) =>
+      count +
+      (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
+        ? columnsIn(child.props.children)
+        : 1),
+    0,
+  );
+}
+
 /** The header row. With checking on, it starts with the select-all column. */
 export function TableHeader({ children }: TableHeaderProps) {
   const { selectionMode, selectionBehavior } = useTableOptions();
   const checks = selectionMode === "multiple" && selectionBehavior === "toggle";
+  // React Aria reads the header and the rows in one pass, in this order.
+  useContext(TableGroupsContext)?.countColumns(columnsIn(children) + (checks ? 1 : 0));
   return (
     <AriaTableHeader className="vps-table__head">
       {checks ? (
@@ -455,6 +554,25 @@ export interface TableRowProps {
   children: ReactNode;
 }
 
+/**
+ * The row element in a group. React Aria counts a row's place in its group after one cell for
+ * each column, and a heading has a single cell across them, so the difference is given back.
+ */
+function GroupedRow({
+  groups,
+  ...props
+}: (ComponentProps<"tr"> | ComponentProps<"div">) & { groups: TableGroups | null }) {
+  const spanned = (groups?.columnCount ?? 1) - 1;
+  const { "aria-posinset": place = 0, "aria-setsize": of = 0 } = props;
+  return (
+    <tr
+      {...(props as ComponentProps<"tr">)}
+      aria-posinset={place + spanned}
+      aria-setsize={of + spanned}
+    />
+  );
+}
+
 /** One row. With checking on, it starts with a checkbox cell. */
 export function TableRow({
   id,
@@ -466,10 +584,15 @@ export function TableRow({
 }: TableRowProps) {
   const { selectionMode, selectionBehavior } = useTableOptions();
   const checks = selectionMode === "multiple" && selectionBehavior === "toggle";
+  const groups = useContext(TableGroupsContext);
+  const isInGroup = useContext(InGroupContext);
   return (
     <Row
       id={id}
       className="vps-table__row"
+      render={
+        isInGroup ? (props) => <GroupedRow {...props} groups={groups} /> : undefined
+      }
       textValue={withoutTypeAhead(textValue)}
       isDisabled={isDisabled}
       onAction={onAction}
@@ -487,6 +610,76 @@ export function TableRow({
         </Cell>
       ) : null}
       {children}
+    </Row>
+  );
+}
+
+export interface TableGroupProps {
+  /** The group's name: "In progress". */
+  label: string;
+  /** How many rows the group holds, after the label. Counts the hidden rows too. */
+  count?: number;
+  /** A status glyph or an icon before the label. It is decoration: the label names the group. */
+  glyph?: ReactNode;
+  /** Controlled: whether the group's rows are shown. */
+  isExpanded?: boolean;
+  /** Uncontrolled: whether the group starts open. It does, unless this is false. */
+  defaultExpanded?: boolean;
+  onExpandedChange?: (isExpanded: boolean) => void;
+  /** The group's `TableRow`s. */
+  children?: ReactNode;
+}
+
+/**
+ * Rows under a heading of their own, with the table's one header above all of them (PLT-137).
+ * Arrow Down and Up go through the headings and the rows of every group. On a heading, Enter
+ * and a press open or close the group, Arrow Right opens it and Arrow Left closes it; on a
+ * row, Arrow Left goes to its heading. A heading cannot be selected.
+ */
+export function TableGroup({
+  label,
+  count,
+  glyph,
+  isExpanded,
+  defaultExpanded = true,
+  onExpandedChange,
+  children,
+}: TableGroupProps) {
+  const groups = useContext(TableGroupsContext);
+  const key = `vps-table-group-${useId()}`;
+  const [open, setOpen] = useControlledState(
+    isExpanded,
+    defaultExpanded,
+    onExpandedChange,
+  );
+  useLayoutEffect(() => groups?.add(key, open), [groups, key, open]);
+  useEffect(() => groups?.onToggle(key, setOpen), [groups, key, setOpen]);
+  return (
+    <Row
+      id={key}
+      className="vps-table__group"
+      textValue={withoutTypeAhead(label)}
+      // Not for selection, and still in the way of the arrow keys.
+      isDisabled
+      disabledBehavior="selection"
+      onAction={() => setOpen(!open)}
+      // It is named by its text, and has no selected state to tell.
+      render={(props) => (
+        <tr
+          {...(props as ComponentProps<"tr">)}
+          aria-labelledby={undefined}
+          aria-selected={undefined}
+        />
+      )}
+    >
+      <Cell className="vps-table__group-cell" colSpan={groups?.columnCount}>
+        <div className="vps-group-band" data-expanded={open ? "" : undefined}>
+          <span className="vps-table__group-label">
+            <GroupBandContent label={label} count={count} glyph={glyph} />
+          </span>
+        </div>
+      </Cell>
+      <InGroupContext value>{children}</InGroupContext>
     </Row>
   );
 }

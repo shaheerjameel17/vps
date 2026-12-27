@@ -7,6 +7,7 @@ import {
   color,
   DateChip,
   FolderKanban,
+  formatDuration,
   Icon,
   LabelChip,
   PriorityIcon,
@@ -164,6 +165,103 @@ export function TaskSidePanel({
   );
 }
 
+const bankHolidays = [{ date: day("2026-12-25"), label: "Christmas Day" }];
+
+export type EditorName = "date" | "duration" | "labels";
+
+/**
+ * A due date, an estimate and labels, each with its own editor (PLT-136). `open` and
+ * `onOpenChange` show how an app shortcut opens one of them.
+ */
+export function TaskEditors({
+  open = null,
+  onOpenChange,
+  onChange,
+}: {
+  open?: EditorName | null;
+  onOpenChange?: (open: EditorName | null) => void;
+  onChange?: (property: EditorName, value: unknown) => void;
+}) {
+  const [due, setDue] = useState<BusinessDate | null>(day("2026-12-11"));
+  const [estimate, setEstimate] = useState<number | null>(150);
+  const [labels, setLabels] = useState(new Set(["finance"]));
+  const [openEditor, setOpenEditor] = useState<EditorName | null>(open);
+  const chosen = labelOptions.filter(({ id }) => labels.has(id));
+  const state = (name: EditorName) => ({
+    isOpen: openEditor === name,
+    onOpenChange: (isOpen: boolean) => {
+      setOpenEditor(isOpen ? name : null);
+      onOpenChange?.(isOpen ? name : null);
+    },
+  });
+  return (
+    <div
+      role="presentation"
+      onKeyDown={(event) => {
+        const name = ({ d: "date", e: "duration", l: "labels" } as const)[event.key];
+        const isInRow = (event.target as Element).matches(".vps-property-row__button");
+        if (!name || !isInRow) return;
+        event.preventDefault();
+        setOpenEditor(name);
+      }}
+    >
+      <PropertyList aria-label="Task dates and labels">
+        <PropertyRow
+          label="Due date"
+          valueText={due ? dueName(due) : undefined}
+          calendar={{
+            value: due,
+            onChange: (date) => {
+              setDue(date);
+              onChange?.("date", date);
+            },
+            holidays: bankHolidays,
+            clearLabel: "Clear date",
+          }}
+          {...state("date")}
+        >
+          {due ? <DateChip date={due} /> : undefined}
+        </PropertyRow>
+        <PropertyRow
+          label="Estimate"
+          value={estimate === null ? undefined : formatDuration(estimate)}
+          duration={{
+            value: estimate,
+            onChange: (minutes) => {
+              setEstimate(minutes);
+              onChange?.("duration", minutes);
+            },
+            max: 2400,
+          }}
+          {...state("duration")}
+        />
+        <PropertyRow
+          label="Labels"
+          valueText={
+            chosen.length > 0 ? chosen.map(({ label }) => label).join(", ") : undefined
+          }
+          options={labelOptions}
+          selectionMode="multiple"
+          selectedKeys={labels}
+          onSelectionChange={(keys) => {
+            setLabels(keys);
+            onChange?.("labels", [...keys]);
+          }}
+          {...state("labels")}
+        >
+          {chosen.length > 0
+            ? chosen.map((option) => (
+                <LabelChip key={option.id} color={option.color}>
+                  {option.label}
+                </LabelChip>
+              ))
+            : undefined}
+        </PropertyRow>
+      </PropertyList>
+    </div>
+  );
+}
+
 const rowVariants = [
   "read-only",
   "editable",
@@ -285,21 +383,28 @@ export function PropertyRowPage() {
         ["Empty value", "A dash for the eye and the word None for assistive technology."],
         [
           "Editable value",
-          "One button around the value, with no chevron. Hover fills it, pressed and an open menu fill it more, and focus shows the ring. It opens a Menu with one choice selected.",
+          "One button around the value, with no chevron. Hover fills it, pressed and an open menu fill it more, and focus shows the ring. It opens a Menu with one choice selected, or the editor you set: calendar, duration, or options with selectionMode multiple.",
         ],
         ["Read-only value", "Plain content: no button, no tab stop, no hover fill."],
       ]}
-      variantsNote="A read-only row, an editable row, an avatar with a name, a chip, an empty value and a long value."
+      variantsNote="A read-only row, an editable row, an avatar with a name, a chip, an empty value and a long value. Then the other editors: a calendar, a duration field and a menu of several choices. In that list D, E and L open them, as an app shortcut can."
       variants={
-        <SpecimenRow label="rows">
-          <PanelFrame>
-            <PropertyList aria-label="Row variants">
-              {rowVariants.map((variant) => (
-                <Fragment key={variant}>{cell(variant, "default")}</Fragment>
-              ))}
-            </PropertyList>
-          </PanelFrame>
-        </SpecimenRow>
+        <>
+          <SpecimenRow label="rows">
+            <PanelFrame>
+              <PropertyList aria-label="Row variants">
+                {rowVariants.map((variant) => (
+                  <Fragment key={variant}>{cell(variant, "default")}</Fragment>
+                ))}
+              </PropertyList>
+            </PanelFrame>
+          </SpecimenRow>
+          <SpecimenRow label="date, duration and several choices">
+            <PanelFrame>
+              <TaskEditors />
+            </PanelFrame>
+          </SpecimenRow>
+        </>
       }
       statesNote="Default, hover, pressed, focus-visible and disabled for each kind of value. The states belong to the editable button; a read-only row stays as it is. Hover, pressed and focus-visible are held here for the picture."
       states={<PropertyRowStateMatrix />}
@@ -309,7 +414,15 @@ export function PropertyRowPage() {
         ["Arrow Down and Arrow Up", "Move between the choices of the open menu."],
         ["Enter", "Chooses the focused choice and closes the menu."],
         ["Type a letter", "Moves to the next choice that starts with it."],
-        ["Escape", "Closes the menu and returns focus to the value."],
+        [
+          "In a calendar",
+          "The arrow keys move by day and week, Page Up and Page Down by month, and Enter chooses the day.",
+        ],
+        [
+          "In a duration",
+          "Enter saves and closes. Leaving the field saves too. A value that cannot be read keeps it open.",
+        ],
+        ["Escape", "Closes the editor without a change and returns focus to the value."],
       ]}
       accessibility={[
         "The list is a dl: each label is a dt and each value a dd, so a screen reader pairs them.",

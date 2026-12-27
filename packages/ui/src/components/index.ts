@@ -109,7 +109,12 @@ export { GroupBand } from "./GroupBand";
 export type { GroupBandProps } from "./GroupBand";
 export { PropertyList, PropertyRow } from "./PropertyRow";
 export type {
+  DatePropertyRowProps,
+  DurationPropertyRowProps,
   EditablePropertyRowProps,
+  MultiplePropertyRowProps,
+  PropertyCalendar,
+  PropertyDuration,
   PropertyListProps,
   PropertyOption,
   PropertyRowProps,
@@ -122,7 +127,15 @@ export type {
   InboxItemProps,
   InboxListProps,
 } from "./InboxItem";
-export { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "./Table";
+export {
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableGroup,
+  TableHeader,
+  TableRow,
+} from "./Table";
 export type {
   TableAlign,
   TableBodyProps,
@@ -130,6 +143,7 @@ export type {
   TableColumnProps,
   TableHeaderProps,
   TableProps,
+  TableGroupProps,
   TableRowProps,
   TableSelectionMode,
 } from "./Table";
