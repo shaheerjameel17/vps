@@ -5,6 +5,18 @@ Breaking changes are marked **BREAKING**.
 
 ## Unreleased
 
+Components and fixes that the prototype asked for (`ENG-006` r25 §23). Every new prop is optional and nothing is removed or renamed.
+
+### Added
+
+- **`DurationField` `allowsNegative` (`PLT-154`):** takes `-2h` for a change to an amount and shows it as "−2 h". Without it, a negative duration is still an error. `parseDuration` has the same option.
+
+### Changed behaviour
+
+These are the only changes an existing screen can notice without a new prop (§23.3).
+
+- **`DurationField` (`PLT-154`):** Enter commits the typed value before the form submits, also when the form keeps the value in its own state. Outside a form, Enter commits as leaving the field does. A decimal comma, `1,5`, is read as `1.5`.
+
 ## 0.3.0 - 2026-12-26
 
 Quieter chrome, solid avatars and softer panels (`ENG-006` r24 §22). Every new prop is optional and nothing is removed or renamed, so code written for 0.2.1 compiles as it is. The look changes in many places.

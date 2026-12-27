@@ -27,7 +27,7 @@ export type { TextAreaProps, TextFieldProps } from "./TextField";
 export { DurationField } from "./DurationField";
 export type { DurationFieldProps } from "./DurationField";
 export { formatDuration, parseDuration } from "./duration";
-export type { DurationStyle } from "./duration";
+export type { DurationStyle, ParseDurationOptions } from "./duration";
 export { DatePicker } from "./DatePicker";
 export type { DateHoliday, DatePickerProps, DatePickerSize } from "./DatePicker";
 export { DateRangePicker } from "./DateRangePicker";

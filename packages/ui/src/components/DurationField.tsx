@@ -1,11 +1,11 @@
-// Duration field (Linear ENG-006 §6, §19.4, §19.7, §20.2; DOM-006, DOM-008; ADR-013; PLT-97, PLT-115, PLT-121).
+// Duration field (Linear ENG-006 §6, §19.4, §19.7, §20.2; DOM-006, DOM-008; ADR-013; PLT-97, PLT-115, PLT-121, PLT-154).
 // Text input accepting `1:30`, `1.5` (hours), `90m`, `1h 30m`, `2h`, `0:45`; stores integer
 // minutes, formats with `formatDuration` on blur/submit, submits canonical minutes via a hidden
 // input (updated synchronously on capture-phase `submit`), and handles owning-form `reset`.
-import { useEffect, useRef, useState, type FocusEvent } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { Input, TextField as AriaTextField } from "react-aria-components";
 import type { ValidationBehavior, ValidationResult } from "../types";
-import { formatDuration, parseDuration } from "./duration";
+import { formatDuration, MAX_DURATION_MINUTES, parseDuration } from "./duration";
 import { type FieldTextProps } from "./Field";
 import { FieldBox } from "./internal/FieldBox";
 import { FieldShell, normalizeValidationError } from "./internal/FieldShell";
@@ -15,12 +15,14 @@ export interface DurationFieldProps extends FieldTextProps {
   value?: number | null;
   /** Uncontrolled initial duration in integer minutes, or `null` when empty. */
   defaultValue?: number | null;
-  /** Called with integer minutes when committed on blur or submit, or `null` when cleared. */
+  /** Called with integer minutes when committed on blur, Enter or submit, or `null` when cleared. */
   onChange?: (minutes: number | null) => void;
-  /** Minimum allowed duration in integer minutes. Defaults to `0`. */
+  /** Minimum allowed duration in integer minutes. Defaults to `0`, or to no limit with `allowsNegative`. */
   min?: number;
   /** Maximum allowed duration in integer minutes. */
   max?: number;
+  /** Accept a negative duration such as `-2h`, for a change to a budget. Off unless set. */
+  allowsNegative?: boolean;
   placeholder?: string;
   isDisabled?: boolean;
   isReadOnly?: boolean;
@@ -40,6 +42,13 @@ type DraftEvaluation =
   | { status: "valid"; minutes: number | null }
   | { status: "invalid"; draft: string; error: string };
 
+/** A form submit put off until the parent has the typed value. */
+interface HeldSubmit {
+  form: HTMLFormElement;
+  submitter: HTMLElement | null;
+  minutes: number | null;
+}
+
 function formatInitial(minutes: number | null | undefined): string {
   return minutes !== null && minutes !== undefined ? formatDuration(minutes) : "";
 }
@@ -56,8 +65,9 @@ export function DurationField({
   value,
   defaultValue,
   onChange,
-  min = 0,
+  min,
   max,
+  allowsNegative = false,
   placeholder = "1:30, 1.5, or 90m",
   isDisabled,
   isReadOnly,
@@ -93,6 +103,9 @@ export function DurationField({
   const inputRef = useRef<HTMLInputElement>(null);
   const hiddenInputRef = useRef<HTMLInputElement>(null);
   const latestCommittedRef = useRef<number | null>(committedMinutes);
+  // A submit that waits for a controlled parent to render the value just committed (PLT-154).
+  const [heldSubmit, setHeldSubmit] = useState<HeldSubmit | null>(null);
+  const resumedSubmitRef = useRef<HeldSubmit | null>(null);
 
   useEffect(() => {
     if (!isControlled) return;
@@ -105,7 +118,9 @@ export function DurationField({
     }
   }, [isControlled, value]);
 
-  const effectiveMin = Math.max(0, Math.round(min));
+  const effectiveMin = allowsNegative
+    ? Math.round(min ?? -MAX_DURATION_MINUTES)
+    : Math.max(0, Math.round(min ?? 0));
   const effectiveMax = max !== undefined ? Math.round(max) : undefined;
   const displayText = draftText ?? formatInitial(committedMinutes);
 
@@ -117,7 +132,7 @@ export function DurationField({
       }
       return { status: "valid", minutes: null };
     }
-    const parsed = parseDuration(trimmed);
+    const parsed = parseDuration(trimmed, { allowsNegative });
     if (parsed === null) {
       return {
         status: "invalid",
@@ -190,6 +205,13 @@ export function DurationField({
     onBlur?.(event);
   };
 
+  // Enter commits. In a form the submit listener does it, for the button and Enter alike.
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    if (isReadOnly || isDisabled || event.currentTarget.form) return;
+    applyDraftResult(evaluateDraft(displayText), { notifyIfUnchanged: false });
+  };
+
   // Latest form handlers kept in a ref so the owning-form listeners stay attached without
   // re-subscribing on every keystroke (audit B-02, PLT-121).
   const formHandlersRef = useRef<{
@@ -205,16 +227,32 @@ export function DurationField({
     formHandlersRef.current = {
       onSubmit(event: SubmitEvent) {
         if (isReadOnly || isDisabled) return;
-        const result = evaluateDraft(displayText);
+        const resumed = resumedSubmitRef.current;
+        resumedSubmitRef.current = null;
+        const result: DraftEvaluation = resumed
+          ? { status: "valid", minutes: resumed.minutes }
+          : evaluateDraft(displayText);
         if (result.status === "invalid") {
           applyDraftResult(result, { notifyIfUnchanged: false });
           event.preventDefault();
           event.stopPropagation();
           return;
         }
-        const nextCanonical = formatCanonical(result.minutes);
+        // A controlled form reads its own state in `onSubmit`, and React has not rendered the
+        // new value yet. Commit it, and submit again from the effect below once it has.
+        if (isControlled && !resumed && result.minutes !== committedMinutes) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          setHeldSubmit({
+            form: event.currentTarget as HTMLFormElement,
+            submitter: event.submitter ?? null,
+            minutes: result.minutes,
+          });
+          applyDraftResult(result, { notifyIfUnchanged: false });
+          return;
+        }
         if (hiddenInputRef.current) {
-          hiddenInputRef.current.value = nextCanonical;
+          hiddenInputRef.current.value = formatCanonical(result.minutes);
           if (isControlled) {
             queueMicrotask(() => {
               if (hiddenInputRef.current) {
@@ -225,7 +263,7 @@ export function DurationField({
             });
           }
         }
-        applyDraftResult(result, { notifyIfUnchanged: false });
+        if (!resumed) applyDraftResult(result, { notifyIfUnchanged: false });
       },
       onReset() {
         setDraftText(null);
@@ -262,6 +300,25 @@ export function DurationField({
       form.removeEventListener("reset", handleReset);
     };
   }, []);
+
+  useEffect(() => {
+    if (!heldSubmit) return undefined;
+    const { form, submitter } = heldSubmit;
+    const resume = () => {
+      resumedSubmitRef.current = heldSubmit;
+      if (submitter) form.requestSubmit(submitter);
+      else form.requestSubmit();
+      // The submit listener takes it, so what is left was never dispatched.
+      const isIgnored = resumedSubmitRef.current !== null;
+      resumedSubmitRef.current = null;
+      return !isIgnored;
+    };
+    if (resume()) return undefined;
+    // After a real Enter or click React renders while the held submit event is still being
+    // dispatched, and a form ignores `requestSubmit` until that is over.
+    const timer = setTimeout(resume);
+    return () => clearTimeout(timer);
+  }, [heldSubmit]);
 
   const liveValidateError =
     validate && draftText === null
@@ -300,6 +357,7 @@ export function DurationField({
             ref={inputRef}
             className="vps-control"
             inputMode="text"
+            onKeyDown={handleKeyDown}
             placeholder={placeholder}
           />
         </FieldBox>

@@ -1,4 +1,4 @@
-// Components / Duration field (PLT-97). Purpose, anatomy, variants, parsing table, states,
+// Components / Duration field (PLT-97, PLT-154). Purpose, anatomy, variants, parsing table, states,
 // keyboard, accessibility, do and don't, tokens used (Linear ENG-006 §6, §8, §19.6, §19.7;
 // DOM-006, DOM-008; ADR-013).
 import { border, color, DurationField, radius, type } from "@vps/ui";
@@ -27,7 +27,7 @@ const parseExamples = [
     input: "1.5",
     result: "90",
     formatted: "1 h 30 m",
-    note: "Bare numbers mean hours (rounded to integer minutes).",
+    note: "Bare numbers mean hours (rounded to integer minutes). A decimal comma, 1,5, reads the same.",
   },
   { input: "90m", result: "90", formatted: "1 h 30 m", note: "Explicit minutes." },
   {
@@ -49,7 +49,7 @@ const parseExamples = [
     input: "-30m, -1:30",
     result: "null (invalid)",
     formatted: "Error",
-    note: "Negative durations are rejected.",
+    note: "Negative durations are rejected, unless allowsNegative is set.",
   },
   {
     input: "99999999h",
@@ -111,7 +111,7 @@ export function DurationFieldPage() {
     <UsagePage
       title="Duration field"
       summary="A text input for estimates and logged time. Accepts 1:30, 1.5 (hours), and 90m, stores integer minutes, and formats with the shared duration formatter on blur."
-      links="Linear ENG-006 §6, §8, §19.6, §19.7 · DOM-006 · DOM-008 · ADR-013 · PLT-97"
+      links="Linear ENG-006 §6, §8, §19.6, §19.7 · DOM-006 · DOM-008 · ADR-013 · PLT-97 · PLT-154"
       purposeNote="Use Duration field whenever a user enters effort, an estimate, or logged time. Values are stored as integer minutes (DOM-006, DOM-008) and bare decimals such as 1.5 mean 1.5 hours."
       purpose={
         <FieldFrame>
@@ -155,6 +155,16 @@ export function DurationFieldPage() {
                 min={15}
                 max={480}
                 defaultValue={120}
+              />
+            </FieldFrame>
+          </SpecimenRow>
+          <SpecimenRow label="allowsNegative">
+            <FieldFrame>
+              <DurationField
+                label="Change to the budget"
+                description="8h adds hours, -8h takes them away."
+                allowsNegative
+                defaultValue={-480}
               />
             </FieldFrame>
           </SpecimenRow>
@@ -202,6 +212,10 @@ export function DurationFieldPage() {
           "Blur (Tab out)",
           "Parses the input, commits integer minutes, and formats the display.",
         ],
+        [
+          "Enter",
+          "Commits the typed value first, then submits the form with it. The form may be controlled or not.",
+        ],
       ]}
       accessibility={[
         "Built on React Aria TextField, wiring label, description, aria-invalid, and error message.",
@@ -215,6 +229,7 @@ export function DurationFieldPage() {
       dontItems={[
         "Do not store decimal hours in domain state (DOM-006).",
         "Do not omit a visible label.",
+        "Do not set allowsNegative for an estimate or logged time. It is for a change to an amount.",
       ]}
       stylesheets={[
         stylesheetOf("Field"),
