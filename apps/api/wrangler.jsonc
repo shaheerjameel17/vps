@@ -1,0 +1,16 @@
+{
+  // One Worker serves the API and the web app (ADR-007). It runs locally only: there is no
+  // account id, route or real database id here, and nothing is ever deployed from this file.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vps",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "send_metrics": false,
+  // `pnpm dev` supplies the local connection strings (ENG-001 §5).
+  "hyperdrive": [
+    { "binding": "DATABASE", "id": "local-only" },
+    { "binding": "DATABASE_MAINTENANCE", "id": "local-only" },
+  ],
+  "triggers": { "crons": ["* * * * *"] },
+}

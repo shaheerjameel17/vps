@@ -18,6 +18,7 @@ dist/
 coverage/
 .turbo/
 .release/
+.wrangler/
 
 # Local docs-site screenshots (PLT-40)
 apps/docs/screenshots/

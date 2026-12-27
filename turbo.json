@@ -17,7 +17,7 @@
       "dependsOn": ["^build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/{packages,server}/**/*.ts",
+        "$TURBO_ROOT$/{packages,server}/**/*.{ts,tsx}",
         "!**/.turbo/**"
       ],
       "outputs": []
@@ -33,7 +33,12 @@
       "outputs": []
     },
     "//#typecheck:root": {
-      "inputs": ["tsconfig.json", "*.ts", "ops/**/*.ts", "{packages,server}/**/*.ts"],
+      "inputs": [
+        "tsconfig.json",
+        "*.ts",
+        "ops/**/*.ts",
+        "{apps,packages,server}/**/*.ts"
+      ],
       "outputs": []
     },
     "//#lint": {
@@ -46,6 +51,14 @@
         "!**/.turbo/**",
         "!design-reference/**",
         "!pnpm-lock.yaml"
+      ],
+      "outputs": []
+    },
+    "//#openapi:check": {
+      "inputs": [
+        "apps/api/{src,scripts}/**",
+        "apps/api/openapi.json",
+        "packages/contracts/**"
       ],
       "outputs": []
     },

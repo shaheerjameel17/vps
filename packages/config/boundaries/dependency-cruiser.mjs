@@ -40,9 +40,36 @@ export default {
     {
       name: "server-packages-contracts-only",
       severity: "error",
-      comment: "The only package a server module may import is contracts (ENG-001 §2).",
-      from: { path: "^server/" },
+      comment:
+        "The only package a server module may import is contracts; its tests may also import test-kit (ENG-001 §2).",
+      from: { path: "^server/", pathNot: "^server/(vps|platform)/[^/]+/tests/" },
       to: { path: "^(packages|apps)/", pathNot: "^packages/contracts/" },
+    },
+    {
+      name: "server-tests-contracts-and-test-kit",
+      severity: "error",
+      comment:
+        "The tests of a server module may import only contracts and test-kit (ENG-001 §2).",
+      from: { path: "^server/(vps|platform)/[^/]+/tests/" },
+      to: { path: "^(packages|apps)/", pathNot: "^packages/(contracts|test-kit)/" },
+    },
+    {
+      name: "test-kit-in-tests-only",
+      severity: "error",
+      comment: "Production code never imports test-kit (ENG-001 §2).",
+      from: {
+        path: "^(apps|packages|server)/",
+        pathNot: "(^packages/test-kit/|/tests/)",
+      },
+      to: { path: "^packages/test-kit/" },
+    },
+    {
+      name: "cloudflare-worker-entry-only",
+      severity: "error",
+      comment:
+        "Cloudflare types and bindings are read only in the Worker entry (ADR-007 §6).",
+      from: { pathNot: "^apps/api/src/worker\\.ts$" },
+      to: { path: ["node_modules/@cloudflare/", "^cloudflare:", "^@cloudflare/"] },
     },
     {
       name: "contracts-ui-not-domain",

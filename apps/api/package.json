@@ -1,0 +1,23 @@
+{
+  "name": "@vps/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "1.7.0",
+    "@vps/contracts": "workspace:*",
+    "@vps/server-platform": "workspace:*",
+    "hono": "5.0.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261223.1",
+    "@vps/api-client": "workspace:*",
+    "@vps/config": "workspace:*",
+    "@vps/test-kit": "workspace:*",
+    "wrangler": "4.171.1"
+  }
+}
