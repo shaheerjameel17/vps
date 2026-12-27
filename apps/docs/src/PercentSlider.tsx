@@ -95,7 +95,7 @@ export function PercentSliderPage() {
       ]}
       accessibility={[
         "Built on React Aria Slider with a native range input and aria-valuetext.",
-        'The percentage readout uses an output element with aria-live="polite" so changes are announced.',
+        "The value is announced once, by the slider itself. The number beside the label is for the eye.",
         "Track border, filled bar, and thumb border meet 3:1 contrast in both Light and Dark themes.",
       ]}
       doItems={[

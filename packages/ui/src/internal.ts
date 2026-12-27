@@ -80,7 +80,6 @@ export { formatDuration, parseDuration } from "./components/duration";
 export type { DurationStyle } from "./components/duration";
 export {
   buildHolidayMap,
-  clampBusinessDate,
   fromCalendarDate,
   orderDateRange,
   toCalendarDate,

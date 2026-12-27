@@ -66,3 +66,10 @@
   gap: var(--space-8);
   padding: var(--space-4) var(--space-8) var(--space-8);
 }
+
+/* Touch screens get the mobile target (ENG-006 §8). */
+@media (pointer: coarse) {
+  .vps-composer__text {
+    min-block-size: var(--size-touch);
+  }
+}

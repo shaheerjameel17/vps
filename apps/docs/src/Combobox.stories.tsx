@@ -364,9 +364,8 @@ export const LeavingUnmatchedText: Story = {
     const input = within(canvasElement).getByRole("combobox", { name: /Owner/ });
     await userEvent.clear(input);
     await userEvent.type(input, "nobody here");
-    await expect(
-      await within(document.body).findByText("No results"),
-    ).toBeInTheDocument();
+    const list = await within(document.body).findByRole("listbox");
+    await expect(await within(list).findByText("No results")).toBeInTheDocument();
     await userEvent.tab();
     await waitFor(() => expect(input).toHaveValue("Ananya Rao"));
     await expect(args.onSelectionChange).not.toHaveBeenCalled();

@@ -15,7 +15,7 @@ describe("ENG-006 §5, §8 skeleton rows", () => {
   });
 
   it("shimmers with a motion token, without a gradient, and is still under reduced motion", () => {
-    expect(css).toMatch(/animation: vps-skeleton-pulse calc\(var\(--motion-slow\)/);
+    expect(css).toMatch(/animation: vps-skeleton-pulse var\(--motion-spin\)/);
     expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*animation: none;/);
     expect(css).not.toContain("gradient");
   });

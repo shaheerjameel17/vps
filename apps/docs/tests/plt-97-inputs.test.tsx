@@ -161,7 +161,9 @@ describe("PLT-97 PercentSlider", () => {
     );
     expect(html).toContain('type="range"');
     expect(html).toContain("<output");
-    expect(html).toContain('aria-live="polite"');
+    // The slider announces its own value, so the readout stays quiet (PLT-118).
+    expect(html).toContain('aria-live="off"');
+    expect(html).toMatch(/aria-valuetext="\d+%"/);
     expect(html).toContain("40%");
     expect(html).toContain('data-disabled="true"');
   });

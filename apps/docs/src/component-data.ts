@@ -2,11 +2,14 @@
 // stylesheet, so the "Tokens used" table cannot drift from the code.
 import { tokenNames } from "@vps/ui";
 
-const sheets = import.meta.glob("../../../packages/ui/src/components/*.css", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-}) as Record<string, string>;
+const sheets = import.meta.glob(
+  "../../../packages/ui/src/components/{*,internal/*}.css",
+  {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  },
+) as Record<string, string>;
 
 /** A component's stylesheet by name: "Button", "Tooltip" or "Keycap". */
 export function stylesheetOf(component: string): string {

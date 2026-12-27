@@ -426,20 +426,6 @@
     opacity: 1;
   }
 }
-.vps-table__check-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1 1 auto;
-  align-self: stretch;
-  min-block-size: var(--space-24);
-  margin: 0;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  outline: none;
-  cursor: pointer;
-}
 /* An unchecked box on the current row's fill (bg.pressed) draws its border in the muted icon
    colour: border.field is 2.8:1 on that fill in Light, under the 3:1 of §8. A checked box keeps
    the accent. */

@@ -21,30 +21,32 @@ import { Announcement } from "./Announcement";
 import { Button } from "./Button";
 import { useControlledState } from "./internal/useControlledState";
 import { List, ListRow, type ListRowProps, type ListSelectionMode } from "./List";
+import { enabledKeysIn } from "./selection";
 
 function toKeySet(selection: Selection | undefined): Set<string> {
   if (!selection || selection === "all") return new Set();
   return new Set(selection);
 }
 
-function countSelectableRows(children: ReactNode, disabled: Set<string>): number {
-  let count = 0;
+/** The keys of the rows that can be checked, those in a collapsed group included. */
+function selectableKeys(children: ReactNode, disabled: Set<string>): Key[] {
+  const keys: Key[] = [];
   for (const child of Children.toArray(children)) {
     if (!isValidElement(child)) continue;
     if (child.type === ListRow) {
       const props = child.props as Partial<ListRowProps>;
       const id = props.id !== undefined ? String(props.id) : "";
       if (!props.isDisabled && (!id || !disabled.has(id))) {
-        count += 1;
+        keys.push(id);
       }
       continue;
     }
     const nested = (child.props as { children?: ReactNode } | null)?.children;
     if (nested !== undefined) {
-      count += countSelectableRows(nested, disabled);
+      keys.push(...selectableKeys(nested, disabled));
     }
   }
-  return count;
+  return keys;
 }
 
 function defaultFormatSelectedCount(count: number): string {
@@ -115,7 +117,7 @@ export function GroupedList({
 }: GroupedListProps) {
   const [effectiveKeys, setEffectiveKeys] = useControlledState<Selection>(
     selectedKeys,
-    () => toKeySet(defaultSelectedKeys),
+    () => defaultSelectedKeys ?? new Set<string>(),
     onSelectionChange as ((value: Selection) => void) | undefined,
   );
   const containerRef = useRef<HTMLDivElement>(null);
@@ -123,7 +125,7 @@ export function GroupedList({
   const disabledSet = new Set(disabledKeys ? [...disabledKeys].map(String) : []);
   const selectedCount =
     effectiveKeys === "all"
-      ? countSelectableRows(children, disabledSet)
+      ? selectableKeys(children, disabledSet).length
       : toKeySet(effectiveKeys).size;
 
   const prevCountRef = useRef<number>(selectedCount);
@@ -138,6 +140,14 @@ export function GroupedList({
   }, [selectedCount, formatSelectionAnnouncement]);
 
   const handleSelectionChange = (next: Set<string>) => {
+    // The list knows only the rows it shows. Unchecking one of "all" leaves the rows of a
+    // collapsed group checked, as the count says (A-37).
+    if (effectiveKeys === "all" && next.size > 0) {
+      const shown = new Set(enabledKeysIn(containerRef.current, ".vps-list-row"));
+      for (const key of selectableKeys(children, disabledSet)) {
+        if (key && !shown.has(key)) next.add(key);
+      }
+    }
     setEffectiveKeys(next);
   };
 

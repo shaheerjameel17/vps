@@ -156,7 +156,7 @@ export const defaultAvatarGroupMax = 3;
 /** "2 more": the count of the people the group does not show. */
 export const defaultOverflowLabel = (hidden: number) => `${hidden} more`;
 
-/** What the "+N" shows. Three characters are the most a circle holds, so 100 or more is "99+". */
+/** What the "+N" shows: at most three characters, so 100 or more is "99+". */
 export const overflowText = (hidden: number) => (hidden > 99 ? "99+" : `+${hidden}`);
 
 /** Stacked row of avatars with an overflow count badge when exceeding `max`. */
@@ -184,7 +184,6 @@ export function AvatarGroup({
         <span
           className="vps-avatar vps-avatar--overflow"
           data-size={size}
-          data-chars={text.length}
           role="img"
           aria-label={overflowLabel(hidden.length)}
           // The names are in the tooltip; the accessible name stays short.

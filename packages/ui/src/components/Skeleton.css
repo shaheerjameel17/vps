@@ -20,8 +20,8 @@
   inline-size: calc(var(--space-64) * 2);
   background: var(--color-bg-pressed);
   border-radius: var(--radius-pill);
-  animation: vps-skeleton-pulse calc(var(--motion-slow) * 4) var(--motion-easing-standard)
-    infinite alternate;
+  animation: vps-skeleton-pulse var(--motion-spin) var(--motion-easing-standard) infinite
+    alternate;
 }
 
 /* Table: four columns. */

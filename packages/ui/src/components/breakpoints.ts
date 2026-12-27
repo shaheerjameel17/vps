@@ -13,3 +13,6 @@ export const objectPageStackWidth = 720;
 
 /** ViewToolbar inline-size threshold (px) below which secondary toggles collapse into the overflow menu. */
 export const viewToolbarCollapseWidth = 400;
+
+/** The widest MultiSelect field (px) that puts its chips and its text on separate lines. */
+export const multiSelectNarrowWidth = 280;

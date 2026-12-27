@@ -167,7 +167,8 @@
     opacity: 1;
   }
 }
-.vps-list-row__check-button {
+.vps-list-row__check-button,
+.vps-table__check-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;

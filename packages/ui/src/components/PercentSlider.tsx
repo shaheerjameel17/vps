@@ -39,6 +39,8 @@ export interface PercentSliderProps {
   name?: string;
 }
 
+/** The slider says "40%", not "40". */
+const percentFormat: Intl.NumberFormatOptions = { style: "unit", unit: "percent" };
 const MIN_PERCENT = 0;
 const MAX_PERCENT = 100;
 
@@ -106,6 +108,7 @@ export function PercentSlider({
       minValue={MIN_PERCENT}
       maxValue={MAX_PERCENT}
       step={step}
+      formatOptions={percentFormat}
       value={currentValue}
       onChange={handleChange}
       onChangeEnd={handleChangeEnd}
@@ -122,7 +125,7 @@ export function PercentSlider({
       >
         <div className="vps-percent-slider__header">
           <Label>{label}</Label>
-          <AriaSliderOutput className="vps-percent-slider__output" aria-live="polite">
+          <AriaSliderOutput className="vps-percent-slider__output">
             {({ state }) => `${state.getThumbValue(0)}%`}
           </AriaSliderOutput>
         </div>
@@ -134,11 +137,7 @@ export function PercentSlider({
                 className="vps-percent-slider__fill"
                 style={{ inlineSize: `${state.getThumbPercent(0) * 100}%` }}
               />
-              <AriaSliderThumb
-                name={name}
-                aria-valuetext={`${state.getThumbValue(0)}%`}
-                className="vps-percent-slider__thumb"
-              />
+              <AriaSliderThumb name={name} className="vps-percent-slider__thumb" />
             </>
           )}
         </AriaSliderTrack>

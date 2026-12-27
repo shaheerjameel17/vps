@@ -33,6 +33,7 @@
 @import "./components/DateRangePicker.css";
 @import "./components/SegmentedControl.css";
 @import "./components/PercentSlider.css";
+@import "./components/internal/chip.css";
 @import "./components/FilterChip.css";
 @import "./components/SelectionChip.css";
 @import "./components/LabelChip.css";

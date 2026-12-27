@@ -23,6 +23,7 @@ Components and fixes that the prototype asked for (`ENG-006` r25 §23). Every ne
 - **`WeekGrid` (`PLT-141`):** a week of time, Monday to Sunday, with one duration per cell (`1:30`, `1.5`, `90m`), a checkbox per row such as Billable, and totals against the capacity that the app passes. Tab goes to the next day, the arrows and Enter move between cells, and a locked week or row can only be read.
 - **`Board` `onMove` and `canMove` (`PLT-131`):** cards move between columns and within one, by pointer, touch or keyboard (Alt+Enter picks a card up, Tab and the arrows choose the place, Enter drops it, Escape cancels). `onMove` hears the card, the column's `id` and the place in it, and the app applies the move. It can return `false`, or a promise of it, to refuse. Without `onMove` nothing changes.
 - **`TableGroup` (`PLT-137`):** group rows in a `Table`, each with a label, a count and a collapse, under the one column header. The arrow keys go through all groups, and a heading is never part of the selection. A table with groups is a `treegrid`; one without stays a `grid`.
+- **`VultoProvider` `holidays` (`PLT-118`):** the holidays every calendar marks, set once. A picker with `holidays` of its own uses those.
 - **`Avatar` `isUnfilled` (`PLT-143`):** a dashed circle for a seat that nobody has yet. `PlannerGrid` uses it for unfilled rows.
 - **`ObjectPageSection` `isCollapsible` (`PLT-144`):** the heading closes and opens the section, and `actions` stay. `isExpanded`, `defaultExpanded` and `onExpandedChange` work as on `PanelSection`.
 - **`Tooltip` `rows` (`PLT-147`):** a few rows of label and value under the label, with figures that line up. They are part of the trigger's description.
@@ -31,7 +32,7 @@ Components and fixes that the prototype asked for (`ENG-006` r25 §23). Every ne
 
 ### Changed behaviour
 
-These are the only changes an existing screen can notice without a new prop (§23.3).
+These are the only changes an existing screen can notice without a new prop (§23.3 and the audit clean-up, `PLT-118`).
 
 - **`DurationField` (`PLT-154`):** Enter commits the typed value before the form submits, also when the form keeps the value in its own state. Outside a form, Enter commits as leaving the field does. A decimal comma, `1,5`, is read as `1.5`.
 - **`Combobox` (`PLT-149`):** while you type, the first match is highlighted, so Enter picks it. The field shows the chosen item's label however the item was chosen, also when `selectedKey` is set from outside, so `defaultInputValue` is not needed for that any more. Leaving the field with other text in it, or closing the list with Escape, brings the label back, or clears the text when nothing is chosen. Clear and a second Escape still remove the choice.
@@ -40,6 +41,11 @@ These are the only changes an existing screen can notice without a new prop (§2
 - **Row keys (`PLT-132`):** in `List`, `GroupedList`, `Table`, `Board`, `InboxList` and `PlannerGrid`, J and K move like Arrow Down and Arrow Up, and X toggles the selection of the focused row where selection is on. In `PlannerGrid`, X selects the focused cell without opening it. Typing any other letter no longer moves the focus, so an app shortcut can act on the focused row. The keys do nothing in a text field, and menus, `Select` and `Combobox` keep their type-ahead.
 - **`PlannerGrid` unfilled rows (`PLT-150`):** a row of kind `unfilled` shows the hours that are needed ("16 h") in a dashed cell, not a share of capacity in the load colours. The legend says "Unfilled need".
 - **`StatusLabel` (`PLT-151`):** the warning dot is orange and the danger dot is red in both themes. They were nearly the same colour.
+- **`GroupedList` (`PLT-118`):** with `"all"` selected, unchecking one row keeps the rows of a collapsed group selected, and `defaultSelectedKeys="all"` works.
+- **`PercentSlider` (`PLT-118`):** the value is announced once, as "40%".
+- **`DatePicker` and `DateRangePicker` (`PLT-118`):** the month buttons and the preset group are named in German and Arabic too, not only in English.
+- **`AvatarGroup` (`PLT-118`):** the "+N" keeps the size of the initials and widens, where it used to shrink to under 5 px.
+- **Touch screens (`PLT-118`):** checkboxes, radios, switches, the buttons and options of `Combobox` and `MultiSelect`, calendars and the remove button of a chip are 44 px targets. A mouse sees no change.
 
 ## 0.3.0 - 2026-12-26
 

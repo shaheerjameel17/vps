@@ -108,7 +108,7 @@ export function FilterChipPage() {
         "Put a long sentence in the label.",
         "Show a count of zero.",
       ]}
-      stylesheets={[stylesheetOf("FilterChip")]}
+      stylesheets={[stylesheetOf("internal/chip"), stylesheetOf("FilterChip")]}
     />
   );
 }

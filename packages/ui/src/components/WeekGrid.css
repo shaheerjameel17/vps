@@ -186,3 +186,11 @@
 .vps-week-grid__note[data-kind="invalid"] {
   color: var(--color-status-danger-text);
 }
+
+/* Touch screens get the mobile target (ENG-006 §8). */
+@media (pointer: coarse) {
+  .vps-week-grid .vps-checkbox__button {
+    min-inline-size: var(--size-touch);
+    min-block-size: var(--size-touch);
+  }
+}

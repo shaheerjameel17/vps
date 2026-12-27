@@ -30,6 +30,8 @@ import {
   type DatePickerSize,
   type DateRange,
   type DateRangePreset,
+  firstDayOfWeek,
+  useCalendarStrings,
 } from "./datePickerShared";
 import { type FieldTextProps } from "./Field";
 import { FieldBox } from "./internal/FieldBox";
@@ -178,13 +180,14 @@ export function DateRangePicker({
     }
   };
 
+  const strings = useCalendarStrings();
   return (
     <AriaDateRangePicker
       {...behaviour}
       className="vps-field vps-date-picker vps-date-range-picker"
       data-kind="date-range-picker"
       data-size={size}
-      firstDayOfWeek="mon"
+      firstDayOfWeek={firstDayOfWeek}
       value={draft ? draft.range : calendarRange}
       onChange={handleChange}
       onBlur={() => {
@@ -230,7 +233,7 @@ export function DateRangePicker({
               <div
                 className="vps-date-range-picker__presets"
                 role="group"
-                aria-label="Date range presets"
+                aria-label={strings.format("presets")}
               >
                 {presets.map((preset) => {
                   const ordered = orderDateRange(preset.range);
@@ -271,7 +274,7 @@ export function DateRangePicker({
                 })}
               </div>
             ) : null}
-            <RangeCalendar className="vps-calendar" firstDayOfWeek="mon">
+            <RangeCalendar className="vps-calendar" firstDayOfWeek={firstDayOfWeek}>
               <CalendarGridView holidays={holidays} isNonWorkingDay={isNonWorkingDay} />
             </RangeCalendar>
           </div>
