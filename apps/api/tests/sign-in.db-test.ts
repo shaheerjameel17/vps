@@ -496,6 +496,31 @@ describe("other ways to run", () => {
     }
   });
 
+  it("PLT-174 staging mails the allowed recipients only", async () => {
+    const staging = await startProduct({
+      settings: {
+        VPS_ENV: "staging",
+        VPS_BASE_URL: "https://staging.example.com",
+        SIGN_UP_OPEN: "true",
+        MAIL_ALLOWED_RECIPIENTS: "someone@example.com",
+      },
+    });
+    try {
+      for (const email of ["someone@example.com", "stranger@example.org"]) {
+        await staging.visitor().auth(auth.signUp, { name: "Somebody", email, password });
+      }
+      await staging.settled();
+      expect(staging.mailbox.messages.map(({ to }) => to)).toEqual([
+        "someone@example.com",
+      ]);
+      const dropped = staging.lines.filter(({ event }) => event === "mail.dropped");
+      expect(dropped).toHaveLength(1);
+      expect(JSON.stringify(staging.lines)).not.toMatch(/stranger|someone/);
+    } finally {
+      await staging.stop();
+    }
+  });
+
   it.each(["test", "staging", "production"])(
     "ARC-007 §2 names every cookie __Host- in mode %s",
     async (mode) => {
@@ -504,6 +529,7 @@ describe("other ways to run", () => {
           VPS_ENV: mode,
           VPS_BASE_URL: "https://app.example.com",
           SIGN_UP_OPEN: "true",
+          MAIL_ALLOWED_RECIPIENTS: "someone@example.com",
         },
       });
       try {

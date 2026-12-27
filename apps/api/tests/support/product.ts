@@ -13,6 +13,7 @@ import {
   createTestDatabase,
   openMailbox,
   seedPassword,
+  type Mail,
   type Mailbox,
   type SeedOrganization,
   type TestDatabase,
@@ -37,12 +38,17 @@ export async function startProduct(
   const database: TestDatabase = await createTestDatabase();
   const mailbox: Mailbox = await openMailbox();
   const lines: LogEntry[] = [];
+  // The mail catcher is for local work only. Elsewhere a mail goes through the host's binding.
+  const isLocal = ["local", "test"].includes(options.settings?.VPS_ENV ?? "local");
+  const email = isLocal
+    ? undefined
+    : { send: async (mail: Mail) => void mailbox.messages.push(mail) };
   const config = parseConfig({
     VPS_ENV: "local",
     VPS_BASE_URL: baseUrl,
     DATABASE_URL: database.urls.app,
     DATABASE_MAINTENANCE_URL: database.urls.maintenance,
-    MAIL_HTTP_URL: mailbox.url,
+    ...(email ? { EMAIL: email } : { MAIL_HTTP_URL: mailbox.url }),
     MAIL_FROM: "no-reply@vulto.example.com",
     AUTH_SECRET: "a-secret-that-only-this-test-uses",
     JOBS_SECRET: "another-secret-that-only-this-test-uses",
@@ -50,6 +56,7 @@ export async function startProduct(
   });
   const dependencies = compose({
     config,
+    email,
     clock: options.clock ?? systemClock,
     ...(options.isCrowded
       ? { limits: { ...limits, command: { attempts: 100_000, seconds: 60 } } }

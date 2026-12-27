@@ -166,7 +166,8 @@ describe("PLT-174 the addresses that run the jobs", () => {
       [path, "PUT", right],
     ]),
   )("%s with %s %s answers like an unknown address", async (path, method, given) => {
-    const init = { method, headers: given ? { Authorization: given } : {} };
+    const headers = new Headers(given ? { Authorization: given } : {});
+    const init = { method, headers };
     const refused = await described(await call(path, init));
     const unknown = await described(await call("/internal/unknown", init));
     expect(refused).toEqual(unknown);
