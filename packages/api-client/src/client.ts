@@ -1,5 +1,6 @@
 import {
   headers,
+  type auth,
   type CommandDefinition,
   type CommandResponse,
   type ErrorCode,
@@ -92,6 +93,23 @@ export function createApiClient(options: ApiClientOptions) {
     /** Forgets the membership seen so far, for an organization switch or a sign-out. */
     reset(): void {
       membershipVersion = null;
+    },
+
+    /** Signing in and everything around it. The cookie does the rest. */
+    async auth<Input extends z.ZodType, Result extends z.ZodType>(
+      endpoint: auth.AuthEndpoint<Input, Result>,
+      input: z.input<Input>,
+    ): Promise<z.output<Result>> {
+      const init = {
+        method: endpoint.method,
+        ...(endpoint.method === "GET"
+          ? {}
+          : {
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(input),
+            }),
+      };
+      return (await request(`/v1/auth${endpoint.path}`, init)) as z.output<Result>;
     },
 
     async query<D extends QueryDefinition>(

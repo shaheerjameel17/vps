@@ -1,4 +1,5 @@
 export * from "./access";
+export * as auth from "./auth";
 export * from "./define";
 export * from "./errors";
 export * from "./fields";

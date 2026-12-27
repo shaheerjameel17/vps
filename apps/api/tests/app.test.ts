@@ -48,9 +48,10 @@ const dependencies: AppDependencies = {
   openDatabase: noDatabase,
   createAuthProvider: () => ({
     getSession: async () => null,
-    handle: async () => {
-      throw new AppError("NOT_FOUND");
+    answer: async () => {
+      throw new AppError("AUTHENTICATION_FAILED");
     },
+    finishRedirect: async () => new Response(null, { status: 302 }),
   }),
   drainJobs: async () => 0,
 };

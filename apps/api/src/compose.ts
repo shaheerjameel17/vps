@@ -1,4 +1,5 @@
 import { recordAudit } from "@vps/server-platform/audit";
+import { createBetterAuthProvider } from "@vps/server-platform/identity";
 import { drainJobs } from "@vps/server-platform/jobs";
 import {
   openDatabase,
@@ -8,7 +9,7 @@ import {
   type Logger,
 } from "@vps/server-platform/kernel";
 import type { AppDependencies } from "./app";
-import { jobHandlers, moduleCommands, moduleQueries, ports } from "./modules";
+import { isInvited, jobHandlers, moduleCommands, moduleQueries, ports } from "./modules";
 
 export type Environment = {
   config: Config;
@@ -25,6 +26,20 @@ export function compose({
   clock,
   open = openDatabase,
 }: Environment): AppDependencies {
+  const drain = async () => {
+    const maintenance = open(config.maintenanceDatabaseUrl);
+    const application = open(config.databaseUrl);
+    try {
+      return await drainJobs({
+        maintenance,
+        application,
+        handlers: jobHandlers(config),
+        logger,
+      });
+    } finally {
+      await Promise.all([maintenance.close(), application.close()]);
+    }
+  };
   return {
     config,
     logger,
@@ -33,23 +48,14 @@ export function compose({
     queries: moduleQueries,
     ports: { ...ports, recordAudit },
     openDatabase: () => open(config.databaseUrl),
-    createAuthProvider: () => ({
-      getSession: async () => null,
-      handle: async () => new Response(null, { status: 404 }),
-    }),
-    drainJobs: async () => {
-      const maintenance = open(config.maintenanceDatabaseUrl);
-      const application = open(config.databaseUrl);
-      try {
-        return await drainJobs({
-          maintenance,
-          application,
-          handlers: jobHandlers(),
-          logger,
-        });
-      } finally {
-        await Promise.all([maintenance.close(), application.close()]);
-      }
-    },
+    createAuthProvider: (request) =>
+      createBetterAuthProvider({
+        ...request,
+        config,
+        logger,
+        drainJobs: drain,
+        isInvited: (email, token) => isInvited(request.database, email, token),
+      }),
+    drainJobs: drain,
   };
 }

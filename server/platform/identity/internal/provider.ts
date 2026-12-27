@@ -1,9 +1,16 @@
+import type { auth } from "@vps/contracts";
 import type { Session } from "../../kernel/public";
 
-/** What the rest of the product knows about signing in (ADR-008 §3). */
+/** Signing in, behind one interface so that the provider can be replaced (ADR-008 §5). */
 export interface AuthProvider {
-  /** The live session behind a request's cookie, read from the database every time. */
+  /** The session of the cookie, read from the database every time (ARC-007 §2). */
   getSession(headers: Headers): Promise<Session | null>;
-  /** Answers a request below `/v1/auth/`. */
-  handle(request: Request): Promise<Response>;
+  /** Answers one endpoint of the contracts. The input has been checked already. */
+  answer(
+    endpoint: auth.AuthEndpoint,
+    input: Record<string, unknown>,
+    request: Request,
+  ): Promise<Response>;
+  /** Where Google and Microsoft send the browser back to. */
+  finishRedirect(request: Request): Promise<Response>;
 }

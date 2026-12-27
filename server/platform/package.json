@@ -15,7 +15,9 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@better-auth/passkey": "1.7.32",
     "@vps/contracts": "workspace:*",
+    "better-auth": "1.7.32",
     "kysely": "0.29.10",
     "pg": "8.23.1",
     "uuidv7": "1.2.1",

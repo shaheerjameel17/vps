@@ -1,4 +1,4 @@
-import { headers } from "@vps/contracts";
+import { auth as authEndpoints, headers } from "@vps/contracts";
 import type { AuthProvider } from "@vps/server-platform/identity";
 import {
   AppError,
@@ -7,6 +7,7 @@ import {
   executeQuery,
   hashActor,
   newUuid,
+  parseInput,
   toErrorResponse,
   type Clock,
   type Config,
@@ -69,6 +70,7 @@ export function createApp(dependencies: AppDependencies) {
     const requestId = newUuid();
     let database: Database | undefined;
     let auth: AuthProvider | undefined;
+    const afterResponse: Promise<unknown>[] = [];
     context.set("requestId", requestId);
     context.set("route", "unknown");
     context.set("session", null);
@@ -79,7 +81,7 @@ export function createApp(dependencies: AppDependencies) {
         (auth ??= dependencies.createAuthProvider({
           database: context.get("database")(),
           requestId,
-          background: context.env.background,
+          background: (work) => void afterResponse.push(work),
         })),
     );
     await next();
@@ -96,7 +98,11 @@ export function createApp(dependencies: AppDependencies) {
       organizationId: session?.activeOrganizationId,
       actor: session ? hashActor(session.userId) : undefined,
     });
-    if (database) context.env.background(database.close());
+    const opened = database;
+    if (opened) {
+      const closed = Promise.allSettled(afterResponse).then(() => opened.close());
+      context.env.background(closed);
+    }
   });
 
   app.use(secureHeaders(config));
@@ -126,9 +132,24 @@ export function createApp(dependencies: AppDependencies) {
     return context.json({ status: "ok" });
   });
 
-  app.all("/v1/auth/*", (context) => {
-    context.set("route", "/v1/auth");
-    return context.get("auth")().handle(context.req.raw);
+  for (const endpoint of Object.values(authEndpoints)) {
+    if (typeof endpoint !== "object") continue;
+    const path = `/v1/auth${endpoint.path}`;
+    app.on(endpoint.method, path, async (context) => {
+      context.set("route", path);
+      const input = endpoint.method === "GET" ? {} : await readJson(context);
+      return context
+        .get("auth")()
+        .answer(
+          endpoint,
+          parseInput(endpoint.input, input) as Record<string, unknown>,
+          context.req.raw,
+        );
+    });
+  }
+  app.get("/v1/auth/callback/:provider{google|microsoft}", (context) => {
+    context.set("route", "/v1/auth/callback");
+    return context.get("auth")().finishRedirect(context.req.raw);
   });
 
   for (const command of dependencies.commands) {
