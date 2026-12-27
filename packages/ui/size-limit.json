@@ -37,7 +37,7 @@
   "PageTitle, JS": {
     "min": 681,
     "gzip": 318,
-    "budgetGzip": 1000
+    "budgetGzip": 370
   },
   "DatePicker, JS": {
     "min": 371384,
