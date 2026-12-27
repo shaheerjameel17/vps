@@ -53,6 +53,7 @@ export type SeedRecords = Record<
 export type Row = Record<string, unknown>;
 /** The rows of some tables, parents first. */
 export type TableRows = [table: string, rows: Row[]][];
+const rowsAtOnce = 5000;
 type Query = (text: string, values?: unknown[]) => Promise<unknown>;
 
 const companies = [
@@ -319,11 +320,14 @@ export async function seedTenants(
       const columns = Object.keys(rows[0] ?? {})
         .map((column) => `"${column}"`)
         .join(", ");
-      await query(
-        `insert into ${table} (${columns})
-         select ${columns} from jsonb_populate_recordset(null::${table}, $1)`,
-        [JSON.stringify(rows)],
-      );
+      // In parts: a small server has no memory for one statement with 60,000 tasks.
+      for (let start = 0; start < rows.length; start += rowsAtOnce) {
+        await query(
+          `insert into ${table} (${columns})
+           select ${columns} from jsonb_populate_recordset(null::${table}, $1)`,
+          [JSON.stringify(rows.slice(start, start + rowsAtOnce))],
+        );
+      }
     }
   };
   await query("begin");
@@ -334,4 +338,22 @@ export async function seedTenants(
   }
   await query("commit");
   return organizations;
+}
+
+/** Gives every login of these companies another password, and ends their sessions. */
+export async function setSeedPassword(
+  query: Query,
+  organizations: readonly SeedOrganization[],
+  password: string,
+): Promise<void> {
+  const emails = organizations.flatMap(({ people }) => people.map(({ email }) => email));
+  const logins = "select id from identity.auth_user where email = any($1)";
+  await query("begin");
+  await query(
+    `update identity.auth_account set password = $2
+     where provider_id = 'credential' and user_id in (${logins})`,
+    [emails, hashPassword(password)],
+  );
+  await query(`delete from identity.auth_session where user_id in (${logins})`, [emails]);
+  await query("commit");
 }

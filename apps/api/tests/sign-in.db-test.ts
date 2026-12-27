@@ -1,6 +1,6 @@
 import { scryptSync } from "node:crypto";
 import type { ApiError } from "@vps/api-client";
-import { auth } from "@vps/contracts";
+import { auth, tenancy } from "@vps/contracts";
 import { exportUser } from "@vps/server-platform/identity";
 import { sha256 } from "@vps/server-platform/kernel";
 import { totpCode } from "@vps/test-kit";
@@ -516,6 +516,34 @@ describe("other ways to run", () => {
       const dropped = staging.lines.filter(({ event }) => event === "mail.dropped");
       expect(dropped).toHaveLength(1);
       expect(JSON.stringify(staging.lines)).not.toMatch(/stranger|someone/);
+    } finally {
+      await staging.stop();
+    }
+  });
+
+  it("PLT-2 staging without a mail route drops an invitation, and nobody sees an error", async () => {
+    const staging = await startProduct({
+      settings: { VPS_ENV: "staging", VPS_BASE_URL: "https://staging.example.com" },
+      hasNoMail: true,
+    });
+    try {
+      const [company] = await staging.database.seedTenants();
+      const owner = await staging.seeded(company, "Olive Owner");
+      const { result } = await owner.command(tenancy.inviteMember, {
+        email: "guest@example.org",
+        fullName: "Some Guest",
+        roles: ["member"],
+      });
+      expect(result.personId).toBeTruthy();
+      await staging.settled();
+      expect(staging.mailbox.messages).toEqual([]);
+      const events = staging.lines.map(({ event }) => event);
+      expect(events.filter((event) => event === "mail.dropped")).toHaveLength(1);
+      expect(events.filter((event) => /fail|error/.test(event))).toEqual([]);
+      expect(JSON.stringify(staging.lines)).not.toMatch(/guest|example\.org/i);
+      // And sign-up is closed there.
+      const input = { name: "Someone", email: "new@example.com", password };
+      await refuses(staging.visitor().auth(auth.signUp, input), "SIGN_UP_CLOSED");
     } finally {
       await staging.stop();
     }

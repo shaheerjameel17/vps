@@ -8,6 +8,7 @@ import {
   MenuItem,
   MenuTrigger,
   NoPermissionState,
+  PageTitle,
   StatusCell,
   Table,
   TableBody,
@@ -24,7 +25,6 @@ import { useState } from "react";
 import { ChangeRoleDialog } from "./ChangeRoleDialog";
 import { InviteDialog } from "./InviteDialog";
 import { memberStatuses, rolesText, type Member } from "./labels";
-import { PageTop } from "./PageTop";
 import { ReactivateDialog } from "./ReactivateDialog";
 
 /** Settings, Members & roles (PRD-008 §3): who can sign in here, and as what. */
@@ -33,7 +33,7 @@ export function MembersPage() {
   if (!capabilities.includes("tenancy.members.manage")) {
     return (
       <div className="admin-page">
-        <PageTop title="Members" />
+        <PageTitle title="Members" />
         <NoPermissionState
           title="Members are managed by Owners and Admins"
           description="Ask an Owner or an Admin of your organization to change your role."
@@ -57,7 +57,7 @@ function Members() {
 
   return (
     <div className="admin-page">
-      <PageTop
+      <PageTitle
         title="Members"
         description="Everyone who can sign in to this organization, and open invitations."
         actions={

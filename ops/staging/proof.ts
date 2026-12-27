@@ -1,16 +1,12 @@
-// pnpm staging:proof <address>: proves the promises that matter on a running product, over
+// pnpm staging:proof [address]: proves the promises that matter on a running product, over
 // HTTP and as the application's own database role (PLT-174). It works against `pnpm dev` and
 // against staging, inside the product's limits, with two companies of its own.
 //
-// On this machine it takes everything from .env.local. For any other address it needs
-// STAGING_DATABASE_OWNER_URL, STAGING_DATABASE_URL and STAGING_JOBS_SECRET.
+// Without an address it is staging, with the values that `pnpm staging:setup` kept. With an
+// address on this machine it takes everything from .env.local.
 import { setTimeout } from "node:timers/promises";
 import { auth, queries, type ErrorCode } from "@vps/contracts";
-import {
-  assertDatabaseHostAllowed,
-  isLoopback,
-  newUuid,
-} from "@vps/server-platform/kernel";
+import { isLoopback, newUuid } from "@vps/server-platform/kernel";
 import {
   createTenants,
   endpointName,
@@ -30,9 +26,8 @@ import {
 } from "../../apps/api/tests/support/tenants";
 import { startWork } from "../../apps/api/tests/support/work";
 import { ApiError } from "../../packages/api-client/src";
-import { databaseUrls, readEnvironment } from "../environment";
 import { main } from "../run";
-import { connected, readAddress } from "./addresses";
+import { connected } from "./addresses";
 import {
   makeCompanies,
   newRun,
@@ -40,34 +35,21 @@ import {
   removeCompanies,
   type Company,
 } from "./companies";
+import { percentiles, round } from "./numbers";
+import { guardOutput } from "./settings";
+import { readTarget, type Target } from "./target";
 
 const rounds = 8;
 const planners = 20;
 /** Many people ask for the jobs at once, as they do on a busy day. */
 const drains = 20;
 const jobCount = 1000;
-/** ARC-008 §3 at p95 in milliseconds, and ADR-009, whose target is for staging only. */
-const budgets = { query: 200, command: 300, jobsPerSecond: 200 };
-
-type Target = { base: URL; owner: URL; app: URL; jobsSecret: string };
-
-function readTarget(address: string | undefined): Target {
-  if (!address || !URL.canParse(address)) {
-    throw new Error("Usage: pnpm staging:proof <address>, such as http://localhost:4100");
-  }
-  const base = new URL(address);
-  if (isLoopback(base.hostname)) {
-    const env = readEnvironment();
-    const urls = databaseUrls(env);
-    const jobsSecret = env.JOBS_SECRET ?? "";
-    return { base, owner: new URL(urls.owner), app: new URL(urls.app), jobsSecret };
-  }
-  assertDatabaseHostAllowed("staging", address);
-  if (base.protocol !== "https:") throw new Error("The address has to start with https.");
-  const jobsSecret = process.env.STAGING_JOBS_SECRET;
-  if (!jobsSecret) throw new Error("STAGING_JOBS_SECRET is missing.");
-  return { base, owner: readAddress("owner"), app: readAddress("app"), jobsSecret };
-}
+/** ARC-008 §3 in milliseconds, and ADR-009, whose target is for staging only. */
+const budgets = {
+  query: { p50: 50, p95: 200, p99: 500 },
+  command: { p50: 80, p95: 300, p99: 800 },
+  jobsPerSecond: 200,
+};
 
 function assert(isTrue: boolean, problem: string): asserts isTrue {
   if (!isTrue) throw new Error(problem);
@@ -97,12 +79,6 @@ async function patiently<Result>(work: () => Promise<Result>): Promise<Result> {
   }
 }
 
-const round = (value: number) => Math.round(value * 10) / 10;
-function percentiles(times: number[]) {
-  const sorted = times.toSorted((a, b) => a - b);
-  const at = (share: number) => round(sorted[Math.ceil(sorted.length * share) - 1] ?? 0);
-  return { p50: at(0.5), p95: at(0.95), p99: at(0.99) };
-}
 async function timed(work: () => Promise<unknown>): Promise<number> {
   const startedAt = performance.now();
   await work();
@@ -346,7 +322,9 @@ async function prove(target: Target, companies: Companies): Promise<string[]> {
     const [query, command] = [percentiles(times.query), percentiles(times.command)];
     const list = ({ p50, p95, p99 }: typeof query) => `${p50} / ${p95} / ${p99} ms`;
     const summary = `p50 / p95 / p99 of ${times.query.length} queries ${list(query)}, of ${times.command.length} allocations ${list(command)}; slowest query ${slowest.name} with p50 ${slowest.p50} ms; ${distance} ms for the way there and back taken off`;
-    const isFast = query.p95 <= budgets.query && command.p95 <= budgets.command;
+    const isWithin = (times: typeof query, budget: typeof budgets.query) =>
+      times.p50 <= budget.p50 && times.p95 <= budget.p95 && times.p99 <= budget.p99;
+    const isFast = isWithin(query, budgets.query) && isWithin(command, budgets.command);
     assert(isFast, `over the budget. ${summary}`);
     return summary;
   });
@@ -396,6 +374,7 @@ async function prove(target: Target, companies: Companies): Promise<string[]> {
 type Companies = Awaited<ReturnType<typeof makeCompanies>>;
 
 if (process.argv[1] === import.meta.filename) {
+  guardOutput();
   await main(async () => {
     const target = readTarget(process.argv[2]);
     const run = newRun();

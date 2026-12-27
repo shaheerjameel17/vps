@@ -19,7 +19,7 @@ coverage/
 .turbo/
 .release/
 .wrangler/
-apps/api/wrangler.staging.jsonc
+apps/api/wrangler.staging*.json*
 
 # Local docs-site screenshots (PLT-40)
 apps/docs/screenshots/

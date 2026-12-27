@@ -87,13 +87,35 @@ describe("ENG-001 §5 configuration", () => {
     const remote = { ...staging, ...onHost("staging-eu.example.net") };
 
     it("goes out one way: never two, never none", () => {
-      expect(parseConfig(local).mail.catcherUrl).toBe(local.MAIL_HTTP_URL);
-      expect(parseConfig(remote).mail.catcherUrl).toBeNull();
+      expect(parseConfig(local).mail?.catcherUrl).toBe(local.MAIL_HTTP_URL);
+      expect(parseConfig(remote).mail?.catcherUrl).toBeNull();
       for (const wrong of [
         { ...local, EMAIL: {} },
         { ...local, MAIL_HTTP_URL: "" },
       ]) {
         expect(() => parseConfig(wrong)).toThrow(/exactly one mail route/);
+      }
+    });
+
+    it("PLT-2 has no route on staging alone, and only there", () => {
+      const none = { MAIL_HTTP_URL: "", EMAIL: undefined, MAIL_FROM: undefined };
+      expect(parseConfig({ ...remote, ...none }).mail).toBeNull();
+      for (const other of [
+        { ...remote, VPS_ENV: "production" },
+        { ...local, VPS_ENV: "local" },
+        { ...local, VPS_ENV: "test" },
+      ]) {
+        expect(() => parseConfig({ ...other, ...none })).toThrow(
+          /exactly one mail route/,
+        );
+      }
+    });
+
+    it("needs a sender wherever there is a route", () => {
+      for (const env of [local, remote, { ...remote, VPS_ENV: "production" }]) {
+        for (const MAIL_FROM of [undefined, "", "nobody"]) {
+          expect(() => parseConfig({ ...env, MAIL_FROM })).toThrow(/MAIL_FROM/);
+        }
       }
     });
 
@@ -105,7 +127,7 @@ describe("ENG-001 §5 configuration", () => {
     });
 
     it("needs a list of recipients on staging, and names none of them", () => {
-      expect(parseConfig(remote).mail.allowedRecipients).toEqual([
+      expect(parseConfig(remote).mail?.allowedRecipients).toEqual([
         "kim@example.com",
         "sam@example.org",
       ]);
@@ -115,7 +137,7 @@ describe("ENG-001 §5 configuration", () => {
         expect(parse).not.toThrow(/kim|oops/);
       }
       const production = { ...remote, VPS_ENV: "production" };
-      expect(parseConfig(production).mail.allowedRecipients).toBeNull();
+      expect(parseConfig(production).mail?.allowedRecipients).toBeNull();
     });
   });
 

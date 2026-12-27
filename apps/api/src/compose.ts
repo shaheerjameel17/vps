@@ -39,6 +39,8 @@ export type Environment = {
 };
 
 function createMailer({ config, logger, email }: Environment): Mailer {
+  // Staging without a mail route: nobody is allowed, so every mail is dropped and logged.
+  if (!config.mail) return onlyTo([], { send: async () => undefined }, logger);
   const { from, catcherUrl, allowedRecipients } = config.mail;
   if (catcherUrl !== null) return createMailCatcherMailer({ httpUrl: catcherUrl, from });
   if (!email) throw new Error("The binding EMAIL is missing.");

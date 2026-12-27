@@ -9,12 +9,17 @@ import pg from "pg";
 import { migrate, readMigrations } from "../db/migrations";
 import { main } from "../run";
 import { connected, readAddress, withDatabase } from "./addresses";
+import { guardOutput, stagingEnvironment } from "./settings";
 
 /** ARC-004 §2. The provider switches pg_stat_statements on, and nothing here needs it. */
 const extensions = ["pgcrypto", "citext", "btree_gist"];
-const roles = { owner: "vps_owner", app: "vps_app", maintenance: "vps_maintenance" };
+export const roles = {
+  owner: "vps_owner",
+  app: "vps_app",
+  maintenance: "vps_maintenance",
+};
 
-type Addresses = Record<"admin" | "owner" | "app" | "maintenance", URL>;
+export type Addresses = Record<"admin" | "owner" | "app" | "maintenance", URL>;
 
 /**
  * What PostgreSQL keeps instead of a password (RFC 5802). Made here, so that the password is
@@ -57,7 +62,7 @@ async function ensureDatabase(admin: pg.Client, name: string): Promise<void> {
 }
 
 /** Reads the result back, because an older role or table may differ from what is made here. */
-async function check(addresses: Addresses): Promise<void> {
+async function check(addresses: Omit<Addresses, "admin">): Promise<void> {
   const problems: string[] = [];
   await connected(addresses.owner, async (owner) => {
     const names = Object.values(roles);
@@ -122,60 +127,78 @@ async function check(addresses: Addresses): Promise<void> {
 async function confirm(host: string): Promise<void> {
   const terminal = createInterface({ input: process.stdin, output: process.stdout });
   const answer = await terminal.question(
-    `This prepares the staging database on ${host}.\nType the host name to go on: `,
+    "This prepares the staging database. Type the host name of its address to go on: ",
   );
   terminal.close();
   if (answer.trim() !== host)
     throw new Error("That is another name. Nothing was changed.");
 }
 
+/** Makes the database if it is missing, with what only the administrator may add to it. */
+async function makeDatabase(administrator: URL, name: string): Promise<void> {
+  await connected(administrator, (admin) => ensureDatabase(admin, name));
+  await connected(withDatabase(administrator, name), async (admin) => {
+    for (const extension of extensions) {
+      await admin.query(`create extension if not exists ${extension}`);
+    }
+    await admin.query("revoke create on schema public from public");
+  });
+}
+
+/** Applies what is missing, as the owner, and checks the result. */
+export async function updateDatabase(addresses: Omit<Addresses, "admin">): Promise<void> {
+  const migrations = readMigrations();
+  const applied = await connected(addresses.owner, (owner) => migrate(owner, migrations));
+  console.log(`Migrations: ${applied.length} applied now, ${migrations.length} in all.`);
+  await check(addresses);
+  console.log("Checked: roles, owners, row-level security and extensions are right.");
+}
+
+/** Everything, from an empty server on. `extra` names more databases, which stay empty. */
+export async function prepareDatabase(
+  addresses: Addresses,
+  extra: string[] = [],
+): Promise<void> {
+  const { host, pathname } = addresses.owner;
+  if (Object.values(addresses).some((url) => url.host !== host)) {
+    throw new Error("The four addresses do not all name the same host and port.");
+  }
+  if (
+    addresses.app.pathname !== pathname ||
+    addresses.maintenance.pathname !== pathname
+  ) {
+    throw new Error("The three roles do not all use the same database.");
+  }
+  const name = decodeURIComponent(pathname.slice(1));
+  await connected(addresses.admin, async (admin) => {
+    const { rows } = await admin.query<{ version: number }>(
+      "select current_setting('server_version_num')::int / 10000 as version",
+    );
+    if (rows[0]?.version !== 17) {
+      throw new Error(`This is PostgreSQL ${rows[0]?.version}, and it has to be 17.`);
+    }
+    for (const key of ["owner", "app", "maintenance"] as const) {
+      await ensureRole(admin, roles[key], addresses[key]);
+    }
+  });
+  for (const database of [name, ...extra]) {
+    await makeDatabase(addresses.admin, database);
+    console.log(`Database "${database}": ready.`);
+  }
+  await updateDatabase(addresses);
+}
+
 if (process.argv[1] === import.meta.filename) {
+  guardOutput();
   await main(async () => {
+    const environment = stagingEnvironment();
     const addresses: Addresses = {
-      admin: readAddress("admin"),
-      owner: readAddress("owner"),
-      app: readAddress("app"),
-      maintenance: readAddress("maintenance"),
+      admin: readAddress("admin", environment),
+      owner: readAddress("owner", environment),
+      app: readAddress("app", environment),
+      maintenance: readAddress("maintenance", environment),
     };
-    const { host, hostname, pathname } = addresses.owner;
-    if (Object.values(addresses).some((url) => url.host !== host)) {
-      throw new Error("The four addresses do not all name the same host and port.");
-    }
-    if (
-      addresses.app.pathname !== pathname ||
-      addresses.maintenance.pathname !== pathname
-    ) {
-      throw new Error("The three roles do not all use the same database.");
-    }
-    await confirm(hostname);
-    const name = decodeURIComponent(pathname.slice(1));
-    await connected(addresses.admin, async (admin) => {
-      const { rows } = await admin.query<{ version: number }>(
-        "select current_setting('server_version_num')::int / 10000 as version",
-      );
-      if (rows[0]?.version !== 17) {
-        throw new Error(`This is PostgreSQL ${rows[0]?.version}, and it has to be 17.`);
-      }
-      for (const key of ["owner", "app", "maintenance"] as const) {
-        await ensureRole(admin, roles[key], addresses[key]);
-      }
-      await ensureDatabase(admin, name);
-    });
-    console.log(`Roles and database "${name}": ready.`);
-    await connected(withDatabase(addresses.admin, name), async (admin) => {
-      for (const extension of extensions) {
-        await admin.query(`create extension if not exists ${extension}`);
-      }
-      await admin.query("revoke create on schema public from public");
-    });
-    const migrations = readMigrations();
-    const applied = await connected(addresses.owner, (owner) =>
-      migrate(owner, migrations),
-    );
-    console.log(
-      `Migrations: ${applied.length} applied now, ${migrations.length} in all.`,
-    );
-    await check(addresses);
-    console.log("Checked: roles, owners, row-level security and extensions are right.");
+    await confirm(addresses.owner.hostname);
+    await prepareDatabase(addresses);
   });
 }
