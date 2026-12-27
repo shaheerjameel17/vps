@@ -491,3 +491,24 @@ export const MaxSelections: Story = {
     ).not.toHaveAttribute("aria-disabled", "true");
   },
 };
+
+/** Typing highlights the first match that is not chosen yet, and Enter adds it. */
+export const FirstMatchOnEnter: Story = {
+  decorators: [framed],
+  args: { defaultSelectedKeys: new Set(["ananya"]) },
+  play: async ({ canvasElement, args }) => {
+    const input = within(canvasElement).getByRole("combobox", { name: /Assignees/ });
+    await userEvent.type(input, "tar");
+    const option = await within(document.body).findByRole("option", {
+      name: /Tariq Mansoor/,
+    });
+    await waitFor(() =>
+      expect(input).toHaveAttribute("aria-activedescendant", option.id),
+    );
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onSelectionChange).toHaveBeenCalledTimes(1);
+    await expect(args.onSelectionChange).toHaveBeenCalledWith(
+      new Set(["ananya", "tariq"]),
+    );
+  },
+};

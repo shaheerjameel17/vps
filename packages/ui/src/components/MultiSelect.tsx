@@ -24,6 +24,7 @@ import { Announcement } from "./Announcement";
 import { Avatar } from "./Avatar";
 import {
   ComboboxAnnouncer,
+  ComboboxFirstMatch,
   ComboboxPopoverList,
   itemTextValue,
   type ComboboxItem,
@@ -532,6 +533,7 @@ export function MultiSelect({
         renderEmptyState={renderEmptyState}
         hint={atMaxSelections ? `Maximum of ${maxSelections} selected` : undefined}
       />
+      {isPending ? null : <ComboboxFirstMatch chosenLabel="" />}
     </AriaComboBox>
   );
 }

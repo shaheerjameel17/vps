@@ -202,3 +202,48 @@ export const KeyboardAndSelection: Story = {
     await waitFor(() => expect(trigger).toHaveFocus());
   },
 };
+
+const segment = (root: HTMLElement, name: string) =>
+  within(root).getByRole("spinbutton", { name: new RegExp(`^${name}`) });
+
+/** Typed digit by digit into an empty field: one change, when the date is whole. */
+export const TypedDate: Story = {
+  decorators: [framed],
+  play: async ({ canvasElement, args }) => {
+    await userEvent.click(segment(canvasElement, "day"));
+    await userEvent.keyboard("04012027");
+    await expect(args.onChange).toHaveBeenCalledTimes(1);
+    await expect(args.onChange).toHaveBeenCalledWith("2027-01-04");
+  },
+};
+
+/** A half-typed year is an error on leaving the field, and is not reported. */
+export const HalfTypedYear: Story = {
+  decorators: [framed],
+  args: { defaultValue: sampleDate, errorMessage: undefined },
+  play: async ({ canvasElement, args }) => {
+    await userEvent.click(segment(canvasElement, "year"));
+    await userEvent.keyboard("202");
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(
+      await within(canvasElement).findByText("Enter a year with four digits."),
+    ).toBeInTheDocument();
+    await expect(args.onChange).not.toHaveBeenCalled();
+  },
+};
+
+/** A field that is left with a part missing reports `null`, once. */
+export const LeftIncomplete: Story = {
+  decorators: [framed],
+  args: { defaultValue: sampleDate },
+  play: async ({ canvasElement, args }) => {
+    await userEvent.click(segment(canvasElement, "year"));
+    await userEvent.keyboard("{Backspace>4/}");
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(args.onChange).toHaveBeenCalledTimes(1);
+    await expect(args.onChange).toHaveBeenCalledWith(null);
+  },
+};

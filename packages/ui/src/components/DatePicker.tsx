@@ -1,6 +1,9 @@
 // DatePicker (Linear ENG-006 §6, §8, §14.1, §14.3, §19.4, §19.7; DOM-006; ADR-013;
 // PLT-99). A segmented date input paired with a Monday-first calendar popover using
-// BusinessDate (YYYY-MM-DD) values. Never throws on invalid input.
+// BusinessDate (YYYY-MM-DD) values. Never throws on invalid input. As in DateRangePicker, a
+// date is a draft until all of it is typed (PLT-167).
+import type { CalendarDate } from "@internationalized/date";
+import { useMemo, useRef, useState } from "react";
 import {
   Button as AriaButton,
   Calendar,
@@ -18,16 +21,19 @@ import {
   CalendarGridView,
   DatePickerPopover,
   fromCalendarDate,
+  isYearPartial,
   SegmentedDateInput,
   toCalendarDate,
   useDatePickerBase,
   type DateHoliday,
   type DatePickerSize,
   firstDayOfWeek,
+  useCalendarStrings,
 } from "./datePickerShared";
 import { type FieldTextProps } from "./Field";
 import { FieldBox } from "./internal/FieldBox";
 import { FieldShell } from "./internal/FieldShell";
+import { useControlledState } from "./internal/useControlledState";
 
 export type { DateHoliday, DatePickerSize } from "./datePickerShared";
 
@@ -36,7 +42,10 @@ export interface DatePickerProps extends FieldTextProps {
   value?: BusinessDate | null;
   /** Uncontrolled initial date as `YYYY-MM-DD`, or `null` when empty. */
   defaultValue?: BusinessDate | null;
-  /** Called with `YYYY-MM-DD` when a valid date is selected, or `null` when cleared. */
+  /**
+   * Called when a date is chosen or typed in full; and with `null` when the field is left with
+   * a part of it missing. Never called for a half-typed year.
+   */
   onChange?: (value: BusinessDate | null) => void;
   /** Earliest selectable date (`YYYY-MM-DD`). */
   minValue?: BusinessDate;
@@ -112,10 +121,36 @@ export function DatePicker({
     onOpenChange,
   });
 
-  const controlledValue = value !== undefined ? toCalendarDate(value) : undefined;
-  const initialValue =
-    defaultValue !== undefined ? toCalendarDate(defaultValue) : undefined;
+  const [currentDate, commitDate] = useControlledState<BusinessDate | null>(
+    value,
+    () => defaultValue ?? null,
+    onChange,
+  );
 
+  // What is typed and not reported yet. It goes when the date is reported or changed outside.
+  const [draft, setDraft] = useState<{ date: CalendarDate | null } | null>(null);
+  const [draftKey, setDraftKey] = useState(currentDate);
+  if (draftKey !== currentDate) {
+    setDraftKey(currentDate);
+    setDraft(null);
+  }
+  // The same object while the date is the same: a new one would clear a half-typed segment.
+  const calendarDate = useMemo(() => toCalendarDate(currentDate), [currentDate]);
+
+  const box = useRef<HTMLDivElement>(null);
+  const handleChange = (next: CalendarDate | null) => {
+    // Without focus nobody is typing: the form is reset.
+    const isTyping = box.current?.contains(document.activeElement);
+    if (next ? isYearPartial(next) : isTyping) {
+      setDraft({ date: next });
+      return;
+    }
+    setDraft(null);
+    const date = fromCalendarDate(next);
+    if (date !== currentDate) commitDate(date);
+  };
+
+  const strings = useCalendarStrings();
   return (
     <AriaDatePicker
       {...behaviour}
@@ -123,22 +158,29 @@ export function DatePicker({
       data-kind="date-picker"
       data-size={size}
       firstDayOfWeek={firstDayOfWeek}
-      value={controlledValue}
-      defaultValue={initialValue}
-      onChange={(next) => {
-        onChange?.(fromCalendarDate(next));
+      value={draft ? draft.date : calendarDate}
+      onChange={handleChange}
+      onBlur={() => {
+        // React Aria does not report a date that loses only one of its parts.
+        const isIncomplete = box.current?.querySelector("[data-placeholder]");
+        if (isIncomplete && currentDate) commitDate(null);
       }}
       minValue={minCal ?? undefined}
       maxValue={maxCal ?? undefined}
       placeholderValue={placeholderValue}
       isDateUnavailable={unavailable}
-      validate={validate ? (next) => validate(fromCalendarDate(next)) : undefined}
+      validate={(next) =>
+        next && isYearPartial(next)
+          ? strings.format("yearDigits")
+          : validate?.(fromCalendarDate(next))
+      }
       isOpen={open}
       onOpenChange={setOpen}
     >
       <FieldShell label={label} description={description} errorMessage={errorMessage}>
         <FieldBox
           as="group"
+          ref={box}
           className="vps-control vps-date-picker__box"
           data-size={size}
         >
