@@ -3,6 +3,7 @@ export { systemClock, type Clock } from "../internal/clock";
 export {
   assertDatabaseHostAllowed,
   ConfigError,
+  isLoopback,
   parseConfig,
   type Config,
   type DeploymentMode,

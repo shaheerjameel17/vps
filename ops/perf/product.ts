@@ -41,6 +41,7 @@ export async function startProduct(databaseUrl: string, maintenanceUrl: string) 
     MAIL_HTTP_URL: mailbox.url,
     MAIL_FROM: "no-reply@vulto.example.com",
     AUTH_SECRET: "a-secret-that-only-this-measurement-uses",
+    JOBS_SECRET: "another-secret-that-only-this-measurement-uses",
     SIGN_UP_OPEN: "true",
   });
   const app = createApp(

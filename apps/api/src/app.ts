@@ -20,6 +20,7 @@ import {
   type RegisteredQuery,
   type Session,
 } from "@vps/server-platform/kernel";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "./security";
@@ -48,7 +49,9 @@ export type AppDependencies = {
     background: RequestHost["background"];
   }) => AuthProvider;
   /** Runs due jobs. Called in the background after a request that queued one. */
-  drainJobs: () => Promise<unknown>;
+  drainJobs: () => Promise<number>;
+  /** Deletes old technical rows (PLT-169). */
+  cleanUp: () => Promise<void>;
 };
 
 type Variables = {
@@ -60,6 +63,12 @@ type Variables = {
   auth: () => AuthProvider;
 };
 type AppContext = Context<{ Bindings: RequestHost; Variables: Variables }>;
+
+/** What the Cron Trigger asks for, with the secret JOBS_SECRET (PLT-174). */
+export const internalPaths = {
+  jobs: "/internal/jobs",
+  cleanUp: "/internal/clean-up",
+} as const;
 
 const maxBodyBytes = 100 * 1024;
 
@@ -204,6 +213,23 @@ export function createApp(dependencies: AppDependencies) {
     return response;
   });
 
+  const isFromTheTimer = secretCheck(`Bearer ${config.jobsSecret}`);
+  const internalWork = {
+    [internalPaths.jobs]: async () => ({ done: await dependencies.drainJobs() }),
+    [internalPaths.cleanUp]: async () => {
+      await dependencies.cleanUp();
+      return {};
+    },
+  };
+  for (const [path, work] of Object.entries(internalWork)) {
+    app.post(path, async (context, next) => {
+      // Goes on to "not found", in the answer and in the log.
+      if (!isFromTheTimer(context.req.header("Authorization"))) return next();
+      context.set("route", path);
+      return context.json(await work());
+    });
+  }
+
   app.notFound((context) => fail(context, new AppError("NOT_FOUND")));
   app.onError((error, context) => {
     if (!(error instanceof AppError)) {
@@ -228,6 +254,13 @@ export function createApp(dependencies: AppDependencies) {
   }
 
   return app;
+}
+
+/** Compares two hashes, so that the time it takes says nothing, not even the length. */
+function secretCheck(expected: string): (given: string | undefined) => boolean {
+  const digest = (value: string) => createHash("sha256").update(value).digest();
+  const expectedDigest = digest(expected);
+  return (given = "") => timingSafeEqual(digest(given), expectedDigest);
 }
 
 function respond(context: AppContext, execution: Execution<unknown>): Response {

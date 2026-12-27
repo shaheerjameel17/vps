@@ -1,6 +1,14 @@
 import { auditStatement } from "@vps/server-platform/audit";
 import { createBetterAuthProvider, oldIdentityRows } from "@vps/server-platform/identity";
-import { drainJobs, oldJobRows } from "@vps/server-platform/jobs";
+import {
+  createBindingMailer,
+  createMailCatcherMailer,
+  drainJobs,
+  oldJobRows,
+  onlyTo,
+  type EmailBinding,
+  type Mailer,
+} from "@vps/server-platform/jobs";
 import {
   cleanUp,
   createAttemptCounter,
@@ -26,16 +34,23 @@ export type Environment = {
   open?: (url: string) => Database;
   /** Only tests that send a crowd of commands as one person change these. */
   limits?: Limits;
+  /** The host's mail service, which only the Worker entry can read (ADR-007 §6). */
+  email?: EmailBinding | undefined;
 };
 
+function createMailer({ config, logger, email }: Environment): Mailer {
+  const { from, catcherUrl, allowedRecipients } = config.mail;
+  if (catcherUrl !== null) return createMailCatcherMailer({ httpUrl: catcherUrl, from });
+  if (!email) throw new Error("The binding EMAIL is missing.");
+  const mailer = createBindingMailer({ binding: email, from });
+  return allowedRecipients ? onlyTo(allowedRecipients, mailer, logger) : mailer;
+}
+
 /** Puts the modules together. Nothing here knows where it runs. */
-export function compose({
-  config,
-  logger,
-  clock,
-  open = openDatabase,
-  limits = productLimits,
-}: Environment): AppDependencies & { cleanUp: () => Promise<void> } {
+export function compose(environment: Environment): AppDependencies {
+  const { config, logger, clock } = environment;
+  const { open = openDatabase, limits = productLimits } = environment;
+  const handlers = jobHandlers(config, createMailer(environment));
   const countAttempt = createAttemptCounter(config.authSecret, limits);
   const drain = async () => {
     const maintenance = open(config.maintenanceDatabaseUrl);
@@ -44,7 +59,7 @@ export function compose({
       return await drainJobs({
         maintenance,
         application,
-        handlers: jobHandlers(config),
+        handlers,
         logger,
       });
     } finally {
@@ -52,7 +67,6 @@ export function compose({
     }
   };
   return {
-    /** Once a day (PLT-169). */
     cleanUp: async () => {
       const maintenance = open(config.maintenanceDatabaseUrl);
       try {

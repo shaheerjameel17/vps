@@ -14,6 +14,7 @@ const workerSettings = [
   "MAIL_HTTP_URL",
   "MAIL_FROM",
   "AUTH_SECRET",
+  "JOBS_SECRET",
   "SIGN_UP_OPEN",
   "GOOGLE_CLIENT_ID",
   "GOOGLE_CLIENT_SECRET",

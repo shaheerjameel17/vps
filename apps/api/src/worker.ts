@@ -5,15 +5,20 @@ import type {
   Hyperdrive,
   Request as WorkerRequest,
   Response as WorkerResponse,
+  SendEmail,
 } from "@cloudflare/workers-types";
 import { consoleLogger, parseConfig, systemClock } from "@vps/server-platform/kernel";
-import { createApp } from "./app";
+import { createApp, internalPaths } from "./app";
 import { compose } from "./compose";
 
 type WorkerEnvironment = Record<string, unknown> & {
   DATABASE: Hyperdrive;
   DATABASE_MAINTENANCE: Hyperdrive;
   ASSETS?: Fetcher;
+  /** Cloudflare's mail service. Locally there is the mail catcher instead. */
+  EMAIL?: SendEmail;
+  /** This Worker itself. */
+  SELF: Fetcher;
 };
 
 /** One of the two "crons" in wrangler.jsonc. A quiet hour in Europe and America. */
@@ -28,9 +33,11 @@ function start(env: WorkerEnvironment) {
     DATABASE_URL: env.DATABASE.connectionString,
     DATABASE_MAINTENANCE_URL: env.DATABASE_MAINTENANCE.connectionString,
   });
-  const dependencies = compose({ config, logger: consoleLogger, clock: systemClock });
-  const { drainJobs, cleanUp } = dependencies;
-  return { app: createApp(dependencies), drainJobs, cleanUp };
+  const { EMAIL: email } = env;
+  const app = createApp(
+    compose({ config, logger: consoleLogger, clock: systemClock, email }),
+  );
+  return { app, config };
 }
 
 export default {
@@ -52,10 +59,17 @@ export default {
   },
   /**
    * Every minute: retries, scheduled jobs and whatever a request left behind (ADR-009). Once a
-   * day at the time of `cleanUpCron`: old rows go (PLT-169).
+   * day at the time of `cleanUpCron`: old rows go (PLT-169). This handler runs anywhere on
+   * earth, and only a request is placed beside the database. So it sends itself one.
    */
   async scheduled({ cron }, env) {
-    started ??= start(env);
-    await (cron === cleanUpCron ? started.cleanUp() : started.drainJobs());
+    const { config } = (started ??= start(env));
+    const path = cron === cleanUpCron ? internalPaths.cleanUp : internalPaths.jobs;
+    const response = await env.SELF.fetch(config.baseUrl + path, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${config.jobsSecret}` },
+    });
+    await response.body?.cancel();
+    if (!response.ok) throw new Error(`${path} answered ${response.status}.`);
   },
 } satisfies ExportedHandler<WorkerEnvironment>;

@@ -84,6 +84,7 @@ export function writeEnvironmentFile(
   set("VPS_BASE_URL", values.VPS_BASE_URL);
   set("VPS_INSPECTOR_PORT", values.VPS_INSPECTOR_PORT);
   set("AUTH_SECRET", randomBytes(32).toString("hex"));
+  set("JOBS_SECRET", randomBytes(32).toString("hex"));
   if (options.worktree) {
     text += `\n# Written by pnpm wt:new. pnpm wt:rm removes only a worktree that has this line.\nVPS_WORKTREE=${options.worktree}\n`;
   }

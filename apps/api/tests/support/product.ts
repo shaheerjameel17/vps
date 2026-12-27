@@ -45,6 +45,7 @@ export async function startProduct(
     MAIL_HTTP_URL: mailbox.url,
     MAIL_FROM: "no-reply@vulto.example.com",
     AUTH_SECRET: "a-secret-that-only-this-test-uses",
+    JOBS_SECRET: "another-secret-that-only-this-test-uses",
     ...options.settings,
   });
   const dependencies = compose({
@@ -170,7 +171,7 @@ export async function directory(visitor: Visitor, input: { status?: "inactive" }
 }
 
 /** A browser of its own: cookies, network address and the typed client. */
-function createVisitor(
+export function createVisitor(
   request: (path: string, init: RequestInit) => Response | Promise<Response>,
   origin: string,
 ) {

@@ -7,7 +7,7 @@ import {
   type RegisteredQuery,
 } from "@vps/server-platform/kernel";
 import { beforeEach, describe, expect, it } from "vitest";
-import { createApp, type AppDependencies } from "../src/app";
+import { createApp, internalPaths, type AppDependencies } from "../src/app";
 import { buildOpenApi } from "../src/openapi";
 
 const baseUrl = "http://localhost:4100";
@@ -19,6 +19,7 @@ const config = parseConfig({
   MAIL_HTTP_URL: "http://127.0.0.1:1",
   MAIL_FROM: "no-reply@vulto.example.com",
   AUTH_SECRET: "x".repeat(32),
+  JOBS_SECRET: "j".repeat(32),
 });
 const lines: LogEntry[] = [];
 const logger = {
@@ -54,7 +55,8 @@ const dependencies: AppDependencies = {
     },
     finishRedirect: async () => new Response(null, { status: 302 }),
   }),
-  drainJobs: async () => 0,
+  drainJobs: async () => 7,
+  cleanUp: async () => undefined,
 };
 const app = createApp(dependencies);
 const call = (path: string, init?: RequestInit) =>
@@ -125,6 +127,53 @@ describe("API", () => {
       status: 500,
     });
     expect(JSON.stringify(lines)).not.toMatch(/kim|example\.com|secret-value/);
+  });
+});
+
+describe("PLT-174 the addresses that run the jobs", () => {
+  const right = `Bearer ${config.jobsSecret}`;
+  const described = async (response: Response) => ({
+    status: response.status,
+    body: await response.text(),
+    headers: [...response.headers].filter(
+      ([name]) => name !== headers.requestId.toLowerCase(),
+    ),
+  });
+
+  it("answer whoever has the secret", async () => {
+    const jobs = await call(internalPaths.jobs, {
+      method: "POST",
+      headers: { Authorization: right },
+    });
+    expect([jobs.status, await jobs.json()]).toEqual([200, { done: 7 }]);
+    const cleanUp = await call(internalPaths.cleanUp, {
+      method: "POST",
+      headers: { Authorization: right },
+    });
+    expect(cleanUp.status).toBe(200);
+    expect(lines.map(({ route }) => route)).toEqual(Object.values(internalPaths));
+    expect(JSON.stringify(lines)).not.toContain(config.jobsSecret);
+  });
+
+  it.each(
+    Object.values(internalPaths).flatMap((path) => [
+      [path, "POST", undefined],
+      [path, "POST", "Bearer "],
+      [path, "POST", `Bearer ${"k".repeat(32)}`],
+      [path, "POST", right.slice(0, -1)],
+      [path, "POST", config.jobsSecret],
+      [path, "GET", right],
+      [path, "PUT", right],
+    ]),
+  )("%s with %s %s answers like an unknown address", async (path, method, given) => {
+    const init = { method, headers: given ? { Authorization: given } : {} };
+    const refused = await described(await call(path, init));
+    const unknown = await described(await call("/internal/unknown", init));
+    expect(refused).toEqual(unknown);
+    expect(refused.status).toBe(404);
+    // The log does not tell them apart either.
+    const [first, second] = lines.map(({ route, status }) => ({ route, status }));
+    expect(first).toEqual(second);
   });
 });
 
