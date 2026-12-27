@@ -1,7 +1,7 @@
 // Shared anatomy for Combobox and MultiSelect (Linear ENG-006 §6, §19.2, §19.5, §19.7;
 // ADR-013; PLT-98). Keeps the popover, list, item variants (text, person, project),
 // loading/empty states, and polite result-count announcements in one place.
-import { useContext, useEffect, type ReactNode } from "react";
+import { useContext, useEffect, useState, type ReactNode } from "react";
 import { ComboBoxStateContext, ListBoxItem, VisuallyHidden } from "react-aria-components";
 import { Check, Icon, Search } from "../icons";
 import type { RegistryIcon } from "../icons/Icon";
@@ -112,6 +112,37 @@ export function ComboboxAnnouncer({
         ? "1 result available"
         : `${count} results available`;
   return <Announcement text={text} />;
+}
+
+/** The label of the chosen item, remembered while an async search leaves the item out. */
+export function useChosenLabel(items: readonly ComboboxItem[], key: Key | null): string {
+  const found = key === null ? undefined : items.find((item) => item.id === key)?.label;
+  const [seen, setSeen] = useState({ key, label: found ?? "" });
+  if (found !== undefined && (seen.key !== key || seen.label !== found)) {
+    setSeen({ key, label: found });
+  }
+  return found ?? (key !== null && seen.key === key ? seen.label : "");
+}
+
+/**
+ * Highlights the first item that can be chosen while the text filters the list, so Enter picks
+ * it (PLT-149). React Aria drops the highlight on every change of the text; this puts it back.
+ */
+export function ComboboxFirstMatch({ chosenLabel }: { chosenLabel: string }) {
+  const state = useContext(ComboBoxStateContext);
+
+  useEffect(() => {
+    if (!state?.isOpen || state.selectionManager.focusedKey !== null) return;
+    if (state.inputValue === "" || state.inputValue === chosenLabel) return;
+    for (const key of state.collection.getKeys()) {
+      if (state.selectionManager.canSelectItem(key)) {
+        state.selectionManager.setFocusedKey(key);
+        return;
+      }
+    }
+  });
+
+  return null;
 }
 
 export function ComboboxPopoverList({

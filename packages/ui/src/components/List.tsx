@@ -24,6 +24,7 @@ import {
   enabledKeysIn,
   keyOf,
   selectedSet,
+  useAnchoredSelection,
   useFocusedRowKey,
 } from "./selection";
 
@@ -73,21 +74,21 @@ export function List<T extends object>({
   "aria-label": ariaLabel,
 }: ListProps<T>) {
   const list = useRef<HTMLDivElement>(null);
+  const [anchoredKeys, rememberSelection] = useAnchoredSelection(selectedKeys);
   useFocusedRowKey(list, '.vps-list-row[role="row"]', onFocusedKeyChange);
   return (
     <GridList
       ref={list}
       items={items}
       aria-label={ariaLabel}
-      selectedKeys={ariaSelection(selectedKeys)}
+      selectedKeys={anchoredKeys}
       defaultSelectedKeys={ariaSelection(defaultSelectedKeys)}
-      onSelectionChange={
-        onSelectionChange &&
-        ((keys) =>
-          onSelectionChange(
-            selectedSet(keys, () => enabledKeysIn(list.current, ".vps-list-row")),
-          ))
-      }
+      onSelectionChange={(keys) => {
+        rememberSelection(keys);
+        onSelectionChange?.(
+          selectedSet(keys, () => enabledKeysIn(list.current, ".vps-list-row")),
+        );
+      }}
       disabledKeys={disabledKeys}
       onAction={onAction && ((key) => onAction(keyOf(key)))}
       renderEmptyState={renderEmptyState && (() => renderEmptyState())}

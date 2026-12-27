@@ -47,6 +47,7 @@ import {
   enabledKeysIn,
   keyOf,
   selectedSet,
+  useAnchoredSelection,
   useFocusedRowKey,
 } from "./selection";
 import { defaultLoadingRowCount, SkeletonRows } from "./Skeleton";
@@ -195,6 +196,7 @@ export function Table({
 }: TableProps) {
   const container = useRef<HTMLDivElement>(null);
   const table = useRef<HTMLTableElement | HTMLDivElement>(null);
+  const [anchoredKeys, rememberSelection] = useAnchoredSelection(selectedKeys);
   useFocusedRowKey(table, '.vps-table__body [role="row"]', onFocusedKeyChange);
   useScrollsWhenNeeded(container);
   // React Aria does not pass aria-busy on, so it is set on the grid element itself.
@@ -221,17 +223,16 @@ export function Table({
       >
         <AriaTable
           aria-label={ariaLabel}
-          selectedKeys={ariaSelection(selectedKeys)}
+          selectedKeys={anchoredKeys}
           defaultSelectedKeys={ariaSelection(defaultSelectedKeys)}
-          onSelectionChange={
-            onSelectionChange &&
-            ((keys) =>
-              onSelectionChange(
-                selectedSet(keys, () =>
-                  enabledKeysIn(table.current, ".vps-table__body .vps-table__row"),
-                ),
-              ))
-          }
+          onSelectionChange={(keys) => {
+            rememberSelection(keys);
+            onSelectionChange?.(
+              selectedSet(keys, () =>
+                enabledKeysIn(table.current, ".vps-table__body .vps-table__row"),
+              ),
+            );
+          }}
           disabledKeys={disabledKeys}
           onRowAction={onAction && ((key) => onAction(keyOf(key)))}
           sortDescriptor={sortDescriptor}

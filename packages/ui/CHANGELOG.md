@@ -16,6 +16,9 @@ Components and fixes that the prototype asked for (`ENG-006` r25 §23). Every ne
 These are the only changes an existing screen can notice without a new prop (§23.3).
 
 - **`DurationField` (`PLT-154`):** Enter commits the typed value before the form submits, also when the form keeps the value in its own state. Outside a form, Enter commits as leaving the field does. A decimal comma, `1,5`, is read as `1.5`.
+- **`Combobox` (`PLT-149`):** while you type, the first match is highlighted, so Enter picks it. The field shows the chosen item's label however the item was chosen, also when `selectedKey` is set from outside, so `defaultInputValue` is not needed for that any more. Leaving the field with other text in it, or closing the list with Escape, brings the label back, or clears the text when nothing is chosen. Clear and a second Escape still remove the choice.
+- **`DateRangePicker` (`PLT-148`):** typed dates are never swapped. `onChange` runs when both dates are complete and in order, not for a half-typed year, and with `null` when the field is left with a date missing. An end before the start is an error.
+- **`List`, `GroupedList` and `Table` (`PLT-146`):** Shift+click and Shift+Arrow select the whole range when the selection is controlled too, and clearing it from outside works. `GroupedList` had this fault even when it was not controlled.
 
 ## 0.3.0 - 2026-12-26
 

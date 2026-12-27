@@ -75,7 +75,7 @@ export function ComboboxPage() {
     <UsagePage
       title="Combobox"
       summary="Searchable single-selection picker. Focus stays in the input while arrowing through the list; typing filters locally or drives async search."
-      links="Linear ENG-006 §6, §8, §14.1, §14.3, §19.2, §19.5, §19.7 · ADR-013"
+      links="Linear ENG-006 §6, §8, §14.1, §14.3, §19.2, §19.5, §19.7 · ADR-013 · PLT-149"
       purposeNote="Use a combobox when there are too many options to scan in a select, or when results come from a search query. Use a select for five to fifteen static options."
       purpose={
         <FieldFrame>
@@ -151,12 +151,19 @@ export function ComboboxPage() {
       states={<ComboboxStateMatrix />}
       keyboard={[
         ["Tab", "Moves focus to the input."],
-        ["Type", "Filters the list and opens the popover."],
+        [
+          "Type",
+          "Filters the list, opens the popover, and highlights the first match that can be chosen.",
+        ],
         ["Arrow Down, Arrow Up", "Opens the list if closed, and moves virtual focus."],
-        ["Enter", "Selects the focused item and closes the list."],
+        ["Enter", "Picks the highlighted item, writes its label, and closes the list."],
+        [
+          "Tab or a click elsewhere",
+          "Tab picks the highlighted item. A click elsewhere picks nothing: the field shows the chosen label again, or is empty when nothing is chosen.",
+        ],
         [
           "Escape",
-          "First Escape closes the list; second Escape clears the query and selection.",
+          "First Escape closes the list and brings the chosen label back; second Escape clears the choice.",
         ],
       ]}
       accessibility={[
@@ -169,6 +176,7 @@ export function ComboboxPage() {
         "Keep item labels concise so they fit on one 32 px row.",
         "Use person and project variants when picking people or engagements.",
         "Control inputValue and isPending for async search outside the component.",
+        "Set selectedKey alone to fill the field: the text is the item's label.",
       ]}
       dontItems={[
         "Put network calls inside the component.",

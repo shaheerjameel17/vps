@@ -84,7 +84,7 @@ export function DateRangePickerPage() {
     <UsagePage
       title="Date range picker"
       summary="A start-to-end segmented date input paired with a Monday-first range calendar popover and optional presets. Values are { start, end } BusinessDate pairs."
-      links="Linear ENG-006 §6, §8, §19.4, §19.7 · DOM-006 · ADR-013 · PLT-99"
+      links="Linear ENG-006 §6, §8, §19.4, §19.7 · DOM-006 · ADR-013 · PLT-99 · PLT-148"
       purposeNote="Use Date range picker for staffing allocations, time-off requests, and reporting filters (DOM-006). Ranges are inclusive BusinessDate pairs."
       purpose={
         <FieldFrame>
@@ -142,6 +142,10 @@ export function DateRangePickerPage() {
       keyboard={[
         ["Tab", "Moves across start segments, end segments, presets, and calendar."],
         [
+          "Digits",
+          "Fill the focused segment. The range is reported once both dates are complete and in order.",
+        ],
+        [
           "ArrowLeft, ArrowRight, ArrowUp, ArrowDown",
           "Adjusts focused segments or moves across days in the range calendar.",
         ],
@@ -153,6 +157,7 @@ export function DateRangePickerPage() {
         ["Escape", "Closes the popover and returns focus to the trigger."],
       ]}
       accessibility={[
+        "An end before the start, or a year that is not whole, is announced as the field's error in words.",
         "Week starts explicitly on Monday (firstDayOfWeek='mon').",
         "Holidays and non-working days keep non-colour cues across range highlights.",
         "Screen reader: holiday cells append the holiday name and 'holiday' to the computed date label (e.g. 'Friday, 25 December 2026, Christmas Day, holiday', falling back to 'holiday' when unnamed); non-working days append 'non-working day'; range endpoints announce the full selected range; presets outside minValue/maxValue are marked aria-disabled='true'.",
@@ -163,7 +168,7 @@ export function DateRangePickerPage() {
         "Pass BusinessDate values from parseBusinessDate.",
       ]}
       dontItems={[
-        "Do not pass inverted ranges expecting silent truncation; orderDateRange normalizes start <= end.",
+        "Do not swap the dates yourself. An end before the start is an error the user can read and put right.",
         "Do not omit label.",
       ]}
       stylesheets={[
