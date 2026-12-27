@@ -32,8 +32,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { provided } from "./provided";
 
-const filter = sheet("FilterChip");
-const selection = sheet("SelectionChip");
+// The two chips share their pill, and each has a stylesheet for the rest (PLT-118).
+const pill = sheet("internal/chip");
+const filter = pill + sheet("FilterChip");
+const selection = pill + sheet("SelectionChip");
 const label = sheet("LabelChip");
 const categorical = sheet("internal/categorical");
 const status = sheet("StatusLabel");

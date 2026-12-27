@@ -37,14 +37,15 @@ export interface DayLoad {
 export interface DayLoadStripLabels {
   capacity: string;
   closed: string;
-  isNew: string;
+  /** After the name of the project being added: "Harbour audit (new)". */
+  newAllocation: string;
   overCapacity: string;
 }
 
 export const defaultDayLoadStripLabels: DayLoadStripLabels = {
   capacity: "Capacity",
   closed: "Not a working day",
-  isNew: "new",
+  newAllocation: "new",
   overCapacity: "Over capacity",
 };
 
@@ -92,7 +93,7 @@ export function DayLoadStrip({
     ...projects.filter((project) => project.isNew),
   ];
   const nameOf = ({ name, isNew }: DayLoadProject) =>
-    isNew ? `${name} (${copy.isNew})` : name;
+    isNew ? `${name} (${copy.newAllocation})` : name;
 
   const drawn = days.flatMap((entry): DrawnDay[] => {
     const day = readDay(entry.date);

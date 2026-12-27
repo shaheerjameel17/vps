@@ -75,13 +75,8 @@ body,
   margin: 0;
 }`;
 
-const localesExample = `// vite.config.ts
-import optimizeLocales from "@react-aria/optimize-locales-plugin";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-  plugins: [{ ...optimizeLocales.vite({ locales: ["en-GB", "en-US"] }), enforce: "pre" }],
-});`;
+const localesExample = `// vite.config.ts, with the plugin imported as optimizeLocales
+plugins: [{ ...optimizeLocales.vite({ locales: ["en-GB", "en-US"] }), enforce: "pre" }],`;
 
 export function HowToConsumePage() {
   return (

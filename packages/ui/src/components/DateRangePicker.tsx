@@ -198,7 +198,7 @@ export function DateRangePicker({
       placeholderValue={placeholderValue}
       isDateUnavailable={unavailable}
       validate={(next) => {
-        if (next && isYearPartial(next)) return "Enter a year with four digits.";
+        if (next && isYearPartial(next)) return strings.format("yearDigits");
         // React Aria has its own words, in the user's language, for an end before the start.
         if (next && isReversed(next)) return undefined;
         const start = fromCalendarDate(next?.start);

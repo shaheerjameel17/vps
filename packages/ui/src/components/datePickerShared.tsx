@@ -170,6 +170,7 @@ const CALENDAR_STRINGS = {
     previousMonth: "Previous month",
     nextMonth: "Next month",
     presets: "Date range presets",
+    yearDigits: "Enter a year with four digits.",
     holiday: "holiday",
     holidayTitle: "Holiday",
     nonWorkingDay: "non-working day",
@@ -180,6 +181,7 @@ const CALENDAR_STRINGS = {
     previousMonth: "Vorheriger Monat",
     nextMonth: "Nächster Monat",
     presets: "Zeiträume",
+    yearDigits: "Geben Sie ein Jahr mit vier Ziffern ein.",
     holiday: "Feiertag",
     holidayTitle: "Feiertag",
     nonWorkingDay: "arbeitsfreier Tag",
@@ -190,6 +192,7 @@ const CALENDAR_STRINGS = {
     previousMonth: "الشهر السابق",
     nextMonth: "الشهر التالي",
     presets: "نطاقات التواريخ",
+    yearDigits: "أدخل سنة من أربعة أرقام.",
     holiday: "عطلة",
     holidayTitle: "عطلة",
     nonWorkingDay: "يوم غير عمل",
@@ -266,7 +269,7 @@ function CalendarDayCellInner({
   isVultoToday: boolean;
 }) {
   const buttonRef = useRef<HTMLDivElement>(null);
-  const strings = useLocalizedStringFormatter(CALENDAR_STRINGS, "@vps/ui/calendar");
+  const strings = useCalendarStrings();
 
   const isOutsideMonth =
     state.visibleDuration.days || state.visibleDuration.weeks
