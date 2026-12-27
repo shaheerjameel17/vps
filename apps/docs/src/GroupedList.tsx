@@ -386,13 +386,21 @@ export function GroupedListPage() {
         </ListViewFrame>
       }
       keyboard={[
-        ["Arrow Down / Up", "Moves focus through group bands and enabled rows in order."],
+        [
+          "Arrow Down / Up, or J / K",
+          "Moves focus through group bands and enabled rows in order.",
+        ],
         ["Home / End", "Moves focus to the first or last band/row."],
         [
           "Arrow Left / Right",
           "Collapses or expands the focused group band (mirrored in RTL).",
         ],
         ["Space", "Toggles selection on the focused row (or toggles a band)."],
+        ["X", "Toggles selection on the focused row."],
+        [
+          "Any other letter",
+          "Is left for the app: a shortcut such as A or S can act on the focused row, which does not move.",
+        ],
         [
           "Enter",
           "Opens the focused row (when no rows are checked, per PLT-69) or toggles a band.",

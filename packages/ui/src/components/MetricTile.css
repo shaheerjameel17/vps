@@ -1,0 +1,87 @@
+/*
+ * Metric tile (Linear ENG-006 §23.1; PLT-129). A grid row stretches it, so tiles in a row are
+ * equally tall, and the bar sits at the bottom of each. No text is cut: a long label wraps.
+ */
+.vps-metric {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--space-12) var(--space-16) var(--space-16);
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-card);
+}
+
+.vps-metric__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.vps-metric__label {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-secondary);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
+}
+
+.vps-metric__detail {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--type-label-line-height);
+  block-size: var(--type-label-line-height);
+  margin: 0;
+  padding: 0;
+  color: var(--color-icon-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: default;
+  outline: none;
+}
+/* The whole tile is the button's target, so the pointer finds the detail anywhere on it. */
+.vps-metric__detail::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-raised);
+}
+.vps-metric__detail[data-hovered] {
+  color: var(--color-icon-default);
+}
+.vps-metric__detail[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.vps-metric__number {
+  overflow-wrap: anywhere;
+  color: var(--color-text-secondary);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+}
+.vps-metric__value {
+  color: var(--color-text-primary);
+  font-family: var(--type-display-family);
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-line-height);
+  font-weight: var(--type-display-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.vps-metric__bar {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  padding-block-start: var(--space-8);
+}

@@ -21,7 +21,6 @@ import {
 } from "@vps/ui";
 import {
   buildHolidayMap,
-  clampBusinessDate,
   fromCalendarDate,
   orderDateRange,
   toCalendarDate,
@@ -69,17 +68,6 @@ describe("PLT-99 date helpers (DOM-006, ENG-006 §19.7)", () => {
         end: day("2026-12-14"),
       }),
     ).toBeNull();
-    warn.mockRestore();
-  });
-
-  it("clamps BusinessDate values to min and max bounds", () => {
-    const min = day("2026-12-05");
-    const max = day("2026-12-20");
-    expect(clampBusinessDate(day("2026-12-01"), min, max)).toBe("2026-12-05");
-    expect(clampBusinessDate(day("2026-12-25"), min, max)).toBe("2026-12-20");
-    expect(clampBusinessDate(day("2026-12-12"), min, max)).toBe("2026-12-12");
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    expect(clampBusinessDate("bad" as BusinessDate, min, max)).toBeNull();
     warn.mockRestore();
   });
 

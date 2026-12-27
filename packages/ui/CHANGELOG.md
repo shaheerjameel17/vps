@@ -5,6 +5,48 @@ Breaking changes are marked **BREAKING**.
 
 ## Unreleased
 
+Components and fixes that the prototype asked for (`ENG-006` r25 §23). Every new prop is optional and nothing is removed or renamed.
+
+### Added
+
+- **`DurationField` `allowsNegative` (`PLT-154`):** takes `-2h` for a change to an amount and shows it as "−2 h". Without it, a negative duration is still an error. `parseDuration` has the same option.
+- **`PlannerGrid` day marks and `onFocusedKeyChange` (`PLT-150`):** `PlannerCell` takes `closedDays` and `overDays`, lists of `{ date, label }` (the new type `DayMark`). A closed day is a bar in its place in the week, and an over day adds the alert icon to a week that is not over as a whole. Both are in the cell's description and in the popover. `onFocusedKeyChange` hears the focused cell's key, or `null`. The legend gains an entry for each mark the grid holds.
+- **`DayLoadStrip` (`PLT-140`):** a person's load for each day against capacity, stacked by project, with the new allocation marked. It takes `days` and `projects`, fits a `lg` `Dialog` for up to six weeks, names the days over capacity in text, and has a list that says every day for screen readers.
+- **`StatusStepper` (`PLT-142`):** a read-only ordered list of steps with the current one marked, such as Open, Submitted, Approved.
+- **`ProgressBar` (`PLT-138`):** how much of an amount is used, as a bar and a text such as "212 of 320 h". It has the status tones, goes past 100 with a line at the limit and the part over it marked, and fits a table cell and a `PropertyRow`.
+- **`MetricTile` (`PLT-129`):** a label, a number with a short unit, an optional `ProgressBar`, and an optional `detail` in a tooltip that is also read by screen readers. Tiles in one row are equally tall.
+- **`PropertyRow` `calendar`, `duration`, `selectionMode="multiple"` and `isOpen` (`PLT-136`):** a value can open a calendar, a duration field or a menu of several choices. Every editor takes `isOpen` and `onOpenChange`, so an app shortcut can open it.
+- **`Timeline` (`PLT-128`, `PLT-139`):** a read-only timeline for a project plan and for allocations. Rows, with or without groups, hold dated bars (committed, tentative, unfilled, free, over capacity) and milestone and due markers, on a week, month or quarter scale. Arrow keys, J and K move between rows and bars, `onAction` hears a bar and `onRowAction` a row, and hover and focus open a card.
+- **`ActivityStream` (`PLT-130`):** comments and changes in one list, the newest last, with a filter (All, Comments, Changes), an empty and a loading state. New items are announced politely. `mentions` marks the names in a comment.
+- **`CommentComposer` (`PLT-130`):** a plain-text field over several lines. "@" lists the `people` that match, and Mod+Enter or the button calls `onSubmit` with the text and the keys of the people it mentions.
+- **`MobileBar` and `AppShell` `mobileBar` (`PLT-101`):** three to five places at the bottom of a phone, with an optional count. `AppShell` shows the bar while it is 640 px wide or less; above that nothing changes. An item with `opensSidebar` opens the sidebar's drawer.
+- **`WeekGrid` (`PLT-141`):** a week of time, Monday to Sunday, with one duration per cell (`1:30`, `1.5`, `90m`), a checkbox per row such as Billable, and totals against the capacity that the app passes. Tab goes to the next day, the arrows and Enter move between cells, and a locked week or row can only be read.
+- **`Board` `onMove` and `canMove` (`PLT-131`):** cards move between columns and within one, by pointer, touch or keyboard (Alt+Enter picks a card up, Tab and the arrows choose the place, Enter drops it, Escape cancels). `onMove` hears the card, the column's `id` and the place in it, and the app applies the move. It can return `false`, or a promise of it, to refuse. Without `onMove` nothing changes.
+- **`TableGroup` (`PLT-137`):** group rows in a `Table`, each with a label, a count and a collapse, under the one column header. The arrow keys go through all groups, and a heading is never part of the selection. A table with groups is a `treegrid`; one without stays a `grid`.
+- **`VultoProvider` `holidays` (`PLT-118`):** the holidays every calendar marks, set once. A picker with `holidays` of its own uses those.
+- **`Avatar` `isUnfilled` (`PLT-143`):** a dashed circle for a seat that nobody has yet. `PlannerGrid` uses it for unfilled rows.
+- **`ObjectPageSection` `isCollapsible` (`PLT-144`):** the heading closes and opens the section, and `actions` stay. `isExpanded`, `defaultExpanded` and `onExpandedChange` work as on `PanelSection`.
+- **`Tooltip` `rows` (`PLT-147`):** a few rows of label and value under the label, with figures that line up. They are part of the trigger's description.
+- **`CommandPalette` `filter` and `footer` (`PLT-133`):** `filter` replaces the built-in search, and `false` turns it off for an app that ranks its own items. `footer` is a quiet line under the results, for a key hint.
+- **`InboxItem` `decision`, `InboxList` `onFocusedKeyChange` and `renderEmptyState` (`PLT-134`):** a short line and two or three labelled buttons in an item, reached with Arrow Right.
+
+### Changed behaviour
+
+These are the only changes an existing screen can notice without a new prop (§23.3 and the audit clean-up, `PLT-118`).
+
+- **`DurationField` (`PLT-154`):** Enter commits the typed value before the form submits, also when the form keeps the value in its own state. Outside a form, Enter commits as leaving the field does. A decimal comma, `1,5`, is read as `1.5`.
+- **`Combobox` (`PLT-149`):** while you type, the first match is highlighted, so Enter picks it. The field shows the chosen item's label however the item was chosen, also when `selectedKey` is set from outside, so `defaultInputValue` is not needed for that any more. Leaving the field with other text in it, or closing the list with Escape, brings the label back, or clears the text when nothing is chosen. Clear and a second Escape still remove the choice.
+- **`DateRangePicker` (`PLT-148`):** typed dates are never swapped. `onChange` runs when both dates are complete and in order, not for a half-typed year, and with `null` when the field is left with a date missing. An end before the start is an error.
+- **`List`, `GroupedList` and `Table` (`PLT-146`):** Shift+click and Shift+Arrow select the whole range when the selection is controlled too, and clearing it from outside works. `GroupedList` had this fault even when it was not controlled.
+- **Row keys (`PLT-132`):** in `List`, `GroupedList`, `Table`, `Board`, `InboxList` and `PlannerGrid`, J and K move like Arrow Down and Arrow Up, and X toggles the selection of the focused row where selection is on. In `PlannerGrid`, X selects the focused cell without opening it. Typing any other letter no longer moves the focus, so an app shortcut can act on the focused row. The keys do nothing in a text field, and menus, `Select` and `Combobox` keep their type-ahead.
+- **`PlannerGrid` unfilled rows (`PLT-150`):** a row of kind `unfilled` shows the hours that are needed ("16 h") in a dashed cell, not a share of capacity in the load colours. The legend says "Unfilled need".
+- **`StatusLabel` (`PLT-151`):** the warning dot is orange and the danger dot is red in both themes. They were nearly the same colour.
+- **`GroupedList` (`PLT-118`):** with `"all"` selected, unchecking one row keeps the rows of a collapsed group selected, and `defaultSelectedKeys="all"` works.
+- **`PercentSlider` (`PLT-118`):** the value is announced once, as "40%".
+- **`DatePicker` and `DateRangePicker` (`PLT-118`):** the month buttons and the preset group are named in German and Arabic too, not only in English.
+- **`AvatarGroup` (`PLT-118`):** the "+N" keeps the size of the initials and widens, where it used to shrink to under 5 px.
+- **Touch screens (`PLT-118`):** checkboxes, radios, switches, the buttons and options of `Combobox` and `MultiSelect`, calendars and the remove button of a chip are 44 px targets. A mouse sees no change.
+
 ## 0.3.0 - 2026-12-26
 
 Quieter chrome, solid avatars and softer panels (`ENG-006` r24 §22). Every new prop is optional and nothing is removed or renamed, so code written for 0.2.1 compiles as it is. The look changes in many places.

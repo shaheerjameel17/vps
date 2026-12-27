@@ -24,6 +24,7 @@ import {
   dateChipName,
   formatChipDate,
   labelChipColors,
+  resolvedThemes,
   statusLabelTones,
 } from "@vps/ui/internal";
 import { firstRuleDeclarations as rule, readComponentCss as sheet } from "./css";
@@ -31,8 +32,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { provided } from "./provided";
 
-const filter = sheet("FilterChip");
-const selection = sheet("SelectionChip");
+// The two chips share their pill, and each has a stylesheet for the rest (PLT-118).
+const pill = sheet("internal/chip");
+const filter = pill + sheet("FilterChip");
+const selection = pill + sheet("SelectionChip");
 const label = sheet("LabelChip");
 const categorical = sheet("internal/categorical");
 const status = sheet("StatusLabel");
@@ -48,6 +51,15 @@ const spoken = (html: string) =>
     .replaceAll(/<[^>]+>/g, " ")
     .replaceAll(/\s+/g, " ")
     .trim();
+
+/** The hue in degrees and the saturation (0 to 1) of a warm colour, such as "#D92D20". */
+function hueAndSaturation(hex: string) {
+  const [red, green, blue] = [1, 3, 5].map((at) =>
+    parseInt(hex.slice(at, at + 2), 16),
+  ) as [number, number, number];
+  const range = red - Math.min(green, blue);
+  return { hue: ((green - blue) / range) * 60, saturation: range / red };
+}
 
 describe("PLT-61 filter chip", () => {
   it("is a button that is pressed or not, on React Aria's ToggleButton", () => {
@@ -408,10 +420,23 @@ describe("PLT-61 status label", () => {
     expect(markup(<StatusLabel>Draft</StatusLabel>)).toContain('data-tone="neutral"');
   });
 
-  it.each(statusLabelTones)("colours the %s dot from its status icon token", (tone) => {
+  // Warning and danger use their border colours: as dots, their icon colours look the same
+  // (§23.2, PLT-151).
+  it.each(statusLabelTones)("colours the %s dot from its status token", (tone) => {
+    const part = tone === "warning" || tone === "danger" ? "border" : "icon";
     expect(
       rule(status, `.vps-status-label[data-tone="${tone}"]`).get("--vps-status-dot"),
-    ).toBe(`var(--color-status-${tone}-icon)`);
+    ).toBe(`var(--color-status-${tone}-${part})`);
+  });
+
+  it.each(["light", "dark"] as const)("keeps warning and danger apart in %s", (theme) => {
+    const warning = hueAndSaturation(
+      resolvedThemes[theme]["color.status.warning.border"],
+    );
+    const danger = hueAndSaturation(resolvedThemes[theme]["color.status.danger.border"]);
+    expect(warning.hue - danger.hue).toBeGreaterThan(15);
+    // A pale colour shows no hue in a dot of 8 px: that was the fault.
+    expect(Math.min(warning.saturation, danger.saturation)).toBeGreaterThan(0.5);
   });
 
   it("has no fill and no border, with text.primary text (§13.3)", () => {
@@ -419,7 +444,7 @@ describe("PLT-61 status label", () => {
     expect(base.get("color")).toBe("var(--color-text-primary)");
     expect(base.has("background")).toBe(false);
     expect(base.has("border")).toBe(false);
-    expect(status).not.toMatch(/--color-status-\w+-(bg|border)/);
+    expect(status).not.toMatch(/--color-status-\w+-bg/);
   });
 });
 

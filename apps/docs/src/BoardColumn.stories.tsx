@@ -3,7 +3,13 @@ import { Board, BoardCard, BoardColumn, Button, taskStatuses } from "@vps/ui";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { boardTasks, TaskCard, tasksOf } from "./BoardCard";
-import { BoardColumnPage, columnMenu, DocsBoard, FluidBoard } from "./BoardColumn";
+import {
+  BoardColumnPage,
+  columnMenu,
+  DocsBoard,
+  FluidBoard,
+  MovableBoard,
+} from "./BoardColumn";
 
 const meta = {
   title: "Components/Board column",
@@ -143,6 +149,176 @@ export const KeyboardWalkthrough: Story = {
     await waitFor(() =>
       expect(card(canvasElement, /^PLN-217 /)).toHaveAttribute("aria-current", "true"),
     );
+  },
+};
+
+const onMove = fn();
+
+/** The names of a column's cards, from top to bottom. */
+const cardsIn = (root: HTMLElement, name: RegExp) =>
+  within(column(root, name))
+    .queryAllByRole("row")
+    .map((row) => row.getAttribute("aria-label")?.split(" ")[0]);
+
+const announced = (root: HTMLElement, text: RegExp) =>
+  waitFor(() =>
+    expect(root.ownerDocument.querySelector(".vps-announcer")).toHaveTextContent(text),
+  );
+
+/** Alt+Enter picks a card up, Tab and the arrows choose the place, Enter drops it. */
+export const MoveByKeyboard: Story = {
+  parameters: { layout: "padded" },
+  render: () => <MovableBoard onMove={onMove} />,
+  play: async ({ canvasElement }) => {
+    onMove.mockReset();
+    const document = canvasElement.ownerDocument;
+    const place = (label: RegExp) =>
+      waitFor(() => expect(document.activeElement).toHaveAccessibleName(label));
+
+    // Down in its own column: after the second card.
+    const first = card(canvasElement, /^NWH-131 /);
+    await expect(first).toHaveAccessibleDescription(/Enter to move$/);
+    first.focus();
+    await userEvent.keyboard("{Alt>}{Enter}{/Alt}");
+    await place(/^Insert between NWH-131 .* and HBR-042 /);
+    await userEvent.keyboard("{ArrowDown}");
+    await place(/^Insert between HBR-042 .* and OPS-301 /);
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(onMove).toHaveBeenLastCalledWith("t1", "todo", 1));
+    await waitFor(() =>
+      expect(cardsIn(canvasElement, /^Todo/)).toEqual(["HBR-042", "NWH-131", "OPS-301"]),
+    );
+    await focused(card(canvasElement, /^NWH-131 /));
+    await announced(canvasElement, /^NWH-131 .* moved to Todo, 2 of 3$/);
+
+    // To the empty column: Tab goes past In progress.
+    await userEvent.keyboard("{Alt>}{Enter}{/Alt}");
+    await place(/^Insert between NWH-131 /);
+    await userEvent.keyboard("{Tab}");
+    await place(/PLN-217/);
+    await userEvent.keyboard("{Tab}");
+    await place(/In review tasks/);
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(onMove).toHaveBeenLastCalledWith("t1", "in_review", 0));
+    await waitFor(() =>
+      expect(cardsIn(canvasElement, /^In review, 1 task$/)).toEqual(["NWH-131"]),
+    );
+    await focused(card(canvasElement, /^NWH-131 /));
+    await announced(canvasElement, /^NWH-131 .* moved to In review, 1 of 1$/);
+
+    // Escape puts it back, with focus on the card, and nothing is reported.
+    const calls = onMove.mock.calls.length;
+    await userEvent.keyboard("{Alt>}{Enter}{/Alt}");
+    await waitFor(() => expect(document.activeElement).not.toHaveAttribute("data-key"));
+    await userEvent.keyboard("{Escape}");
+    await focused(card(canvasElement, /^NWH-131 /));
+    await expect(onMove).toHaveBeenCalledTimes(calls);
+  },
+};
+
+/** The app refuses: the card and the focus stay, and a screen reader hears it. */
+export const RefusedMove: Story = {
+  parameters: { layout: "padded" },
+  render: () => <MovableBoard onMove={() => Promise.resolve(false)} />,
+  play: async ({ canvasElement }) => {
+    const before = cardsIn(canvasElement, /^Todo/);
+    card(canvasElement, /^NWH-131 /).focus();
+    await userEvent.keyboard("{Alt>}{Enter}{/Alt}");
+    await waitFor(() =>
+      expect(canvasElement.ownerDocument.activeElement).toHaveAccessibleName(/^Insert/),
+    );
+    await userEvent.keyboard("{Tab}{Enter}");
+    await announced(canvasElement, /^NWH-131 .* was not moved$/);
+    await expect(cardsIn(canvasElement, /^Todo/)).toEqual(before);
+    await focused(card(canvasElement, /^NWH-131 /));
+  },
+};
+
+/** Drags one element to the top of another, with the events of a browser's own drag. */
+async function drag(from: Element, to: Element) {
+  const { left, top, width, height } = from.getBoundingClientRect();
+  const data = new DataTransfer();
+  // Read-only in a transfer that no real mouse started. browser-tests/board-move.run.tsx has
+  // the real one.
+  for (const effect of ["effectAllowed", "dropEffect"]) {
+    Object.defineProperty(data, effect, { value: "move", writable: true });
+  }
+  const fire = (target: Element, type: string, clientX: number, clientY: number) =>
+    target.dispatchEvent(
+      new DragEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        dataTransfer: data,
+        clientX,
+        clientY,
+      }),
+    );
+  fire(from, "dragstart", left + width / 3, top + height / 3);
+  // The columns stretch once a card moves, so the end is measured after that.
+  await waitFor(() => expect(from.closest(".vps-board")).toHaveAttribute("data-moving"));
+  const end = to.getBoundingClientRect();
+  const x = end.left + end.width / 2;
+  const y = end.top + 4;
+  const target = () => to.ownerDocument.elementFromPoint(x, y) ?? to;
+  fire(target(), "dragenter", x, y);
+  fire(target(), "dragover", x, y);
+  return {
+    drop: () => {
+      const place = target();
+      fire(place, "drop", x, y);
+      fire(from, "dragend", x, y);
+    },
+    leave: () => fire(from, "dragend", 0, 0),
+  };
+}
+
+/** A pointer drags a card between two others, and over a column that does not take it. */
+export const MoveByPointer: Story = {
+  tags: ["ci-skip-jsdom"],
+  parameters: {
+    layout: "padded",
+    ciSkipJsdom: "Needs layout: a pointer finds its place by the cards' positions.",
+  },
+  render: () => <MovableBoard onMove={onMove} />,
+  play: async ({ canvasElement }) => {
+    onMove.mockReset();
+    const target = card(canvasElement, /^FIN-088 /);
+    const height = column(canvasElement, /^In progress/).offsetHeight;
+    const first = await drag(card(canvasElement, /^NWH-131 /), target);
+    const line = await waitFor(() => {
+      const found = canvasElement.querySelector(".vps-board-column__drop");
+      if (!found) throw new Error("no line");
+      return found.getBoundingClientRect();
+    });
+    // The line is in the gap over the card, and the cards have not moved.
+    await expect(line.top).toBeLessThan(target.getBoundingClientRect().top);
+    await expect(line.width).toBe(target.offsetWidth);
+    await expect(
+      column(canvasElement, /^In progress/).offsetHeight,
+    ).toBeGreaterThanOrEqual(height);
+    first.drop();
+    await waitFor(() => expect(onMove).toHaveBeenLastCalledWith("t1", "in_progress", 1));
+    await waitFor(() =>
+      expect(cardsIn(canvasElement, /^In progress, 3/)).toEqual([
+        "PLN-217",
+        "NWH-131",
+        "FIN-088",
+      ]),
+    );
+    await announced(canvasElement, /^NWH-131 .* moved to In progress, 2 of 3$/);
+
+    // A blocked task is not taken by Done.
+    const calls = onMove.mock.calls.length;
+    const blocked = await drag(
+      card(canvasElement, /^HBR-042 /),
+      card(canvasElement, /^NWH-140 /),
+    );
+    await expect(canvasElement.querySelector(".vps-board-column__drop")).toBeNull();
+    blocked.leave();
+    await waitFor(() =>
+      expect(card(canvasElement, /^HBR-042 /)).not.toHaveAttribute("data-dragging"),
+    );
+    await expect(onMove).toHaveBeenCalledTimes(calls);
   },
 };
 

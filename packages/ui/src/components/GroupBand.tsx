@@ -36,6 +36,35 @@ export interface GroupBandProps {
   children?: ReactNode;
 }
 
+/** What a band shows. The table's group rows use it too (PLT-137). */
+export function GroupBandContent({
+  label,
+  count,
+  glyph,
+}: Pick<GroupBandProps, "label" | "count" | "glyph">) {
+  return (
+    <>
+      <span className="vps-group-band__chevron" aria-hidden="true">
+        <span className="vps-group-band__chevron-down">
+          <Icon icon={ChevronDown} size="sm" color="inherit" />
+        </span>
+        <span className="vps-group-band__chevron-right">
+          <Icon icon={ChevronRight} size="sm" color="inherit" />
+        </span>
+      </span>
+      {glyph ? (
+        <span className="vps-group-band__glyph" aria-hidden="true">
+          {glyph}
+        </span>
+      ) : null}
+      <span className="vps-group-band__label">{label}</span>
+      {count === undefined ? null : (
+        <span className="vps-group-band__count">{count}</span>
+      )}
+    </>
+  );
+}
+
 /** Collapsible group header band showing a label, item count, and optional actions. */
 export function GroupBand({
   label,
@@ -118,23 +147,7 @@ export function GroupBand({
             // it; keeping the event here lets the band hold focus for Tab and Enter.
             onFocus={(event) => event.stopPropagation()}
           >
-            <span className="vps-group-band__chevron" aria-hidden="true">
-              <span className="vps-group-band__chevron-down">
-                <Icon icon={ChevronDown} size="sm" color="inherit" />
-              </span>
-              <span className="vps-group-band__chevron-right">
-                <Icon icon={ChevronRight} size="sm" color="inherit" />
-              </span>
-            </span>
-            {glyph ? (
-              <span className="vps-group-band__glyph" aria-hidden="true">
-                {glyph}
-              </span>
-            ) : null}
-            <span className="vps-group-band__label">{label}</span>
-            {count === undefined ? null : (
-              <span className="vps-group-band__count">{count}</span>
-            )}
+            <GroupBandContent label={label} count={count} glyph={glyph} />
           </AriaButton>
         </Heading>
       </GridListHeader>

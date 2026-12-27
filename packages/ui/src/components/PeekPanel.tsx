@@ -17,9 +17,14 @@ import { IconButton } from "./Button";
 import { useControlledState } from "./internal/useControlledState";
 import { useFocusReturn } from "./internal/useFocusReturn";
 import { hasOpenModal, useIsModalOpen } from "./modalLayer";
+import { isTyping, rowKeys } from "./rowKeys";
 
 /** The list keys of PRD-008 §5 that step through items, and the key that closes. */
-export const peekKeys = { previous: "K", next: "J", close: "Esc" } as const;
+export const peekKeys = {
+  previous: rowKeys.previous,
+  next: rowKeys.next,
+  close: "Esc",
+} as const;
 
 export type PeekBreadcrumbItem = BreadcrumbItem;
 
@@ -66,14 +71,6 @@ export interface PeekPanelProps {
 const focusableByScript = -1;
 /** The body is a tab stop, so a keyboard user can scroll it. */
 const focusableInOrder = 0;
-
-function isTyping(target: Element): boolean {
-  return (
-    target.closest(
-      "input, textarea, select, [contenteditable]:not([contenteditable='false'])",
-    ) !== null
-  );
-}
 
 /** Slide-over preview panel with breadcrumb, previous/next navigation, and `J`/`K`/`Escape` keys. */
 export function PeekPanel({

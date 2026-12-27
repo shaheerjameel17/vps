@@ -12,7 +12,7 @@
  * one exemption from the 11 px minimum text size of ENG-006 §4: initials are a mark sized
  * with their circle, and two wide capitals such as "WM" do not fit a 20 px circle at 11 px.
  * Nothing else may use these tokens, and the person's full name is always the accessible
- * name. The "+N" shares the initials' size, and is smaller where it has more characters.
+ * name. The "+N" shares the initials' size, and its circle widens for more characters.
  */
 .vps-avatar {
   --vps-avatar-size: var(--size-avatar-row);
@@ -114,21 +114,23 @@
   visibility: hidden;
 }
 
-/* The "+N": neutral, with no border (§22.4). */
+/* A seat nobody has yet (§23.2): the dashes and the warning colours of an unfilled need. */
+.vps-avatar[data-unfilled] {
+  --vps-avatar-fill: var(--color-status-warning-bg);
+  color: var(--color-status-warning-icon);
+  border: var(--border-width-dashed) dashed var(--color-data-alloc-unfilled);
+}
+
+/* The "+N": neutral, with no border (§22.4). The circle widens for more characters, so the
+   text stays as large as the initials (A-40). */
 .vps-avatar--overflow {
+  --vps-avatar-overflow-size: auto;
+  inline-size: var(--vps-avatar-overflow-size);
+  min-inline-size: var(--vps-avatar-size);
+  padding-inline: var(--space-2);
   --vps-avatar-fill: var(--color-bg-pressed);
   color: var(--color-text-secondary);
 }
-.vps-avatar--overflow[data-chars="3"] {
-  font-size: calc(var(--vps-avatar-initials-size) * 0.75);
-}
-.vps-avatar--overflow[data-size="xs"] {
-  font-size: calc(var(--vps-avatar-initials-size) * 0.8);
-}
-.vps-avatar--overflow[data-size="xs"][data-chars="3"] {
-  font-size: calc(var(--vps-avatar-initials-size) * 0.6);
-}
-
 /*
  * The group: the avatars sit side by side, `space.2` apart, with no overlap and no ring, so
  * no avatar covers the initials of another (PLT-79). The "+N" is spaced the same way.

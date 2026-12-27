@@ -1,4 +1,6 @@
 // Unit tests for the bundle size budget comparison logic (Linear PLT-89 B1, ADR-013 §4).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { compareSizes, formatDelta, formatKilobytes } from "../scripts/size-limit.mjs";
 
@@ -81,5 +83,31 @@ describe("PLT-89 B1 size budget comparison", () => {
     expect(formatDelta(0)).toBe("0.0 kB");
     expect(formatDelta(1_250)).toBe("+1.3 kB");
     expect(formatDelta(-420)).toBe("-0.4 kB");
+  });
+});
+
+describe("PLT-113 the committed baseline", () => {
+  const limits = JSON.parse(
+    readFileSync(join(import.meta.dirname, "../size-limit.json"), "utf8"),
+  ) as Record<string, { min: number; gzip: number; budgetGzip: number }>;
+
+  it("has the screens and the heavy components", () => {
+    expect(Object.keys(limits)).toEqual(
+      expect.arrayContaining([
+        "Form screen, JS",
+        "List screen, JS",
+        "Combobox, JS",
+        "DatePicker, JS",
+        "PlannerGrid, JS",
+        "Table, JS",
+      ]),
+    );
+  });
+
+  it("leaves every entry some room, but less than a fifth", () => {
+    for (const [name, { gzip, budgetGzip }] of Object.entries(limits)) {
+      expect(budgetGzip, name).toBeGreaterThan(gzip);
+      expect(budgetGzip, name).toBeLessThan(gzip * 1.2);
+    }
   });
 });

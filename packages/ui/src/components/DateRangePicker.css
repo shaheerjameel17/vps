@@ -121,3 +121,10 @@
   .vps-calendar__cell[data-selection-start][data-selection-end] {
   border-radius: var(--radius-control);
 }
+
+/* Touch screens get the mobile target (ENG-006 §8). */
+@media (pointer: coarse) {
+  .vps-date-range-picker__preset {
+    block-size: var(--size-touch);
+  }
+}

@@ -1,7 +1,7 @@
 // Memoised Planner grid cell, sections (group headers + data rows) and totals footer row
 // (PLT-95, PLT-111, A-18, A-34, A-35).
-import { memo, useCallback } from "react";
-import { Check, Icon, TriangleAlert, UserPlus } from "../../icons";
+import { memo, useCallback, useId, type CSSProperties } from "react";
+import { Check, Icon, TriangleAlert } from "../../icons";
 import type { Key } from "../../types";
 import { Avatar } from "../Avatar";
 import {
@@ -15,7 +15,6 @@ import {
   focusableByScript,
   focusableInOrder,
   type DerivedCellEntry,
-  type DerivedPlannerCell,
   type IndexedSection,
   type NavRow,
   type PlannerGridLabels,
@@ -28,8 +27,7 @@ interface PlannerGridCellProps {
   navRowIndex: number;
   colIdx: number;
   ariaColIndex: number;
-  derived: DerivedPlannerCell;
-  accessibleLabel: string;
+  entry: DerivedCellEntry;
   isClosed: boolean;
   isFocused: boolean;
   isSelected: boolean;
@@ -42,8 +40,7 @@ const PlannerGridCell = memo(function PlannerGridCell({
   navRowIndex,
   colIdx,
   ariaColIndex,
-  derived,
-  accessibleLabel,
+  entry,
   isClosed,
   isFocused,
   isSelected,
@@ -55,6 +52,16 @@ const PlannerGridCell = memo(function PlannerGridCell({
     (node: HTMLDivElement | null) => onCellRef(cellKey, node),
     [cellKey, onCellRef],
   );
+  const descriptionId = useId();
+  const {
+    derived,
+    accessibleLabel,
+    description,
+    isUnfilled,
+    closedWeekdays,
+    hasOverDay,
+  } = entry;
+  const isNeeded = isUnfilled && derived.displayValue !== "—";
   const { band, isAcknowledged, hasTentative, isPureTentative } = derived;
 
   return (
@@ -64,6 +71,7 @@ const PlannerGridCell = memo(function PlannerGridCell({
         role="gridcell"
         aria-colindex={ariaColIndex}
         aria-label={accessibleLabel}
+        aria-describedby={description ? descriptionId : undefined}
         aria-selected={isSelected ? "true" : "false"}
         aria-haspopup="dialog"
         aria-expanded={isOpen ? "true" : "false"}
@@ -74,14 +82,14 @@ const PlannerGridCell = memo(function PlannerGridCell({
         data-cell-key={cellKey}
         data-nav-row={navRowIndex}
         data-nav-col={colIdx}
-        data-band={isPureTentative ? "tentative-only" : band}
+        data-band={isNeeded ? "unfilled" : isPureTentative ? "tentative-only" : band}
         data-tentative={hasTentative ? "true" : undefined}
         data-acknowledged={isAcknowledged ? "true" : undefined}
         data-closed={isClosed ? "true" : undefined}
         data-selected={isSelected ? "true" : undefined}
       >
         <span className="vps-planner__cell-value" aria-hidden="true">
-          {band === "over" ? (
+          {band === "over" || hasOverDay ? (
             <span className="vps-planner__cell-icon">
               <Icon
                 icon={isAcknowledged ? Check : TriangleAlert}
@@ -95,6 +103,19 @@ const PlannerGridCell = memo(function PlannerGridCell({
         {derived.tentativeDisplayValue ? (
           <span className="vps-planner__cell-tentative" aria-hidden="true">
             {derived.tentativeDisplayValue}
+          </span>
+        ) : null}
+        {closedWeekdays.map((weekday) => (
+          <span
+            key={weekday}
+            className="vps-planner__closed-day"
+            style={{ "--weekday": weekday } as CSSProperties}
+            aria-hidden="true"
+          />
+        ))}
+        {description ? (
+          <span id={descriptionId} hidden>
+            {description}
           </span>
         ) : null}
       </div>
@@ -200,13 +221,13 @@ export function PlannerRows({
                   role="rowheader"
                   aria-colindex={firstColIndex}
                 >
-                  {isUnfilled ? (
-                    <span className="vps-planner__unfilled-icon" aria-hidden="true">
-                      <Icon icon={UserPlus} size="sm" color="inherit" />
-                    </span>
-                  ) : (
-                    <Avatar name={row.name} src={row.avatarSrc} size="sm" decorative />
-                  )}
+                  <Avatar
+                    name={row.name}
+                    src={row.avatarSrc}
+                    size="sm"
+                    decorative
+                    isUnfilled={isUnfilled}
+                  />
                   <span className="vps-planner__name-text">
                     <span className="vps-planner__name" title={row.name}>
                       {row.name}
@@ -229,8 +250,7 @@ export function PlannerRows({
                       navRowIndex={navIndex}
                       colIdx={colIdx}
                       ariaColIndex={colIdx + 2}
-                      derived={entry.derived}
-                      accessibleLabel={entry.accessibleLabel}
+                      entry={entry}
                       isClosed={Boolean(week.isClosed)}
                       isFocused={
                         navIndex === clampedFocusRow && colIdx === clampedFocusCol

@@ -7,6 +7,7 @@ import {
   CellKinds,
   EmptyTable,
   focusIs,
+  GroupedTable,
   LoadingTable,
   people,
   PersonRowLong,
@@ -551,8 +552,113 @@ export const LoadingState: Story = {
     await expect(tableRows(grid)).toHaveLength(0);
     await expect(canvasElement.querySelector(".vps-spinner")).toBeNull();
     await waitFor(() => {
-      const announcer = document.querySelector('[data-live-announcer="true"]');
+      const announcer = document.querySelector(".vps-announcer");
       expect(announcer?.textContent).toBe("Loading people");
     });
+  },
+};
+
+const onGroupAction = fn();
+const onGroupSelect = fn();
+const onGroupFocus = fn();
+const onGroupToggle = fn();
+
+/** Group rows under one header: the arrow keys cross groups, and a heading opens and closes. */
+export const Groups: Story = {
+  parameters: { layout: "padded" },
+  render: () => (
+    <TableFrame>
+      <GroupedTable
+        onAction={onGroupAction}
+        onSelectionChange={onGroupSelect}
+        onFocusedKeyChange={onGroupFocus}
+        onExpandedChange={onGroupToggle}
+      />
+    </TableFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const spy of [onGroupAction, onGroupSelect, onGroupFocus, onGroupToggle])
+      spy.mockClear();
+    const grid = within(canvasElement).getByRole("treegrid", {
+      name: "Capacity by role",
+    });
+    const heading = (name: string) => within(grid).getByRole("row", { name });
+    await expect(within(grid).getAllByRole("columnheader")).toHaveLength(4);
+    // Two of three groups are open: three headings, and two and six rows.
+    await waitFor(() => expect(tableRows(grid)).toHaveLength(11));
+    await expect(heading("Leads 2")).toHaveAttribute("aria-expanded", "true");
+    await expect(heading("Analysts 2")).toHaveAttribute("aria-expanded", "false");
+    await expect(heading("Leads 2")).toHaveAttribute("aria-level", "1");
+    const place = (name: string) =>
+      ["aria-level", "aria-posinset", "aria-setsize"].map((attribute) =>
+        within(grid).getByRole("row", { name }).getAttribute(attribute),
+      );
+    await expect(place("Ada Lovelace")).toEqual(["2", "1", "2"]);
+    await expect(place("Alan Turing")).toEqual(["2", "1", "6"]);
+    await expect(place("Consultants 6")).toEqual(["1", "2", "3"]);
+    await expect(heading("Leads 2")).not.toHaveAttribute("aria-selected");
+
+    // From the last row of the first group, down is the next heading, then its first row.
+    const grace = within(grid).getByRole("row", { name: "Grace Hopper" });
+    grace.focus();
+    await focusIs(grace);
+    await expect(onGroupFocus).toHaveBeenLastCalledWith("p2");
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(() => expect(heading("Consultants 6")).toHaveFocus());
+    await expect(onGroupFocus).toHaveBeenLastCalledWith(null);
+    await userEvent.keyboard("j");
+    const alan = within(grid).getByRole("row", { name: "Alan Turing" });
+    await waitFor(() => expect(alan).toHaveFocus());
+
+    // Left goes to the heading, Left again closes it, and Right opens it.
+    await userEvent.keyboard("{ArrowLeft}");
+    await waitFor(() => expect(heading("Consultants 6")).toHaveFocus());
+    await userEvent.keyboard("{ArrowLeft}");
+    await waitFor(() => expect(tableRows(grid)).toHaveLength(5));
+    await expect(onGroupToggle).toHaveBeenLastCalledWith("Consultants", false);
+    await expect(heading("Consultants 6")).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(tableRows(grid)).toHaveLength(11));
+
+    // X and Space do not select a heading, and Enter closes it without an action.
+    await userEvent.keyboard("x");
+    await userEvent.keyboard(" ");
+    await expect(onGroupSelect).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(tableRows(grid)).toHaveLength(5));
+    await expect(onGroupAction).not.toHaveBeenCalled();
+
+    // A press opens a group, and a press on a row is still the row's action.
+    await userEvent.click(heading("Analysts 2"));
+    await waitFor(() => expect(tableRows(grid)).toHaveLength(7));
+    await userEvent.click(within(grid).getByText("Lena Fischer"));
+    await expect(onGroupAction.mock.calls).toEqual([["p7"]]);
+  },
+};
+
+/** Select all takes the rows of the open groups, and a Shift range crosses a heading. */
+export const GroupSelection: Story = {
+  parameters: { layout: "padded" },
+  render: () => (
+    <TableFrame>
+      <GroupedTable onSelectionChange={onGroupSelect} />
+    </TableFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    onGroupSelect.mockClear();
+    const view = within(canvasElement);
+    await userEvent.click(view.getByRole("checkbox", { name: "Select all" }));
+    const chosen = () => [...(onGroupSelect.mock.lastCall?.[0] as Set<string>)].sort();
+    await expect(chosen()).toEqual(["p1", "p10", "p2", "p3", "p4", "p5", "p6", "p9"]);
+    await expect(view.getByRole("checkbox", { name: "Select all" })).toBeChecked();
+    await userEvent.click(view.getByRole("checkbox", { name: "Select all" }));
+    await expect(chosen()).toEqual([]);
+
+    const grace = view.getByRole("row", { name: "Grace Hopper" });
+    grace.focus();
+    await focusIs(grace);
+    await userEvent.keyboard(" ");
+    await userEvent.keyboard("{Shift>}{ArrowDown}{ArrowDown}{/Shift}");
+    await expect(chosen()).toEqual(["p2", "p3"]);
   },
 };

@@ -197,6 +197,25 @@
   min-inline-size: 0;
 }
 
+/* A collapsible section: the toggle of a panel section with the section's own type. Its
+   padding hangs outside the column, so the titles of all sections share one edge. */
+.vps-object-page__section .vps-panel-section__heading {
+  flex: 0 1 auto;
+  margin-inline-start: calc(var(--space-6) * -1);
+}
+.vps-object-page__section .vps-panel-section__toggle {
+  padding: 0 var(--space-6);
+  color: var(--color-text-primary);
+  font-family: var(--type-subtitle-family);
+  font-size: var(--type-subtitle-size);
+  line-height: var(--type-subtitle-line-height);
+  font-weight: var(--type-subtitle-weight);
+}
+/* The gap belongs to the content, so a closed section is only its heading. */
+.vps-object-page__section [role="group"] > .vps-object-page__section-body {
+  padding-block-start: var(--space-12);
+}
+
 /* Inline-end properties panel (320 px, size.panel.properties). It has no fill and no side
    line: its cards sit on the sheet (§22.5). */
 .vps-object-page__panel {

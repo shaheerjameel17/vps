@@ -196,3 +196,10 @@
     transition: none;
   }
 }
+
+/* Touch screens get the mobile target (ENG-006 §8). */
+@media (pointer: coarse) {
+  .vps-choice__button {
+    min-block-size: var(--size-touch);
+  }
+}

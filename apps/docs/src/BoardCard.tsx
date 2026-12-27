@@ -253,7 +253,14 @@ export function BoardCardPage() {
       states={<BoardCardStateMatrix />}
       keyboard={[
         ["Enter", "Opens the card."],
-        ["Arrow Up and Arrow Down", "Move to the previous and next card of the column."],
+        [
+          "Arrow Up or K, and Arrow Down or J",
+          "Move to the previous and next card of the column.",
+        ],
+        [
+          "Any other letter",
+          "Is left for the app: a shortcut such as A or S can act on the focused card, which does not move.",
+        ],
         [
           "Arrow Left and Arrow Right",
           "Move to the nearest card, by height, in the previous or next column that has one.",

@@ -3,6 +3,7 @@ import { CommandPalette } from "@vps/ui";
 import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   CommandPalettePage,
+  FuzzyPalette,
   PaletteLauncher,
   ShortcutPalette,
   VpsPaletteItems,
@@ -39,6 +40,8 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const onRun = fn();
 
 const page = (name: string) => within(document.body).findByRole("dialog", { name });
 const dialogOf = async () => page("Command palette");
@@ -183,6 +186,42 @@ export const Filtering: Story = {
 };
 
 /** Arrow keys move through the results with focus staying in the field; Enter runs one. */
+/**
+ * The app ranks the items (`filter={false}`): letters with gaps match, the best match comes
+ * first and is the active item, and Enter runs it. The footer shows the keys.
+ */
+export const FuzzyFilter: Story = {
+  parameters: { layout: "padded" },
+  render: () => <FuzzyPalette onAction={onRun} />,
+  play: async ({ canvasElement }) => {
+    onRun.mockClear();
+    await userEvent.click(
+      within(canvasElement).getByRole("button", {
+        name: "Open palette with fuzzy search",
+      }),
+    );
+    const dialog = await dialogOf();
+    const field = await settled(dialog);
+    const view = within(dialog);
+    await expect(view.getByText("move")).toBeVisible();
+    enter(field, "gin");
+    await waitFor(() =>
+      expect(view.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
+        "Go to Inbox",
+        "Go to Invoices",
+      ]),
+    );
+    await waitFor(() =>
+      expect(field).toHaveAttribute(
+        "aria-activedescendant",
+        view.getByRole("menuitem", { name: "Go to Inbox" }).id,
+      ),
+    );
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(onRun).toHaveBeenCalledWith("inbox"));
+  },
+};
+
 export const KeyboardWalkthrough: Story = {
   parameters: { layout: "padded" },
   render: () => <PaletteLauncher defaultOpen />,

@@ -1,0 +1,130 @@
+/*
+ * Day load strip (Linear ENG-006 §3.3, §8, §23.2; PLT-140). One column for each day. The
+ * heights are shares of the tallest day, so load and capacity share one scale.
+ */
+.vps-day-load {
+  display: grid;
+  gap: var(--space-12);
+  min-inline-size: 0;
+  color: var(--color-text-secondary);
+  font-family: var(--type-caption-family);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--type-caption-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.vps-day-load__days {
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(0, var(--size-cell-week)));
+}
+
+.vps-day-load__day {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--size-icon-md) auto auto auto;
+  min-inline-size: 0;
+  text-align: center;
+}
+
+.vps-day-load__alert {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-status-danger-icon);
+}
+
+/* The plot is four rows of a list high: tall enough to read an hour, short enough for a dialog. */
+.vps-day-load__plot {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  block-size: calc(var(--space-24) * 4);
+  border-block-end: var(--border-width-default) solid var(--color-border-strong);
+}
+
+.vps-day-load__day[data-closed] .vps-day-load__plot {
+  background: var(--color-bg-subtle);
+}
+
+.vps-day-load__part {
+  flex: none;
+  inline-size: min(100% - var(--space-4), var(--space-24));
+  block-size: calc(var(--share) * 100%);
+}
+
+/* The new allocation is solid, so it stands apart from the tinted ones without its colour. */
+.vps-day-load__part[data-new] {
+  background: var(--vps-bar-mark);
+}
+
+.vps-day-load__capacity {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--share) * 100%);
+  border-block-end: var(--border-width-dashed) solid var(--color-text-primary);
+}
+
+.vps-day-load__weekday {
+  padding-block-start: var(--space-4);
+}
+
+.vps-day-load__day[data-over] .vps-day-load__weekday {
+  color: var(--color-status-danger-text);
+}
+
+/* A week's date may be wider than its day, and has the rest of the week to run into. */
+.vps-day-load__date {
+  min-block-size: var(--type-caption-line-height);
+  padding-inline-start: var(--space-2);
+  overflow: visible;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.vps-day-load__legend,
+.vps-day-load__over-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vps-day-load__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.vps-day-load__swatch {
+  box-sizing: border-box;
+  flex: none;
+  inline-size: var(--space-12);
+  block-size: var(--space-12);
+}
+
+.vps-day-load__swatch[data-mark="capacity"] {
+  block-size: 0;
+  border-block-end: var(--border-width-dashed) solid var(--color-text-primary);
+}
+
+.vps-day-load__swatch[data-mark="closed"] {
+  background: var(--color-bg-subtle);
+  border: var(--border-width-default) solid var(--color-border-field);
+}
+
+.vps-day-load__over {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-12);
+  color: var(--color-status-danger-text);
+}
+
+.vps-day-load__over-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}

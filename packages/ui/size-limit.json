@@ -1,17 +1,67 @@
 {
   "Whole package, JS": {
-    "min": 1130139,
-    "gzip": 263856,
-    "budgetGzip": 291000
+    "min": 1368867,
+    "gzip": 319082,
+    "budgetGzip": 345000
+  },
+  "Form screen, JS": {
+    "min": 607023,
+    "gzip": 148404,
+    "budgetGzip": 160000
+  },
+  "List screen, JS": {
+    "min": 559990,
+    "gzip": 136124,
+    "budgetGzip": 148000
   },
   "Button only, JS": {
-    "min": 68241,
-    "gzip": 18150,
+    "min": 68991,
+    "gzip": 18255,
     "budgetGzip": 20000
   },
+  "Board, JS": {
+    "min": 495486,
+    "gzip": 114825,
+    "budgetGzip": 124000
+  },
+  "Combobox, JS": {
+    "min": 326404,
+    "gzip": 79981,
+    "budgetGzip": 88000
+  },
+  "DatePicker, JS": {
+    "min": 371384,
+    "gzip": 94169,
+    "budgetGzip": 103000
+  },
+  "PlannerGrid, JS": {
+    "min": 205718,
+    "gzip": 52738,
+    "budgetGzip": 58000
+  },
+  "Table, JS": {
+    "min": 236457,
+    "gzip": 58322,
+    "budgetGzip": 64000
+  },
+  "ActivityStream, JS": {
+    "min": 193697,
+    "gzip": 50981,
+    "budgetGzip": 56000
+  },
+  "Timeline, JS": {
+    "min": 131851,
+    "gzip": 36321,
+    "budgetGzip": 40000
+  },
+  "WeekGrid, JS": {
+    "min": 97957,
+    "gzip": 26411,
+    "budgetGzip": 30000
+  },
   "styles.css": {
-    "min": 164332,
-    "gzip": 20043,
-    "budgetGzip": 22000
+    "min": 200937,
+    "gzip": 25336,
+    "budgetGzip": 27500
   }
 }

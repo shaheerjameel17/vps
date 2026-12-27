@@ -297,6 +297,49 @@ export const stateShowcaseRows: readonly PlannerRow[] = [
   },
 ];
 
+/** A week with a holiday and leave, a calm week with one day over, and an unfilled need. */
+export const dayMarkRows: readonly PlannerRow[] = [
+  {
+    id: "sana-tariq",
+    name: "Sana Tariq",
+    subtitle: "Frontend Developer · 40 h",
+    cells: {
+      w1: { committedMinutes: 1680 },
+      w2: {
+        committedMinutes: 2160,
+        overDays: [{ date: day("2026-12-16"), label: "10 h of 8 h" }],
+      },
+      w3: {
+        committedMinutes: 960,
+        capacityMinutes: 1440,
+        closedDays: [
+          { date: day("2026-12-24"), label: "Annual leave" },
+          { date: day("2026-12-25"), label: "Public holiday" },
+        ],
+      },
+      w4: {
+        committedMinutes: 2160,
+        closedDays: [{ date: day("2027-01-01"), label: "Public holiday" }],
+        overDays: [
+          { date: day("2026-12-29"), label: "9 h of 8 h" },
+          { date: day("2026-12-30"), label: "10 h of 8 h" },
+        ],
+      },
+    },
+  },
+  {
+    id: "unfilled-fe",
+    name: "Unfilled: Frontend Developer",
+    subtitle: "Staffing need · NWH-PORTAL",
+    kind: "unfilled",
+    cells: {
+      w2: { committedMinutes: 960 },
+      w3: { committedMinutes: 2250 },
+      w4: { committedMinutes: 480 },
+    },
+  },
+];
+
 export function PlannerFrame({
   children,
   dir,
@@ -329,7 +372,7 @@ export function PlannerGridPage() {
     <UsagePage
       title="Planner grid"
       summary="Weekly capacity and allocation heat-map grid (people or projects × weeks) using size/cell/week columns, sticky name column and sticky week capacity headers, non-colour cues for tentative, over-capacity, acknowledged and closed weeks, roving keyboard focus, and a non-modal cell detail popover (ENG-006 §6, §7, r12/r12a, §19)."
-      links="ENG-006 §3.3, §5, §6, §7, r12/r12a, §19.2, §19.5, §19.7 · ADR-013 · DOM-006 · DOM-007 · PLT-95"
+      links="ENG-006 §3.3, §5, §6, §7, r12/r12a, §19.2, §19.5, §19.7 · ADR-013 · DOM-006 · DOM-007 · PLT-95 · PLT-132 · PLT-150"
       purposeNote="Realistic Vulto Studio fixture: W4 has 32 h capacity (public holiday), W5 is closed (frozen snapshot), Bilal Ahmed is overallocated in W2 and acknowledged in W3, and W4 combines committed and tentative load."
       purpose={
         <PlannerFrame>
@@ -356,13 +399,29 @@ export function PlannerGridPage() {
           "Shows committed % of capacity with WCAG AA contrast in both themes, plus non-colour cues: dashed border + diagonal hatch + '+N%' for tentative, 1.5 px danger outline + alert icon for over-capacity, check icon when acknowledged, and muted dashed surface for closed weeks.",
         ],
         [
+          "Day marks",
+          "closedDays draws a bar at the foot of the cell for each day off, in its place from Monday to Friday. overDays adds the alert icon to a week that is not over as a whole but has a day that is. The app says which days and why.",
+        ],
+        [
+          "Unfilled need",
+          "A row of kind unfilled shows the hours that are needed in a dashed cell, not a share of capacity, and stays out of the totals.",
+        ],
+        [
           "Cell detail popover",
           "Non-modal React Aria Popover opened with Enter, Space, or click; shows committed/tentative/excess hours, project breakdown chips, status label, and optional Allocate action.",
         ],
       ]}
-      variantsNote="All cell states in one row (W1 empty, W2 low, W3 over-capacity, W4 committed + tentative at 32 h capacity, W5 closed week, W6 acknowledged over-capacity), plus narrow horizontal scroll and skeleton loading."
+      variantsNote="All cell states in one row (W1 empty, W2 low, W3 over-capacity, W4 committed + tentative at 32 h capacity, W5 closed week, W6 acknowledged over-capacity), day marks with an unfilled need, plus narrow horizontal scroll and skeleton loading."
       variants={
         <div style={{ display: "grid", gap: space["16"] }}>
+          <PlannerFrame>
+            <PlannerGrid
+              aria-label="Planner day marks"
+              weeks={studioWeeks}
+              rows={dayMarkRows}
+              showLegend
+            />
+          </PlannerFrame>
           <PlannerFrame>
             <PlannerGrid
               aria-label="Planner cell states"
@@ -399,7 +458,7 @@ export function PlannerGridPage() {
           "Moves roving focus one week column in the current row (mirrored automatically in RTL).",
         ],
         [
-          "Arrow Up / Down",
+          "Arrow Up / Down, or K / J",
           "Moves roving focus to the same week column in the adjacent row.",
         ],
         ["Home / End", "Moves focus to the first or last week in the current row."],
@@ -411,12 +470,18 @@ export function PlannerGridPage() {
           "Page Up / Page Down",
           "Jumps four week columns backward or forward in the current row.",
         ],
+        ["X", "Selects the focused cell, or clears it, without opening its details."],
+        [
+          "Any other letter",
+          "Is left for the app: a shortcut such as A or S can act on the focused cell, which does not move.",
+        ],
         ["Enter / Space", "Opens the non-modal detail popover for the focused cell."],
         ["Escape", "Closes the detail popover and returns focus to the triggering cell."],
       ]}
       accessibility={[
         "Uses a real ARIA grid (role='grid', role='row', role='columnheader', role='rowheader', role='gridcell') with aria-rowcount, aria-colcount, aria-rowindex, and aria-colindex.",
         "Every heat-map cell exposes its full meaning in aria-label (for example 'Vulto Studio, W4, 85% +15% of 32 h, tentative') so colour is never the only signal.",
+        "Closed days and days over capacity are the cell's description, with the reason: 'Closed days: Fri 25 Dec: Public holiday'. The popover lists them too.",
         "Single roving tab stop (tabIndex 0 on the active cell, -1 on all others) with visible inner focus ring and a two-tone selected-cell ring (border.selected + bg.canvas gap) that meets 3:1 across every heat band.",
         "Opening a modal Dialog closes any open cell popover automatically via the shared modal store (ENG-006 §19.4).",
       ]}

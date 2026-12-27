@@ -13,6 +13,7 @@ import {
 import { I18nProvider, RouterProvider, useLocale } from "react-aria-components";
 import type { BusinessDate, Instant, RouterOptions } from "../types";
 import { PersistentAnnouncerHost } from "./Announcement";
+import type { DateHoliday } from "./datePickerShared";
 import { currentDate, parseBusinessDate } from "./businessDate";
 import { readInstant } from "./relativeTime";
 import { detectPlatform, type Platform } from "./shortcut";
@@ -26,6 +27,8 @@ export interface VultoProviderProps {
   today?: BusinessDate;
   /** The moment relative times are measured from. The current time unless set. */
   now?: Instant;
+  /** The holidays every calendar marks, unless a picker has `holidays` of its own. */
+  holidays?: readonly (BusinessDate | DateHoliday)[];
   /**
    * The app router's own way to go to a page. With it, every link inside changes the page
    * without loading a document. A new tab, a download and another site stay the browser's.
@@ -52,7 +55,7 @@ function forAppPaths(useRouterHref: (href: string) => string) {
   };
 }
 
-type Environment = Pick<VultoProviderProps, "platform" | "today" | "now">;
+type Environment = Pick<VultoProviderProps, "platform" | "today" | "now" | "holidays">;
 
 const EnvironmentContext = createContext<Environment>({});
 
@@ -65,6 +68,7 @@ export function VultoProvider({
   locale,
   today,
   now,
+  holidays,
   navigate,
   useHref,
   children,
@@ -75,10 +79,11 @@ export function VultoProvider({
     () => ({
       platform: platform ?? outer.platform,
       now: now ?? outer.now,
+      holidays: holidays ?? outer.holidays,
       // A new `now` brings its own day with it.
       today: today ?? (now === undefined ? outer.today : undefined),
     }),
-    [outer, platform, today, now],
+    [outer, platform, today, now, holidays],
   );
   const useAppHref = useMemo(() => useHref && forAppPaths(useHref), [useHref]);
   const content = (
@@ -116,6 +121,11 @@ export function useVultoLocale(): string {
 /** The provider's `now`, or nothing: the caller then reads the current time. */
 export function useNow(): Instant | undefined {
   return useContext(EnvironmentContext).now;
+}
+
+/** The provider's holidays, or nothing. */
+export function useHolidays() {
+  return useContext(EnvironmentContext).holidays;
 }
 
 /** Today on the user's calendar. A value that is not a day never hides the current one. */

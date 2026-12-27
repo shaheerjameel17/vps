@@ -15,6 +15,7 @@ import { useLocalizedStringFormatter } from "react-aria/useLocalizedStringFormat
 import { mergeProps } from "react-aria/mergeProps";
 import {
   Button as AriaButton,
+  Calendar,
   CalendarGrid,
   CalendarGridBody,
   CalendarGridHeader,
@@ -30,7 +31,10 @@ import type { BusinessDate, Key, Placement } from "../types";
 import { parseBusinessDate, warnInvalidDate } from "./businessDate";
 import { useCoverableOpenState } from "./modalLayer";
 import { Popover, popoverOffset } from "./Popover";
-import { useToday } from "./VultoProvider";
+import { useHolidays, useToday } from "./VultoProvider";
+
+/** Weeks start on Monday, whatever the locale (ENG-006 §7). */
+export const firstDayOfWeek = "mon";
 
 export type DatePickerSize = "sm" | "md";
 
@@ -81,25 +85,6 @@ export function fromCalendarDate(
   if (!date) return null;
   const text = date.toString().slice(0, 10);
   return parseBusinessDate(text);
-}
-
-/** Clamps `date` into `[min, max]`, returning `null` if `date` is not a valid day. */
-export function clampBusinessDate(
-  date: BusinessDate,
-  min?: BusinessDate,
-  max?: BusinessDate,
-): BusinessDate | null {
-  let current = toCalendarDate(date);
-  if (!current) return null;
-  const minDate = toCalendarDate(min);
-  const maxDate = toCalendarDate(max);
-  if (minDate && current.compare(minDate) < 0) {
-    current = minDate;
-  }
-  if (maxDate && current.compare(maxDate) > 0) {
-    current = maxDate;
-  }
-  return fromCalendarDate(current);
 }
 
 /**
@@ -179,9 +164,13 @@ export function SegmentedDateInput({ slot }: { slot?: "start" | "end" }) {
   );
 }
 
-const CALENDAR_CELL_STRINGS = {
+const CALENDAR_STRINGS = {
   "en-US": {
     today: "today",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    presets: "Date range presets",
+    yearDigits: "Enter a year with four digits.",
     holiday: "holiday",
     holidayTitle: "Holiday",
     nonWorkingDay: "non-working day",
@@ -189,6 +178,10 @@ const CALENDAR_CELL_STRINGS = {
   },
   "de-DE": {
     today: "heute",
+    previousMonth: "Vorheriger Monat",
+    nextMonth: "Nächster Monat",
+    presets: "Zeiträume",
+    yearDigits: "Geben Sie ein Jahr mit vier Ziffern ein.",
     holiday: "Feiertag",
     holidayTitle: "Feiertag",
     nonWorkingDay: "arbeitsfreier Tag",
@@ -196,12 +189,20 @@ const CALENDAR_CELL_STRINGS = {
   },
   ar: {
     today: "اليوم",
+    previousMonth: "الشهر السابق",
+    nextMonth: "الشهر التالي",
+    presets: "نطاقات التواريخ",
+    yearDigits: "أدخل سنة من أربعة أرقام.",
     holiday: "عطلة",
     holidayTitle: "عطلة",
     nonWorkingDay: "يوم غير عمل",
     unavailable: "غير متاح",
   },
 } as const;
+
+/** The calendar's own words in the reader's language. */
+export const useCalendarStrings = () =>
+  useLocalizedStringFormatter(CALENDAR_STRINGS, "@vps/ui/calendar");
 
 type AnyCalendarState = NonNullable<
   | React.ContextType<typeof CalendarStateContext>
@@ -225,7 +226,7 @@ function buildCalendarCellLabel(
     isUnavailable: boolean;
   },
   strings: ReturnType<
-    typeof useLocalizedStringFormatter<keyof (typeof CALENDAR_CELL_STRINGS)["en-US"]>
+    typeof useLocalizedStringFormatter<keyof (typeof CALENDAR_STRINGS)["en-US"]>
   >,
 ): string {
   const parts: string[] = [];
@@ -268,7 +269,7 @@ function CalendarDayCellInner({
   isVultoToday: boolean;
 }) {
   const buttonRef = useRef<HTMLDivElement>(null);
-  const strings = useLocalizedStringFormatter(CALENDAR_CELL_STRINGS, "@vps/ui/calendar");
+  const strings = useCalendarStrings();
 
   const isOutsideMonth =
     state.visibleDuration.days || state.visibleDuration.weeks
@@ -379,7 +380,9 @@ export function CalendarGridView({
   isNonWorkingDay?: (date: BusinessDate) => boolean;
 }) {
   const providerToday = useToday();
-  const holidayMap = buildHolidayMap(holidays);
+  const appHolidays = useHolidays();
+  const holidayMap = buildHolidayMap(holidays ?? appHolidays);
+  const strings = useCalendarStrings();
 
   return (
     <>
@@ -387,12 +390,16 @@ export function CalendarGridView({
         <AriaButton
           slot="previous"
           className="vps-calendar__nav"
-          aria-label="Previous month"
+          aria-label={strings.format("previousMonth")}
         >
           <Icon icon={ChevronLeft} size="md" color="inherit" />
         </AriaButton>
         <CalendarHeading className="vps-calendar__heading" />
-        <AriaButton slot="next" className="vps-calendar__nav" aria-label="Next month">
+        <AriaButton
+          slot="next"
+          className="vps-calendar__nav"
+          aria-label={strings.format("nextMonth")}
+        >
           <Icon icon={ChevronRight} size="md" color="inherit" />
         </AriaButton>
       </header>
@@ -423,6 +430,47 @@ export function CalendarGridView({
         </CalendarGridBody>
       </CalendarGrid>
     </>
+  );
+}
+
+/** The calendar on its own, for one day: focus starts on the chosen day, or on today. */
+export function CalendarPanel({
+  value,
+  onChange,
+  minValue,
+  maxValue,
+  isDateUnavailable,
+  holidays,
+  isNonWorkingDay,
+}: {
+  value: BusinessDate | null;
+  onChange: (date: BusinessDate | null) => void;
+  minValue?: BusinessDate;
+  maxValue?: BusinessDate;
+  isDateUnavailable?: (date: BusinessDate) => boolean;
+  holidays?: readonly (BusinessDate | DateHoliday)[];
+  isNonWorkingDay?: (date: BusinessDate) => boolean;
+}) {
+  const chosen = toCalendarDate(value);
+  const today = toCalendarDate(useToday());
+  return (
+    <Calendar
+      className="vps-calendar"
+      firstDayOfWeek={firstDayOfWeek}
+      value={chosen}
+      defaultFocusedValue={chosen ?? today}
+      onChange={(next) => onChange(fromCalendarDate(next))}
+      minValue={toCalendarDate(minValue)}
+      maxValue={toCalendarDate(maxValue)}
+      isDateUnavailable={
+        isDateUnavailable &&
+        ((date) => isDateUnavailable(date.toString() as BusinessDate))
+      }
+      // eslint-disable-next-line jsx-a11y/no-autofocus -- it is in a popover that was just opened
+      autoFocus
+    >
+      <CalendarGridView holidays={holidays} isNonWorkingDay={isNonWorkingDay} />
+    </Calendar>
   );
 }
 

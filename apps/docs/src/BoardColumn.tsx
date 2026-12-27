@@ -8,6 +8,7 @@ import {
   taskStatusLabels,
   type BoardCardTitle,
   type BoardColumnSizing,
+  type BoardProps,
   type Key,
   type TaskStatus,
 } from "@vps/ui";
@@ -22,6 +23,8 @@ export const columnStatuses: readonly TaskStatus[] = [
   "in_review",
   "done",
 ];
+
+const noop = () => undefined;
 
 export const columnMenu = (
   <>
@@ -85,6 +88,56 @@ export function DocsBoard({
 
 const fiveStatuses = [...columnStatuses, "cancelled"] as const;
 
+/** The tasks after a move: the card takes its place among the cards of its new column. */
+export function moveTask(
+  tasks: readonly BoardTask[],
+  key: Key,
+  status: TaskStatus,
+  index: number,
+): readonly BoardTask[] {
+  const task = tasks.find(({ id }) => id === key);
+  if (!task) return tasks;
+  const column = tasksOf(status, tasks).filter(({ id }) => id !== key);
+  column.splice(index, 0, { ...task, status });
+  return [
+    ...tasks.filter((other) => other.id !== key && other.status !== status),
+    ...column,
+  ];
+}
+
+/** A board whose cards move. Done is not offered to a blocked task. */
+export function MovableBoard({
+  onMove,
+  "aria-label": label = "Movable tasks",
+}: {
+  /** Hears each move first. Returning `false` refuses it. */
+  onMove?: NonNullable<BoardProps["onMove"]>;
+  "aria-label"?: string;
+}) {
+  const [tasks, setTasks] = useState(boardTasks);
+  return (
+    <Board
+      aria-label={label}
+      canMove={(key, column) =>
+        column !== "done" || !tasks.find(({ id }) => id === key)?.blockedReason
+      }
+      onMove={async (key, column, index) => {
+        if ((await onMove?.(key, column, index)) === false) return false;
+        setTasks((all) => moveTask(all, key, column as TaskStatus, index));
+        return true;
+      }}
+    >
+      {columnStatuses.map((status) => (
+        <BoardColumn key={status} status={status} onAdd={noop}>
+          {tasksOf(status, tasks).map((task) => (
+            <TaskCard key={task.id} task={task} />
+          ))}
+        </BoardColumn>
+      ))}
+    </Board>
+  );
+}
+
 /** Five columns that share a board of 1200 px, with whole titles (PLT-153). */
 export function FluidBoard() {
   return (
@@ -98,8 +151,6 @@ export function FluidBoard() {
     </div>
   );
 }
-
-const noop = () => undefined;
 
 const columnVariants = ["with cards", "empty", "no actions"] as const;
 const columnStates = ["default", "hover", "pressed", "focus-visible"] as const;
@@ -148,7 +199,7 @@ export function BoardColumnPage() {
       title="Board column"
       summary="One status on a board: a header with the status glyph, name, count, a menu and an add button, over a rounded body that holds the cards."
       links="Linear ENG-006 §6, §8, §14.2, §16 items 1 and 9 · PLT-36 · ADR-013 · PLT-77 · PLT-153"
-      purposeNote="Use a board for work that moves through statuses. Columns sit side by side and the board scrolls sideways when they do not fit. Drag and drop is not part of this component yet."
+      purposeNote="Use a board for work that moves through statuses. Columns sit side by side and the board scrolls sideways when they do not fit. With onMove, cards can be dragged between columns and within one."
       purpose={<DocsBoard defaultCurrent="t4" />}
       anatomy={[
         [
@@ -165,13 +216,16 @@ export function BoardColumnPage() {
           "Fixed, unless set: size.column.board, and the board scrolls sideways. With columnSizing fluid on the Board, the columns share its width in equal parts, down to three quarters of size.column.board, and only then does it scroll.",
         ],
       ]}
-      variantsNote="A column with cards, an empty column and a column with no actions."
+      variantsNote="A column with cards, an empty column and a column with no actions. Below, a board whose cards move: a blocked task cannot go to Done."
       variants={
-        <SpecimenRow label="columns">
-          {columnVariants.map((variant) => (
-            <div key={variant}>{cell(variant, "default")}</div>
-          ))}
-        </SpecimenRow>
+        <>
+          <SpecimenRow label="columns">
+            {columnVariants.map((variant) => (
+              <div key={variant}>{cell(variant, "default")}</div>
+            ))}
+          </SpecimenRow>
+          <MovableBoard />
+        </>
       }
       statesNote="The header buttons are Icon buttons and have their states. The column's own interactive part is the empty column's ghost +: default, hover, pressed and focus-visible."
       states={<BoardColumnStateMatrix />}
@@ -180,7 +234,7 @@ export function BoardColumnPage() {
           "Tab",
           "Moves through each column's menu and add buttons. The cards of the whole board are one tab stop: Tab enters at the card used last and leaves the cards in one press.",
         ],
-        ["Arrow Up and Arrow Down", "Move between the cards of a column."],
+        ["Arrow Up or K, and Arrow Down or J", "Move between the cards of a column."],
         [
           "Arrow Left and Arrow Right",
           "Move to the card nearest in height in the previous or next column that has one. Empty columns are passed over. Mirrored in right-to-left.",
@@ -188,6 +242,10 @@ export function BoardColumnPage() {
         ["Home and End", "Move to the first and last card of the column."],
         ["Enter", "Opens the card."],
         ["Enter or Space on a header button", "Opens the menu, or adds a task."],
+        [
+          "Alt+Enter (Option+Enter on a Mac)",
+          "With onMove: picks the card up. Then Tab goes to the next column, Arrow Up and Arrow Down choose the place, Enter drops the card and Escape cancels.",
+        ],
       ]}
       accessibility={[
         'The board is a group with a name; each column is a group named by its name and count: "Todo, 3 tasks".',
@@ -195,12 +253,16 @@ export function BoardColumnPage() {
         "The header buttons are real buttons with names that say which column they belong to.",
         "The cards are one tab stop for the whole board, so a long board is passed in one press.",
         "Touch screens get a 44 px ghost card.",
+        "A card that can move says how in its description, and has a button to move it that only a screen reader finds. Each place is announced as the card reaches it, and the result after it: 'NWH-131 … moved to In review, 1 of 1', or that it was not moved.",
+        "After a move, focus is on the card in its new place. After a refused or cancelled move it is on the card where it was.",
       ]}
       doItems={[
         "Name the board for what is on it.",
         "Keep columns in the order work moves.",
         "Use fluid columns with cardTitle full when all the statuses should fit beside the sidebar.",
         "Leave an empty column in place so the flow stays readable.",
+        "Keep the status in the card's menu or its S key when cards can be dragged, and offer Undo in a toast after a move.",
+        "Say why in a toast when onMove refuses a move, or leave the column out with canMove.",
         "Compose freely: Fragments, conditions and your own components around columns and cards all work.",
         "Give items and a function to Board or BoardColumn when the columns or cards come from data. Pass dependencies for what the card function reads besides the item.",
       ]}

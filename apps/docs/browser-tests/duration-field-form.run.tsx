@@ -3,6 +3,7 @@
 // form.requestSubmit(), form.reset() after draft and error, and controlled value stability.
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { Button, DurationField, VultoProvider } from "@vps/ui";
+import { useState } from "react";
 import { userEvent } from "vitest/browser";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -45,6 +46,42 @@ describe("PLT-121 DurationField form submit and reset in Chromium (B-02)", () =>
     await waitFor(() => expect(submitted).toEqual(["90"]));
     expect(onChange).toHaveBeenCalledWith(90);
     expect(input.value).toBe("1 h 30 m");
+  });
+
+  it("gives a form that keeps its own state the typed value, on Enter and on requestSubmit (PLT-154)", async () => {
+    const saved: (number | null)[] = [];
+    function EstimateForm() {
+      const [minutes, setMinutes] = useState<number | null>(30);
+      return (
+        <form
+          data-testid="controlled"
+          onSubmit={(event) => {
+            event.preventDefault();
+            saved.push(minutes);
+          }}
+        >
+          <DurationField label="Estimate" value={minutes} onChange={setMinutes} />
+          <Button type="submit">Save</Button>
+        </form>
+      );
+    }
+    render(
+      <VultoProvider>
+        <EstimateForm />
+      </VultoProvider>,
+    );
+
+    const input = screen.getByRole("textbox", { name: "Estimate" }) as HTMLInputElement;
+    await userEvent.click(input);
+    await userEvent.clear(input);
+    await userEvent.type(input, "2:30{Enter}");
+    await waitFor(() => expect(saved).toEqual([150]));
+    expect(input.value).toBe("2 h 30 m");
+
+    await userEvent.clear(input);
+    await userEvent.type(input, "45m");
+    (screen.getByTestId("controlled") as HTMLFormElement).requestSubmit();
+    await waitFor(() => expect(saved).toEqual([150, 45]));
   });
 
   it("blocks Enter-submit on an invalid draft and shows the FieldShell validation error", async () => {

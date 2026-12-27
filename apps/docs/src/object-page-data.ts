@@ -1,21 +1,12 @@
 // Fictional Vulto Studio fixtures shared by Patterns / Object page and Patterns / Peek (PLT-53).
 import type {
+  ActivityItem,
   BusinessDate,
-  Instant,
   LabelChipColor,
   Priority,
   TaskStatus,
 } from "@vps/ui";
 import { day } from "./day";
-
-export interface ObjectComment {
-  id: string;
-  author: string;
-  /** Instant rendered via formatRelativeTime / formatFullTime against docsNow. */
-  createdAt: Instant;
-  kind: "comment" | "activity";
-  body: string;
-}
 
 export interface ObjectRelation {
   id: string;
@@ -46,7 +37,7 @@ export interface StudioObjectTask {
   description: readonly string[];
   labels: readonly ObjectLabel[];
   relations: readonly ObjectRelation[];
-  comments: readonly ObjectComment[];
+  comments: readonly ActivityItem[];
 }
 
 export const studioAssigneeOptions = [
@@ -120,22 +111,23 @@ export const studioObjectTasks: readonly StudioObjectTask[] = [
     comments: [
       {
         id: "c-1",
-        author: "Bilal Tariq",
-        createdAt: new Date(2026, 11, 8, 16, 20),
-        kind: "activity",
-        body: "Moved status from To do to In progress and linked DEL-198 as a prerequisite.",
+        actor: { name: "Bilal Tariq" },
+        time: new Date(2026, 11, 8, 16, 20),
+        kind: "change",
+        verb: "changed the status to",
+        object: "In progress",
       },
       {
         id: "c-2",
-        author: "Nadia Hussain",
-        createdAt: new Date(2026, 11, 9, 10, 15),
+        actor: { name: "Nadia Hussain" },
+        time: new Date(2026, 11, 9, 10, 15),
         kind: "comment",
         body: "Finance confirmed that credit notes should carry the original invoice exchange rate rather than the settlement date rate. Added a regression fixture for EUR credit memos.",
       },
       {
         id: "c-3",
-        author: "Ayesha Khan",
-        createdAt: new Date(2026, 11, 9, 13, 40),
+        actor: { name: "Ayesha Khan" },
+        time: new Date(2026, 11, 9, 13, 40),
         kind: "comment",
         body: "Updated the minor-unit rounding check and verified totals against the November sample batch. Ready for partner ops review once the dry-run script lands.",
       },
@@ -172,8 +164,8 @@ export const studioObjectTasks: readonly StudioObjectTask[] = [
     comments: [
       {
         id: "c-219-1",
-        author: "Sana Malik",
-        createdAt: new Date(2026, 11, 9, 11, 30),
+        actor: { name: "Sana Malik" },
+        time: new Date(2026, 11, 9, 11, 30),
         kind: "comment",
         body: "Staging database snapshot from 30 Nov is refreshed and isolated for the comparison run.",
       },

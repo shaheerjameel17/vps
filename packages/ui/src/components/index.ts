@@ -7,7 +7,7 @@ export { Keycap } from "./Keycap";
 export type { KeycapProps } from "./Keycap";
 export type { Platform } from "./shortcut";
 export { Tooltip } from "./Tooltip";
-export type { TooltipProps } from "./Tooltip";
+export type { TooltipProps, TooltipRow } from "./Tooltip";
 export { Checkbox, CheckboxGroup } from "./Checkbox";
 export type { CheckboxGroupProps, CheckboxProps } from "./Checkbox";
 export { Description, FieldError, Label } from "./Field";
@@ -27,7 +27,7 @@ export type { TextAreaProps, TextFieldProps } from "./TextField";
 export { DurationField } from "./DurationField";
 export type { DurationFieldProps } from "./DurationField";
 export { formatDuration, parseDuration } from "./duration";
-export type { DurationStyle } from "./duration";
+export type { DurationStyle, ParseDurationOptions } from "./duration";
 export { DatePicker } from "./DatePicker";
 export type { DateHoliday, DatePickerProps, DatePickerSize } from "./DatePicker";
 export { DateRangePicker } from "./DateRangePicker";
@@ -48,6 +48,15 @@ export { TextLink } from "./TextLink";
 export type { TextLinkProps, TextLinkVariant } from "./TextLink";
 export { LabelChip } from "./LabelChip";
 export type { LabelChipColor, LabelChipProps } from "./LabelChip";
+export { StatusStepper } from "./StatusStepper";
+export type { StatusStep, StatusStepperProps } from "./StatusStepper";
+export { ProgressBar, type ProgressBarProps } from "./ProgressBar";
+export {
+  MetricTile,
+  type MetricTileDetail,
+  type MetricTileProgress,
+  type MetricTileProps,
+} from "./MetricTile";
 export { StatusLabel } from "./StatusLabel";
 export type { StatusLabelProps, StatusLabelTone } from "./StatusLabel";
 export { DateChip } from "./DateChip";
@@ -100,15 +109,33 @@ export { GroupBand } from "./GroupBand";
 export type { GroupBandProps } from "./GroupBand";
 export { PropertyList, PropertyRow } from "./PropertyRow";
 export type {
+  DatePropertyRowProps,
+  DurationPropertyRowProps,
   EditablePropertyRowProps,
+  MultiplePropertyRowProps,
+  PropertyCalendar,
+  PropertyDuration,
   PropertyListProps,
   PropertyOption,
   PropertyRowProps,
   ReadOnlyPropertyRowProps,
 } from "./PropertyRow";
 export { InboxItem, InboxList } from "./InboxItem";
-export type { InboxItemProps, InboxListProps } from "./InboxItem";
-export { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "./Table";
+export type {
+  InboxDecision,
+  InboxDecisionAction,
+  InboxItemProps,
+  InboxListProps,
+} from "./InboxItem";
+export {
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableGroup,
+  TableHeader,
+  TableRow,
+} from "./Table";
 export type {
   TableAlign,
   TableBodyProps,
@@ -116,6 +143,7 @@ export type {
   TableColumnProps,
   TableHeaderProps,
   TableProps,
+  TableGroupProps,
   TableRowProps,
   TableSelectionMode,
 } from "./Table";
@@ -215,6 +243,28 @@ export { ViewToolbar } from "./ViewToolbar";
 export type { ViewToolbarCollapseMode, ViewToolbarProps } from "./ViewToolbar";
 export { GroupedList } from "./GroupedList";
 export type { GroupedListProps } from "./GroupedList";
+export { DayLoadStrip } from "./DayLoadStrip";
+export type {
+  DayLoad,
+  DayLoadProject,
+  DayLoadStripLabels,
+  DayLoadStripProps,
+} from "./DayLoadStrip";
+export { MobileBar } from "./MobileBar";
+export type { MobileBarItem, MobileBarProps } from "./MobileBar";
+export { WeekGrid } from "./WeekGrid";
+export type { WeekGridLabels, WeekGridProps, WeekGridRow } from "./WeekGrid";
+export { Timeline } from "./Timeline";
+export type {
+  TimelineBar,
+  TimelineBarKind,
+  TimelineGroup,
+  TimelineLabels,
+  TimelineMarker,
+  TimelineProps,
+  TimelineRow,
+  TimelineScale,
+} from "./Timeline";
 export { parsePlannerCellKey, plannerCellKey, PlannerGrid } from "./PlannerGrid";
 export type {
   PlannerAllocationDetail,
@@ -233,3 +283,18 @@ export type {
   ObjectPageProps,
   ObjectPageSectionProps,
 } from "./ObjectPage";
+export { ActivityStream } from "./ActivityStream";
+export type {
+  ActivityChange,
+  ActivityComment,
+  ActivityFilter,
+  ActivityItem,
+  ActivityStreamLabels,
+  ActivityStreamProps,
+} from "./ActivityStream";
+export { CommentComposer } from "./CommentComposer";
+export type {
+  CommentComposerLabels,
+  CommentComposerProps,
+  MentionPerson,
+} from "./CommentComposer";

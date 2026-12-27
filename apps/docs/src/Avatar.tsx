@@ -164,6 +164,10 @@ export function AvatarPage() {
           "One of the ten avatar colours, avatar.1 to avatar.10, from a fixed hash of the name: the same name always has the same colour.",
         ],
         [
+          "Unfilled",
+          "With isUnfilled: a dashed circle for a seat that nobody has yet, with a person-plus icon from size sm up. Its name is the name you give it, such as Unfilled.",
+        ],
+        [
           "Avatar group",
           "A row of avatars side by side, 2 px apart (space.2), with no overlap, so every avatar's initials show in full. A group names itself.",
         ],
@@ -172,7 +176,7 @@ export function AvatarPage() {
           "A bg.pressed circle with +N in text.secondary, with no border, for the people the group does not show. Its name is the count, such as 2 more, and the hidden names are in its tooltip.",
         ],
       ]}
-      variantsNote="Four sizes, initials and image, the ten colours, and a group with an overflow. Every example below uses a wide name, because two wide capitals are what clip."
+      variantsNote="Four sizes, initials and image, an unfilled seat, the ten colours, and a group with an overflow. Every example below uses a wide name, because two wide capitals are what clip."
       variants={
         <>
           {avatarSizes.map((size) => (
@@ -183,6 +187,11 @@ export function AvatarPage() {
               <Avatar name="Madonna" size={size} />
             </SpecimenRow>
           ))}
+          <SpecimenRow label="unfilled">
+            {avatarSizes.map((size) => (
+              <Avatar key={size} name="Unfilled" size={size} isUnfilled />
+            ))}
+          </SpecimenRow>
           <SpecimenRow label="group of 3">
             <AvatarGroup aria-label="Reviewers" people={people.slice(0, 3)} size="md" />
           </SpecimenRow>

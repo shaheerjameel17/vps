@@ -121,6 +121,14 @@
   padding-inline-start: var(--space-8);
 }
 
+/* The mobile bar has its own row under the sheet (§23.1). */
+.vps-app-shell[data-mobile] {
+  flex-direction: column;
+}
+.vps-app-shell__mobile-bar {
+  flex: none;
+}
+
 /* The working sheet: bg.surface, radius.panel (14), border.subtle hairline, elevation.1. */
 .vps-app-shell__panel {
   display: flex;

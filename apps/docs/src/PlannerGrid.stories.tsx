@@ -3,6 +3,7 @@ import { PlannerGrid, VultoProvider, type PlannerRow, type PlannerWeek } from "@
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { day } from "./day";
 import {
+  dayMarkRows,
   PlannerFrame,
   PlannerGridPage,
   stateShowcaseRows,
@@ -30,6 +31,7 @@ const meta = {
     selectedKey: { control: false },
     defaultSelectedKey: { control: false },
     onSelectionChange: { control: false },
+    onFocusedKeyChange: { control: false },
     onAction: { control: false },
     renderEmptyState: { control: false },
     renderCellPopover: { control: false },
@@ -74,6 +76,59 @@ export const AllStates: Story = {
       />
     </PlannerFrame>
   ),
+};
+
+/** Day marks and an unfilled need. The focused cell is logged, and each mark has its words. */
+export const DayMarks: Story = {
+  name: "Day marks and unfilled need",
+  parameters: { layout: "padded" },
+  args: { onFocusedKeyChange: fn() },
+  render: (args) => (
+    <PlannerFrame>
+      <PlannerGrid
+        aria-label="Planner day marks"
+        weeks={studioWeeks}
+        rows={dayMarkRows}
+        showLegend
+        onFocusedKeyChange={args.onFocusedKeyChange}
+      />
+    </PlannerFrame>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const view = within(canvasElement);
+    const over = view.getByRole("gridcell", { name: "Sana Tariq, W2, 90% of 40 h" });
+    await expect(over).toHaveAccessibleDescription(
+      "Days over capacity: Wed 16 Dec: 10 h of 8 h",
+    );
+    await expect(
+      view.getByRole("gridcell", { name: "Sana Tariq, W3, 67% of 24 h" }),
+    ).toHaveAccessibleDescription(
+      "Closed days: Thu 24 Dec: Annual leave; Fri 25 Dec: Public holiday",
+    );
+
+    over.focus();
+    await expect(args.onFocusedKeyChange).toHaveBeenLastCalledWith("sana-tariq:w2");
+    // J moves to the unfilled row, which says hours.
+    await userEvent.keyboard("j");
+    const need = view.getByRole("gridcell", {
+      name: "Unfilled: Frontend Developer, W2, 16 h needed",
+    });
+    await waitFor(() => expect(need).toHaveFocus());
+    await expect(args.onFocusedKeyChange).toHaveBeenLastCalledWith("unfilled-fe:w2");
+    // K goes back. X selects the cell and opens nothing; Enter opens the list of days.
+    await userEvent.keyboard("k");
+    await waitFor(() => expect(over).toHaveFocus());
+    await userEvent.keyboard("x");
+    await expect(over).toHaveAttribute("aria-selected", "true");
+    await expect(within(document.body).queryByRole("dialog")).toBeNull();
+    await userEvent.keyboard("{Enter}");
+    const days = await within(document.body).findByRole("list", {
+      name: "Days over capacity",
+    });
+    await expect(days).toHaveTextContent("Wed 16 Dec");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(over).toHaveFocus());
+  },
 };
 
 export const Loading: Story = {

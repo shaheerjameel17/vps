@@ -1,6 +1,10 @@
 // DateRangePicker (Linear ENG-006 §6, §8, §14.1, §14.3, §19.4, §19.7; DOM-006; ADR-013;
 // PLT-99). A segmented start/end date range input paired with a Monday-first RangeCalendar
 // popover and optional presets. Uses BusinessDate ({ start, end }) values; never throws.
+// Typing reports a change for every digit, so a range is a draft until both of its dates are
+// whole and in order. Dates are never swapped: an end before the start is an error (PLT-148).
+import type { CalendarDate } from "@internationalized/date";
+import { useMemo, useState } from "react";
 import {
   Button as AriaButton,
   DateRangePicker as AriaDateRangePicker,
@@ -26,6 +30,8 @@ import {
   type DatePickerSize,
   type DateRange,
   type DateRangePreset,
+  firstDayOfWeek,
+  useCalendarStrings,
 } from "./datePickerShared";
 import { type FieldTextProps } from "./Field";
 import { FieldBox } from "./internal/FieldBox";
@@ -39,7 +45,10 @@ export interface DateRangePickerProps extends FieldTextProps {
   value?: DateRange | null;
   /** Uncontrolled initial date range `{ start, end }`, or `null` when empty. */
   defaultValue?: DateRange | null;
-  /** Called when a complete range is selected or a preset is chosen. */
+  /**
+   * Called when both dates are complete and in order, or a preset is chosen; and with `null`
+   * when the field is left with a date missing. Never called for a half-typed range.
+   */
   onChange?: (value: DateRange | null) => void;
   /** Earliest selectable date (`YYYY-MM-DD`). */
   minValue?: BusinessDate;
@@ -78,13 +87,24 @@ export interface DateRangePickerProps extends FieldTextProps {
   triggerLabel?: string;
 }
 
-function toCalendarRange(range: DateRange | null | undefined) {
+type CalendarRangeValue = { start: CalendarDate; end: CalendarDate };
+
+function toCalendarRange(range: DateRange | null | undefined): CalendarRangeValue | null {
   if (!range) return null;
   const start = toCalendarDate(range.start);
   const end = toCalendarDate(range.end);
   if (!start || !end) return null;
   return { start, end };
 }
+
+/** A year still being typed: 2, 20 and 202 are whole years to a calendar, but not here. */
+const isYearPartial = ({ start, end }: CalendarRangeValue) =>
+  start.year < 1000 || end.year < 1000;
+
+const isReversed = ({ start, end }: CalendarRangeValue) => start.compare(end) > 0;
+
+const rangeKey = (range: DateRange | null) =>
+  range ? `${range.start}/${range.end}` : "";
 
 /** Business-date range picker (`{ start, end }`) with a calendar popover and optional presets. */
 export function DateRangePicker({
@@ -132,40 +152,59 @@ export function DateRangePicker({
     () => defaultValue ?? null,
     onChange,
   );
+  const currentKey = rangeKey(currentRange);
 
+  // What is typed and not reported yet. It goes when the range is reported or changed outside.
+  const [draft, setDraft] = useState<{ range: CalendarRangeValue | null } | null>(null);
+  const [draftKey, setDraftKey] = useState(currentKey);
+  if (draftKey !== currentKey) {
+    setDraftKey(currentKey);
+    setDraft(null);
+  }
+  // The same object while the range is the same: a new one would clear a half-typed segment.
+  const calendarRange = useMemo(() => {
+    const [start, end] = currentKey.split("/");
+    return toCalendarRange(start && end ? ({ start, end } as DateRange) : null);
+  }, [currentKey]);
+
+  const handleChange = (next: CalendarRangeValue | null) => {
+    if (!next || isYearPartial(next) || isReversed(next)) {
+      setDraft({ range: next });
+      return;
+    }
+    setDraft(null);
+    const start = fromCalendarDate(next.start);
+    const end = fromCalendarDate(next.end);
+    if (start && end && rangeKey({ start, end }) !== currentKey) {
+      commitRange({ start, end });
+    }
+  };
+
+  const strings = useCalendarStrings();
   return (
     <AriaDateRangePicker
       {...behaviour}
       className="vps-field vps-date-picker vps-date-range-picker"
       data-kind="date-range-picker"
       data-size={size}
-      firstDayOfWeek="mon"
-      value={toCalendarRange(currentRange)}
-      onChange={(next) => {
-        if (!next) {
-          commitRange(null);
-          return;
-        }
-        const start = fromCalendarDate(next.start);
-        const end = fromCalendarDate(next.end);
-        if (start && end) {
-          commitRange(orderDateRange({ start, end }));
-        }
+      firstDayOfWeek={firstDayOfWeek}
+      value={draft ? draft.range : calendarRange}
+      onChange={handleChange}
+      onBlur={() => {
+        if (draft && !draft.range && currentRange) commitRange(null);
       }}
       minValue={minCal ?? undefined}
       maxValue={maxCal ?? undefined}
       placeholderValue={placeholderValue}
       isDateUnavailable={unavailable}
-      validate={
-        validate
-          ? (next) => {
-              if (!next) return validate(null);
-              const start = fromCalendarDate(next.start);
-              const end = fromCalendarDate(next.end);
-              return validate(start && end ? { start, end } : null);
-            }
-          : undefined
-      }
+      validate={(next) => {
+        if (next && isYearPartial(next)) return strings.format("yearDigits");
+        // React Aria has its own words, in the user's language, for an end before the start.
+        if (next && isReversed(next)) return undefined;
+        const start = fromCalendarDate(next?.start);
+        const end = fromCalendarDate(next?.end);
+        return validate?.(start && end ? { start, end } : null);
+      }}
       isOpen={open}
       onOpenChange={setOpen}
     >
@@ -194,7 +233,7 @@ export function DateRangePicker({
               <div
                 className="vps-date-range-picker__presets"
                 role="group"
-                aria-label="Date range presets"
+                aria-label={strings.format("presets")}
               >
                 {presets.map((preset) => {
                   const ordered = orderDateRange(preset.range);
@@ -235,7 +274,7 @@ export function DateRangePicker({
                 })}
               </div>
             ) : null}
-            <RangeCalendar className="vps-calendar" firstDayOfWeek="mon">
+            <RangeCalendar className="vps-calendar" firstDayOfWeek={firstDayOfWeek}>
               <CalendarGridView holidays={holidays} isNonWorkingDay={isNonWorkingDay} />
             </RangeCalendar>
           </div>

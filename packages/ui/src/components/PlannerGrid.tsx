@@ -60,6 +60,7 @@ export function PlannerGrid({
   selectedKey,
   defaultSelectedKey = null,
   onSelectionChange,
+  onFocusedKeyChange,
   onAction,
   actionLabel = "Allocate",
   showTotals = false,
@@ -76,7 +77,7 @@ export function PlannerGrid({
       labels ? { ...defaultPlannerGridLabels, ...labels } : defaultPlannerGridLabels,
     [labels],
   );
-  const { direction } = useLocale();
+  const { direction, locale } = useLocale();
   const gridRef = useRef<HTMLDivElement>(null);
   const [currentSelectedKey, selectCell] = useControlledState<Key | null>(
     selectedKey,
@@ -93,7 +94,7 @@ export function PlannerGrid({
     }
   }, [isModalOpen, openCellKey]);
 
-  const model = usePlannerModel({ weeks, rows, groups, showTotals, copy });
+  const model = usePlannerModel({ weeks, rows, groups, showTotals, copy, locale });
   const keyboard = usePlannerGridKeyboard({
     gridRef,
     isRtl: direction === "rtl",
@@ -105,6 +106,7 @@ export function PlannerGrid({
     openCellKey,
     setOpenCellKey,
     selectCell,
+    onFocusedKeyChange,
   });
 
   const { closePopoverAndReturnFocus } = keyboard;
@@ -131,7 +133,9 @@ export function PlannerGrid({
 
   return (
     <div className="vps-planner">
-      {showLegend ? <PlannerLegend legendLabel={legendLabel} copy={copy} /> : null}
+      {showLegend ? (
+        <PlannerLegend legendLabel={legendLabel} copy={copy} has={model.legend} />
+      ) : null}
 
       {isPending ? (
         <PlannerSkeleton
@@ -168,6 +172,8 @@ export function PlannerGrid({
             aria-colcount={model.totalColCount}
             onClick={keyboard.handleGridClick}
             onFocus={keyboard.handleGridFocus}
+            onBlur={keyboard.handleGridBlur}
+            onKeyDownCapture={keyboard.handleGridKeyDownCapture}
             onKeyDown={keyboard.handleGridKeyDown}
           >
             <PlannerHeaderRow

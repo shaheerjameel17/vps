@@ -44,6 +44,16 @@ export function TooltipOpenMatrix() {
   );
 }
 
+/** Six weeks of free hours: the parts of a number, one week to a row. */
+export const freeWeeks = [
+  { label: "Week of 7 Dec", value: "32 h capacity − 20 h committed = 12 h free" },
+  { label: "Week of 14 Dec", value: "40 h capacity − 32 h committed = 8 h free" },
+  { label: "Week of 21 Dec", value: "24 h capacity − 24 h committed = 0 h free" },
+  { label: "Week of 28 Dec", value: "32 h capacity − 8 h committed = 24 h free" },
+  { label: "Week of 4 Jan", value: "40 h capacity − 36 h committed = 4 h free" },
+  { label: "Week of 11 Jan", value: "40 h capacity − 40 h committed = 0 h free" },
+] as const;
+
 export function TooltipPage() {
   return (
     <ComponentPage
@@ -118,6 +128,21 @@ export function TooltipPage() {
         <SpecimenRow label="try it">
           <Tooltip label="Create task" shortcut="C">
             <Button variant="primary">Create task</Button>
+          </Tooltip>
+        </SpecimenRow>
+      </Section>
+
+      <Section
+        id="rows"
+        title="With rows"
+        note="For a number that needs explaining: a label, then a few rows of label and value with figures that line up. It is read as the trigger's description, row by row, and still holds nothing to press."
+      >
+        <Code>{`<Tooltip label="Free in the next 6 weeks" rows={weeks}>
+  <Button variant="ghost">48 h free</Button>
+</Tooltip>`}</Code>
+        <SpecimenRow label="try it">
+          <Tooltip label="Free in the next 6 weeks" rows={freeWeeks}>
+            <Button variant="ghost">48 h free</Button>
           </Tooltip>
         </SpecimenRow>
       </Section>

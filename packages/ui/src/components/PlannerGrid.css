@@ -94,6 +94,20 @@
   border: var(--border-width-default) dashed var(--color-border-field);
 }
 
+.vps-planner__swatch[data-mark] {
+  position: relative;
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+}
+
+.vps-planner__swatch .vps-planner__closed-day {
+  inset-inline: var(--space-4);
+}
+
+.vps-planner__swatch[data-mark="unfilled"] {
+  border: var(--border-width-dashed) dashed var(--color-data-alloc-unfilled);
+}
+
 /* ----------------------------------------------------------- Scroll frame */
 
 .vps-planner__scroll {
@@ -306,20 +320,6 @@
   background: var(--color-bg-hover);
 }
 
-.vps-planner__unfilled-icon {
-  box-sizing: border-box;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: var(--size-avatar-sm);
-  block-size: var(--size-avatar-sm);
-  border-radius: var(--radius-pill);
-  color: var(--color-status-warning-icon);
-  background: var(--color-status-warning-bg);
-  border: var(--border-width-dashed) dashed var(--color-data-alloc-unfilled);
-}
-
 .vps-planner__name-text {
   display: flex;
   flex-direction: column;
@@ -363,14 +363,16 @@
 }
 
 .vps-planner__cell {
+  position: relative;
   box-sizing: border-box;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  min-inline-size: 0;
   min-block-size: var(--size-row-dense);
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-2);
   color: var(--color-text-muted);
   background: var(--color-bg-surface);
   border: var(--border-width-default) solid transparent;
@@ -444,6 +446,22 @@
 /* Over-capacity keeps its solid danger outline even when tentative work is also present. */
 .vps-planner__cell[data-band="over"][data-tentative="true"] {
   border: var(--border-width-dashed) solid var(--color-status-danger-border);
+}
+
+/* An unfilled need is hours nobody has yet, so it takes no load band (§23.2). */
+.vps-planner__cell[data-band="unfilled"] {
+  color: var(--color-text-primary);
+  border: var(--border-width-dashed) dashed var(--color-data-alloc-unfilled);
+}
+
+/* A closed day: a bar at the foot of the cell, in the day's place from Monday to Friday. It
+   takes the text's colour, which reads on every band. */
+.vps-planner__closed-day {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: calc(var(--weekday, 2) * 20%) calc((4 - var(--weekday, 2)) * 20%);
+  block-size: var(--space-2);
+  background: currentColor;
 }
 
 /* Closed week: muted surface and dashed neutral border (DOM-006). */
@@ -638,6 +656,20 @@
   line-height: var(--type-meta-line-height);
   font-weight: var(--type-meta-weight);
   font-variant-numeric: tabular-nums;
+}
+
+.vps-planner__popover-days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.vps-planner__popover-days-label {
+  color: var(--color-text-secondary);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
 }
 
 .vps-planner__popover-list {

@@ -2,6 +2,8 @@
 // realistic "VPS inbox" the stories share.
 import {
   AlarmClock,
+  EmptyState,
+  Inbox,
   InboxItem,
   InboxList,
   radius,
@@ -180,6 +182,44 @@ export function VpsInbox({
   );
 }
 
+/** An item that asks something, with its three answers, above an ordinary one. */
+export function InboxWithDecision({
+  onAction,
+  onDecide,
+  onFocusedKeyChange,
+}: {
+  onAction?: (key: Key) => void;
+  onDecide?: (choice: string) => void;
+  onFocusedKeyChange?: (key: Key | null) => void;
+}) {
+  return (
+    <InboxList
+      aria-label="Inbox with a decision"
+      onAction={onAction}
+      onDone={noop}
+      onFocusedKeyChange={onFocusedKeyChange}
+    >
+      <InboxItem
+        id="scope"
+        title="NWH-140 Extra export format"
+        actor={{ name: "Grace Hopper" }}
+        action="asked for a decision"
+        time={docsNow}
+        isUnread
+        decision={{
+          text: "This work is not in the agreed scope. It is about 6 h.",
+          actions: [
+            { label: "Draft change order", onAction: () => onDecide?.("change-order") },
+            { label: "Mark as goodwill", onAction: () => onDecide?.("goodwill") },
+            { label: "Hold", onAction: () => onDecide?.("hold") },
+          ],
+        }}
+      />
+      <InboxEntryItem entry={inboxEntries[2] as InboxEntry} />
+    </InboxList>
+  );
+}
+
 const itemVariants = [
   "read",
   "unread",
@@ -278,6 +318,10 @@ export function InboxItemPage() {
           "Optional, one line, cut with an ellipsis: the first words of a comment.",
         ],
         [
+          "Decision",
+          "Optional. A short line and two or three labelled buttons under the description, always shown. It is the one part that makes an item taller.",
+        ],
+        [
           "Actions",
           "Done, snooze and mark as read or unread: ghost icon buttons with tooltips. Done shows Backspace and snooze shows H. They float over the row's inline-end on the title line, on the row's own fill, and take no height. They appear on hover and on focus inside the row, and the title and meta line keep room for them with end padding.",
         ],
@@ -292,16 +336,40 @@ export function InboxItemPage() {
       ]}
       variantsNote="A read item, an unread item, the current item, an unread and current item, an item with a description, an item with an icon and an item with a long title."
       variants={
-        <SpecimenRow label="items">
-          <InboxFrame>
-            <InboxList aria-label="Item variants" onDone={noop} onSnooze={noop}>
-              <InboxEntryItem entry={inboxEntries[0] as InboxEntry} />
-              <InboxEntryItem entry={inboxEntries[1] as InboxEntry} />
-              <InboxEntryItem entry={inboxEntries[2] as InboxEntry} isCurrent />
-              <InboxEntryItem entry={inboxEntries[4] as InboxEntry} />
-            </InboxList>
-          </InboxFrame>
-        </SpecimenRow>
+        <>
+          <SpecimenRow label="with a decision">
+            <InboxFrame>
+              <InboxWithDecision />
+            </InboxFrame>
+          </SpecimenRow>
+          <SpecimenRow label="empty">
+            <InboxFrame>
+              <InboxList
+                aria-label="Empty inbox"
+                renderEmptyState={() => (
+                  <EmptyState
+                    icon={Inbox}
+                    title="Nothing needs you"
+                    description="New items show up here."
+                    size="inline"
+                  />
+                )}
+              >
+                {[]}
+              </InboxList>
+            </InboxFrame>
+          </SpecimenRow>
+          <SpecimenRow label="items">
+            <InboxFrame>
+              <InboxList aria-label="Item variants" onDone={noop} onSnooze={noop}>
+                <InboxEntryItem entry={inboxEntries[0] as InboxEntry} />
+                <InboxEntryItem entry={inboxEntries[1] as InboxEntry} />
+                <InboxEntryItem entry={inboxEntries[2] as InboxEntry} isCurrent />
+                <InboxEntryItem entry={inboxEntries[4] as InboxEntry} />
+              </InboxList>
+            </InboxFrame>
+          </SpecimenRow>
+        </>
       }
       statesNote="Default, hover, pressed and focus-visible for a read, unread, current, unread-and-current, described, icon and long-title item. The actions are shown on hover and focus, over the row's end. Hover, pressed and focus-visible are held here for the picture. Focus is a ring drawn inside the row."
       states={<InboxItemStateMatrix />}
@@ -310,17 +378,18 @@ export function InboxItemPage() {
           "Tab",
           "Moves focus into the list, to the item that had it last, and out of it.",
         ],
-        [
-          "Arrow Down and Arrow Up",
-          "Move to the next and the previous item. J and K are reserved for list navigation by PRD-008 and are not wired here.",
-        ],
+        ["Arrow Down or J, and Arrow Up or K", "Move to the next and the previous item."],
         ["Home and End", "Move to the first and the last item."],
         ["Enter", "Opens the item. It opens the item whether or not it is unread."],
         ["Backspace", "Marks the focused item done (PRD-008 §5)."],
         ["H", "Snoozes the focused item (PRD-008 §5)."],
         [
+          "Any other letter",
+          "Is left for the app: a shortcut such as A or S can act on the focused item, which does not move.",
+        ],
+        [
           "Arrow Right",
-          "From the item, moves into its actions; Tab then walks them. Enter or Space presses the focused action.",
+          "From the item, moves into its answers and actions; Arrow Right goes on to the next and Tab then walks them. Enter or Space presses the focused action.",
         ],
       ]}
       accessibility={[

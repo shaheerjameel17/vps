@@ -170,3 +170,10 @@
 .vps-combobox__item[data-disabled] .vps-combobox__item-email {
   color: var(--color-text-disabled);
 }
+
+/* Touch screens get the mobile target (ENG-006 §8). */
+@media (pointer: coarse) {
+  .vps-combobox__item {
+    min-block-size: var(--size-touch);
+  }
+}

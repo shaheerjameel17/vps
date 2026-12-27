@@ -2,7 +2,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ObjectPage, VultoProvider } from "@vps/ui";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { docsNow, docsToday } from "./day";
-import { EditableTitlePage, ObjectPageDocsPage, RealisticObjectPage } from "./ObjectPage";
+import {
+  CollapsibleSections,
+  EditableTitlePage,
+  ObjectPageDocsPage,
+  RealisticObjectPage,
+} from "./ObjectPage";
 import { longDescriptionParagraphs } from "./object-page-data";
 
 const meta = {
@@ -22,6 +27,8 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const onExpandedChange = fn();
 
 export const Usage: Story = {
   parameters: { layout: "fullscreen" },
@@ -168,13 +175,37 @@ export const SectionsCollapsed: Story = {
   ),
 };
 
+/** A section that closes: its heading is the button, and its action stays when it is closed. */
+export const CollapsibleSection: Story = {
+  parameters: { layout: "padded" },
+  render: () => <CollapsibleSections onExpandedChange={onExpandedChange} />,
+  play: async ({ canvasElement }) => {
+    onExpandedChange.mockClear();
+    const view = within(canvasElement);
+    const toggle = view.getByRole("button", { name: "Deliverables" });
+    await expect(
+      view.getByRole("heading", { level: 2, name: "Deliverables" }),
+    ).toContainElement(toggle);
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await userEvent.tab();
+    await expect(toggle).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(onExpandedChange).toHaveBeenCalledWith(false);
+    await waitFor(() => expect(view.getByText(/Kick-off report/)).not.toBeVisible());
+    await expect(view.getByRole("button", { name: "View all" })).toBeVisible();
+    await userEvent.keyboard(" ");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  },
+};
+
 export const EmptyComments: Story = {
   name: "Empty comments",
   parameters: { layout: "padded" },
   render: () => <RealisticObjectPage comments={[]} withShell={false} />,
   play: async ({ canvasElement }) => {
     const view = within(canvasElement);
-    await expect(view.getByText("No comments yet")).toBeVisible();
+    await expect(view.getByText("No activity yet")).toBeVisible();
     await expect(view.getByRole("button", { name: "Comment" })).toBeDisabled();
   },
 };

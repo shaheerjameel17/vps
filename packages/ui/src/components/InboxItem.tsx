@@ -14,7 +14,7 @@ import { createContext, useContext, type KeyboardEvent, type ReactNode } from "r
 import { Check, CheckCheck, CircleDot, Clock, Icon } from "../icons";
 import type { Instant, Key, Person } from "../types";
 import { Avatar } from "./Avatar";
-import { IconButton } from "./Button";
+import { Button, IconButton } from "./Button";
 import { List, ListRow } from "./List";
 import {
   formatFullTime,
@@ -43,6 +43,10 @@ export interface InboxListProps extends InboxActions {
   "aria-label": string;
   /** Opens an item: runs on a press and on Enter, whether or not it is unread. */
   onAction?: (key: Key) => void;
+  /** Hears the key of the item that holds focus, or `null` when focus leaves the list. */
+  onFocusedKeyChange?: (key: Key | null) => void;
+  /** What to show when there are no items. */
+  renderEmptyState?: () => ReactNode;
   /** `InboxItem`s. */
   children: ReactNode;
 }
@@ -57,7 +61,7 @@ function focusedRowKey(event: KeyboardEvent): string | undefined {
 }
 
 /**
- * The list of items. Arrow keys, Home and End, type-ahead and Enter are the List's. On top
+ * The list of items. Arrow keys, J and K, Home and End and Enter are the List's. On top
  * of them, with a row focused: Backspace runs `onDone` and H runs `onSnooze` (PRD-008 §5).
  * A key with a modifier is left alone, and a key does nothing when its handler is not set.
  */
@@ -94,6 +98,20 @@ export function InboxList({
   );
 }
 
+export interface InboxDecisionAction {
+  /** What the button does: "Draft change order". */
+  label: string;
+  onAction: () => void;
+  isDisabled?: boolean;
+}
+
+export interface InboxDecision {
+  /** A short line before the actions: "The estimate went over by 6 h". */
+  text?: string;
+  /** Two or three choices, as buttons in the item. */
+  actions: readonly InboxDecisionAction[];
+}
+
 export interface InboxItemProps {
   /** The item's key: what `onAction` and the list's handlers receive. */
   id: Key;
@@ -107,6 +125,11 @@ export interface InboxItemProps {
   time: Instant;
   /** An optional line of detail, one line, cut with an ellipsis: the comment's first words. */
   description?: string;
+  /**
+   * A question the person can answer without opening the item. Its buttons are always shown,
+   * and Arrow Right from the item reaches them. Pressing one does not open the item.
+   */
+  decision?: InboxDecision;
   isUnread?: boolean;
   /** The item's object is open next to the list. Neutral fill, aria-current. */
   isCurrent?: boolean;
@@ -123,10 +146,11 @@ export function inboxItemName({
   now,
   locale,
   description,
+  decision,
   isUnread,
 }: Pick<
   InboxItemProps,
-  "title" | "actor" | "action" | "time" | "description" | "isUnread"
+  "title" | "actor" | "action" | "time" | "description" | "decision" | "isUnread"
 > &
   Pick<RelativeTimeOptions, "now" | "locale">): string {
   const when = formatRelativeTime(time, { now, locale, style: "long" });
@@ -136,6 +160,7 @@ export function inboxItemName({
     `${actor.name} ${action}`,
     when,
     description,
+    decision?.text,
   ]
     .filter(Boolean)
     .join(", ");
@@ -172,6 +197,7 @@ export function InboxItem({
   action,
   time,
   description,
+  decision,
   isUnread = false,
   isCurrent,
   icon,
@@ -198,6 +224,7 @@ export function InboxItem({
         now,
         locale,
         description,
+        decision,
         isUnread,
       })}
       isCurrent={isCurrent}
@@ -245,6 +272,29 @@ export function InboxItem({
           {description ? (
             <span className="vps-inbox-item__description" title={description}>
               {description}
+            </span>
+          ) : null}
+          {decision ? (
+            <span className="vps-inbox-item__decision">
+              {decision.text ? (
+                <span className="vps-inbox-item__decision-text">{decision.text}</span>
+              ) : null}
+              <span
+                className="vps-inbox-item__decision-actions"
+                role="group"
+                aria-label={title}
+              >
+                {decision.actions.map(({ label, onAction, isDisabled }) => (
+                  <Button
+                    key={label}
+                    size="sm"
+                    onPress={onAction}
+                    isDisabled={isDisabled}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </span>
             </span>
           ) : null}
         </span>

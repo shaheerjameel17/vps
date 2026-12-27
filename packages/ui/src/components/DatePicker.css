@@ -184,3 +184,11 @@
 .vps-calendar__cell[data-selected] .vps-calendar__cue[data-kind="non-working"] {
   border-color: var(--color-accent-on);
 }
+
+/* Touch screens get the mobile target (ENG-006 §8). */
+@media (pointer: coarse) {
+  .vps-calendar__cell {
+    inline-size: var(--size-touch);
+    block-size: var(--size-touch);
+  }
+}

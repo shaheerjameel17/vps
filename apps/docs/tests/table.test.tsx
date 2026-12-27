@@ -273,7 +273,7 @@ describe("Table overflow, sticky column, empty and loading", () => {
       rule(withoutAtRules(skeletonCss), selector);
     const bar = skeletonRule(".vps-skeleton-bar");
     expect(bar.get("background")).toBe("var(--color-bg-pressed)");
-    expect(bar.get("animation")).toContain("var(--motion-slow)");
+    expect(bar.get("animation")).toContain("var(--motion-spin)");
     expect(skeletonCss).toMatch(
       /prefers-reduced-motion: reduce\)[\s\S]*\.vps-skeleton-bar \{\s*animation: none;/,
     );

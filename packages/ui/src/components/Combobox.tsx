@@ -1,8 +1,10 @@
 // Combobox, single selection with search (Linear ENG-006 §6, §14.1, §14.3, §19.2, §19.5,
 // §19.7; ADR-013; PLT-98). Built on React Aria Components' ComboBox: focus stays in the
-// input while arrowing through the listbox, ArrowDown opens, Enter selects, first Escape
-// closes, second Escape clears, and the clear button resets both query and selection.
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
+// input while arrowing through the listbox, ArrowDown opens, the first match is highlighted while
+// typing so Enter picks it (PLT-149), first Escape closes, second Escape clears, and the clear
+// button resets both query and selection. Text that is not a choice does not outlive the edit:
+// leaving the field shows the chosen label again, or nothing.
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   Button as AriaButton,
   ComboBox as AriaComboBox,
@@ -12,7 +14,9 @@ import { ChevronDown, Icon, X } from "../icons";
 import type { Key, ValidationBehavior, ValidationResult } from "../types";
 import {
   ComboboxAnnouncer,
+  ComboboxFirstMatch,
   ComboboxPopoverList,
+  useChosenLabel,
   type ComboboxItem,
 } from "./comboboxShared";
 import { FieldBox } from "./internal/FieldBox";
@@ -32,6 +36,7 @@ export interface ComboboxProps {
   selectedKey?: Key | null;
   defaultSelectedKey?: Key | null;
   onSelectionChange?: (key: Key | null) => void;
+  /** The text, for an app that controls it (async search). Without it the field shows the chosen item's label. */
   inputValue?: string;
   defaultInputValue?: string;
   onInputChange?: (value: string) => void;
@@ -80,37 +85,45 @@ export function Combobox({
 }: ComboboxProps) {
   const [open, setOpen] = useCoverableOpenState(isOpen, defaultOpen, onOpenChange);
   const hasExplicitOpen = isOpen !== undefined || defaultOpen !== undefined;
-  const initialLabel =
-    defaultSelectedKey != null
-      ? (items.find((item) => item.id === defaultSelectedKey)?.label ?? "")
-      : "";
-  const [currentInput, handleInputChange] = useControlledState(
-    inputValue,
-    defaultInputValue ?? initialLabel,
-    onInputChange,
-  );
   const [currentKey, setCurrentKey] = useControlledState<Key | null>(
     selectedKey,
     defaultSelectedKey ?? null,
     onSelectionChange,
   );
+  const chosenLabel = useChosenLabel(items, currentKey);
+  // What is being typed. `null` shows the chosen label, so the two cannot drift (PLT-149).
+  const [draft, setDraft] = useState<string | null>(defaultInputValue ?? null);
+  const [draftKey, setDraftKey] = useState(currentKey);
+  if (draftKey !== currentKey) {
+    setDraftKey(currentKey);
+    setDraft(null);
+  }
+  const isControlledInput = inputValue !== undefined;
+  const currentInput = inputValue ?? draft ?? chosenLabel;
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const isControlledInput = inputValue !== undefined;
+  const handleInputChange = (next: string) => {
+    setDraft(next);
+    onInputChange?.(next);
+  };
 
+  // React Aria reports the picked key here, and the unchanged key when the field is left or the
+  // list closed with other text in it. Either way the text becomes the label of that key.
   const handleSelectionChange = (next: string | number | null) => {
     const key = keyOrNull(next);
-    setCurrentKey(key);
-    if (isControlledInput && key !== null) {
-      const matched = items.find((item) => item.id === key);
-      if (matched && currentInput !== matched.label) {
-        onInputChange?.(matched.label);
-      }
+    if (key !== currentKey) setCurrentKey(key);
+    setDraft(null);
+    if (isControlledInput) {
+      const label =
+        key === currentKey
+          ? chosenLabel
+          : (items.find((item) => item.id === key)?.label ?? "");
+      if (label !== inputValue) onInputChange?.(label);
     }
   };
 
   const handleClear = () => {
-    handleSelectionChange(null);
+    if (currentKey !== null) setCurrentKey(null);
     handleInputChange("");
     inputRef.current?.focus();
   };
@@ -149,6 +162,8 @@ export function Combobox({
       onSelectionChange={handleSelectionChange}
       inputValue={currentInput}
       onInputChange={handleInputChange}
+      // Typing opens the list. Text that we put back ourselves must not open it again.
+      menuTrigger={draft === null ? "manual" : "input"}
       validate={
         validate &&
         ((next) =>
@@ -191,6 +206,8 @@ export function Combobox({
         loadingLabel={loadingLabel}
         renderEmptyState={renderEmptyState}
       />
+      {/* After the list, whose own focus effect runs when it opens. */}
+      {isPending ? null : <ComboboxFirstMatch chosenLabel={chosenLabel} />}
     </AriaComboBox>
   );
 }

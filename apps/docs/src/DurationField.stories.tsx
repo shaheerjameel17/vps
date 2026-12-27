@@ -1,5 +1,6 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import { Button, DurationField } from "@vps/ui";
+import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { FieldFrame } from "./component-page";
 import { DurationFieldPage, DurationFieldStateMatrix } from "./DurationField";
@@ -26,6 +27,7 @@ const meta = {
     placeholder: { control: "text" },
     min: { control: "number" },
     max: { control: "number" },
+    allowsNegative: { control: "boolean" },
     isRequired: { control: "boolean" },
     isDisabled: { control: "boolean" },
     isReadOnly: { control: "boolean" },
@@ -106,6 +108,55 @@ export const EnterSubmit: Story = {
     await expect(form.dataset.submitted).toBe("90");
     await expect(input).toHaveValue("1 h 30 m");
     await expect(args.onChange).toHaveBeenCalledWith(90);
+  },
+};
+
+/** A form that keeps the minutes in its own state saves what was typed, not the value before it. */
+export const ControlledEnterSubmit: Story = {
+  decorators: [framed],
+  render: function ControlledForm(args) {
+    const [minutes, setMinutes] = useState<number | null>(30);
+    const [saved, setSaved] = useState<number | null>(null);
+    return (
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSaved(minutes);
+        }}
+      >
+        <DurationField {...args} value={minutes} onChange={setMinutes} />
+        <Button type="submit">Save</Button>
+        <p>Saved minutes: {saved ?? "none"}</p>
+      </form>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    const input = view.getByRole("textbox", { name: "Estimate" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "2:30{Enter}");
+    await expect(await view.findByText("Saved minutes: 150")).toBeInTheDocument();
+    await expect(input).toHaveValue("2 h 30 m");
+  },
+};
+
+/** `allowsNegative` takes a reduction, such as a change to an hours budget. */
+export const NegativeChange: Story = {
+  decorators: [framed],
+  args: {
+    label: "Change to the budget",
+    description: "Type 8h to add hours, or -8h to take them away.",
+    placeholder: "8h or -8h",
+    allowsNegative: true,
+  },
+  play: async ({ canvasElement, args }) => {
+    const input = within(canvasElement).getByRole("textbox", {
+      name: "Change to the budget",
+    });
+    await userEvent.type(input, "-8h");
+    await userEvent.tab();
+    await expect(input).toHaveValue("−8 h");
+    await expect(args.onChange).toHaveBeenCalledWith(-480);
   },
 };
 

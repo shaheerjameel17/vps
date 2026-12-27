@@ -1,0 +1,196 @@
+/*
+ * Week grid (ENG-006 §3.3, §5, §23.1; DOM-006, DOM-008; PLT-141). A table of small fields. The
+ * names stay in view when a narrow screen scrolls the days. Over capacity is said by an icon
+ * and words, not only by the colour.
+ */
+.vps-week-grid {
+  --vps-week-grid-all: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-inline-size: 0;
+  color: var(--color-text-primary);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+}
+
+.vps-week-grid__frame {
+  overflow-x: auto;
+  /* A cell that takes focus is not left under the names. */
+  scroll-padding-inline-start: var(--size-column-label);
+  outline: none;
+}
+.vps-week-grid__frame:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+.vps-week-grid__table {
+  inline-size: var(--vps-week-grid-all);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* ------------------------------------------------------- Names and headings */
+
+.vps-week-grid__name {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: var(--z-sticky);
+  box-sizing: border-box;
+  min-inline-size: var(--size-column-label);
+  padding: var(--space-6) var(--space-12);
+  background: var(--color-bg-surface);
+  font-weight: var(--type-body-weight);
+  text-align: start;
+}
+.vps-week-grid__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.vps-week-grid__title svg {
+  flex: none;
+  color: var(--color-icon-muted);
+}
+.vps-week-grid__description {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+}
+
+.vps-week-grid__table thead th {
+  block-size: var(--size-table-header);
+  color: var(--color-text-secondary);
+  border-block-end: var(--border-width-default) solid var(--color-border-subtle);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-weight);
+}
+.vps-week-grid__day {
+  box-sizing: border-box;
+  min-inline-size: var(--size-column-min);
+  padding: var(--space-6) var(--space-12);
+  text-align: end;
+  white-space: nowrap;
+}
+.vps-week-grid__weekday {
+  color: var(--color-text-muted);
+}
+/* Today: the words are strong and underlined, so it is not colour alone. */
+.vps-week-grid__day[aria-current="date"],
+.vps-week-grid__day[aria-current="date"] .vps-week-grid__weekday {
+  color: var(--color-text-primary);
+}
+.vps-week-grid__table thead .vps-week-grid__day[aria-current="date"] {
+  border-block-end: var(--space-2) solid var(--color-border-selected);
+}
+
+/* ------------------------------------------------------------------- Cells */
+
+.vps-week-grid__cell {
+  box-sizing: border-box;
+  block-size: var(--size-row-default);
+  padding: var(--space-2) var(--space-4);
+  text-align: end;
+}
+.vps-week-grid__field {
+  position: relative;
+  display: block;
+}
+.vps-week-grid__input {
+  inline-size: var(--vps-week-grid-all);
+  block-size: var(--size-control-sm);
+  text-align: end;
+  font-family: var(--type-numeric-family);
+  font-size: var(--type-numeric-size);
+  line-height: var(--type-numeric-line-height);
+  font-variant-numeric: var(--type-numeric-variant-numeric);
+}
+.vps-week-grid__input[aria-invalid] {
+  border-color: var(--color-status-danger-text);
+}
+.vps-week-grid__field svg {
+  position: absolute;
+  inset-block-start: calc((var(--size-control-sm) - var(--size-icon-sm)) / 2);
+  inset-inline-start: var(--space-6);
+  color: var(--color-status-danger-text);
+  pointer-events: none;
+}
+
+.vps-week-grid__value,
+.vps-week-grid__total {
+  padding-inline: var(--space-8);
+  font-family: var(--type-numeric-family);
+  font-size: var(--type-numeric-size);
+  line-height: var(--type-numeric-line-height);
+  font-variant-numeric: var(--type-numeric-variant-numeric);
+}
+.vps-week-grid__total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+}
+.vps-week-grid__sum {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-weight: var(--type-body-strong-weight);
+}
+.vps-week-grid__capacity {
+  color: var(--color-text-muted);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+}
+.vps-week-grid__total[data-over],
+.vps-week-grid__total[data-over] .vps-week-grid__capacity {
+  color: var(--color-status-danger-text);
+}
+
+.vps-week-grid__table [data-kind="toggle"] {
+  text-align: center;
+}
+.vps-week-grid__toggle {
+  display: inline-flex;
+}
+
+.vps-week-grid__table tfoot :is(th, td) {
+  padding-block: var(--space-8);
+  border-block-start: var(--border-width-default) solid var(--color-border-subtle);
+  vertical-align: top;
+}
+.vps-week-grid__table tfoot .vps-week-grid__name {
+  font-weight: var(--type-body-strong-weight);
+}
+
+.vps-week-grid__empty {
+  padding: var(--space-16);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* -------------------------------------------------------- Notes: locked, invalid */
+
+.vps-week-grid__note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.vps-week-grid__note[data-kind="invalid"] {
+  color: var(--color-status-danger-text);
+}
+
+/* Touch screens get the mobile target (ENG-006 §8). */
+@media (pointer: coarse) {
+  .vps-week-grid .vps-checkbox__button {
+    min-inline-size: var(--size-touch);
+    min-block-size: var(--size-touch);
+  }
+}

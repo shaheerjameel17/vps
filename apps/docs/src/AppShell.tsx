@@ -86,11 +86,13 @@ const sampleTasks = [
 
 export function RealisticAppShell({
   sidebarMode = "auto",
+  mobileBar,
   onMenuAction,
   onFavouriteChange,
   onTabSelectionChange,
 }: {
   sidebarMode?: AppShellSidebarMode;
+  mobileBar?: ReactNode;
   onMenuAction?: (key: Key) => void;
   onFavouriteChange?: (isFavourite: boolean) => void;
   onTabSelectionChange?: (key: Key) => void;
@@ -101,6 +103,7 @@ export function RealisticAppShell({
   return (
     <AppShell
       sidebarMode={sidebarMode}
+      mobileBar={mobileBar}
       mainLabel="Q4 Platform Audit"
       sidebar={<LiveVpsSidebar onSearch={() => {}} onNew={() => {}} />}
       header={
@@ -213,6 +216,10 @@ export function AppShellPage() {
         [
           "Overlay sidebar drawer",
           "Below size.nav.sidebar + size.overlay.dialog-md (800 px), the sidebar collapses into a modal drawer over bg.scrim with a close button, Escape dismissal and focus trap.",
+        ],
+        [
+          "Mobile bar",
+          "Optional MobileBar under the panel while the shell is 640 px wide or less (§23.1). See Components / Mobile bar.",
         ],
       ]}
       variantsNote="Inspect full-bleed variants in the dedicated stories: App shell with page header, Overlay sidebar, and RTL layout."

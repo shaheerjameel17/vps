@@ -8,14 +8,12 @@ import {
   Button,
   color,
   DateChip,
-  EmptyState,
   IconButton,
   LabelChip,
   Link,
   List,
   ListRow,
   MenuItem,
-  MessageSquare,
   ObjectPage,
   ObjectPageSection,
   PageHeader,
@@ -32,20 +30,19 @@ import {
   StatusLabel,
   TaskStatusIcon,
   taskStatusLabels,
-  TextArea,
   Trash2,
   type,
   ViewToolbar,
+  type ActivityItem,
   type Key,
   type ObjectPagePanelLayout,
   type Priority,
   type TaskStatus,
 } from "@vps/ui";
-import { formatFullTime, formatRelativeTime } from "@vps/ui/internal";
 import { useId, useState, type CSSProperties } from "react";
+import { TaskActivity } from "./ActivityStream";
 import { stylesheetOf } from "./component-data";
 import { SpecimenRow, UsagePage } from "./component-page";
-import { docsNow } from "./day";
 import { hairline, textStyle } from "./foundation-page";
 import {
   longDescriptionParagraphs,
@@ -53,7 +50,6 @@ import {
   studioObjectTasks,
   studioPriorityOptions,
   studioStatusOptions,
-  type ObjectComment,
   type StudioObjectTask,
 } from "./object-page-data";
 import { LiveVpsSidebar } from "./Sidebar";
@@ -62,59 +58,6 @@ const local = {
   keyText: {
     ...textStyle(type.meta),
     color: color.text.muted,
-  },
-  activityList: {
-    listStyle: "none",
-    margin: 0,
-    padding: 0,
-    display: "flex",
-    flexDirection: "column",
-    gap: space["16"],
-  },
-  activityItem: {
-    display: "flex",
-    alignItems: "flex-start",
-    gap: space["12"],
-  },
-  activityAvatar: {
-    flex: "none",
-    paddingBlockStart: space["2"],
-  },
-  activityContent: {
-    flex: 1,
-    minInlineSize: 0,
-    display: "flex",
-    flexDirection: "column",
-    gap: space["4"],
-  },
-  activityHeader: {
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "baseline",
-    gap: space["8"],
-  },
-  authorName: {
-    ...textStyle(type["body-strong"]),
-    color: color.text.primary,
-  },
-  timestamp: {
-    ...textStyle(type.meta),
-    color: color.text.muted,
-  },
-  readingBody: {
-    margin: 0,
-    ...textStyle(type.reading),
-    color: color.text.primary,
-  },
-  composer: {
-    display: "flex",
-    flexDirection: "column",
-    gap: space["8"],
-    marginBlockStart: space["16"],
-  },
-  composerActions: {
-    display: "flex",
-    justifyContent: "flex-end",
   },
   labelsWrap: {
     display: "flex",
@@ -161,95 +104,6 @@ const primaryTask: StudioObjectTask = studioObjectTasks[0] ?? {
   relations: [],
   comments: [],
 };
-
-/** Fixture-driven comments and activity list plus composer (TextArea + primary Button). */
-export function ObjectActivityStream({
-  initialComments,
-  currentUser = "Ayesha Khan",
-}: {
-  initialComments: readonly ObjectComment[];
-  currentUser?: string;
-}) {
-  const [comments, setComments] = useState<readonly ObjectComment[]>(initialComments);
-  const [draft, setDraft] = useState("");
-  const canSubmit = draft.trim().length > 0;
-
-  const handleSubmit = () => {
-    const trimmed = draft.trim();
-    if (!trimmed) return;
-    setComments((prev) => [
-      ...prev,
-      {
-        id: `comment-${prev.length + 1}`,
-        author: currentUser,
-        createdAt: docsNow,
-        kind: "comment",
-        body: trimmed,
-      },
-    ]);
-    setDraft("");
-  };
-
-  return (
-    <div>
-      {comments.length === 0 ? (
-        <EmptyState
-          icon={MessageSquare}
-          size="inline"
-          title="No comments yet"
-          description="Add a note for the delivery team or record a client decision below."
-        />
-      ) : (
-        <ol aria-label="Comments and activity" style={local.activityList}>
-          {comments.map((entry) => {
-            const relative = formatRelativeTime(entry.createdAt, { now: docsNow });
-            const full = formatFullTime(entry.createdAt);
-            const iso =
-              entry.createdAt instanceof Date
-                ? entry.createdAt.toISOString()
-                : String(entry.createdAt);
-            return (
-              <li key={entry.id} style={local.activityItem}>
-                <span style={local.activityAvatar}>
-                  <Avatar name={entry.author} size="sm" />
-                </span>
-                <div style={local.activityContent}>
-                  <div style={local.activityHeader}>
-                    <span style={local.authorName}>{entry.author}</span>
-                    <time dateTime={iso} title={full} style={local.timestamp}>
-                      {relative}
-                    </time>
-                  </div>
-                  <p style={local.readingBody}>{entry.body}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-
-      <div style={local.composer}>
-        <TextArea
-          label="Add a comment"
-          placeholder="Write a comment…"
-          value={draft}
-          onChange={setDraft}
-          rows={3}
-        />
-        <div style={local.composerActions}>
-          <Button
-            variant="primary"
-            size="sm"
-            isDisabled={!canSubmit}
-            onPress={handleSubmit}
-          >
-            Comment
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /** Collapsible PanelSection stack: Properties, Labels, Project, Relations. */
 export function ObjectPropertiesPanel({
@@ -399,7 +253,7 @@ export function RealisticObjectPage({
   panelLayout?: ObjectPagePanelLayout;
   panelLabel?: string;
   breadcrumbLabel?: string;
-  comments?: readonly ObjectComment[];
+  comments?: readonly ActivityItem[];
   description?: readonly string[];
   defaultExpanded?: {
     properties?: boolean;
@@ -486,7 +340,7 @@ export function RealisticObjectPage({
       panelLayout={panelLayout}
     >
       <ObjectPageSection title="Comments and activity">
-        <ObjectActivityStream initialComments={comments} />
+        <TaskActivity name="Comments and activity" initialItems={comments} />
       </ObjectPageSection>
     </ObjectPage>
   );
@@ -521,6 +375,33 @@ export function RealisticObjectPage({
       >
         {objectPage}
       </AppShell>
+    </div>
+  );
+}
+
+/** Two sections: one that closes and keeps its action, and a plain one, on the same edge. */
+export function CollapsibleSections({
+  onExpandedChange,
+}: {
+  onExpandedChange?: (isExpanded: boolean) => void;
+}) {
+  return (
+    <div style={{ display: "grid", gap: space["32"], inlineSize: "100%" }}>
+      <ObjectPageSection
+        title="Deliverables"
+        isCollapsible
+        onExpandedChange={onExpandedChange}
+        actions={
+          <Button variant="ghost" size="sm">
+            View all
+          </Button>
+        }
+      >
+        Kick-off report, Data model, Acceptance test plan
+      </ObjectPageSection>
+      <ObjectPageSection title="Notes">
+        Shared with the client every Friday.
+      </ObjectPageSection>
     </div>
   );
 }
@@ -589,6 +470,9 @@ export function ObjectPageDocsPage() {
           <SpecimenRow label="Editable title">
             <EditableTitlePage />
           </SpecimenRow>
+          <SpecimenRow label="Collapsible section">
+            <CollapsibleSections />
+          </SpecimenRow>
           <SpecimenRow label="Empty comments">
             <RealisticObjectPage
               comments={[]}
@@ -624,7 +508,7 @@ export function ObjectPageDocsPage() {
         ],
         [
           "Enter / Space",
-          "Toggle the Properties panel button or expand/collapse a PanelSection disclosure.",
+          "Toggle the Properties panel button, or close and open a PanelSection or an ObjectPageSection with isCollapsible. The section's actions stay.",
         ],
         [
           "ArrowUp / ArrowDown",

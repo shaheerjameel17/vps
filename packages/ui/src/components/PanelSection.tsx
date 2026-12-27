@@ -4,15 +4,11 @@
 // heading, and an optional "+" button beside it. The "+" is not inside the disclosure
 // button: it is its own tab stop with its own name. A side panel is a stack of sections.
 import type { ReactNode } from "react";
-import {
-  Button as AriaButton,
-  Disclosure,
-  DisclosurePanel,
-  Heading,
-} from "react-aria-components";
-import { ChevronDown, ChevronRight, Icon, Plus } from "../icons";
+import { Disclosure, DisclosurePanel } from "react-aria-components";
+import { Plus } from "../icons";
 import type { HeadingLevel } from "../types";
 import { IconButton } from "./Button";
+import { SectionToggle } from "./internal/SectionToggle";
 
 export interface PanelSectionAdd {
   /** What the "+" does: "Add label". Its accessible name and its tooltip. */
@@ -56,21 +52,7 @@ export function PanelSection({
       onExpandedChange={onExpandedChange}
     >
       <div className="vps-panel-section__header">
-        <Heading level={headingLevel} className="vps-panel-section__heading">
-          <AriaButton slot="trigger" className="vps-panel-section__toggle">
-            <span className="vps-panel-section__title" title={title}>
-              {title}
-            </span>
-            <span className="vps-panel-section__chevron" aria-hidden="true">
-              <span className="vps-panel-section__chevron-down">
-                <Icon icon={ChevronDown} size="sm" color="inherit" />
-              </span>
-              <span className="vps-panel-section__chevron-right">
-                <Icon icon={ChevronRight} size="sm" color="inherit" />
-              </span>
-            </span>
-          </AriaButton>
-        </Heading>
+        <SectionToggle title={title} headingLevel={headingLevel} />
         {add ? (
           <IconButton
             icon={Plus}

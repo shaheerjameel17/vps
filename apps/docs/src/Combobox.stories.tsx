@@ -305,8 +305,69 @@ export const AsyncSearch: Story = {
       expect(region?.textContent).toContain("2 results available");
     });
 
-    await userEvent.keyboard("{ArrowDown}{Enter}");
+    // The first result is highlighted already, so Enter alone picks it (PLT-149).
+    await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(args.onSelectionChange).toHaveBeenCalledWith("ananya"));
     await waitFor(() => expect(input).toHaveValue("Ananya Rao"));
+  },
+};
+
+/** Typing a unique prefix highlights the match, and Enter picks it and writes its label. */
+export const FirstMatchOnEnter: Story = {
+  decorators: [framed],
+  play: async ({ canvasElement, args }) => {
+    const input = within(canvasElement).getByRole("combobox", { name: /Owner/ });
+    await userEvent.type(input, "tar");
+    const option = await within(document.body).findByRole("option", {
+      name: /Tariq Mansoor/,
+    });
+    await waitFor(() =>
+      expect(input).toHaveAttribute("aria-activedescendant", option.id),
+    );
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onSelectionChange).toHaveBeenCalledTimes(1);
+    await expect(args.onSelectionChange).toHaveBeenCalledWith("tariq");
+    await expect(input).toHaveValue("Tariq Mansoor");
+    await waitFor(() => expect(within(document.body).queryByRole("listbox")).toBeNull());
+  },
+};
+
+/** `selectedKey` set from outside fills the field with the label, and `null` empties it. */
+export const ChosenFromOutside: Story = {
+  decorators: [framed],
+  render: function Outside(args) {
+    const [owner, setOwner] = useState<Key | null>("ananya");
+    return (
+      <>
+        <Combobox {...args} selectedKey={owner} onSelectionChange={setOwner} />
+        <Button onPress={() => setOwner("clara")}>Assign Clara</Button>
+        <Button onPress={() => setOwner(null)}>Unassign</Button>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    const input = view.getByRole("combobox", { name: /Owner/ });
+    await expect(input).toHaveValue("Ananya Rao");
+    await userEvent.click(view.getByRole("button", { name: "Assign Clara" }));
+    await expect(input).toHaveValue("Clara Lindqvist");
+    await userEvent.click(view.getByRole("button", { name: "Unassign" }));
+    await expect(input).toHaveValue("");
+  },
+};
+
+/** Text that matches nobody does not stay behind: leaving the field shows the choice again. */
+export const LeavingUnmatchedText: Story = {
+  decorators: [framed],
+  args: { defaultSelectedKey: "ananya" },
+  play: async ({ canvasElement, args }) => {
+    const input = within(canvasElement).getByRole("combobox", { name: /Owner/ });
+    await userEvent.clear(input);
+    await userEvent.type(input, "nobody here");
+    const list = await within(document.body).findByRole("listbox");
+    await expect(await within(list).findByText("No results")).toBeInTheDocument();
+    await userEvent.tab();
+    await waitFor(() => expect(input).toHaveValue("Ananya Rao"));
+    await expect(args.onSelectionChange).not.toHaveBeenCalled();
   },
 };

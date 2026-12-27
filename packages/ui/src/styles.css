@@ -16,6 +16,7 @@
 @import "./components/Tooltip.css";
 @import "./components/Field.css";
 @import "./components/internal/categorical.css";
+@import "./components/internal/bar.css";
 @import "./components/internal/icon-button.css";
 
 /* Components. */
@@ -32,11 +33,15 @@
 @import "./components/DateRangePicker.css";
 @import "./components/SegmentedControl.css";
 @import "./components/PercentSlider.css";
+@import "./components/internal/chip.css";
 @import "./components/FilterChip.css";
 @import "./components/SelectionChip.css";
 @import "./components/LabelChip.css";
 @import "./components/TextLink.css";
 @import "./components/StatusLabel.css";
+@import "./components/StatusStepper.css";
+@import "./components/ProgressBar.css";
+@import "./components/MetricTile.css";
 @import "./components/DateChip.css";
 @import "./components/Menu.css";
 @import "./components/Tabs.css";
@@ -73,4 +78,10 @@
 @import "./components/ViewToolbar.css";
 @import "./components/GroupedList.css";
 @import "./components/PlannerGrid.css";
+@import "./components/DayLoadStrip.css";
+@import "./components/Timeline.css";
+@import "./components/WeekGrid.css";
+@import "./components/MobileBar.css";
+@import "./components/ActivityStream.css";
+@import "./components/CommentComposer.css";
 @import "./components/ObjectPage.css";

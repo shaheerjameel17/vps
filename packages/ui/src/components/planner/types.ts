@@ -1,7 +1,7 @@
 // Types, defaults and shared constants for PlannerGrid (Linear ENG-006 §3.3, §7, §19.7;
 // DOM-006, DOM-007; PLT-95, PLT-111, A-35).
 import type { ReactNode } from "react";
-import type { BusinessDate, Key } from "../../types";
+import type { BusinessDate, DayMark, Key } from "../../types";
 import type { LabelChipColor } from "../LabelChip";
 
 /** Heat-map band derived from committed % of weekly capacity (ENG-006 §3.3). */
@@ -54,6 +54,16 @@ export interface PlannerCell {
   allocations?: readonly PlannerAllocationDetail[];
   /** Optional note shown in the cell's detail popover (e.g. approved leave). */
   note?: string;
+  /**
+   * The days of the week the person does not work: a holiday, leave. The cell marks each day
+   * in its place in the week, its description says why, and the popover lists them.
+   */
+  closedDays?: readonly DayMark[];
+  /**
+   * The days over capacity (DOM-007 §7). They mark the cell even when the week as a whole is
+   * not over, and the popover lists them.
+   */
+  overDays?: readonly DayMark[];
 }
 
 /** A person, project, or unfilled staffing-need row in the Planner grid. */
@@ -65,7 +75,10 @@ export interface PlannerRow {
   avatarSrc?: string;
   /** Optional secondary line (e.g. role or standard weekly capacity). */
   subtitle?: string;
-  /** Row kind: "person" (default), "project", or "unfilled" (staffing need). */
+  /**
+   * Row kind: "person" (default), "project", or "unfilled" (a staffing need). An unfilled row
+   * shows the hours that are needed, not a share of capacity.
+   */
   kind?: "person" | "project" | "unfilled";
   /** Cell data keyed by `PlannerWeek["id"]`. Missing keys render as empty (0%). */
   cells: Readonly<Record<Key, PlannerCell | undefined>>;
@@ -100,6 +113,9 @@ export interface PlannerGridLabels {
   legendTentative: string;
   legendAcknowledged: string;
   legendClosed: string;
+  legendClosedDay: string;
+  legendOverDay: string;
+  legendUnfilled: string;
   emptyTitle: string;
   emptyDescription: string;
   statusClosedWeek: string;
@@ -121,6 +137,11 @@ export interface PlannerGridLabels {
   overallocatedByText: string;
   acknowledgedText: string;
   closedWeekText: string;
+  statusUnfilled: string;
+  neededLabel: string;
+  neededText: string;
+  closedDaysLabel: string;
+  overDaysLabel: string;
 }
 
 export const defaultPlannerGridLabels: PlannerGridLabels = {
@@ -131,6 +152,9 @@ export const defaultPlannerGridLabels: PlannerGridLabels = {
   legendTentative: "Tentative (+%)",
   legendAcknowledged: "Acknowledged",
   legendClosed: "Closed week",
+  legendClosedDay: "Closed day",
+  legendOverDay: "Over on a day",
+  legendUnfilled: "Unfilled need",
   emptyTitle: "No planner rows",
   emptyDescription: "Add people or projects to see weekly capacity and allocations.",
   statusClosedWeek: "Closed week",
@@ -152,6 +176,11 @@ export const defaultPlannerGridLabels: PlannerGridLabels = {
   overallocatedByText: "overallocated by",
   acknowledgedText: "acknowledged",
   closedWeekText: "closed week",
+  statusUnfilled: "Unfilled need",
+  neededLabel: "Needed",
+  neededText: "needed",
+  closedDaysLabel: "Closed days",
+  overDaysLabel: "Days over capacity",
 };
 
 /** Derived whole-minute and display state for a single Planner cell (A-17, A-18). */
@@ -199,6 +228,11 @@ export interface PlannerGridProps {
   defaultSelectedKey?: Key | null;
   /** Called when the selected cell changes (§19.7). */
   onSelectionChange?: (key: Key | null) => void;
+  /**
+   * Hears the key of the cell that holds focus (`plannerCellKey(rowId, weekId)`), or `null`
+   * when focus is on a group or a total, or leaves the grid.
+   */
+  onFocusedKeyChange?: (key: Key | null) => void;
   /** Called when the user triggers the cell popover's primary action (§19.7). */
   onAction?: (key: Key) => void;
   /** Visible label for the popover action button when `onAction` is provided. */
@@ -258,6 +292,13 @@ export interface DerivedCellEntry {
   key: Key;
   derived: DerivedPlannerCell;
   accessibleLabel: string;
+  /** The hours an unfilled row needs, which it shows in place of a share of capacity. */
+  isUnfilled: boolean;
+  /** Closed days and days over capacity, in words, or `undefined` when there are none. */
+  description?: string;
+  /** The working days that are closed, 0 for Monday to 4 for Friday. */
+  closedWeekdays: readonly number[];
+  hasOverDay: boolean;
 }
 
 export interface PlannerWeekTotal {

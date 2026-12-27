@@ -15,6 +15,7 @@ import {
   Table,
   TableBody,
   TableColumn,
+  TableGroup,
   TableHeader,
   TableRow,
   TaskStatusCell,
@@ -307,6 +308,64 @@ export function VpsCapacityTable({
         {(person) => (
           <PersonRow key={person.id} person={person} isCurrent={current === person.id} />
         )}
+      </TableBody>
+    </Table>
+  );
+}
+
+const roleGroups = [
+  { name: "Leads", roles: ["Engagement manager", "Principal consultant"] },
+  { name: "Consultants", roles: ["Senior consultant", "Consultant", "Associate"] },
+  { name: "Analysts", roles: ["Business analyst"] },
+].map(({ name, roles }) => ({
+  name,
+  people: people.filter(({ role }) => roles.includes(role)),
+}));
+
+/** The same people under a heading for each kind of role, with one column header (PLT-137). */
+export function GroupedTable({
+  selectionMode = "multiple",
+  onExpandedChange,
+  ...props
+}: Pick<
+  TableProps,
+  | "selectionMode"
+  | "onAction"
+  | "onSelectionChange"
+  | "onFocusedKeyChange"
+  | "selectedKeys"
+> & { onExpandedChange?: (group: string, isExpanded: boolean) => void }) {
+  return (
+    <Table {...props} aria-label="Capacity by role" selectionMode={selectionMode}>
+      <TableHeader>
+        <TableColumn id="name" isRowHeader defaultWidth={tableFirstColumnWidth}>
+          Person
+        </TableColumn>
+        <TableColumn id="role" defaultWidth="1fr">
+          Role
+        </TableColumn>
+        <TableColumn id="allocated" align="end" defaultWidth={tableNumberColumnWidth}>
+          Allocated
+        </TableColumn>
+      </TableHeader>
+      <TableBody>
+        {roleGroups.map((group) => (
+          <TableGroup
+            key={group.name}
+            label={group.name}
+            count={group.people.length}
+            defaultExpanded={group.name !== "Analysts"}
+            onExpandedChange={(isExpanded) => onExpandedChange?.(group.name, isExpanded)}
+          >
+            {group.people.map((person) => (
+              <TableRow key={person.id} id={person.id} textValue={person.name}>
+                <PersonCell person={person} />
+                <TextCell isMuted>{person.role}</TextCell>
+                <DurationCell minutes={person.allocated * 60} />
+              </TableRow>
+            ))}
+          </TableGroup>
+        ))}
       </TableBody>
     </Table>
   );
@@ -656,6 +715,11 @@ export function TablePage() {
           <SpecimenRow label="header">
             <HeaderVariants />
           </SpecimenRow>
+          <SpecimenRow label="groups">
+            <TableFrame>
+              <GroupedTable />
+            </TableFrame>
+          </SpecimenRow>
           <SpecimenRow label="cells">
             <CellKinds />
           </SpecimenRow>
@@ -671,6 +735,10 @@ export function TablePage() {
       states={<TableStateMatrix />}
       keyboard={[
         [
+          "On a group heading",
+          "Enter opens or closes the group, Arrow Right opens it and Arrow Left closes it. On a row, Arrow Left goes to its heading. Arrow Up and Down go through every group.",
+        ],
+        [
           "Tab",
           "Moves focus into the table, to the cell that had it last, and out of it. The cells are one tab stop.",
         ],
@@ -678,8 +746,9 @@ export function TablePage() {
           "Arrow keys",
           "Move to the next cell in that direction. A disabled row is skipped.",
         ],
+        ["J and K", "Move down and up, as Arrow Down and Arrow Up do."],
         ["Home and End", "Move to the first and the last cell of the row."],
-        ["Space", "Selects or clears the focused row."],
+        ["Space or X", "Selects or clears the focused row."],
         [
           "Shift + Arrow Down or Up",
           "Extends the selected rows from the last one selected.",
@@ -693,9 +762,13 @@ export function TablePage() {
           "Arrow Right from a header, then Enter",
           "Arrow Right from a resizable header goes to its resizer. Enter starts resizing; Arrow Left and Arrow Right change the width by ten pixels; Enter or Escape ends.",
         ],
-        ["Type a letter", "Moves to the next row whose name starts with it."],
+        [
+          "Any other letter",
+          "Is left for the app: a shortcut such as A or S can act on the focused row, which does not move.",
+        ],
       ]}
       accessibility={[
+        "A table with groups is a treegrid: a heading says whether it is open and how many rows it has, and its rows are one level below it. A heading cannot be selected, and Select all leaves it out.",
         "The table is a grid with an accessible name. Column headers are columnheader cells; the first column's cells are rowheader cells, so a screen reader says who the row is about.",
         "A sorted header has aria-sort of ascending or descending. The glyph is a shape, so the order is never colour alone.",
         "A selected row is aria-selected, and the checkbox has a name that says which row. The tick is a shape, so selected is never colour alone.",

@@ -107,7 +107,7 @@ const guards = [
     name: "Bundle size budget",
     where: "packages/ui/scripts/size.mjs, packages/ui/size-limit.json (pnpm size)",
     catches:
-      "Minified + gzipped size of the whole package JS, Button-only JS, or styles.css exceeding budgetGzip. Raise budgetGzip in size-limit.json only when the growth is intentional.",
+      "Minified + gzipped size of a form screen, a list screen, a heavy component, the whole package or styles.css exceeding budgetGzip. Raise budgetGzip in size-limit.json only when the growth is intentional.",
   },
 ] as const;
 

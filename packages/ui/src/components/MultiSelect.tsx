@@ -19,7 +19,6 @@ import {
   useLocale,
 } from "react-aria-components";
 import { ChevronDown, Icon, X } from "../icons";
-import { sizeColumnBoard } from "../tokens/generated/numbers";
 import type { Key, Selection } from "../types";
 import { Announcement } from "./Announcement";
 import { Avatar } from "./Avatar";
@@ -31,6 +30,7 @@ import {
 } from "./comboboxShared";
 import { FieldBox } from "./internal/FieldBox";
 import { FieldShell } from "./internal/FieldShell";
+import { multiSelectNarrowWidth } from "./breakpoints";
 import { useControlledState } from "./internal/useControlledState";
 import { useCoverableOpenState } from "./modalLayer";
 import { selectedSet } from "./selection";
@@ -234,7 +234,7 @@ export function MultiSelect({
     if (!element || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver((entries) => {
       const width = entries[0]?.contentRect.width ?? 0;
-      setIsNarrow(width > 0 && width <= sizeColumnBoard);
+      setIsNarrow(width > 0 && width <= multiSelectNarrowWidth);
     });
     observer.observe(element);
     return () => observer.disconnect();

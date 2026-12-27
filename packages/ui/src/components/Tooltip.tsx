@@ -2,7 +2,11 @@
 // keycaps. Opens on hover after a short delay and on keyboard focus at once; Escape
 // closes it. React Aria Components gives the behaviour (ADR-013); the look is ours.
 import { useEffect, useState, type ReactElement } from "react";
-import { Tooltip as AriaTooltip, TooltipTrigger } from "react-aria-components";
+import {
+  Tooltip as AriaTooltip,
+  TooltipTrigger,
+  VisuallyHidden,
+} from "react-aria-components";
 import {
   motionFast,
   motionInstant,
@@ -27,11 +31,20 @@ export const tooltipCloseDelay = motionInstant;
  */
 const tooltipExitGuardMs = motionFast + 100;
 
+export interface TooltipRow {
+  /** What the value is: "Week of 7 Dec". */
+  label: string;
+  /** The value, as text: "12 h free". Its figures line up from row to row. */
+  value: string;
+}
+
 export interface TooltipProps {
   /** What the control does, in sentence case: "Create task". */
   label: string;
   /** A shortcut for the keycaps, such as "C" or "G then P". Never put it on the button. */
   shortcut?: string;
+  /** A few rows of label and value under the label, such as the parts of a number. */
+  rows?: readonly TooltipRow[];
   /** One Vulto button or icon button. It must be able to take focus. */
   children: ReactElement;
   /** Where the bubble sits beside the trigger. Above it unless set. */
@@ -50,12 +63,35 @@ export interface TooltipProps {
 export function TooltipContent({
   label,
   shortcut,
-}: Pick<TooltipProps, "label" | "shortcut">) {
-  return (
+  rows,
+}: Pick<TooltipProps, "label" | "shortcut" | "rows">) {
+  const line = (
     <>
       <span className="vps-tooltip__label">{label}</span>
       {shortcut ? <Keycap keys={shortcut} /> : null}
     </>
+  );
+  if (!rows?.length) return line;
+  // The bubble is read as one description, so hidden marks part the rows and their values.
+  return (
+    <span className="vps-tooltip__content">
+      <span className="vps-tooltip__line">
+        {line}
+        <VisuallyHidden elementType="span">: </VisuallyHidden>
+      </span>
+      <span className="vps-tooltip__rows">
+        {rows.map((row, index) => (
+          <span key={`${index}-${row.label}`} className="vps-tooltip__row">
+            <span className="vps-tooltip__row-label">{row.label}</span>
+            <VisuallyHidden elementType="span">, </VisuallyHidden>
+            <span className="vps-tooltip__row-value">{row.value}</span>
+            <VisuallyHidden elementType="span">
+              {index < rows.length - 1 ? "; " : ""}
+            </VisuallyHidden>
+          </span>
+        ))}
+      </span>
+    </span>
   );
 }
 
@@ -63,6 +99,7 @@ export function TooltipContent({
 export function Tooltip({
   label,
   shortcut,
+  rows,
   children,
   placement = "top",
   isDisabled,
@@ -113,7 +150,7 @@ export function Tooltip({
           placement={placement}
           data-react-aria-top-layer="true"
         >
-          <TooltipContent label={label} shortcut={shortcut} />
+          <TooltipContent label={label} shortcut={shortcut} rows={rows} />
         </AriaTooltip>
       ) : null}
     </TooltipTrigger>

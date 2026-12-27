@@ -28,6 +28,7 @@
    edges. An ancestor with a transform or a filter would take the window's place. */
 .vps-peek[data-position="viewport"] {
   position: fixed;
+  inset-block-end: calc(var(--space-8) + var(--vps-mobile-bar-size));
 }
 .vps-peek:focus-visible {
   outline: var(--focus-ring);

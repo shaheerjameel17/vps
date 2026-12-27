@@ -46,6 +46,24 @@ export const StateMatrix: Story = {
   ),
 };
 
+/** A seat that nobody has yet: a dashed circle, named by its words, at every size. */
+export const Unfilled: Story = {
+  parameters: { layout: "padded" },
+  render: () => (
+    <span style={{ display: "flex", alignItems: "center", gap: space["8"] }}>
+      {avatarSizes.map((size) => (
+        <Avatar key={size} name="Unfilled" size={size} isUnfilled />
+      ))}
+    </span>
+  ),
+  play: async ({ canvasElement }) => {
+    const seats = within(canvasElement).getAllByRole("img", { name: "Unfilled" });
+    await expect(seats).toHaveLength(avatarSizes.length);
+    // No initials: nobody is there.
+    await expect(canvasElement).toHaveTextContent(/^$/);
+  },
+};
+
 /** The widest pairs of initials: WM, GH and MW. */
 const widePeople = [
   { name: "William Morris" },

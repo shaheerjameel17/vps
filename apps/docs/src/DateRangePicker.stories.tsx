@@ -1,5 +1,5 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
-import { Button, DateRangePicker, Dialog, space } from "@vps/ui";
+import { Button, DateRangePicker, Dialog, space, type DateRange } from "@vps/ui";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
@@ -220,5 +220,110 @@ export const KeyboardRangeSelection: Story = {
     await expect(selected?.start).toBeDefined();
     await expect(selected?.end).toBeDefined();
     await expect(selected?.start !== selected?.end).toBe(true);
+  },
+};
+
+/** The day, month and year of one of the two dates, by what they say. */
+function segments(root: HTMLElement, date: "Start" | "End") {
+  const view = within(root);
+  const part = (name: string) =>
+    view.getByRole("spinbutton", { name: new RegExp(`^${name}, ${date} Date`) });
+  return { day: part("day"), month: part("month"), year: part("year") };
+}
+
+async function typeDate(root: HTMLElement, date: "Start" | "End", keys: string) {
+  const { day } = segments(root, date);
+  await userEvent.click(day);
+  await userEvent.keyboard(keys);
+}
+
+const read = (root: HTMLElement, date: "Start" | "End") => {
+  const { day, month, year } = segments(root, date);
+  return [day, month, year].map((part) => Number(part.textContent)).join("-");
+};
+
+function ControlledRange(args: React.ComponentProps<typeof DateRangePicker>) {
+  const [range, setRange] = useState<DateRange | null>(args.value ?? null);
+  return (
+    <DateRangePicker
+      {...args}
+      value={range}
+      onChange={(next) => {
+        setRange(next);
+        args.onChange?.(next);
+      }}
+    />
+  );
+}
+
+const lastRange = (onChange: unknown) =>
+  (onChange as ReturnType<typeof fn>).mock.calls.at(-1)?.[0] as DateRange | null;
+
+/** Typed digit by digit, start first: the dates stay in their own fields and end as typed. */
+export const TypedStartFirst: Story = {
+  decorators: [framed],
+  args: { defaultValue: sampleRange },
+  play: async ({ canvasElement, args }) => {
+    await typeDate(canvasElement, "Start", "04012027");
+    await typeDate(canvasElement, "End", "22012027");
+    await expect(read(canvasElement, "Start")).toBe("4-1-2027");
+    await expect(read(canvasElement, "End")).toBe("22-1-2027");
+    await expect(lastRange(args.onChange)).toEqual({
+      start: "2027-01-04",
+      end: "2027-01-22",
+    });
+    // Nothing half typed was reported: no year of one, two or three digits, and no swap.
+    for (const [range] of (args.onChange as ReturnType<typeof fn>).mock.calls) {
+      await expect(range.start >= "2026-01-01" && range.start <= range.end).toBe(true);
+    }
+  },
+};
+
+/** The end first, into an empty field that the app controls. */
+export const TypedEndFirst: Story = {
+  decorators: [framed],
+  render: (args) => <ControlledRange {...args} />,
+  play: async ({ canvasElement, args }) => {
+    await typeDate(canvasElement, "End", "22012027");
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await typeDate(canvasElement, "Start", "04012027");
+    await expect(read(canvasElement, "Start")).toBe("4-1-2027");
+    await expect(read(canvasElement, "End")).toBe("22-1-2027");
+    await expect(args.onChange).toHaveBeenCalledTimes(1);
+    await expect(lastRange(args.onChange)).toEqual({
+      start: "2027-01-04",
+      end: "2027-01-22",
+    });
+  },
+};
+
+/** An end before the start is an error on leaving the field. It is not swapped, and not reported. */
+export const EndBeforeStart: Story = {
+  decorators: [framed],
+  args: { value: sampleRange, errorMessage: undefined },
+  render: (args) => <ControlledRange {...args} />,
+  play: async ({ canvasElement, args }) => {
+    await typeDate(canvasElement, "End", "01122026");
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(
+      await within(canvasElement).findByText("Start date must be before end date."),
+    ).toBeInTheDocument();
+    await expect(read(canvasElement, "Start")).toBe("14-12-2026");
+    await expect(read(canvasElement, "End")).toBe("1-12-2026");
+    await expect(args.onChange).not.toHaveBeenCalled();
+
+    // Putting it right reports the range and takes the error away.
+    await typeDate(canvasElement, "End", "20122026");
+    await userEvent.tab();
+    await expect(lastRange(args.onChange)).toEqual({
+      start: "2026-12-14",
+      end: "2026-12-20",
+    });
+    await waitFor(() =>
+      expect(
+        within(canvasElement).queryByText("Start date must be before end date."),
+      ).toBeNull(),
+    );
   },
 };

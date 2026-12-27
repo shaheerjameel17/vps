@@ -11,6 +11,7 @@ import {
   type MouseEvent,
 } from "react";
 import type { Key } from "../../types";
+import { handleRowKeys } from "../rowKeys";
 import { plannerCellKey, totalNavKey } from "./plannerMath";
 import { weekPageStep, type IndexedRow, type NavRow, type PlannerWeek } from "./types";
 
@@ -28,6 +29,7 @@ export function usePlannerGridKeyboard(params: {
   openCellKey: Key | null;
   setOpenCellKey: React.Dispatch<React.SetStateAction<Key | null>>;
   selectCell: (key: Key | null) => void;
+  onFocusedKeyChange?: (key: Key | null) => void;
 }) {
   const {
     isRtl,
@@ -39,6 +41,7 @@ export function usePlannerGridKeyboard(params: {
     openCellKey,
     setOpenCellKey,
     selectCell,
+    onFocusedKeyChange,
   } = params;
 
   const cellRefs = useRef<Map<Key, HTMLDivElement>>(new Map());
@@ -162,6 +165,23 @@ export function usePlannerGridKeyboard(params: {
     [openPopoverFor, updateFocusPos],
   );
 
+  const focusedKeyRef = useRef<Key | null>(null);
+  const reportFocusedKey = useCallback(
+    (key: Key | null) => {
+      if (key === focusedKeyRef.current) return;
+      focusedKeyRef.current = key;
+      onFocusedKeyChange?.(key);
+    },
+    [onFocusedKeyChange],
+  );
+
+  const handleGridBlur = useCallback(
+    (event: FocusEvent<HTMLDivElement>) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) reportFocusedKey(null);
+    },
+    [reportFocusedKey],
+  );
+
   const handleGridFocus = useCallback(
     (event: FocusEvent<HTMLDivElement>) => {
       const cellEl = (event.target as HTMLElement | null)?.closest<HTMLElement>(
@@ -169,6 +189,7 @@ export function usePlannerGridKeyboard(params: {
       );
       if (!cellEl) return;
       const kind = cellEl.dataset.cellKind;
+      reportFocusedKey(kind === "data" ? (cellEl.dataset.cellKey ?? null) : null);
       const navIdx = Number(cellEl.dataset.navRow);
       const colIdx = Number(cellEl.dataset.navCol);
       if (!Number.isInteger(navIdx)) return;
@@ -178,7 +199,20 @@ export function usePlannerGridKeyboard(params: {
         updateFocusPos(navIdx, colIdx);
       }
     },
-    [updateFocusPos],
+    [updateFocusPos, reportFocusedKey],
+  );
+
+  // J and K move like Down and Up. X selects the focused cell, or clears it, and opens nothing.
+  const handleGridKeyDownCapture = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) =>
+      handleRowKeys(event, (target) => {
+        const key = target.closest<HTMLElement>("[data-cell-kind='data']")?.dataset
+          .cellKey;
+        if (key === undefined) return false;
+        selectCell(key === currentSelectedKey ? null : key);
+        return true;
+      }),
+    [currentSelectedKey, selectCell],
   );
 
   const handleGridKeyDown = useCallback(
@@ -295,6 +329,8 @@ export function usePlannerGridKeyboard(params: {
     closePopoverAndReturnFocus,
     handleGridClick,
     handleGridFocus,
+    handleGridBlur,
+    handleGridKeyDownCapture,
     handleGridKeyDown,
   };
 }

@@ -143,7 +143,7 @@ export function SelectionChipPage() {
         "Use chips for more than about a dozen options; use a select.",
         "Rely on the fill alone to show which chip is chosen; the check does that.",
       ]}
-      stylesheets={[stylesheetOf("SelectionChip")]}
+      stylesheets={[stylesheetOf("internal/chip"), stylesheetOf("SelectionChip")]}
     />
   );
 }

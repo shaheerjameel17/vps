@@ -23,6 +23,7 @@ import {
   useDatePickerBase,
   type DateHoliday,
   type DatePickerSize,
+  firstDayOfWeek,
 } from "./datePickerShared";
 import { type FieldTextProps } from "./Field";
 import { FieldBox } from "./internal/FieldBox";
@@ -121,7 +122,7 @@ export function DatePicker({
       className="vps-field vps-date-picker"
       data-kind="date-picker"
       data-size={size}
-      firstDayOfWeek="mon"
+      firstDayOfWeek={firstDayOfWeek}
       value={controlledValue}
       defaultValue={initialValue}
       onChange={(next) => {
@@ -149,7 +150,7 @@ export function DatePicker({
       </FieldShell>
       <DatePickerPopover placement={placement}>
         <Dialog className="vps-date-picker__dialog">
-          <Calendar className="vps-calendar" firstDayOfWeek="mon">
+          <Calendar className="vps-calendar" firstDayOfWeek={firstDayOfWeek}>
             <CalendarGridView holidays={holidays} isNonWorkingDay={isNonWorkingDay} />
           </Calendar>
         </Dialog>

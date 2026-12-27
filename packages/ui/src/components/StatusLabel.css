@@ -1,6 +1,7 @@
 /*
  * Status label: a dot and text, no fill (ENG-006 §13.3). The dot takes the status icon
- * colour, which holds 3:1 on every surface in both themes (§8); the text is text.primary
+ * colour, which holds 3:1 on every surface in both themes (§8). Warning and danger take their
+ * border colours: as dots, the two icon colours look the same (§23.2, PLT-151). The text is text.primary
  * so it holds 4.5:1 whatever the tone.
  */
 .vps-status-label {
@@ -37,8 +38,8 @@
   --vps-status-dot: var(--color-status-attention-icon);
 }
 .vps-status-label[data-tone="warning"] {
-  --vps-status-dot: var(--color-status-warning-icon);
+  --vps-status-dot: var(--color-status-warning-border);
 }
 .vps-status-label[data-tone="danger"] {
-  --vps-status-dot: var(--color-status-danger-icon);
+  --vps-status-dot: var(--color-status-danger-border);
 }

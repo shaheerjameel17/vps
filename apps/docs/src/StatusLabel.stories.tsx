@@ -2,7 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { StatusLabel } from "@vps/ui";
 import { statusLabelTones } from "@vps/ui/internal";
 import { expect, within } from "storybook/test";
-import { StatusLabelPage, StatusLabelSurfaceMatrix } from "./StatusLabel";
+import {
+  StatusLabelPage,
+  StatusLabelSurfaceMatrix,
+  StatusLabelTones,
+} from "./StatusLabel";
 
 const meta = {
   title: "Components/Status label",
@@ -27,6 +31,12 @@ export const Playground: Story = { parameters: { layout: "padded" } };
 export const SurfaceMatrix: Story = {
   parameters: { layout: "padded" },
   render: () => <StatusLabelSurfaceMatrix />,
+};
+
+/** All tones side by side in both themes: warning and danger differ in hue. */
+export const TonesSideBySide: Story = {
+  parameters: { layout: "padded" },
+  render: () => <StatusLabelTones />,
 };
 
 /** The status is text, not a control: it has no role and takes no focus. */

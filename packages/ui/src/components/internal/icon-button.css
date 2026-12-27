@@ -49,3 +49,14 @@
   background: transparent;
   cursor: not-allowed;
 }
+
+/* Touch screens get the mobile target (ENG-006 §8). */
+@media (pointer: coarse) {
+  .vps-combobox__clear,
+  .vps-combobox__trigger,
+  .vps-date-picker__trigger,
+  .vps-calendar__nav {
+    block-size: var(--size-touch);
+    inline-size: var(--size-touch);
+  }
+}

@@ -4,6 +4,7 @@ import type { BusinessDate } from "../../types";
 import { currentDate, parseBusinessDate } from "../businessDate";
 import { dateChipName, dateChipTone, formatChipDate } from "../DateChip";
 import { formatDuration } from "../duration";
+import type { Platform } from "../shortcut";
 import type { BoardCardProps } from "./types";
 
 /** "Todo, 4 tasks": the group's accessible name. */
@@ -13,6 +14,21 @@ export function boardColumnName(name: string, count: number): string {
 
 export const isClosedStatus = (status: TaskStatus) =>
   status === "done" || status === "cancelled";
+
+/** Said after a move: "NWH-131 Draft the plan moved to In review, 2 of 4". */
+export const cardMovedText = (
+  card: string,
+  column: string,
+  place: number,
+  count: number,
+) => `${card} moved to ${column}, ${place} of ${count}`;
+
+/** Said when the app did not allow the move. */
+export const cardNotMovedText = (card: string) => `${card} was not moved`;
+
+/** How to move a card without a pointer, at the end of its description. */
+export const moveHint = (platform: Platform) =>
+  `Press ${platform === "mac" ? "Option" : "Alt"} and Enter to move`;
 
 /** An optional date that was given. `null` from a server means there is none. */
 export const isSet = <T>(date: T | null | undefined): date is T =>

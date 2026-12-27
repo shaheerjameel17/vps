@@ -1,12 +1,14 @@
 // Shared non-modal detail popover for PlannerGrid (ADR-013, ENG-006 §14.3; PLT-111, A-35).
-import type { ReactNode, RefObject } from "react";
+import { useId, type ReactNode, type RefObject } from "react";
 import { Dialog as AriaDialog, Popover as AriaPopover } from "react-aria-components";
 import { X } from "../../icons";
-import type { Key } from "../../types";
+import type { DayMark, Key } from "../../types";
 import { Button, IconButton } from "../Button";
+import { formatWeekdayDate } from "../dayMarks";
 import { LabelChip } from "../LabelChip";
 import { popoverOffset } from "../Popover";
 import { StatusLabel } from "../StatusLabel";
+import { useVultoLocale } from "../VultoProvider";
 import {
   derivePlannerCell,
   formatPlannerHours,
@@ -70,6 +72,28 @@ export function PlannerCellPopover({
   );
 }
 
+/** The days over capacity, or the closed days, each with its reason. */
+function DayMarkList({ label, marks }: { label: string; marks?: readonly DayMark[] }) {
+  const locale = useVultoLocale();
+  const labelId = useId();
+  if (!marks || marks.length === 0) return null;
+  return (
+    <div className="vps-planner__popover-days">
+      <span id={labelId} className="vps-planner__popover-days-label">
+        {label}
+      </span>
+      <ul className="vps-planner__popover-list" aria-labelledby={labelId}>
+        {marks.map((mark) => (
+          <li key={`${mark.date} ${mark.label}`} className="vps-planner__popover-item">
+            <span>{formatWeekdayDate(mark.date, locale)}</span>
+            <span className="vps-planner__popover-hours">{mark.label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function DefaultCellPopover({
   context,
   onAction,
@@ -93,14 +117,17 @@ function DefaultCellPopover({
     isAcknowledged: cell?.isAcknowledged,
   });
   const isClosed = Boolean(week.isClosed);
-  const status = resolvePopoverStatus({
-    isClosed,
-    band: derived.band,
-    isAcknowledged: derived.isAcknowledged,
-    tentativeMinutes: derived.tentativeMinutes,
-    committedMinutes: derived.committedMinutes,
-    labels,
-  });
+  const isUnfilled = row.kind === "unfilled";
+  const status = isUnfilled
+    ? ({ tone: "neutral", label: labels.statusUnfilled } as const)
+    : resolvePopoverStatus({
+        isClosed,
+        band: derived.band,
+        isAcknowledged: derived.isAcknowledged,
+        tentativeMinutes: derived.tentativeMinutes,
+        committedMinutes: derived.committedMinutes,
+        labels,
+      });
 
   return (
     <div className="vps-planner__popover-body">
@@ -109,8 +136,10 @@ function DefaultCellPopover({
           <div className="vps-planner__popover-title">{row.name}</div>
           <div className="vps-planner__popover-meta">
             {week.label}
-            {week.rangeLabel ? ` · ${week.rangeLabel}` : ""} · {labels.capacityLabel}{" "}
-            {formatPlannerHours(derived.capacityMinutes)}
+            {week.rangeLabel ? ` · ${week.rangeLabel}` : ""}
+            {isUnfilled
+              ? null
+              : ` · ${labels.capacityLabel} ${formatPlannerHours(derived.capacityMinutes)}`}
           </div>
         </div>
         <IconButton
@@ -125,24 +154,35 @@ function DefaultCellPopover({
       <div className="vps-planner__popover-summary">
         <StatusLabel tone={status.tone}>{status.label}</StatusLabel>
         <div className="vps-planner__popover-metrics">
-          <span>
-            {labels.committedLabel}:{" "}
-            <strong>{formatPlannerHours(derived.committedMinutes)}</strong> (
-            {derived.committedPercent}%)
-          </span>
-          {derived.tentativeMinutes > 0 ? (
+          {isUnfilled ? (
             <span>
-              {labels.tentativeLabel}:{" "}
-              <strong>+{formatPlannerHours(derived.tentativeMinutes)}</strong> (+
-              {derived.tentativePercent}%)
+              {labels.neededLabel}:{" "}
+              <strong>
+                {formatPlannerHours(derived.committedMinutes + derived.tentativeMinutes)}
+              </strong>
             </span>
-          ) : null}
-          {derived.excessMinutes > 0 ? (
-            <span>
-              {labels.overCapacityLabel}:{" "}
-              <strong>+{formatPlannerHours(derived.excessMinutes)}</strong>
-            </span>
-          ) : null}
+          ) : (
+            <>
+              <span>
+                {labels.committedLabel}:{" "}
+                <strong>{formatPlannerHours(derived.committedMinutes)}</strong> (
+                {derived.committedPercent}%)
+              </span>
+              {derived.tentativeMinutes > 0 ? (
+                <span>
+                  {labels.tentativeLabel}:{" "}
+                  <strong>+{formatPlannerHours(derived.tentativeMinutes)}</strong> (+
+                  {derived.tentativePercent}%)
+                </span>
+              ) : null}
+              {derived.excessMinutes > 0 ? (
+                <span>
+                  {labels.overCapacityLabel}:{" "}
+                  <strong>+{formatPlannerHours(derived.excessMinutes)}</strong>
+                </span>
+              ) : null}
+            </>
+          )}
         </div>
       </div>
 
@@ -164,6 +204,9 @@ function DefaultCellPopover({
           ))}
         </ul>
       ) : null}
+
+      <DayMarkList label={labels.overDaysLabel} marks={cell?.overDays} />
+      <DayMarkList label={labels.closedDaysLabel} marks={cell?.closedDays} />
 
       {cell?.note || week.note ? (
         <p className="vps-planner__popover-note">{cell?.note ?? week.note}</p>

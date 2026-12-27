@@ -115,7 +115,7 @@ export const KeyboardWalkthrough: Story = {
     );
     await expect(bulkBar).toHaveTextContent("1 selected");
     await waitFor(() => {
-      const announcer = document.querySelector('[data-live-announcer="true"]');
+      const announcer = document.querySelector(".vps-announcer");
       expect(announcer?.textContent).toBe("1 item selected");
     });
 
@@ -140,7 +140,7 @@ export const KeyboardWalkthrough: Story = {
     );
     await waitFor(() => expect(lastRow).toHaveFocus());
     await waitFor(() => {
-      const announcer = document.querySelector('[data-live-announcer="true"]');
+      const announcer = document.querySelector(".vps-announcer");
       expect(announcer?.textContent).toBe("Selection cleared");
     });
   },

@@ -1,45 +1,66 @@
 /*
  * Shared categorical colour map (ENG-006 §3.3; PLT-115, audit A-25).
- * Maps data-color="1".."10" once to --vps-cat-fg for LabelChip and Combobox project marks.
+ * Maps data-color="1".."10" once to --vps-cat-fg and --vps-cat-tint for LabelChip,
+ * Combobox project marks and anything with the class vps-cat (day load parts, timeline bars).
  * Avatars have their own solid colours, color.avatar.* (§22.4), in Avatar.css.
  */
 .vps-label-chip[data-color="1"],
-.vps-combobox__project-mark[data-color="1"] {
+.vps-combobox__project-mark[data-color="1"],
+.vps-cat[data-color="1"] {
   --vps-cat-fg: var(--color-data-cat-1-fg);
+  --vps-cat-tint: var(--color-data-cat-1-tint);
 }
 .vps-label-chip[data-color="2"],
-.vps-combobox__project-mark[data-color="2"] {
+.vps-combobox__project-mark[data-color="2"],
+.vps-cat[data-color="2"] {
   --vps-cat-fg: var(--color-data-cat-2-fg);
+  --vps-cat-tint: var(--color-data-cat-2-tint);
 }
 .vps-label-chip[data-color="3"],
-.vps-combobox__project-mark[data-color="3"] {
+.vps-combobox__project-mark[data-color="3"],
+.vps-cat[data-color="3"] {
   --vps-cat-fg: var(--color-data-cat-3-fg);
+  --vps-cat-tint: var(--color-data-cat-3-tint);
 }
 .vps-label-chip[data-color="4"],
-.vps-combobox__project-mark[data-color="4"] {
+.vps-combobox__project-mark[data-color="4"],
+.vps-cat[data-color="4"] {
   --vps-cat-fg: var(--color-data-cat-4-fg);
+  --vps-cat-tint: var(--color-data-cat-4-tint);
 }
 .vps-label-chip[data-color="5"],
-.vps-combobox__project-mark[data-color="5"] {
+.vps-combobox__project-mark[data-color="5"],
+.vps-cat[data-color="5"] {
   --vps-cat-fg: var(--color-data-cat-5-fg);
+  --vps-cat-tint: var(--color-data-cat-5-tint);
 }
 .vps-label-chip[data-color="6"],
-.vps-combobox__project-mark[data-color="6"] {
+.vps-combobox__project-mark[data-color="6"],
+.vps-cat[data-color="6"] {
   --vps-cat-fg: var(--color-data-cat-6-fg);
+  --vps-cat-tint: var(--color-data-cat-6-tint);
 }
 .vps-label-chip[data-color="7"],
-.vps-combobox__project-mark[data-color="7"] {
+.vps-combobox__project-mark[data-color="7"],
+.vps-cat[data-color="7"] {
   --vps-cat-fg: var(--color-data-cat-7-fg);
+  --vps-cat-tint: var(--color-data-cat-7-tint);
 }
 .vps-label-chip[data-color="8"],
-.vps-combobox__project-mark[data-color="8"] {
+.vps-combobox__project-mark[data-color="8"],
+.vps-cat[data-color="8"] {
   --vps-cat-fg: var(--color-data-cat-8-fg);
+  --vps-cat-tint: var(--color-data-cat-8-tint);
 }
 .vps-label-chip[data-color="9"],
-.vps-combobox__project-mark[data-color="9"] {
+.vps-combobox__project-mark[data-color="9"],
+.vps-cat[data-color="9"] {
   --vps-cat-fg: var(--color-data-cat-9-fg);
+  --vps-cat-tint: var(--color-data-cat-9-tint);
 }
 .vps-label-chip[data-color="10"],
-.vps-combobox__project-mark[data-color="10"] {
+.vps-combobox__project-mark[data-color="10"],
+.vps-cat[data-color="10"] {
   --vps-cat-fg: var(--color-data-cat-10-fg);
+  --vps-cat-tint: var(--color-data-cat-10-tint);
 }
