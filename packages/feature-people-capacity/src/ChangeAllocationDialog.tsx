@@ -1,10 +1,9 @@
 import { staffing } from "@vps/contracts";
 import { daysText } from "@vps/api-client/format";
 import { useCommand, useForm } from "@vps/api-client/react";
-import { Button, ConfirmDialog, DatePicker } from "@vps/ui";
+import { Button, ConfirmDialog, DatePicker, FormDialog } from "@vps/ui";
 import { useState } from "react";
 import { EffortDialog } from "./AllocateDialog";
-import { FormDialog } from "./parts";
 import { day, type Effort } from "./text";
 
 /** An allocation as the person page and the staffing tab know it. */
@@ -71,11 +70,14 @@ function EndDialog({ booking, today, onClose }: Props) {
   });
   return (
     <FormDialog
+      isOpen
+      onOpenChange={onClose}
       title="End this allocation early?"
       description={`${booking.person.fullName} on ${booking.project.code}, ${daysText(startDate, endDate)}. What is planned until the last day stays.`}
-      action="End allocation"
-      form={form}
-      onClose={onClose}
+      actionLabel="End allocation"
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
       <DatePicker
         {...form.field("lastDay")}

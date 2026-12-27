@@ -1,11 +1,10 @@
 import { tenancy, type Role } from "@vps/contracts";
 import { useCommand, useForm } from "@vps/api-client/react";
-import { Button, Dialog, InlineAlert, TextField } from "@vps/ui";
-import { useId, useState } from "react";
+import { FormDialog, TextField } from "@vps/ui";
+import { useState } from "react";
 import { RoleSelect } from "./RoleSelect";
 
 export function InviteDialog({ onClose }: { onClose: () => void }) {
-  const formId = useId();
   const [role, setRole] = useState<Role>("member");
   const invite = useCommand(tenancy.inviteMember);
   const form = useForm({
@@ -17,38 +16,24 @@ export function InviteDialog({ onClose }: { onClose: () => void }) {
     },
   });
   return (
-    <Dialog
+    <FormDialog
       isOpen
       onOpenChange={onClose}
       title="Invite a member"
       description="They get an email with a link that works for 7 days."
-      footer={
-        <>
-          <Button onPress={onClose}>Cancel</Button>
-          <Button
-            variant="primary"
-            type="submit"
-            form={formId}
-            isPending={form.isPending}
-          >
-            Send invitation
-          </Button>
-        </>
-      }
+      actionLabel="Send invitation"
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
-      <form id={formId} className="admin-form" {...form.formProps}>
-        {form.error ? (
-          <InlineAlert tone="danger" raisedBy="action" description={form.error} />
-        ) : null}
-        <TextField {...form.field("fullName")} label="Full name" autoComplete="off" />
-        <TextField
-          {...form.field("email")}
-          label="Work email"
-          type="email"
-          autoComplete="off"
-        />
-        <RoleSelect field={form.field("roles")} selected={role} onChange={setRole} />
-      </form>
-    </Dialog>
+      <TextField {...form.field("fullName")} label="Full name" autoComplete="off" />
+      <TextField
+        {...form.field("email")}
+        label="Work email"
+        type="email"
+        autoComplete="off"
+      />
+      <RoleSelect field={form.field("roles")} selected={role} onChange={setRole} />
+    </FormDialog>
   );
 }

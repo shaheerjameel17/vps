@@ -40,6 +40,8 @@ const entries = {
   "Button only, JS": only("Button"),
   "Board, JS": only("Board", "BoardCard", "BoardColumn"),
   "Combobox, JS": only("Combobox"),
+  "FormDialog, JS": only("FormDialog"),
+  "PageTitle, JS": only("PageTitle"),
   "DatePicker, JS": only("DatePicker"),
   "PlannerGrid, JS": only("PlannerGrid"),
   "Table, JS": only("Table"),

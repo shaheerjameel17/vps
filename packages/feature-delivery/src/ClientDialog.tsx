@@ -1,9 +1,8 @@
 import { clients, tenancy } from "@vps/contracts";
 import { newId, type QueryResult } from "@vps/api-client";
 import { useApiLookup, useCommand, useForm } from "@vps/api-client/react";
-import { Combobox, TextField } from "@vps/ui";
+import { Combobox, FormDialog, TextField } from "@vps/ui";
 import { useState } from "react";
-import { FormDialog } from "./parts";
 import { CodeField } from "./CodeField";
 import { currencies, timeZones } from "./text";
 
@@ -48,10 +47,13 @@ export function ClientDialog({
   const timeZone = client?.timeZone ?? defaults?.reportingTimezone;
   return (
     <FormDialog
+      isOpen
+      onOpenChange={onClose}
       title={client ? "Edit client" : "New client"}
-      action={client ? "Save changes" : "Create client"}
-      form={form}
-      onClose={onClose}
+      actionLabel={client ? "Save changes" : "Create client"}
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
       <TextField
         {...form.field("name")}

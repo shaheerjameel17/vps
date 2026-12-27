@@ -192,6 +192,8 @@ export type {
 } from "./Board";
 export { ConfirmDialog, Dialog } from "./Dialog";
 export type { ConfirmDialogProps, DialogProps, DialogRender, DialogSize } from "./Dialog";
+export { FormDialog } from "./FormDialog";
+export type { FormDialogProps } from "./FormDialog";
 export { useIsModalOpen } from "./modalLayer";
 export type { CalloutRaisedBy, CalloutTone } from "./calloutTone";
 export { InlineAlert } from "./InlineAlert";
@@ -232,6 +234,8 @@ export type {
 } from "./Breadcrumb";
 export { PageHeader } from "./PageHeader";
 export type { PageHeaderBreadcrumbItem, PageHeaderProps } from "./PageHeader";
+export { PageTitle } from "./PageTitle";
+export type { PageTitleProps } from "./PageTitle";
 export { DisplayOptions } from "./DisplayOptions";
 export type {
   DisplayLayoutOption,

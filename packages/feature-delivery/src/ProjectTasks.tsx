@@ -7,12 +7,13 @@ import {
   FilterChip,
   InlineAlert,
   ListTodo,
+  PageTitle,
   SegmentedControl,
   TextField,
   type SortDescriptor,
 } from "@vps/ui";
 import { useState, useTransition } from "react";
-import { More, PageTop } from "./parts";
+import { More } from "./parts";
 import { ProblemNotice } from "./TaskParts";
 import { TasksTable } from "./TasksTable";
 import { isClosed, type Project, type TaskRow } from "./text";
@@ -43,7 +44,7 @@ export function ProjectTasks({ publicId }: { publicId: string }) {
 
   return (
     <div className="admin-page">
-      <PageTop title={`Tasks of ${project.name}`} />
+      <PageTitle title={`Tasks of ${project.name}`} />
       {isClosed(project) ? null : <NewTask project={project} />}
       <div className="bar">
         <SegmentedControl

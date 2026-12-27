@@ -42,8 +42,7 @@ ul {
   margin: 0;
 }
 
-.page-title,
-.admin-title {
+.page-title {
   margin: 0;
   font-family: var(--type-display-family);
   font-size: var(--type-display-size);
@@ -139,14 +138,6 @@ ul {
   gap: var(--space-12);
   padding-block-start: var(--space-24);
   border-block-start: var(--border-width-default) solid var(--color-border-subtle);
-}
-
-.admin-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-16);
 }
 
 .admin-actions {

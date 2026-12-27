@@ -13,6 +13,7 @@ import {
   IconButton,
   MenuItem,
   MenuTrigger,
+  PageTitle,
   PriorityCell,
   ProgressBar,
   Table,
@@ -158,10 +159,7 @@ export function StaffingTab({ publicId }: { publicId: string }) {
 
   return (
     <div className="admin-page">
-      <div className="admin-top">
-        <h1 className="admin-title">{`Staffing of ${project.name}`}</h1>
-        {buttons}
-      </div>
+      <PageTitle title={`Staffing of ${project.name}`} actions={buttons} />
 
       <section className="stack" aria-label="Who works when">
         <h2 className="section-title">Who works when</h2>

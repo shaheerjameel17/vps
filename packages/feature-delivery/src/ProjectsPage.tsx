@@ -4,13 +4,14 @@ import {
   Button,
   EmptyState,
   FolderKanban,
+  PageTitle,
   Plus,
   SegmentedControl,
   type SortDescriptor,
 } from "@vps/ui";
 import { useState, useTransition } from "react";
 import { NewProjectDialog } from "./ProjectDialogs";
-import { More, PageTop } from "./parts";
+import { More } from "./parts";
 import { ProjectsTable } from "./ProjectsTable";
 
 type Category = "open" | "closed";
@@ -35,7 +36,7 @@ export function ProjectsPage({ onOpen }: { onOpen: (publicId: string) => void })
   });
   return (
     <div className="admin-page">
-      <PageTop
+      <PageTitle
         title="Projects"
         description="Work that may come, and work that was won."
         actions={

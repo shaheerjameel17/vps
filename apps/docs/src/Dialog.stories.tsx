@@ -4,6 +4,7 @@ import {
   Combobox,
   DatePicker,
   Dialog,
+  SegmentedControl,
   Select,
   TextField,
   type DialogProps,
@@ -176,6 +177,25 @@ export const FocusDisabledFirst: Story = {
       <TextField label="Client" defaultValue="Acorn Books" isDisabled />
       <Select label="Owner" options={people} isDisabled />
       <TextField label="Number" defaultValue="P-104" isReadOnly />
+      <TextField label="Name" />
+    </>,
+  ),
+  play: focusGoesTo(field("textbox", "Name")),
+};
+
+/** A choice that is already made is passed over, so that a person can type at once. */
+export const FocusAfterChoice: Story = {
+  name: "Focus: choice before the first field",
+  parameters: { layout: "padded" },
+  render: withBody(
+    <>
+      <SegmentedControl
+        aria-label="Kind"
+        items={[
+          { id: "client", label: "For a client" },
+          { id: "internal", label: "Internal" },
+        ]}
+      />
       <TextField label="Name" />
     </>,
   ),

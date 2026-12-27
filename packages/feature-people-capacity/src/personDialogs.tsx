@@ -8,12 +8,12 @@ import {
   DateRangePicker,
   Dialog,
   DurationField,
+  FormDialog,
   InlineAlert,
   Select,
   TextLink,
 } from "@vps/ui";
 import { useState } from "react";
-import { FormDialog } from "./parts";
 import { day, type PersonDetails } from "./text";
 
 type Props = { person: PersonDetails; onClose: () => void };
@@ -52,11 +52,14 @@ export function PatternDialog({ person, onClose }: Props) {
   });
   return (
     <FormDialog
+      isOpen
+      onOpenChange={onClose}
       title="New working pattern"
       description="What was planned before the first day keeps the old pattern."
-      action="Save pattern"
-      form={form}
-      onClose={onClose}
+      actionLabel="Save pattern"
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
       <DatePicker
         {...form.field("effectiveFrom")}
@@ -97,10 +100,13 @@ export function AssignCalendarDialog({ person, onClose }: Props) {
   });
   return (
     <FormDialog
+      isOpen
+      onOpenChange={onClose}
       title="Give a holiday calendar"
-      action="Give calendar"
-      form={form}
-      onClose={onClose}
+      actionLabel="Give calendar"
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
       {calendars?.length === 0 ? (
         <InlineAlert
@@ -141,11 +147,14 @@ export function TimeOffDialog({ onClose }: { onClose: () => void }) {
   });
   return (
     <FormDialog
+      isOpen
+      onOpenChange={onClose}
       title="Request time off"
       description="It lowers your capacity once it is approved."
-      action="Send request"
-      form={form}
-      onClose={onClose}
+      actionLabel="Send request"
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
       <DateRangePicker
         label="Dates"
@@ -211,11 +220,14 @@ export function LastDayDialog({ person, onClose }: Props) {
   }
   return (
     <FormDialog
+      isOpen
+      onOpenChange={onClose}
       title={`Record the last day of ${person.fullName}`}
       description="After it they lose access and have no working time. Their work and history stay."
-      action="Record last day"
-      form={form}
-      onClose={onClose}
+      actionLabel="Record last day"
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
       <DatePicker {...form.field("endDate")} label="Last day" />
     </FormDialog>

@@ -4,6 +4,8 @@ import { useApiQuery, useCommand, useForm } from "@vps/api-client/react";
 import {
   Button,
   EmptyState,
+  FormDialog,
+  PageTitle,
   Plus,
   Table,
   TableBody,
@@ -15,7 +17,6 @@ import {
   UserCheck,
 } from "@vps/ui";
 import { useState } from "react";
-import { FormDialog, PageTop } from "./parts";
 
 type Role = { id: string; name: string };
 
@@ -25,7 +26,7 @@ export function RolesPage() {
   const [open, setOpen] = useState<"new" | Role | null>(null);
   return (
     <div className="admin-page">
-      <PageTop
+      <PageTitle
         title="Roles"
         description="What people do, and what projects ask for."
         actions={
@@ -89,7 +90,15 @@ function NewRoleDialog({ onClose }: { onClose: () => void }) {
     },
   });
   return (
-    <FormDialog title="New role" action="Add role" form={form} onClose={onClose}>
+    <FormDialog
+      isOpen
+      onOpenChange={onClose}
+      title="New role"
+      actionLabel="Add role"
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
+    >
       <TextField {...form.field("name")} label="Name" autoComplete="off" />
     </FormDialog>
   );
@@ -107,10 +116,13 @@ function RenameRoleDialog({ role, onClose }: { role: Role; onClose: () => void }
   });
   return (
     <FormDialog
+      isOpen
+      onOpenChange={onClose}
       title={`Rename ${role.name}`}
-      action="Save name"
-      form={form}
-      onClose={onClose}
+      actionLabel="Save name"
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
       <TextField
         {...form.field("name")}

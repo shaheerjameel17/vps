@@ -9,6 +9,8 @@ Components and fixes that the prototype asked for (`ENG-006` r25 §23). Every ne
 
 ### Added
 
+- **`FormDialog` (`PLT-176`):** a `Dialog` that is one form. It takes the fields as children, `actionLabel`, `cancelLabel`, `isPending`, `isDanger` and `errorMessage`, and passes `ref`, `onSubmit` and `noValidate` to its form. Enter submits, a second submit does nothing while one is pending, and a refused submit keeps what was typed. The app closes it when the work is done.
+- **`PageTitle` (`PLT-176`):** the top of a page's body: a level 1 heading, an optional `description`, and `actions` at the inline end that go below the title where there is no room. `PageHeader`, the bar with the breadcrumb and the tabs, stays as it is.
 - **`DurationField` `allowsNegative` (`PLT-154`):** takes `-2h` for a change to an amount and shows it as "−2 h". Without it, a negative duration is still an error. `parseDuration` has the same option.
 - **`PlannerGrid` day marks and `onFocusedKeyChange` (`PLT-150`):** `PlannerCell` takes `closedDays` and `overDays`, lists of `{ date, label }` (the new type `DayMark`). A closed day is a bar in its place in the week, and an over day adds the alert icon to a week that is not over as a whole. Both are in the cell's description and in the popover. `onFocusedKeyChange` hears the focused cell's key, or `null`. The legend gains an entry for each mark the grid holds.
 - **`DayLoadStrip` (`PLT-140`):** a person's load for each day against capacity, stacked by project, with the new allocation marked. It takes `days` and `projects`, fits a `lg` `Dialog` for up to six weeks, names the days over capacity in text, and has a list that says every day for screen readers.
@@ -35,7 +37,7 @@ Components and fixes that the prototype asked for (`ENG-006` r25 §23). Every ne
 
 These are the only changes an existing screen can notice without a new prop (§23.3 and the audit clean-up, `PLT-118`).
 
-- **`Dialog` (`PLT-177`):** it opens with the focus in its first enabled, editable field, so a person can type at once. A field with `autoFocus` wins. Without a field, and on a touch screen, the focus is on the dialog as before. The focus opens no list or calendar. `ConfirmDialog` still focuses Cancel first.
+- **`Dialog` (`PLT-177`):** it opens with the focus in its first enabled, editable field, so a person can type at once. A field with `autoFocus` wins, and radios, segments, checkboxes, switches and sliders are passed over. Without a field, and on a touch screen, the focus is on the dialog as before. The focus opens no list or calendar. `ConfirmDialog` still focuses Cancel first.
 - **`DurationField` (`PLT-154`):** Enter commits the typed value before the form submits, also when the form keeps the value in its own state. Outside a form, Enter commits as leaving the field does. A decimal comma, `1,5`, is read as `1.5`.
 - **`Combobox` (`PLT-149`):** while you type, the first match is highlighted, so Enter picks it. The field shows the chosen item's label however the item was chosen, also when `selectedKey` is set from outside, so `defaultInputValue` is not needed for that any more. Leaving the field with other text in it, or closing the list with Escape, brings the label back, or clears the text when nothing is chosen. Clear and a second Escape still remove the choice.
 - **`DateRangePicker` (`PLT-148`):** typed dates are never swapped. `onChange` runs when both dates are complete and in order, not for a half-typed year, and with `null` when the field is left with a date missing. An end before the start is an error.
