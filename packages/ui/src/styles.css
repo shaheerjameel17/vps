@@ -73,4 +73,5 @@
 @import "./components/ViewToolbar.css";
 @import "./components/GroupedList.css";
 @import "./components/PlannerGrid.css";
+@import "./components/DayLoadStrip.css";
 @import "./components/ObjectPage.css";

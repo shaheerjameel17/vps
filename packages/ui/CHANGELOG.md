@@ -11,6 +11,7 @@ Components and fixes that the prototype asked for (`ENG-006` r25 §23). Every ne
 
 - **`DurationField` `allowsNegative` (`PLT-154`):** takes `-2h` for a change to an amount and shows it as "−2 h". Without it, a negative duration is still an error. `parseDuration` has the same option.
 - **`PlannerGrid` day marks and `onFocusedKeyChange` (`PLT-150`):** `PlannerCell` takes `closedDays` and `overDays`, lists of `{ date, label }` (the new type `DayMark`). A closed day is a bar in its place in the week, and an over day adds the alert icon to a week that is not over as a whole. Both are in the cell's description and in the popover. `onFocusedKeyChange` hears the focused cell's key, or `null`. The legend gains an entry for each mark the grid holds.
+- **`DayLoadStrip` (`PLT-140`):** a person's load for each day against capacity, stacked by project, with the new allocation marked. It takes `days` and `projects`, fits a `lg` `Dialog` for up to six weeks, names the days over capacity in text, and has a list that says every day for screen readers.
 
 ### Changed behaviour
 

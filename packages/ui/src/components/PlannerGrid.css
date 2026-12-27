@@ -101,9 +101,7 @@
 }
 
 .vps-planner__swatch .vps-planner__closed-day {
-  --weekday: 1.5;
-
-  inline-size: 40%;
+  inset-inline: var(--space-4);
 }
 
 .vps-planner__swatch[data-mark="unfilled"] {
@@ -475,10 +473,9 @@
 .vps-planner__closed-day {
   position: absolute;
   inset-block-end: 0;
-  inset-inline-start: calc(var(--weekday, 2) * 20%);
-  inline-size: 20%;
+  inset-inline: calc(var(--weekday, 2) * 20%) calc((4 - var(--weekday, 2)) * 20%);
   block-size: var(--space-2);
-  background: currentcolor;
+  background: currentColor;
 }
 
 /* Closed week: muted surface and dashed neutral border (DOM-006). */
