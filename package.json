@@ -21,6 +21,7 @@
     "openapi:check": "tsx apps/api/scripts/openapi.ts --check",
     "db:check": "tsx ops/db/check.ts && tsx ops/db/types.ts --check",
     "db:types": "tsx ops/db/types.ts",
+    "perf": "tsx ops/perf/index.ts",
     "auth:export-user": "tsx ops/auth-export.ts",
     "dev": "tsx ops/dev.ts",
     "check": "turbo run typecheck tokens:check //#typecheck:root //#lint //#boundaries //#openapi:check",

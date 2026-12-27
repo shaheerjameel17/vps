@@ -1,4 +1,4 @@
-import { tenancy } from "@vps/contracts";
+import { tenancy, type AffectedWork } from "@vps/contracts";
 import { sql } from "kysely";
 import { z } from "zod";
 import { can } from "../../authz/public";
@@ -12,15 +12,13 @@ import {
   type UnitOfWork,
 } from "../../kernel/public";
 import type { DB } from "../db/types";
-import { invitedRoles, withdrawInvitation } from "./invitations";
+import { endPlace } from "./invitations";
 import {
-  changeMember,
   findMember,
   isLastOwner,
-  lockMembers,
+  lockMembersFor,
   lockOrganization,
   requireRoleChange,
-  type MemberRow,
 } from "./members";
 import { idInUse } from "./organizations";
 
@@ -105,52 +103,69 @@ const endAccess = {
   payload: z.strictObject({ endDate: z.iso.date() }),
 } satisfies JobDefinition;
 
-const deactivatePerson = handleCommand(
-  tenancy.deactivatePerson,
-  async ({ unitOfWork, actor, clock }, { personId, endDate }) => {
-    await lockMembers(unitOfWork, actor);
-    const member = await findMember(unitOfWork, personId);
-    // The last day ends an open invitation as well, so its roles count too.
-    const invited = await invitedRoles(unitOfWork, personId);
-    requireRoleChange(actor, [...(member?.roles ?? []), ...invited], []);
-    if (member && (await isLastOwner(unitOfWork, member))) {
-      throw new AppError("LAST_OWNER");
-    }
-    // Access lasts until the end of that day, in the organization's own time zone.
-    const person = await unitOfWork
-      .tables<DB>()
-      .updateTable("tenancy.person")
-      .from("tenancy.organization")
-      .set({ endDate })
-      .whereRef("tenancy.organization.id", "=", "tenancy.person.orgId")
-      .where("tenancy.person.orgId", "=", unitOfWork.organizationId)
-      .where("tenancy.person.id", "=", personId)
-      .where((where) =>
-        where.or([where("startDate", "is", null), where("startDate", "<=", endDate)]),
-      )
-      .returning(
-        sql<Date>`(${endDate}::date + 1)::timestamp at time zone reporting_timezone`.as(
-          "ends",
-        ),
-      )
-      .executeTakeFirst();
-    if (!person) throw await missingOrTooEarly(unitOfWork, personId);
-    if (person.ends <= clock.now()) {
-      if (invited.length > 0) await withdrawInvitation(unitOfWork, personId);
-      await endMembership(unitOfWork, personId, member);
-    } else {
-      await enqueue(unitOfWork, endAccess, {
-        aggregateId: personId,
-        payload: { endDate },
-        runAt: person.ends,
-      });
-    }
-    return {
-      result: { personId },
-      audit: { targetIds: [personId], changes: { endDate: true } },
-    };
-  },
-);
+/** What the product supplies, because this module may not import it (ENG-001 §2). */
+export type TenancyPorts = {
+  /**
+   * Changes no work: whoever plans it decides what happens to it. It may lock what the
+   * product keeps about the person, so it comes after the locks and changes here.
+   */
+  findWorkAfter: (
+    unitOfWork: UnitOfWork,
+    personId: string,
+    lastDay: string,
+  ) => Promise<AffectedWork[]>;
+};
+
+const createDeactivatePerson = ({ findWorkAfter }: TenancyPorts) =>
+  handleCommand(
+    tenancy.deactivatePerson,
+    async ({ unitOfWork, actor, clock }, { personId, endDate }) => {
+      const place = await lockMembersFor(unitOfWork, actor, personId);
+      // The last day ends an open invitation as well, so its roles count too.
+      requireRoleChange(actor, place.roles, []);
+      if (place.isLastOwner) throw new AppError("LAST_OWNER");
+      // Access lasts until the end of that day, in the organization's own time zone.
+      const person = await unitOfWork
+        .tables<DB>()
+        .updateTable("tenancy.person")
+        .from("tenancy.organization")
+        .set({
+          endDate,
+          status: sql`case when (${endDate}::date + 1)::timestamp
+            at time zone reporting_timezone <= ${clock.now()}
+            then 'inactive' else tenancy.person.status end`,
+        })
+        .whereRef("tenancy.organization.id", "=", "tenancy.person.orgId")
+        .where("tenancy.person.orgId", "=", unitOfWork.organizationId)
+        .where("tenancy.person.id", "=", personId)
+        .where((where) =>
+          where.or([where("startDate", "is", null), where("startDate", "<=", endDate)]),
+        )
+        .returning(
+          sql<Date>`(${endDate}::date + 1)::timestamp at time zone reporting_timezone`.as(
+            "ends",
+          ),
+        )
+        .executeTakeFirst();
+      if (!person) throw await missingOrTooEarly(unitOfWork, personId);
+      if (person.ends <= clock.now()) {
+        await endPlace(unitOfWork, personId);
+      } else {
+        await enqueue(unitOfWork, endAccess, {
+          aggregateId: personId,
+          payload: { endDate },
+          runAt: person.ends,
+        });
+      }
+      return {
+        result: {
+          personId,
+          affected: await findWorkAfter(unitOfWork, personId, endDate),
+        },
+        audit: { targetIds: [personId], changes: { endDate: true } },
+      };
+    },
+  );
 
 async function missingOrTooEarly(
   unitOfWork: UnitOfWork,
@@ -167,27 +182,6 @@ async function missingOrTooEarly(
   return new AppError("VALIDATION_FAILED", {
     issues: [{ path: "endDate", message: "This is before the start date." }],
   });
-}
-
-/**
- * The person stays in the records; only their access ends (I-ID-6). The caller withdraws an
- * open invitation.
- */
-async function endMembership(
-  unitOfWork: UnitOfWork,
-  personId: string,
-  member: MemberRow | undefined,
-): Promise<void> {
-  await unitOfWork
-    .tables<DB>()
-    .updateTable("tenancy.person")
-    .set({ status: "inactive" })
-    .where("orgId", "=", unitOfWork.organizationId)
-    .where("id", "=", personId)
-    .execute();
-  if (member && member.status !== "removed") {
-    await changeMember(unitOfWork, member, { status: "removed" });
-  }
 }
 
 export const endAccessHandler = handleJob(
@@ -208,9 +202,19 @@ export const endAccessHandler = handleJob(
     const member = await findMember(unitOfWork, person.id);
     // Became the only Owner since: I-ID-2 comes first, and somebody has to decide.
     if (member && (await isLastOwner(unitOfWork, member))) return;
-    await withdrawInvitation(unitOfWork, person.id);
-    await endMembership(unitOfWork, person.id, member);
+    await unitOfWork
+      .tables<DB>()
+      .updateTable("tenancy.person")
+      .set({ status: "inactive" })
+      .where("orgId", "=", unitOfWork.organizationId)
+      .where("id", "=", person.id)
+      .execute();
+    await endPlace(unitOfWork, person.id);
   },
 );
 
-export const personCommands = [createPerson, updatePerson, deactivatePerson];
+export const createPersonCommands = (ports: TenancyPorts) => [
+  createPerson,
+  updatePerson,
+  createDeactivatePerson(ports),
+];

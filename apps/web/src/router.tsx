@@ -28,7 +28,7 @@ declare module "@tanstack/react-router" {
  * The object letters of ADR-011 §2 that have no page yet. They stay free for their object:
  * no other route may use them, and until then they are Not Found like any unknown address.
  */
-export const reservedLetters = ["t", "d", "p", "c", "v", "o", "k", "s"] as const;
+export const reservedLetters = ["d", "v", "o", "s"] as const;
 
 const rootRoute = createRootRouteWithContext<{ api: Api }>()({ component: Root });
 
@@ -139,25 +139,108 @@ const shellRoute = createRoute({
   component: lazyRouteComponent(() => import("./shell/Shell"), "Shell"),
 });
 
-/** My Work does not exist yet (PRD-008 §3), so the first page is the nearest that does. */
 const indexRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/",
-  beforeLoad: ({ context: { active } }) => {
-    throw active.capabilities.includes("tenancy.members.manage")
-      ? redirect({ to: "/settings/members", replace: true })
-      : redirect({
-          to: "/m/$publicId",
-          params: { publicId: active.personPublicId },
-          replace: true,
-        });
+  beforeLoad: () => {
+    throw redirect({ to: "/my-work", replace: true });
   },
+});
+const myWorkRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/my-work",
+  staticData: { title: "My work" },
+  component: lazyRouteComponent(() => import("@vps/feature-delivery"), "MyTasksPage"),
+});
+const clientsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/clients",
+  staticData: { title: "Clients" },
+  component: lazyRouteComponent(() => import("./shell/work"), "Clients"),
+});
+const clientRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/c/$publicId",
+  staticData: { title: "Client" },
+  component: lazyRouteComponent(() => import("./shell/work"), "Client"),
+});
+const projectsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/projects",
+  staticData: { title: "Projects" },
+  component: lazyRouteComponent(() => import("./shell/work"), "Projects"),
+});
+const projectRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/p/$publicId",
+  staticData: { title: "Project" },
+  component: lazyRouteComponent(() => import("./shell/work"), "Project"),
+});
+const projectTasksRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/p/$publicId/tasks",
+  staticData: { title: "Tasks" },
+  component: lazyRouteComponent(() => import("./shell/work"), "Tasks"),
+});
+const projectStaffingRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/p/$publicId/staffing",
+  staticData: { title: "Staffing" },
+  component: lazyRouteComponent(() => import("./shell/staffing"), "Staffing"),
+});
+const taskRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/t/$publicId",
+  staticData: { title: "Task" },
+  component: lazyRouteComponent(() => import("./shell/work"), "Task"),
+});
+const keyRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/k/$key",
+  staticData: { title: "Task" },
+  component: lazyRouteComponent(() => import("./shell/work"), "TaskByKey"),
+});
+const plannerRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/planner",
+  staticData: { title: "Planner" },
+  component: lazyRouteComponent(
+    () => import("@vps/feature-people-capacity/planner"),
+    "PlannerPage",
+  ),
+});
+const peopleRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/people",
+  staticData: { title: "People" },
+  component: lazyRouteComponent(
+    () => import("@vps/feature-people-capacity"),
+    "DirectoryPage",
+  ),
+});
+const rolesRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/people/roles",
+  staticData: { title: "Roles" },
+  component: lazyRouteComponent(
+    () => import("@vps/feature-people-capacity"),
+    "RolesPage",
+  ),
+});
+const holidaysRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/people/holidays",
+  staticData: { title: "Holidays" },
+  component: lazyRouteComponent(
+    () => import("@vps/feature-people-capacity"),
+    "HolidaysPage",
+  ),
 });
 const personRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/m/$publicId",
   staticData: { title: "Person" },
-  component: lazyRouteComponent(() => import("./shell/pages"), "Person"),
+  component: lazyRouteComponent(() => import("./shell/people"), "Person"),
 });
 const organizationRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -197,6 +280,19 @@ export const routeTree = rootRoute.addChildren([
   ]),
   shellRoute.addChildren([
     indexRoute,
+    myWorkRoute,
+    clientsRoute,
+    clientRoute,
+    projectsRoute,
+    projectRoute,
+    projectTasksRoute,
+    projectStaffingRoute,
+    taskRoute,
+    keyRoute,
+    plannerRoute,
+    peopleRoute,
+    rolesRoute,
+    holidaysRoute,
     personRoute,
     organizationRoute,
     membersRoute,

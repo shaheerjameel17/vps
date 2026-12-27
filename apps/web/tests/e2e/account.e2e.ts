@@ -1,26 +1,23 @@
 // PLT-161 and PLT-165: the person's own security settings, in the Worker runtime.
-import { createTenants, seedPassword, totpCode } from "@vps/test-kit";
+import { seedPassword, totpCode } from "@vps/test-kit";
 import {
   choose,
   expectAccessible,
+  first,
   linkFromMail,
   newPage,
+  second,
+  seeded,
   signIn,
   expect,
   test,
 } from "./support";
 
-const [first, second] = createTenants("S");
-const seeded = (organization: typeof first, fullName: string) => {
-  const person = organization.people.find((entry) => entry.fullName === fullName);
-  if (!person?.email) throw new Error(`There is no ${fullName} in the sample company.`);
-  return person as typeof person & { email: string };
-};
-
+// Tests run side by side. One that changes how somebody signs in has that person to itself.
 test("PLT-161 two-factor sign-in with a code, then with a backup code", async ({
   page,
 }) => {
-  const { email } = seeded(first, "Alex Admin");
+  const { email } = seeded(first, "Ada Quist");
   await page.goto("/account");
   await signIn(page, email, seedPassword);
   // Signing in returns to where the person was going.
@@ -43,7 +40,7 @@ test("PLT-161 two-factor sign-in with a code, then with a backup code", async ({
   await page.getByRole("button", { name: "Turn on", exact: true }).click();
   await expect(page.getByRole("button", { name: "Turn off two-factor" })).toBeVisible();
 
-  await choose(page, "Alex Admin", "Sign out");
+  await choose(page, "Ada Quist", "Sign out");
   await signIn(page, email, seedPassword);
   await expect(page.getByLabel("Code from your authenticator app")).toBeVisible();
   await expectAccessible(page);
@@ -54,14 +51,14 @@ test("PLT-161 two-factor sign-in with a code, then with a backup code", async ({
     .getByLabel("Code from your authenticator app")
     .fill(totpCode(`otpauth://totp/Vulto?secret=${key}`));
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL("/settings/members");
+  await expect(page).toHaveURL("/my-work");
 
-  await choose(page, "Alex Admin", "Sign out");
+  await choose(page, "Ada Quist", "Sign out");
   await signIn(page, email, seedPassword);
   await page.getByRole("button", { name: "Use a backup code" }).click();
   await page.getByLabel("Backup code").fill(backupCode);
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL("/settings/members");
+  await expect(page).toHaveURL("/my-work");
 });
 
 test("PLT-161 a passkey is added, signs in, and is removed", async ({ page }) => {
@@ -89,7 +86,7 @@ test("PLT-161 a passkey is added, signs in, and is removed", async ({ page }) =>
 
   await choose(page, "Olive Owner", "Sign out");
   await page.getByRole("button", { name: "Sign in with a passkey" }).click();
-  await expect(page).toHaveURL("/settings/members");
+  await expect(page).toHaveURL("/my-work");
 
   await page.goto("/account");
   await page.getByRole("button", { name: "Remove" }).click();
@@ -98,7 +95,7 @@ test("PLT-161 a passkey is added, signs in, and is removed", async ({ page }) =>
 });
 
 test("PLT-161 signing out another session ends it at once", async ({ page, browser }) => {
-  const { email } = seeded(second, "Olive Owner");
+  const { email } = seeded(second, "Ada Thorne");
   const other = await newPage(browser);
   for (const each of [page, other]) {
     await each.goto("/account");
@@ -132,7 +129,7 @@ test("PLT-161 a forgotten password is replaced by email", async ({ page }) => {
     page.getByText("The email address or the password is not right."),
   ).toBeVisible();
   await signIn(page, email, replacement);
-  await expect(page).toHaveURL(/\/m\/\w{17}$/);
+  await expect(page).toHaveURL("/my-work");
 });
 
 test("PLT-162 a tab stays out of the organization that another tab chose", async ({

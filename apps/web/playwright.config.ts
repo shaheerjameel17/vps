@@ -20,7 +20,14 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: "list",
-  use: { baseURL, headless: true, locale: "en-GB", trace: "retain-on-failure" },
+  use: {
+    baseURL,
+    headless: true,
+    locale: "en-GB",
+    trace: "retain-on-failure",
+    // A step that cannot happen fails at once, not after the time of the whole test.
+    actionTimeout: 10_000,
+  },
   webServer: {
     command: "node --import tsx ops/e2e-server.ts",
     cwd: join(import.meta.dirname, "../.."),

@@ -1,7 +1,14 @@
-import { expect, test as base, type Browser, type Page } from "@playwright/test";
+import {
+  expect,
+  test as base,
+  type Browser,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { randomBytes } from "node:crypto";
+import { createTenants, seedPassword } from "@vps/test-kit";
 import { withClient } from "../../../../ops/db/admin";
 import { urlsFor } from "../../../../ops/db/test-template";
 import { databaseName, databaseUrls, readEnvironment } from "../../../../ops/environment";
@@ -99,6 +106,86 @@ export async function newPage(browser: Browser): Promise<Page> {
 export async function choose(page: Page, button: string | RegExp, item: string) {
   await page.getByRole("button", { name: button, exact: true }).click();
   await page.getByRole("menuitem", { name: item }).click();
+}
+
+/** The two sample companies, and somebody of theirs who can sign in. */
+export const [first, second] = createTenants("S");
+export function seeded(organization: typeof first, fullName: string) {
+  const person = organization.people.find((entry) => entry.fullName === fullName);
+  if (!person?.email) throw new Error(`There is no ${fullName} in the sample company.`);
+  return person as typeof person & { email: string };
+}
+
+/** Signs a person of a sample company in, and opens an address. */
+export async function openAs(
+  page: Page,
+  organization: typeof first,
+  fullName: string,
+  path = "/my-work",
+): Promise<void> {
+  await page.goto(path);
+  await signIn(page, seeded(organization, fullName).email, seedPassword);
+  await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+}
+
+/**
+ * Opens the details of a planner cell. A scroll closes details that are open, and a click
+ * that has to scroll first is faster than its own scroll event. So the scroll comes before.
+ */
+export async function openCell(cell: Locator): Promise<void> {
+  await cell.scrollIntoViewIfNeeded();
+  await cell.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+  await cell.click();
+}
+
+/** The address behind a link of a list. */
+export async function addressOf(page: Page, list: string, name: string): Promise<string> {
+  await page.goto(list);
+  const link = page.getByRole("main").getByRole("link", { name, exact: true });
+  return (await link.getAttribute("href")) ?? "";
+}
+
+/**
+ * Everything that can be pressed or typed into is reached with Tab alone, or lies in a widget
+ * that is entered with Tab and moved through with the arrow keys (ENG-006 §8).
+ */
+export async function expectKeyboardReach(page: Page): Promise<void> {
+  // From wherever the focus is, once around: past the end, Tab starts again at the top.
+  for (let isNew = true; isNew;) {
+    await page.keyboard.press("Tab");
+    isNew = await page.evaluate(() => {
+      const focused = document.activeElement;
+      const wasReached = focused?.hasAttribute("data-reached") ?? false;
+      if (focused !== document.body) focused?.setAttribute("data-reached", "");
+      return !wasReached;
+    });
+  }
+  const missed = await page.evaluate(() => {
+    const widgets =
+      "[role=grid],[role=treegrid],[role=radiogroup],[role=tablist],[role=toolbar],[role=group]:has([role=combobox])";
+    const isShown = (element: Element) =>
+      element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) &&
+      !element.closest("[inert],[aria-hidden=true]") &&
+      element.getBoundingClientRect().width > 1;
+    const stops = document.querySelectorAll(
+      "a[href],button:not(:disabled),input:not(:disabled),textarea,[role=button],[role=grid]",
+    );
+    const missing = [...stops].filter((stop) => {
+      const widget = stop.closest(widgets) ?? stop;
+      return (
+        isShown(stop) &&
+        !widget.hasAttribute("data-reached") &&
+        !widget.querySelector("[data-reached]")
+      );
+    });
+    for (const seen of document.querySelectorAll("[data-reached]")) {
+      seen.removeAttribute("data-reached");
+    }
+    return missing.map((element) => element.outerHTML.slice(0, 200));
+  });
+  expect(missed, `${page.url()} by keyboard`).toEqual([]);
 }
 
 type AxeResult = { violations: { id: string; nodes: { html: string }[] }[] };

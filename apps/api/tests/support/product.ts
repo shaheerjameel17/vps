@@ -1,6 +1,6 @@
 // The whole product in Node, over a database of its own: the same app the Worker serves.
 import { createApiClient } from "@vps/api-client";
-import { auth, tenancy, type Role } from "@vps/contracts";
+import { auth, people, tenancy, type Role } from "@vps/contracts";
 import {
   newUuid,
   parseConfig,
@@ -152,6 +152,12 @@ export async function startProduct(
       await database.drop();
     },
   };
+}
+
+/** The directory as an Owner or Admin sees it, with every field. */
+export async function directory(visitor: Visitor, input: { status?: "inactive" } = {}) {
+  const { items } = await visitor.query(people.people, input);
+  return items.filter((item) => "id" in item);
 }
 
 /** A browser of its own: cookies, network address and the typed client. */

@@ -51,6 +51,59 @@ export async function lockMembers(
   if (now?.version !== actor.membership.version) throw new AppError("FORBIDDEN");
 }
 
+/**
+ * Takes the lock like `lockMembers`, and reads in the same statement what decides whether a
+ * person's place may end: their roles, with those that an open invitation would give them,
+ * and whether they are the last Owner (I-ID-2).
+ */
+export async function lockMembersFor(
+  unitOfWork: UnitOfWork,
+  actor: MemberActor,
+  personId: string,
+): Promise<{ roles: Role[]; isLastOwner: boolean }> {
+  await lockOrganization(unitOfWork);
+  const row = await unitOfWork
+    .tables<DB>()
+    .selectFrom("tenancy.organization as organization")
+    .innerJoin("tenancy.orgMembership as own", (join) =>
+      join
+        .onRef("own.orgId", "=", "organization.id")
+        .on("own.userId", "=", actor.userId)
+        .on("own.status", "=", "active"),
+    )
+    .leftJoin("tenancy.orgMembership as member", (join) =>
+      join
+        .onRef("member.orgId", "=", "organization.id")
+        .on("member.personId", "=", personId),
+    )
+    .leftJoin("tenancy.invitation as invitation", (join) =>
+      join
+        .onRef("invitation.orgId", "=", "organization.id")
+        .on("invitation.personId", "=", personId)
+        .on("invitation.acceptedAt", "is", null)
+        .on("invitation.withdrawnAt", "is", null),
+    )
+    .select([
+      "own.version as ownVersion",
+      "member.roles",
+      "invitation.roles as invitedRoles",
+      sql<boolean>`coalesce(
+        member.status = 'active' and 'owner' = any(member.roles) and not exists (
+          select from tenancy.org_membership as other
+          where other.org_id = member.org_id and other.id <> member.id
+            and other.status = 'active' and 'owner' = any(other.roles)
+        ), false)`.as("isLastOwner"),
+    ])
+    .where("organization.id", "=", unitOfWork.organizationId)
+    .where("organization.status", "=", "active")
+    .executeTakeFirst();
+  if (row?.ownVersion !== actor.membership.version) throw new AppError("FORBIDDEN");
+  return {
+    roles: [...(row.roles ?? []), ...(row.invitedRoles ?? [])] as Role[],
+    isLastOwner: row.isLastOwner,
+  };
+}
+
 export type MemberRow = {
   id: string;
   personId: string;

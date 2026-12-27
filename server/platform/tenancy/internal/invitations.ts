@@ -1,5 +1,5 @@
 import { tenancy, type Role } from "@vps/contracts";
-import { sql } from "kysely";
+import { sql, type QueryCreator } from "kysely";
 import { z } from "zod";
 import { getUser, setActiveOrganization } from "../../identity/public";
 import { enqueue, handleJob, type JobDefinition, type Mailer } from "../../jobs/public";
@@ -32,39 +32,46 @@ const sendInvitation = {
   payload: z.strictObject({}),
 } satisfies JobDefinition;
 
-/** The roles that the open invitation of a person would give; none without one. */
-export async function invitedRoles(
-  unitOfWork: UnitOfWork,
+const withdrawal = (
+  tables: QueryCreator<DB>,
+  { organizationId }: UnitOfWork,
   personId: string,
-): Promise<Role[]> {
-  const row = await unitOfWork
-    .tables<DB>()
-    .selectFrom("tenancy.invitation")
-    .select("roles")
-    .where("orgId", "=", unitOfWork.organizationId)
+) =>
+  tables
+    .updateTable("tenancy.invitation")
+    .set({ withdrawnAt: sql`now()` })
+    .where("orgId", "=", organizationId)
     .where("personId", "=", personId)
     .where("acceptedAt", "is", null)
     .where("withdrawnAt", "is", null)
-    .executeTakeFirst();
-  return (row?.roles ?? []) as Role[];
-}
+    .returning("roles");
 
 /** Closes the open invitation of a person, if there is one. */
 export async function withdrawInvitation(
   unitOfWork: UnitOfWork,
   personId: string,
 ): Promise<{ roles: Role[] } | undefined> {
-  const row = await unitOfWork
+  const tables = unitOfWork.tables<DB>();
+  const row = await withdrawal(tables, unitOfWork, personId).executeTakeFirst();
+  return row && { roles: row.roles as Role[] };
+}
+
+/**
+ * Ends the membership and the open invitation of a person, whichever there is, in one
+ * statement. The person stays in the records, as inactive (I-ID-6). The caller holds the
+ * lock and has made sure that an Owner is left (I-ID-2).
+ */
+export async function endPlace(unitOfWork: UnitOfWork, personId: string): Promise<void> {
+  await unitOfWork
     .tables<DB>()
-    .updateTable("tenancy.invitation")
-    .set({ withdrawnAt: sql`now()` })
+    .with("withdrawn", (tables) => withdrawal(tables, unitOfWork, personId))
+    .updateTable("tenancy.orgMembership")
+    // Every change of status raises the version (I-ID-4).
+    .set({ status: "removed", version: sql`version + 1` })
     .where("orgId", "=", unitOfWork.organizationId)
     .where("personId", "=", personId)
-    .where("acceptedAt", "is", null)
-    .where("withdrawnAt", "is", null)
-    .returning("roles")
-    .executeTakeFirst();
-  return row && { roles: row.roles as Role[] };
+    .where("status", "<>", "removed")
+    .execute();
 }
 
 const inviteMember = handleCommand(

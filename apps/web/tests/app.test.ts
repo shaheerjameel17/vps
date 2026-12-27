@@ -14,8 +14,8 @@ describe("addresses", () => {
     const letters = pathsOf(routeTree as unknown as AnyRoute)
       .map((path) => path.split("/").find(Boolean) ?? "")
       .filter((segment) => /^[a-z]$/.test(segment));
-    expect(letters).toEqual(["m"]);
-    expect(reservedLetters).not.toContain("m");
+    expect(new Set(letters)).toEqual(new Set(["c", "p", "t", "k", "m"]));
+    for (const letter of letters) expect(reservedLetters).not.toContain(letter);
   });
 
   it("returns after sign-in to a page of this app only", () => {

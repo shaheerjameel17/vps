@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Capability } from "./access";
 import type { ErrorCode } from "./errors";
+import { dateField } from "./fields";
 
 /**
  * Where a request runs. "organization": inside the session's active organization. "user": the
@@ -55,7 +56,30 @@ export type QueryDefinition<
 };
 
 /** The names used in query keys, below the organization (ARC-002 §5). */
-export const queryKeys = ["me", "organization", "members", "people", "person"] as const;
+export const queryKeys = [
+  "me",
+  "organization",
+  "members",
+  "people",
+  "person",
+  "capacity",
+  "roles",
+  "holidayCalendars",
+  "clients",
+  "client",
+  "projects",
+  "project",
+  "projectConsequences",
+  "projectStaffing",
+  "planner",
+  "unfilledNeeds",
+  "allocations",
+  "allocationPreview",
+  "tasks",
+  "task",
+  "myTasks",
+  "taskByKey",
+] as const;
 export type QueryKey = (typeof queryKeys)[number];
 
 export function defineCommand<
@@ -80,6 +104,19 @@ export function defineQuery<
   return { kind: "query", ...definition };
 }
 
+/** For an edit: the id and the version, and at least one field besides. */
+export const atLeast = (count: number) => (input: Record<string, unknown>) =>
+  Object.values(input).filter((value) => value !== undefined).length >= count;
+export const changeSomething = "Change at least one field.";
+
+/** The dates of a window, both ends included; at most a year and a day, so one answer stays small. */
+export const windowFields = { startDate: dateField, endDate: dateField };
+export function isWindow(input: { startDate: string; endDate: string }): boolean {
+  const days = (Date.parse(input.endDate) - Date.parse(input.startDate)) / 86_400_000;
+  return days >= 0 && days <= 366;
+}
+export const windowMessage = "Choose a range of one day to one year.";
+
 /** Rows of a list: 100 at a time unless asked otherwise, never more than 500 (ARC-003 §5). */
 export const pageFields = {
   limit: z.coerce.number().int().min(1).max(500).default(100),
@@ -99,6 +136,17 @@ export function sortField<const Field extends string>(
 export function page<Item extends z.ZodType>(item: Item) {
   return z.strictObject({ items: z.array(item), nextCursor: z.string().nullable() });
 }
+
+/** Dated work that a change of a person or a project touches. */
+export const affectedWork = z.strictObject({
+  kind: z.enum(["allocation", "task"]),
+  id: z.uuid(),
+  /** What tells it apart where it is listed: the project, the person or the task. */
+  label: z.string(),
+  startDate: z.string().nullable(),
+  endDate: z.string().nullable(),
+});
+export type AffectedWork = z.infer<typeof affectedWork>;
 
 export const warningSchema = z.strictObject({
   code: z.string(),

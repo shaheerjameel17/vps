@@ -1,8 +1,12 @@
 export * from "./access";
 export * as auth from "./auth";
+export * as clients from "./clients";
 export * from "./define";
+export * as delivery from "./delivery";
 export * from "./errors";
 export * from "./fields";
+export * as people from "./people";
 export * from "./registry";
 export { headers } from "./requests";
+export * as staffing from "./staffing";
 export * as tenancy from "./tenancy";

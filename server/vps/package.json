@@ -3,10 +3,24 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./clients": "./clients/public/index.ts",
+    "./delivery": "./delivery/public/index.ts",
+    "./people": "./people/public/index.ts",
+    "./staffing": "./staffing/public/index.ts"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   },
+  "dependencies": {
+    "@vps/contracts": "workspace:*",
+    "@vps/domain": "workspace:*",
+    "@vps/server-platform": "workspace:*",
+    "kysely": "0.29.10",
+    "zod": "4.6.7"
+  },
   "devDependencies": {
-    "@vps/config": "workspace:*"
+    "@vps/config": "workspace:*",
+    "@vps/test-kit": "workspace:*"
   }
 }

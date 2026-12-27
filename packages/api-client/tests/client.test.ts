@@ -1,4 +1,4 @@
-import { headers, tenancy } from "@vps/contracts";
+import { people, headers, tenancy } from "@vps/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { ApiError, createApiClient, keys } from "../src";
 
@@ -31,7 +31,7 @@ function setUp(...answers: (Response | Error)[]) {
 describe("ADR-010 typed client", () => {
   it("puts path parts in the path, the rest in the query, and names the organization", async () => {
     const { client, sent } = setUp(answer({}), answer({}));
-    await client.query(tenancy.person, { publicId: "a/b" });
+    await client.query(people.person, { publicId: "a/b" });
     await client.query(tenancy.members, { limit: 5 });
     expect(sent(0).url).toBe("/v1/people/a%2Fb");
     expect(sent(1).url).toBe("/v1/members?limit=5");

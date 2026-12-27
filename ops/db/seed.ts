@@ -25,7 +25,7 @@ export async function seedDatabase(tier: Tier): Promise<void> {
     }
     await seedTenants((text, values) => client.query(text, values), tier);
     console.log(
-      `Database ${databaseName(owner)}: added ${first.name} and ${second.name}, ${tiers[tier]} people each.`,
+      `Database ${databaseName(owner)}: added ${first.name} and ${second.name}, ${tiers[tier].people} people each.`,
     );
   });
   console.log(

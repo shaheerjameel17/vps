@@ -1,13 +1,7 @@
 import { tenancy, type Role } from "@vps/contracts";
 import { capabilitiesOf, scopeFilter } from "../../authz/public";
 import { getUser } from "../../identity/public";
-import {
-  AppError,
-  handleQuery,
-  pageBy,
-  type MemberActor,
-  type UnitOfWork,
-} from "../../kernel/public";
+import { handleQuery, pageBy } from "../../kernel/public";
 import type { DB } from "../db/types";
 import { listOwnOrganizations } from "./organizations";
 
@@ -125,59 +119,4 @@ const members = handleQuery(tenancy.members, async ({ unitOfWork, actor }, input
   );
 });
 
-/** The people the actor may see, with the columns of the directory. */
-function visiblePeople(unitOfWork: UnitOfWork, actor: MemberActor) {
-  return unitOfWork
-    .tables<DB>()
-    .selectFrom("tenancy.person as person")
-    .select([
-      "person.id",
-      "person.publicId",
-      "person.fullName",
-      "person.workEmail",
-      "person.employmentType",
-      "person.status",
-      "person.startDate",
-      "person.endDate",
-    ])
-    .where(
-      scopeFilter(actor, "people.profile.edit", {
-        organization: "person.orgId",
-        person: "person.id",
-      }),
-    );
-}
-type PersonRow = Awaited<ReturnType<ReturnType<typeof visiblePeople>["execute"]>>[number];
-const toView = (row: PersonRow) => ({
-  ...row,
-  employmentType: row.employmentType as "employee",
-  status: row.status as "active",
-});
-
-const people = handleQuery(tenancy.people, async ({ unitOfWork, actor }, input) => {
-  const { status } = input;
-  const page = pageBy({ value: "person.fullName", id: "person.id" }, input);
-  const rows = await visiblePeople(unitOfWork, actor)
-    .$if(status !== undefined, (query) =>
-      query.where("person.status", "=", status ?? "active"),
-    )
-    .where(page.condition)
-    .orderBy("person.fullName", page.direction)
-    .orderBy("person.id", page.direction)
-    .limit(page.limit)
-    .execute();
-  return page.toPage(rows, (row) => [row.fullName, row.id], toView);
-});
-
-const person = handleQuery(
-  tenancy.person,
-  async ({ unitOfWork, actor }, { publicId }) => {
-    const row = await visiblePeople(unitOfWork, actor)
-      .where("person.publicId", "=", publicId)
-      .executeTakeFirst();
-    if (!row) throw new AppError("NOT_FOUND");
-    return toView(row);
-  },
-);
-
-export const tenancyQueries = [me, organization, members, people, person];
+export const tenancyQueries = [me, organization, members];

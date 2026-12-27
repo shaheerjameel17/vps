@@ -11,6 +11,10 @@ import {
   test,
 } from "./support";
 
+async function openMembers(page: Page): Promise<void> {
+  await page.getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("tab", { name: "Members & roles" }).click();
+}
 const rowOf = (page: Page, person: string) => page.getByRole("row", { name: person });
 
 test("PLT-165 sign up, create a company, invite, change a role, switch, lose access", async ({
@@ -36,7 +40,10 @@ test("PLT-165 sign up, create a company, invite, change a role, switch, lose acc
   await owner.getByLabel("Organization name").fill(company);
   await expectAccessible(owner);
   await owner.getByRole("button", { name: "Create organization" }).click();
-  await expect(owner).toHaveURL("/settings/members");
+  await expect(owner).toHaveURL("/my-work");
+  await expect(owner.getByText("Nothing to do")).toBeVisible();
+  await expectAccessible(owner);
+  await openMembers(owner);
   await expect(rowOf(owner, "Robin Rivers")).toHaveText(/Owner.*Active/);
   await expectAccessible(owner);
 
@@ -64,6 +71,8 @@ test("PLT-165 sign up, create a company, invite, change a role, switch, lose acc
   await expect(member).toHaveURL("/organizations");
   await member.goto(invitationLink);
   await member.getByRole("button", { name: "Join the organization" }).click();
+  await expect(member).toHaveURL("/my-work");
+  await choose(member, "Sam Stone", "Your profile");
   await expect(member).toHaveURL(/\/m\/\w{17}$/);
   await expect(member.getByRole("heading", { level: 1 })).toContainText("Sam Stone");
   await expectAccessible(member);
@@ -107,18 +116,20 @@ test("PLT-165 sign up, create a company, invite, change a role, switch, lose acc
   await member.getByLabel("Organization name").fill("Stone Studio");
   await member.getByRole("button", { name: "Create organization" }).click();
   await expect(member.getByRole("button", { name: "Stone Studio" })).toBeVisible();
+  await openMembers(member);
   await expect(rowOf(member, "Sam Stone")).toHaveText(/Owner/);
   await expect(rowOf(member, "Robin Rivers")).toHaveCount(0);
   await choose(member, "Stone Studio", company);
   await expect(member.getByRole("button", { name: company })).toBeVisible();
+  await openMembers(member);
   await expect(rowOf(member, "Robin Rivers")).toBeVisible();
 
-  // The Owner removes them, and their next step ends their access.
+  // The Owner removes them, and their next question to the server ends their access.
   await choose(owner, "Actions for Sam Stone", "Remove…");
   await expectAccessible(owner);
   await owner.getByRole("button", { name: "Remove member" }).click();
   await expect(rowOf(owner, "Sam Stone")).toHaveCount(0);
-  await member.getByRole("tab", { name: "Organization" }).click();
+  await member.getByRole("link", { name: "Projects" }).click();
   await expect(member.getByText("You no longer have access")).toBeVisible();
   await expectAccessible(member);
   await expect(member.getByRole("button", { name: "Open Stone Studio" })).toBeVisible();

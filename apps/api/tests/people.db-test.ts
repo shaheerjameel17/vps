@@ -1,8 +1,8 @@
-import { tenancy } from "@vps/contracts";
+import { people, tenancy } from "@vps/contracts";
 import { newUuid } from "@vps/server-platform/kernel";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectQuietLogs, refuses } from "./support/expect";
-import { startProduct, type Product, type Visitor } from "./support/product";
+import { directory, startProduct, type Product, type Visitor } from "./support/product";
 
 let product: Product;
 beforeAll(async () => {
@@ -13,8 +13,8 @@ afterAll(async () => {
   await product.stop();
 });
 
-let people = 0;
-const newEmail = () => `member-${(people += 1)}@example.com`;
+let addresses = 0;
+const newEmail = () => `member-${(addresses += 1)}@example.com`;
 const me = (visitor: Visitor) => visitor.query(tenancy.me, {});
 const list = (visitor: Visitor) => visitor.query(tenancy.members, {});
 const sql = <Row extends Record<string, unknown>>(text: string, ...values: unknown[]) =>
@@ -32,12 +32,12 @@ describe("PLT-162 people", () => {
       employmentType: "contractor",
       startDate: "2026-01-05",
     });
-    const { items } = await owner.query(tenancy.people, {});
+    const items = await directory(owner);
     const row = items.find(({ id }) => id === personId);
     expect(row).toMatchObject({ employmentType: "contractor", startDate: "2026-01-05" });
-    expect(await owner.query(tenancy.person, { publicId: row?.publicId ?? "" })).toEqual(
-      row,
-    );
+    expect(
+      await owner.query(people.person, { publicId: row?.publicId ?? "" }),
+    ).toMatchObject({ id: personId, fullName: "Casey Contractor", workEmail });
     await refuses(
       owner.command(tenancy.createPerson, {
         personId: newUuid(),
@@ -53,15 +53,16 @@ describe("PLT-162 people", () => {
     expect((await list(owner)).items).toHaveLength(1);
   });
 
-  it("DOM-009 §4 a Member sees and changes only their own record, and only the name", async () => {
+  it("DOM-009 §4 a Member opens and changes only their own record, and only the name", async () => {
     const owner = await product.owner(newEmail());
     const ownerPerson = (await me(owner)).active;
     const { visitor, personId } = await product.join(owner, newEmail(), ["member"]);
-    expect((await visitor.query(tenancy.people, {})).items.map(({ id }) => id)).toEqual([
-      personId,
-    ]);
+    const own = await visitor.query(people.person, {
+      publicId: (await me(visitor)).active?.personPublicId ?? "",
+    });
+    expect(own.id).toBe(personId);
     await refuses(
-      visitor.query(tenancy.person, { publicId: ownerPerson?.personPublicId ?? "" }),
+      visitor.query(people.person, { publicId: ownerPerson?.personPublicId ?? "" }),
       "NOT_FOUND",
     );
     await visitor.command(tenancy.updatePerson, { personId, fullName: "New Name" });
@@ -112,8 +113,8 @@ describe("PLT-162 people", () => {
     await leaving.visitor.query(tenancy.organization, {});
     await runNow(1);
     await refuses(leaving.visitor.query(tenancy.organization, {}), "ACCESS_ENDED");
-    const inactive = await owner.query(tenancy.people, { status: "inactive" });
-    expect(inactive.items.map(({ endDate }) => endDate).sort()).toEqual([
+    const inactive = await directory(owner, { status: "inactive" });
+    expect(inactive.map(({ endDate }) => endDate).sort()).toEqual([
       "2020-01-01",
       "2999-07-31",
     ]);
@@ -121,8 +122,7 @@ describe("PLT-162 people", () => {
 
   describe("a last day and an invitation", () => {
     const endDateOf = async (owner: Visitor, personId: string) =>
-      (await owner.query(tenancy.people, {})).items.find(({ id }) => id === personId)
-        ?.endDate;
+      (await directory(owner)).find(({ id }) => id === personId)?.endDate;
     const invite = async (owner: Visitor, email: string) => {
       const { result } = await owner.command(tenancy.inviteMember, {
         email,
@@ -167,6 +167,44 @@ describe("PLT-162 people", () => {
       await visitor.query(tenancy.organization, {});
     });
 
+    // The checks and the end of access are the longest here. The limit of ARC-003 §5 holds
+    // for them too, which is checked for every request at the end of this file.
+    it("I-ID-2 ends the place of an Owner and of a suspended person who is invited", async () => {
+      const owner = await product.owner(newEmail());
+      const other = await product.join(owner, newEmail(), ["owner"]);
+      const email = newEmail();
+      const { personId } = await product.join(owner, email, ["member"]);
+      await owner.command(tenancy.suspendMember, { personId });
+      expect(await invite(owner, email)).toBe(personId);
+
+      const placesOf = (id: string) =>
+        sql(
+          `select membership.status, version, withdrawn_at is not null as is_withdrawn
+           from tenancy.org_membership as membership
+           left join tenancy.invitation on invitation.org_id = membership.org_id
+             and invitation.person_id = membership.person_id and accepted_at is null
+           where membership.person_id = $1`,
+          id,
+        );
+      const end = (id: string, endDate: string) =>
+        owner.command(tenancy.deactivatePerson, { personId: id, endDate });
+      for (const id of [other.personId, personId]) await end(id, "2999-01-01");
+      expect(await placesOf(other.personId)).toEqual([
+        { status: "active", version: 1, is_withdrawn: false },
+      ]);
+      for (const id of [other.personId, personId]) await end(id, "2020-01-01");
+      expect(await placesOf(other.personId)).toEqual([
+        { status: "removed", version: 2, is_withdrawn: false },
+      ]);
+      expect(await placesOf(personId)).toEqual([
+        { status: "removed", version: 3, is_withdrawn: true },
+      ]);
+      await refuses(
+        end((await me(owner)).active?.personId ?? "", "2020-01-01"),
+        "LAST_OWNER",
+      );
+    });
+
     it("judges the last day in the time zone of the organization", async () => {
       // These zones are 25 hours apart: yesterday in the first is never over in the second.
       const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Pacific/Kiritimati" });
@@ -199,12 +237,12 @@ describe("PLT-162 people", () => {
       const seen: { id: string; fullName: string }[] = [];
       let cursor: string | null | undefined;
       do {
-        const page = await owner.query(tenancy.people, {
+        const page = await owner.query(people.people, {
           limit: 2,
           sort,
           ...(cursor ? { cursor } : {}),
         });
-        seen.push(...page.items);
+        seen.push(...page.items.filter((item) => "id" in item));
         cursor = page.nextCursor;
       } while (cursor);
       expect(new Set(seen.map(({ id }) => id)).size).toBe(6);
@@ -212,7 +250,7 @@ describe("PLT-162 people", () => {
       expect(seen.map(({ fullName }) => fullName)).toEqual(expected);
     }
     await refuses(
-      owner.query(tenancy.people, { cursor: "nonsense" }),
+      owner.query(people.people, { cursor: "nonsense" }),
       "VALIDATION_FAILED",
     );
   });

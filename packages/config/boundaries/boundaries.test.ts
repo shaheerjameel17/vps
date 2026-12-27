@@ -56,12 +56,21 @@ describe("ENG-001 §2 module boundaries", () => {
 
   it.each([
     ["platform-not-vps", "server/platform/gamma/public/uses-vps.ts"],
-    ["server-packages-contracts-only", "server/vps/alpha/internal/uses-packages.ts"],
+    [
+      "server-packages-contracts-and-domain",
+      "server/vps/alpha/internal/uses-packages.ts",
+    ],
     ["test-kit-in-tests-only", "server/vps/alpha/internal/uses-packages.ts"],
-    ["server-tests-contracts-and-test-kit", "server/vps/alpha/tests/uses-client.ts"],
+    [
+      "server-tests-contracts-domain-and-test-kit",
+      "server/vps/alpha/tests/uses-client.ts",
+    ],
     ["cloudflare-worker-entry-only", "server/vps/alpha/internal/uses-cloudflare.ts"],
+    ["domain-imports-nothing", "packages/domain/src/uses-contracts.ts"],
     ["contracts-ui-not-domain", "packages/contracts/uses-server.ts"],
+    ["contracts-ui-not-domain", "packages/contracts/uses-domain.ts"],
     ["feature-allowed-imports", "packages/feature-one/index.ts"],
+    ["feature-allowed-imports", "packages/feature-one/uses-domain.ts"],
     ["api-client-contracts-only", "packages/api-client/index.ts"],
   ])("%s fails %s", async (rule, file) => {
     const { report } = await checkFixture("forbidden-packages", ["server", "packages"]);

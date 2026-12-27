@@ -18,6 +18,22 @@ export const errorCodes = {
   LAST_OWNER: { status: 422, retryable: false },
   ALREADY_MEMBER: { status: 422, retryable: false },
   WORK_EMAIL_IN_USE: { status: 422, retryable: false },
+  /** Another record of the same kind has this name. */
+  NAME_IN_USE: { status: 422, retryable: false },
+  /** Another client, or another project, has this code. */
+  CODE_IN_USE: { status: 422, retryable: false },
+  /** Something else starts on this date already, and one date has one answer (I-CAL-1). */
+  EFFECTIVE_DATE_IN_USE: { status: 422, retryable: false },
+  /** The record's status does not allow this step. `details.status` says what it is. */
+  WRONG_STATUS: { status: 422, retryable: false },
+  /** A tentative project says how likely it is (I-PRJ-1). */
+  PROBABILITY_REQUIRED: { status: 422, retryable: false },
+  /** A client with work that is not closed cannot be archived (DOM-003 §2). */
+  CLIENT_HAS_OPEN_PROJECTS: { status: 422, retryable: false },
+  /** `details.days` lists the dates and minutes (DOM-007 §7). */
+  OVERALLOCATION: { status: 422, retryable: false },
+  /** There is not a minute to work in these dates (DOM-007 §4). */
+  NO_CAPACITY_IN_RANGE: { status: 422, retryable: false },
   INVITATION_INVALID: { status: 422, retryable: false },
   INVITATION_EMAIL_MISMATCH: { status: 422, retryable: false },
   EMAIL_NOT_VERIFIED: { status: 422, retryable: false },

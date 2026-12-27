@@ -21,6 +21,7 @@ export const capabilities = [
   "tenancy.members.manage",
   "tenancy.roles.assign",
   "tenancy.entities.manage",
+  "people.directory.view",
   "people.profile.edit",
   "people.timeoff.request",
   "people.timeoff.approve",

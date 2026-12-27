@@ -1,0 +1,23 @@
+{
+  "name": "@vps/feature-delivery",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@vps/api-client": "workspace:*",
+    "@vps/contracts": "workspace:*",
+    "@vps/ui": "workspace:*",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@vps/config": "workspace:*"
+  }
+}

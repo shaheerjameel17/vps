@@ -3,17 +3,24 @@ import type { Config } from "../../kernel/public";
 import { createInvitationMailHandler, invitationCommands } from "../internal/invitations";
 import { memberCommands } from "../internal/member-commands";
 import { organizationCommands } from "../internal/organizations";
-import { endAccessHandler, personCommands } from "../internal/people";
+import {
+  createPersonCommands,
+  endAccessHandler,
+  type TenancyPorts,
+} from "../internal/people";
 
 export { isInvited } from "../internal/invitations";
 export { loadMembership } from "../internal/members";
+export type { TenancyPorts } from "../internal/people";
 export { tenancyQueries } from "../internal/queries";
+export { organizationSettings } from "../internal/settings";
+export type { TenancyViews } from "./views";
 
-export const tenancyCommands = [
+export const createTenancyCommands = (ports: TenancyPorts) => [
   ...organizationCommands,
   ...invitationCommands,
   ...memberCommands,
-  ...personCommands,
+  ...createPersonCommands(ports),
 ];
 
 export function createTenancyJobHandlers(options: {
