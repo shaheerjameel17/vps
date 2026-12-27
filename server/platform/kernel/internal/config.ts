@@ -93,6 +93,9 @@ export function assertDatabaseHostAllowed(
   databaseUrl: string,
 ): void {
   const host = parseUrl(databaseUrl)?.hostname ?? "";
+  // Inside a Worker the real host is hidden behind Hyperdrive. `pnpm dev` checks it before
+  // it starts the Worker, and staging gets its database from its own configuration.
+  if (host.endsWith(".hyperdrive.local")) return;
   const isDevelopment = mode === "local" || mode === "test";
   const isRefused = isDevelopment
     ? !loopbackHosts.has(host)

@@ -38,6 +38,12 @@ describe("ENG-001 §5 configuration", () => {
     },
   );
 
+  it("accepts the name that Hyperdrive gives a database inside the Worker", () => {
+    expect(parseConfig({ ...local, ...onHost("0a1b.hyperdrive.local") }).mode).toBe(
+      "local",
+    );
+  });
+
   it("refuses to start staging against a production-looking database host", () => {
     expect(() => parseConfig({ ...staging, ...onHost("prod-eu.example.net") })).toThrow(
       /Refusing/,
