@@ -1,6 +1,6 @@
 import { auth } from "@vps/contracts";
 import { useApi, useAuthAction, useForm } from "@vps/api-client/react";
-import { Button, Dialog, InlineAlert, TextField } from "@vps/ui";
+import { Button, Dialog, FormDialog, InlineAlert, TextField } from "@vps/ui";
 import { lazy, Suspense, useId, useState } from "react";
 import { Section } from "./Section";
 
@@ -127,7 +127,6 @@ function EnableDialog({ onClose }: { onClose: () => void }) {
 }
 
 function DisableDialog({ onClose }: { onClose: () => void }) {
-  const formId = useId();
   const disable = useAuthAction(auth.disableTwoFactor);
   const form = useForm({
     schema: auth.disableTwoFactor.input,
@@ -137,32 +136,24 @@ function DisableDialog({ onClose }: { onClose: () => void }) {
     },
   });
   return (
-    <Dialog
+    <FormDialog
       isOpen
       size="sm"
       onOpenChange={onClose}
       title="Turn off two-factor sign-in?"
       description="Your password alone will then be enough to sign in."
-      footer={
-        <>
-          <Button onPress={onClose}>Cancel</Button>
-          <Button variant="danger" type="submit" form={formId} isPending={form.isPending}>
-            Turn off
-          </Button>
-        </>
-      }
+      actionLabel="Turn off"
+      isDanger
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
-      <form id={formId} className="stack" {...form.formProps}>
-        {form.error ? (
-          <InlineAlert tone="danger" raisedBy="action" description={form.error} />
-        ) : null}
-        <TextField
-          {...form.field("password")}
-          label="Your password"
-          type="password"
-          autoComplete="current-password"
-        />
-      </form>
-    </Dialog>
+      <TextField
+        {...form.field("password")}
+        label="Your password"
+        type="password"
+        autoComplete="current-password"
+      />
+    </FormDialog>
   );
 }
