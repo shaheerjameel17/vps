@@ -47,14 +47,18 @@ export async function assess(
     project: AllocationRow["project"];
     /** The allocation that this one replaces. */
     replaces?: string | undefined;
+    /** What the person has on the same dates, when the caller has read it already. */
+    others?: AllocationRow[] | undefined;
   },
 ): Promise<Assessment> {
   const { personId, effort, project, replaces } = proposal;
   const { startDate, endDate } = effort;
-  const others = await listAllocations(unitOfWork, {
-    personIds: [personId],
-    dates: { startDate, endDate },
-  });
+  const others =
+    proposal.others ??
+    (await listAllocations(unitOfWork, {
+      personIds: [personId],
+      dates: { startDate, endDate },
+    }));
   const proposed: AllocationRow = {
     ...effort,
     id: proposedId,

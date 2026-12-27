@@ -2,10 +2,11 @@ import { defineCommand, defineQuery, reference, type Role } from "@vps/contracts
 import { createTestDatabase, type TestDatabase } from "@vps/test-kit";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { recordAudit } from "../../audit/public";
+import { auditStatement, recordAudit } from "../../audit/public";
 import { enqueue } from "../../jobs/public";
 import {
   AppError,
+  createAttemptCounter,
   executeCommand,
   executeQuery,
   handleCommand,
@@ -64,8 +65,9 @@ const ports: PipelinePorts = {
       version: 3,
     },
   holds: ({ membership }) => membership?.roles.includes("owner") ?? false,
-  recordAudit,
+  auditStatement,
 };
+const countAttempt = createAttemptCounter("a-secret-of-this-test");
 
 let testDatabase: TestDatabase;
 beforeAll(async () => {
@@ -88,14 +90,18 @@ async function run(
 ) {
   const database = openDatabase(testDatabase.urls.app);
   try {
-    return await executeCommand({ database, clock: systemClock, ports }, command, {
-      session,
-      claimedOrganizationId: organizationId,
-      requestId: "test",
-      idempotencyKey: newKey(),
-      input,
-      ...request,
-    });
+    return await executeCommand(
+      { database, clock: systemClock, ports, countAttempt },
+      command,
+      {
+        session,
+        claimedOrganizationId: organizationId,
+        requestId: "test",
+        idempotencyKey: newKey(),
+        input,
+        ...request,
+      },
+    );
   } finally {
     await database.close();
   }

@@ -174,6 +174,8 @@ export default {
         "^packages/(?!ui/)[^/]+/(dist|coverage)/",
         "^packages/ui/coverage/",
         "^packages/ui/\\.release/",
+        // What Wrangler writes while "pnpm dev" runs.
+        "^apps/[^/]+/\\.wrangler/",
         "^packages/ui/dist/(?!(index|internal)\\.d\\.ts$)",
       ],
     },

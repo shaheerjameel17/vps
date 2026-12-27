@@ -2,6 +2,7 @@ import { scryptSync } from "node:crypto";
 import type { ApiError } from "@vps/api-client";
 import { auth } from "@vps/contracts";
 import { exportUser } from "@vps/server-platform/identity";
+import { sha256 } from "@vps/server-platform/kernel";
 import { totpCode } from "@vps/test-kit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { refuses } from "./support/expect";
@@ -277,20 +278,21 @@ describe("PLT-161 two-factor", () => {
 });
 
 describe("PLT-161 limits", () => {
+  // Another address each time: only the limit of the network address counts here.
   it.each([
-    ["sign-in", 10, auth.signIn, { email: "limit@example.com", password: "wrong" }],
+    ["sign-in", 10, auth.signIn, () => ({ email: newEmail(), password: "wrong" })],
     [
       "sign-up",
       10,
       auth.signUp,
-      { name: "Someone", email: "limit@example.com", password },
+      () => ({ name: "Someone", email: newEmail(), password }),
     ],
-    ["reset", 5, auth.requestPasswordReset, { email: "limit@example.com" }],
-    ["two-factor", 10, auth.verifyTotp, { code: "123456" }],
+    ["reset", 5, auth.requestPasswordReset, () => ({ email: newEmail() })],
+    ["two-factor", 10, auth.verifyTotp, () => ({ code: "123456" })],
   ])("stops a visitor who repeats %s", async (_name, max, endpoint, input) => {
     const visitor = product.visitor();
     const attempt = () =>
-      visitor.auth(endpoint as AnyEndpoint, input).then(
+      visitor.auth(endpoint as AnyEndpoint, input()).then(
         () => "OK",
         (error: ApiError) => error.code,
       );
@@ -299,11 +301,126 @@ describe("PLT-161 limits", () => {
     }
     expect(await attempt()).toBe("RATE_LIMITED");
     const other = product.visitor();
-    const answer = await other.auth(endpoint as AnyEndpoint, input).then(
+    const answer = await other.auth(endpoint as AnyEndpoint, input()).then(
       () => "OK",
       (error: ApiError) => error.code,
     );
     expect(answer).not.toBe("RATE_LIMITED");
+  });
+
+  /** The code and details of each answer, every attempt from a network address of its own. */
+  const fromEverywhere = async (
+    count: number,
+    endpoint: AnyEndpoint,
+    input: Record<string, unknown>,
+  ) => {
+    const answers: { code: string; details?: unknown }[] = [];
+    for (let index = 0; index < count; index += 1) {
+      answers.push(
+        await product
+          .visitor()
+          .auth(endpoint, input)
+          .then(
+            () => ({ code: "OK" }),
+            ({ code, details }: ApiError) => ({ code, details }),
+          ),
+      );
+    }
+    return answers;
+  };
+  const endWindows = () =>
+    product.database.query(
+      "admin",
+      "update kernel.rate_limit set ends_at = now() - interval '1 second'",
+    );
+  const isLimited = ({ code }: { code: string }) => code === "RATE_LIMITED";
+
+  it("PLT-168 stops password attempts on one address from many networks, known or not", async () => {
+    const known = newEmail();
+    await product.signedIn(known);
+    await endWindows();
+    const wrong = { password: "not the password" };
+    const [first, second] = [
+      await fromEverywhere(12, auth.signIn, { email: known, ...wrong }),
+      await fromEverywhere(12, auth.signIn, { email: newEmail(), ...wrong }),
+    ];
+    expect(first.map(isLimited)).toEqual(
+      Array.from({ length: 12 }, (_, index) => index >= 10),
+    );
+    expect(first.map(({ code }) => code)).toEqual(second.map(({ code }) => code));
+    expect(first.slice(0, 10)).toEqual(second.slice(0, 10));
+    for (const { details } of [...first, ...second].filter(isLimited)) {
+      const { retryAfterSeconds: wait, ...rest } = details as Record<string, number>;
+      expect(rest).toEqual({});
+      expect(wait).toBeGreaterThan(14 * 60);
+      expect(wait).toBeLessThanOrEqual(15 * 60);
+    }
+    // Written in capitals it is still the same address, and the right password does not help.
+    const right = { email: known.toUpperCase(), password };
+    expect(await fromEverywhere(1, auth.signIn, right)).toMatchObject([
+      { code: "RATE_LIMITED" },
+    ]);
+    await endWindows();
+    expect(await fromEverywhere(1, auth.signIn, right)).toEqual([{ code: "OK" }]);
+  });
+
+  it("PLT-168 sends one address at most five mails an hour, whoever asks", async () => {
+    const known = newEmail();
+    await product.signedIn(known);
+    await endWindows();
+    const mails = () => product.mailbox.messages.filter(({ to }) => to === known).length;
+    const before = mails();
+    for (const email of [known, newEmail()]) {
+      const answers = [
+        ...(await fromEverywhere(3, auth.requestPasswordReset, { email })),
+        ...(await fromEverywhere(2, auth.signUp, { name: "Someone", email, password })),
+        ...(await fromEverywhere(1, auth.sendVerificationEmail, { email })),
+        ...(await fromEverywhere(1, auth.requestPasswordReset, { email })),
+      ];
+      expect(answers.map(isLimited)).toEqual([
+        ...Array<boolean>(5).fill(false),
+        true,
+        true,
+      ]);
+    }
+    await product.settled();
+    expect(mails() - before).toBe(5);
+    await endWindows();
+    expect(await fromEverywhere(1, auth.requestPasswordReset, { email: known })).toEqual([
+      { code: "OK" },
+    ]);
+  });
+
+  it("PLT-168 signing in to an address that is not verified sends no more mails than that", async () => {
+    const email = newEmail();
+    const input = { email, password };
+    await product.visitor().auth(auth.signUp, { name: "Someone", ...input });
+    const answers = await fromEverywhere(7, auth.signIn, input);
+    expect(new Set(answers.map(({ code }) => code))).toEqual(
+      new Set(["AUTHENTICATION_FAILED"]),
+    );
+    await product.settled();
+    expect(product.mailbox.messages.filter(({ to }) => to === email)).toHaveLength(5);
+  });
+
+  it("PLT-168 the counters hold no address", async () => {
+    const rows = await product.database.query<{ key: string }>(
+      "admin",
+      "select key from kernel.rate_limit",
+    );
+    expect(rows.length).toBeGreaterThan(5);
+    for (const { key } of rows) {
+      expect(key).toMatch(/^(command|password|mail):[0-9a-f]{64}$/);
+    }
+    const addresses = await product.database.query<{ email: string }>(
+      "admin",
+      "select email from identity.auth_user",
+    );
+    // A plain hash could be found by trying addresses.
+    const plain = addresses.map(({ email }) => sha256(`password:${email}`));
+    expect(rows.filter(({ key }) => plain.some((hash) => key.includes(hash)))).toEqual(
+      [],
+    );
   });
 
   it("answers only the endpoints of the contracts", async () => {
@@ -379,6 +496,31 @@ describe("other ways to run", () => {
     }
   });
 
+  it("PLT-174 staging mails the allowed recipients only", async () => {
+    const staging = await startProduct({
+      settings: {
+        VPS_ENV: "staging",
+        VPS_BASE_URL: "https://staging.example.com",
+        SIGN_UP_OPEN: "true",
+        MAIL_ALLOWED_RECIPIENTS: "someone@example.com",
+      },
+    });
+    try {
+      for (const email of ["someone@example.com", "stranger@example.org"]) {
+        await staging.visitor().auth(auth.signUp, { name: "Somebody", email, password });
+      }
+      await staging.settled();
+      expect(staging.mailbox.messages.map(({ to }) => to)).toEqual([
+        "someone@example.com",
+      ]);
+      const dropped = staging.lines.filter(({ event }) => event === "mail.dropped");
+      expect(dropped).toHaveLength(1);
+      expect(JSON.stringify(staging.lines)).not.toMatch(/stranger|someone/);
+    } finally {
+      await staging.stop();
+    }
+  });
+
   it.each(["test", "staging", "production"])(
     "ARC-007 §2 names every cookie __Host- in mode %s",
     async (mode) => {
@@ -387,6 +529,7 @@ describe("other ways to run", () => {
           VPS_ENV: mode,
           VPS_BASE_URL: "https://app.example.com",
           SIGN_UP_OPEN: "true",
+          MAIL_ALLOWED_RECIPIENTS: "someone@example.com",
         },
       });
       try {

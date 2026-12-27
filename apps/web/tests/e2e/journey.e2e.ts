@@ -124,6 +124,21 @@ test("PLT-165 sign up, create a company, invite, change a role, switch, lose acc
   await openMembers(member);
   await expect(rowOf(member, "Robin Rivers")).toBeVisible();
 
+  // The Owner suspends them and lets them in again, with the role they had.
+  await choose(owner, "Actions for Sam Stone", "Suspend…");
+  await owner.getByRole("button", { name: "Suspend member" }).click();
+  await expect(rowOf(owner, "Sam Stone")).toHaveText(/Admin.*Suspended/);
+  await choose(owner, "Actions for Sam Stone", "Reactivate…");
+  await expectAccessible(owner);
+  await owner.getByRole("button", { name: "Reactivate member" }).click();
+  await expect(rowOf(owner, "Sam Stone")).toHaveText(/Admin.*Active/);
+  await owner.getByRole("button", { name: "Actions for Sam Stone" }).click();
+  await expect(owner.getByRole("menuitem", { name: "Suspend…" })).toBeVisible();
+  await expect(owner.getByRole("menuitem", { name: "Reactivate…" })).toHaveCount(0);
+  await owner.keyboard.press("Escape");
+  await member.reload();
+  await expect(rowOf(member, "Robin Rivers")).toBeVisible();
+
   // The Owner removes them, and their next question to the server ends their access.
   await choose(owner, "Actions for Sam Stone", "Remove…");
   await expectAccessible(owner);

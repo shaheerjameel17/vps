@@ -1,6 +1,6 @@
 import { holds } from "@vps/server-platform/authz";
 import { createAuthMailHandler } from "@vps/server-platform/identity";
-import { createMailCatcherMailer, type JobHandler } from "@vps/server-platform/jobs";
+import type { JobHandler, Mailer } from "@vps/server-platform/jobs";
 import type {
   Config,
   PipelinePorts,
@@ -46,12 +46,11 @@ export const moduleQueries: readonly RegisteredQuery[] = [
   ...staffingQueries,
 ];
 
-export function jobHandlers(config: Config): readonly JobHandler[] {
-  const mailer = createMailCatcherMailer(config.mail);
+export function jobHandlers(config: Config, mailer: Mailer): readonly JobHandler[] {
   return [
     createAuthMailHandler({ config, mailer }),
     ...createTenancyJobHandlers({ config, mailer }),
   ];
 }
 
-export const ports: Omit<PipelinePorts, "recordAudit"> = { loadMembership, holds };
+export const ports: Omit<PipelinePorts, "auditStatement"> = { loadMembership, holds };

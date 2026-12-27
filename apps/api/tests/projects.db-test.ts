@@ -11,7 +11,7 @@ let owner: Visitor;
 let work: Work;
 let member: Awaited<ReturnType<Product["join"]>>;
 beforeAll(async () => {
-  product = await startProduct();
+  product = await startProduct({ isCrowded: true });
   owner = await product.owner("owner@example.com");
   member = await product.join(owner, "member@example.com", ["member"]);
   work = startWork(owner);

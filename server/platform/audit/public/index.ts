@@ -1,2 +1,2 @@
-export { recordAudit } from "../internal/record";
+export { auditStatement, recordAudit } from "../internal/record";
 export type { DB } from "../db/types";

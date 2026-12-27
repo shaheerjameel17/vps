@@ -55,9 +55,21 @@ type Selection = {
 /** Allocations that count: not removed, and on projects that are not closed. */
 export async function listAllocations(
   unitOfWork: UnitOfWork,
-  { personIds, projectId, demandIds, dates }: Selection,
+  selection: Selection,
 ): Promise<AllocationRow[]> {
-  const rows = await unitOfWork
+  const rows = await selectAllocations(unitOfWork, selection)
+    .orderBy("allocation.startDate")
+    .orderBy("allocation.id")
+    .execute();
+  return rows.map(toAllocation);
+}
+
+/** The same, for a statement that reads something else along with them. */
+export const selectAllocations = (
+  unitOfWork: UnitOfWork,
+  { personIds, projectId, demandIds, dates }: Selection,
+) =>
+  unitOfWork
     .tables<Tables>()
     .selectFrom("staffing.allocation as allocation")
     .innerJoin("delivery.projectDirectory as project", (join) =>
@@ -115,26 +127,26 @@ export async function listAllocations(
         sql<boolean>`daterange(allocation.start_date, allocation.end_date, '[]')
           && daterange(${dates?.startDate}::date, ${dates?.endDate}::date, '[]')`,
       ),
-    )
-    .orderBy("allocation.startDate")
-    .orderBy("allocation.id")
-    .execute();
-  return rows.map(
-    ({ projectId: id, publicId, code, name, status, probability, ...row }) => ({
-      ...row,
-      mode: row.mode as EffortMode,
-      overallocationAck: row.overallocationAck as Acknowledgement | null,
-      project: {
-        id,
-        publicId,
-        code,
-        name,
-        status: status as ProjectStatus,
-        probability,
-      },
-    }),
-  );
-}
+    );
+
+export type SelectedAllocation = Awaited<
+  ReturnType<ReturnType<typeof selectAllocations>["executeTakeFirstOrThrow"]>
+>;
+
+export const toAllocation = ({
+  projectId: id,
+  publicId,
+  code,
+  name,
+  status,
+  probability,
+  ...row
+}: SelectedAllocation): AllocationRow => ({
+  ...row,
+  mode: row.mode as EffortMode,
+  overallocationAck: row.overallocationAck as Acknowledgement | null,
+  project: { id, publicId, code, name, status: status as ProjectStatus, probability },
+});
 
 /** The dates that have to be known to say what these efforts take inside a window. */
 function reachOf(

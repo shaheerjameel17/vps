@@ -3,6 +3,8 @@ import { z } from "zod";
 /** ENG-001 §5: configuration is validated once, at start, and a bad value stops the start. */
 const loopbackHosts = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
 
+export const isLoopback = (host: string): boolean => loopbackHosts.has(host);
+
 const postgresUrl = z.string().refine((value) => {
   const url = parseUrl(value);
   return url !== null && /^postgres(ql)?:$/.test(url.protocol) && url.pathname.length > 1;
@@ -23,9 +25,14 @@ const environmentSchema = z.object({
   VPS_BASE_URL: httpOrigin,
   DATABASE_URL: postgresUrl,
   DATABASE_MAINTENANCE_URL: postgresUrl,
-  MAIL_HTTP_URL: httpOrigin,
+  /** The mail catcher of this machine. */
+  MAIL_HTTP_URL: optionalText.pipe(httpOrigin.optional()),
+  /** The binding of the host's own mail service. Only whether it is there counts here. */
+  EMAIL: z.unknown().optional(),
   MAIL_FROM: z.email(),
+  MAIL_ALLOWED_RECIPIENTS: optionalText,
   AUTH_SECRET: z.string().min(32),
+  JOBS_SECRET: z.string().min(32),
   SIGN_UP_OPEN: z.enum(["true", "false"]).optional(),
   GOOGLE_CLIENT_ID: optionalText,
   GOOGLE_CLIENT_SECRET: optionalText,
@@ -36,13 +43,23 @@ const environmentSchema = z.object({
 export type DeploymentMode = z.infer<typeof environmentSchema>["VPS_ENV"];
 export type OAuthClient = { clientId: string; clientSecret: string };
 
+export type MailConfig = {
+  from: string;
+  /** The mail catcher, or null for the host's mail service. */
+  catcherUrl: string | null;
+  /** Null is everybody: on production, and where the catcher keeps every mail. */
+  allowedRecipients: readonly string[] | null;
+};
+
 export type Config = {
   mode: DeploymentMode;
   baseUrl: string;
   databaseUrl: string;
   maintenanceDatabaseUrl: string;
-  mail: { httpUrl: string; from: string };
+  mail: MailConfig;
   authSecret: string;
+  /** Opens the address that runs the jobs (PLT-174). */
+  jobsSecret: string;
   isSignUpOpen: boolean;
   google: OAuthClient | undefined;
   microsoft: OAuthClient | undefined;
@@ -67,16 +84,19 @@ export function parseConfig(env: Record<string, unknown>): Config {
     throw new ConfigError("Invalid configuration. VPS_BASE_URL: must use https");
   }
   // The example value is public, so whoever knows it could sign cookies.
-  if (!isDevelopment && value.AUTH_SECRET.startsWith("local-only")) {
-    throw new ConfigError("Invalid configuration. AUTH_SECRET: is the example value");
+  for (const name of ["AUTH_SECRET", "JOBS_SECRET"] as const) {
+    if (!isDevelopment && value[name].startsWith("local-only")) {
+      throw new ConfigError(`Invalid configuration. ${name}: is the example value`);
+    }
   }
   return {
     mode: value.VPS_ENV,
     baseUrl: value.VPS_BASE_URL,
     databaseUrl: value.DATABASE_URL,
     maintenanceDatabaseUrl: value.DATABASE_MAINTENANCE_URL,
-    mail: { httpUrl: value.MAIL_HTTP_URL, from: value.MAIL_FROM },
+    mail: mailConfig(value, isDevelopment),
     authSecret: value.AUTH_SECRET,
+    jobsSecret: value.JOBS_SECRET,
     // Closed unless it is opened (PLT-161); local and test runs are open by default.
     isSignUpOpen: value.SIGN_UP_OPEN ? value.SIGN_UP_OPEN === "true" : isDevelopment,
     google: oauthClient("GOOGLE", value.GOOGLE_CLIENT_ID, value.GOOGLE_CLIENT_SECRET),
@@ -86,6 +106,38 @@ export function parseConfig(env: Record<string, unknown>): Config {
       value.MICROSOFT_CLIENT_SECRET,
     ),
   };
+}
+
+/** One way out for mail, never two and never none. */
+function mailConfig(
+  value: z.infer<typeof environmentSchema>,
+  isDevelopment: boolean,
+): MailConfig {
+  const refuse = (problem: string) =>
+    new ConfigError(`Invalid configuration. ${problem}`);
+  const catcherUrl = value.MAIL_HTTP_URL ?? null;
+  if ((catcherUrl === null) === (value.EMAIL === undefined)) {
+    throw refuse("Set exactly one mail route: MAIL_HTTP_URL or the binding EMAIL");
+  }
+  if (catcherUrl !== null && !isDevelopment) {
+    throw refuse("MAIL_HTTP_URL: the mail catcher is for this machine only");
+  }
+  const mayReachAnybody = catcherUrl !== null || value.VPS_ENV === "production";
+  if (mayReachAnybody) {
+    return { from: value.MAIL_FROM, catcherUrl, allowedRecipients: null };
+  }
+  const allowed = z
+    .array(z.email())
+    .min(1)
+    .safeParse(
+      value.MAIL_ALLOWED_RECIPIENTS?.split(",").map((address) =>
+        address.trim().toLowerCase(),
+      ),
+    );
+  if (!allowed.success) {
+    throw refuse("MAIL_ALLOWED_RECIPIENTS: name email addresses, with commas between");
+  }
+  return { from: value.MAIL_FROM, catcherUrl, allowedRecipients: allowed.data };
 }
 
 /**
@@ -102,7 +154,7 @@ export function assertDatabaseHostAllowed(
   if (host.endsWith(".hyperdrive.local")) return;
   const isDevelopment = mode === "local" || mode === "test";
   const isRefused = isDevelopment
-    ? !loopbackHosts.has(host)
+    ? !isLoopback(host)
     : mode === "staging" && /(^|[.-])(prod|production|live)([.-]|$)/i.test(host);
   if (isRefused) {
     throw new ConfigError(

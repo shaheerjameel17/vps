@@ -233,6 +233,12 @@ ul {
   overflow-wrap: anywhere;
 }
 
+/* As large before the code is there as after. */
+.qr-code {
+  inline-size: calc(var(--space-48) * 4);
+  aspect-ratio: 1;
+}
+
 .secret-list {
   display: grid;
   grid-template-columns: repeat(2, max-content);

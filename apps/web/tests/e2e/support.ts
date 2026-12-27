@@ -8,24 +8,33 @@ import {
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { randomBytes } from "node:crypto";
+import jsQR from "jsqr";
 import { createTenants, seedPassword } from "@vps/test-kit";
 import { withClient } from "../../../../ops/db/admin";
 import { urlsFor } from "../../../../ops/db/test-template";
-import { databaseName, databaseUrls, readEnvironment } from "../../../../ops/environment";
+import {
+  databaseName,
+  databaseUrls,
+  readEnvironment,
+  withDatabase,
+} from "../../../../ops/environment";
 
 const environment = readEnvironment();
 const { owner: ownerUrl } = databaseUrls(environment);
 
 /**
  * The tests sign in more often from one address than the limits allow in a minute, so each
- * starts with none counted. The limits have their own tests in server/platform/identity.
+ * starts with none counted. The limits have their own tests in apps/api.
  */
 export const test = base.extend<{ freshLimits: undefined }>({
   freshLimits: [
     // Playwright reads the first parameter, so it has to be this empty pattern.
     async ({}, use) => {
-      await withClient(urlsFor(`${databaseName(ownerUrl)}_e2e`).owner, (owner) =>
-        owner.query("delete from identity.auth_rate_limit"),
+      const name = `${databaseName(ownerUrl)}_e2e`;
+      await withClient(withDatabase(urlsFor(name).admin, name), (admin) =>
+        admin.query(
+          "delete from identity.auth_rate_limit; delete from kernel.rate_limit",
+        ),
       );
       await use(undefined);
     },
@@ -71,6 +80,23 @@ export async function linkFromMail(address: string, page: string): Promise<strin
     expect(link).not.toBe("");
   }).toPass({ timeout: 15_000 });
   return link;
+}
+
+/** What a camera reads in a QR code, from the pixels on the screen. */
+export async function readQrCode(page: Page, code: Locator): Promise<string | undefined> {
+  const image = (await code.screenshot()).toString("base64");
+  const { pixels, width, height } = await page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const context = canvas.getContext("2d");
+    context?.drawImage(bitmap, 0, 0);
+    const read = context?.getImageData(0, 0, bitmap.width, bitmap.height).data ?? [];
+    return { pixels: [...read], width: bitmap.width, height: bitmap.height };
+  }, image);
+  return jsQR(Uint8ClampedArray.from(pixels), width, height, {
+    inversionAttempts: "dontInvert",
+  })?.data;
 }
 
 /** From the sign-up page to being signed in. */

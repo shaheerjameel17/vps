@@ -1,6 +1,6 @@
 // Fictional companies for local work and tests (ARC-008 §2). The same tier always gives the
 // same rows, ids included. A later module adds its tables to `rowsOf`.
-import { scryptSync } from "node:crypto";
+import { randomBytes, scryptSync } from "node:crypto";
 import type { ObjectType, Role } from "@vps/contracts";
 import { deliveryRecords, deliveryRows } from "./seed-delivery";
 import { digest, idOf, publicIdOf } from "./seed-ids";
@@ -70,7 +70,8 @@ const lastNames =
   );
 
 /** Works in both companies, for everything that is about switching between them. */
-const sharedEmail = "both@example.com";
+const sharedEmail = (run: string) =>
+  run ? `both@${run}.example.com` : "both@example.com";
 
 /** One person, active with a login unless told otherwise. */
 export function createPerson(
@@ -95,12 +96,12 @@ export function createPerson(
   };
 }
 
-function createPeople(slug: string, count: number): SeedPerson[] {
+function createPeople(slug: string, count: number, run: string): SeedPerson[] {
   const known: SeedPerson[] = [
     createPerson(slug, "owner", { fullName: "Olive Owner", roles: ["owner"] }),
     createPerson(slug, "admin", { fullName: "Alex Admin", roles: ["admin"] }),
     createPerson(slug, "member", { fullName: "Morgan Member" }),
-    createPerson(slug, "both", { fullName: "Billie Both", email: sharedEmail }),
+    createPerson(slug, "both", { fullName: "Billie Both", email: sharedEmail(run) }),
     createPerson(slug, "suspended", { fullName: "Sasha Suspended", status: "suspended" }),
     createPerson(slug, "former", { fullName: "Frankie Former", status: "removed" }),
     createPerson(slug, "invited", { fullName: "Indy Invited", status: "invited" }),
@@ -115,11 +116,15 @@ function createPeople(slug: string, count: number): SeedPerson[] {
   return [...known, ...others];
 }
 
-/** The two companies of a tier, as data. */
-export function createTenants(tier: Tier): [SeedOrganization, SeedOrganization] {
-  const build = ({ name, ...settings }: (typeof companies)[number]) => {
-    const slug = name.toLowerCase().replace(" ", "-");
-    const people = createPeople(slug, tiers[tier].people);
+/** The two companies of a tier, as data. With the name of a run, two that nobody else has. */
+export function createTenants(
+  tier: Tier,
+  run = "",
+): [SeedOrganization, SeedOrganization] {
+  const build = ({ name: company, ...settings }: (typeof companies)[number]) => {
+    const name = run ? `${company} ${run}` : company;
+    const slug = name.toLowerCase().replaceAll(" ", "-");
+    const people = createPeople(slug, tiers[tier].people, run);
     return {
       id: idOf(`organization ${slug}`),
       workspaceId: idOf(`workspace ${slug}`),
@@ -138,14 +143,20 @@ export function createTenants(tier: Tier): [SeedOrganization, SeedOrganization] 
 }
 
 /** In the form that Better Auth's scrypt check expects. */
-function hashPassword(): string {
-  const salt = digest("seed password").toString("hex").slice(0, 32);
+function hashPassword(password: string): string {
+  const salt =
+    password === seedPassword
+      ? digest("seed password").toString("hex").slice(0, 32)
+      : randomBytes(16).toString("hex");
   const options = { N: 16_384, r: 16, p: 1, maxmem: 64 * 1024 * 1024 };
-  return `${salt}:${scryptSync(seedPassword, salt, 64, options).toString("hex")}`;
+  return `${salt}:${scryptSync(password, salt, 64, options).toString("hex")}`;
 }
 
-function loginRows(organizations: readonly SeedOrganization[]): TableRows {
-  const password = hashPassword();
+function loginRows(
+  organizations: readonly SeedOrganization[],
+  loginPassword: string,
+): TableRows {
+  const password = hashPassword(loginPassword);
   // The organization a first sign-in opens. A person in two of them starts in the first.
   const firstOrganization = new Map(
     organizations
@@ -300,8 +311,9 @@ function rowsOf(organization: SeedOrganization): TableRows {
 export async function seedTenants(
   query: Query,
   tier: Tier,
+  organizations = createTenants(tier),
+  password = seedPassword,
 ): Promise<[SeedOrganization, SeedOrganization]> {
-  const organizations = createTenants(tier);
   const insert = async (tables: TableRows) => {
     for (const [table, rows] of tables) {
       const columns = Object.keys(rows[0] ?? {})
@@ -315,7 +327,7 @@ export async function seedTenants(
     }
   };
   await query("begin");
-  await insert(loginRows(organizations));
+  await insert(loginRows(organizations, password));
   for (const organization of organizations) {
     await query("select set_config('app.org_id', $1, true)", [organization.id]);
     await insert(rowsOf(organization));
