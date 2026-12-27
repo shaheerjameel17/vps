@@ -678,8 +678,9 @@ export function TablePage() {
           "Arrow keys",
           "Move to the next cell in that direction. A disabled row is skipped.",
         ],
+        ["J and K", "Move down and up, as Arrow Down and Arrow Up do."],
         ["Home and End", "Move to the first and the last cell of the row."],
-        ["Space", "Selects or clears the focused row."],
+        ["Space or X", "Selects or clears the focused row."],
         [
           "Shift + Arrow Down or Up",
           "Extends the selected rows from the last one selected.",
@@ -693,7 +694,10 @@ export function TablePage() {
           "Arrow Right from a header, then Enter",
           "Arrow Right from a resizable header goes to its resizer. Enter starts resizing; Arrow Left and Arrow Right change the width by ten pixels; Enter or Escape ends.",
         ],
-        ["Type a letter", "Moves to the next row whose name starts with it."],
+        [
+          "Any other letter",
+          "Is left for the app: a shortcut such as A or S can act on the focused row, which does not move.",
+        ],
       ]}
       accessibility={[
         "The table is a grid with an accessible name. Column headers are columnheader cells; the first column's cells are rowheader cells, so a screen reader says who the row is about.",

@@ -1,6 +1,6 @@
 // List and List row (Linear ENG-006 §5, §6, §8, §13.4, §14, §15, §16 item 1; ADR-013; PLT-69).
 // The list is a React Aria GridList: role="grid", rows with roving focus, arrow keys, Home and
-// End, type-ahead, and a selection model with Space and Shift+click. The row is a GridListItem
+// End, and a selection model with Space and Shift+click. The row is a GridListItem
 // with four slots (leading, title, meta, trailing) and the look is ours.
 //
 // Two states are different things and the row keeps them apart:
@@ -19,6 +19,7 @@ import {
 } from "react-aria-components";
 import type { Key, Selection } from "../types";
 import { CheckboxMark } from "./Checkbox";
+import { useRowKeys } from "./rowKeys";
 import {
   ariaSelection,
   enabledKeysIn,
@@ -57,7 +58,7 @@ export interface ListProps<T extends object> {
 /**
  * The list. It is as wide as its parent, and it scrolls on its own when a height is set on
  * it, which is what makes a sticky `GroupBand` stick. Arrow keys move between rows (across
- * groups), Home and End go to the first and last row, Space toggles the checkbox, Shift+click
+ * groups) and so do J and K, Home and End go to the first and last row, Space and X toggle the checkbox, Shift+click
  * and Shift+Arrow extend the selection, and Enter runs the row's action.
  */
 export function List<T extends object>({
@@ -75,6 +76,7 @@ export function List<T extends object>({
 }: ListProps<T>) {
   const list = useRef<HTMLDivElement>(null);
   const [anchoredKeys, rememberSelection] = useAnchoredSelection(selectedKeys);
+  useRowKeys(list);
   useFocusedRowKey(list, '.vps-list-row[role="row"]', onFocusedKeyChange);
   return (
     <GridList
@@ -97,6 +99,8 @@ export function List<T extends object>({
       // Checking is by the checkbox and Space; a press on the row runs its action (open).
       selectionBehavior="toggle"
       keyboardNavigationBehavior="arrow"
+      // Letters are the row keys' and the app's shortcuts (§23.2).
+      disallowTypeAhead
     >
       {children}
     </GridList>

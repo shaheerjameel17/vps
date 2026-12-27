@@ -57,7 +57,7 @@ function focusedRowKey(event: KeyboardEvent): string | undefined {
 }
 
 /**
- * The list of items. Arrow keys, Home and End, type-ahead and Enter are the List's. On top
+ * The list of items. Arrow keys, J and K, Home and End and Enter are the List's. On top
  * of them, with a row focused: Backspace runs `onDone` and H runs `onSnooze` (PRD-008 §5).
  * A key with a modifier is left alone, and a key does nothing when its handler is not set.
  */

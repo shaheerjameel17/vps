@@ -17,6 +17,7 @@ import {
   useRegistry,
 } from "./board/boardRegistry";
 import { BoardContext, type BoardProps } from "./board/types";
+import { handleRowKeys } from "./rowKeys";
 import { rowKeyFromTarget } from "./selection";
 
 export { BoardCard } from "./board/BoardCard";
@@ -31,7 +32,7 @@ export type {
 } from "./board/types";
 
 /**
- * Columns side by side, scrolling sideways when they do not fit. Up and Down move between the
+ * Columns side by side, scrolling sideways when they do not fit. Up and Down, or K and J, move between the
  * cards of a column, Home and End go to its first and last card, Left and Right move to the
  * nearest card in the next column that has one, and the cards are one tab stop.
  */
@@ -65,6 +66,8 @@ export function Board<T extends object>({
   };
 
   const onKeyDownCapture = (event: KeyboardEvent<HTMLDivElement>) => {
+    // Not from an open menu: its events come up through React, but it is not in the board.
+    if (event.currentTarget.contains(event.target as Node)) handleRowKeys(event);
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     const { target, currentTarget } = event;

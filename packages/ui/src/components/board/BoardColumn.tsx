@@ -119,6 +119,8 @@ export function BoardColumn<T extends object>({
               dependencies={dependencies}
               selectionMode="none"
               keyboardNavigationBehavior="arrow"
+              // Letters are the row keys' and the app's shortcuts (§23.2).
+              disallowTypeAhead
               onAction={board?.onAction && ((key) => board.onAction?.(keyOf(key)))}
               render={(props) => (
                 <div

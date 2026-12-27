@@ -416,11 +416,11 @@ export function ListRowPage() {
           "Moves focus into the list, to the row that had it last, and out of it. The rows are one tab stop.",
         ],
         [
-          "Arrow Down and Arrow Up",
+          "Arrow Down or J, and Arrow Up or K",
           "Move to the next and the previous row, across groups. A collapsed group's rows are skipped; a disabled row is skipped.",
         ],
         ["Home and End", "Move to the first and the last row."],
-        ["Space", "Checks or unchecks the focused row."],
+        ["Space or X", "Checks or unchecks the focused row."],
         [
           "Shift + Arrow Down or Up",
           "Extends the checked rows from the last one checked.",
@@ -430,7 +430,10 @@ export function ListRowPage() {
           "Checks every row from the last one checked to the one clicked.",
         ],
         ["Enter", "Runs the row's action: it opens the row's object."],
-        ["Type a letter", "Moves to the next row whose name starts with it."],
+        [
+          "Any other letter",
+          "Is left for the app: a shortcut such as A or S can act on the focused row, which does not move.",
+        ],
       ]}
       accessibility={[
         "The list is a grid with an accessible name; each row is a row with its own name: the title, then what the glyphs and chips say, such as Reconcile Q3 timesheets, In progress, High priority, Finance, Due 8 Dec, overdue.",

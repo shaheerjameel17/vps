@@ -310,14 +310,15 @@ export function InboxItemPage() {
           "Tab",
           "Moves focus into the list, to the item that had it last, and out of it.",
         ],
-        [
-          "Arrow Down and Arrow Up",
-          "Move to the next and the previous item. J and K are reserved for list navigation by PRD-008 and are not wired here.",
-        ],
+        ["Arrow Down or J, and Arrow Up or K", "Move to the next and the previous item."],
         ["Home and End", "Move to the first and the last item."],
         ["Enter", "Opens the item. It opens the item whether or not it is unread."],
         ["Backspace", "Marks the focused item done (PRD-008 §5)."],
         ["H", "Snoozes the focused item (PRD-008 §5)."],
+        [
+          "Any other letter",
+          "Is left for the app: a shortcut such as A or S can act on the focused item, which does not move.",
+        ],
         [
           "Arrow Right",
           "From the item, moves into its actions; Tab then walks them. Enter or Space presses the focused action.",

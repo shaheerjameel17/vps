@@ -180,7 +180,7 @@ export function BoardColumnPage() {
           "Tab",
           "Moves through each column's menu and add buttons. The cards of the whole board are one tab stop: Tab enters at the card used last and leaves the cards in one press.",
         ],
-        ["Arrow Up and Arrow Down", "Move between the cards of a column."],
+        ["Arrow Up or K, and Arrow Down or J", "Move between the cards of a column."],
         [
           "Arrow Left and Arrow Right",
           "Move to the card nearest in height in the previous or next column that has one. Empty columns are passed over. Mirrored in right-to-left.",

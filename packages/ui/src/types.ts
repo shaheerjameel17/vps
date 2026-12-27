@@ -102,3 +102,10 @@ export type BusinessDate = string & { readonly [businessDate]: true };
  * time that is only a `string`, pass `new Date(text)`.
  */
 export type Instant = Date | number | `${number}-${number}-${number}T${string}`;
+
+/** A day with a reason: a public holiday, a day of leave, or a day over capacity. */
+export interface DayMark {
+  date: BusinessDate;
+  /** Why the day is marked: "Public holiday", "Annual leave", "10 h of 8 h". */
+  label: string;
+}

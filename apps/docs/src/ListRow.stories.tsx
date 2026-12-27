@@ -144,6 +144,18 @@ export const KeyboardWalkthrough: Story = {
     await userEvent.keyboard("{Home}");
     await focused(row(0));
 
+    // J and K move like the arrows, X checks like Space, and an app's letter moves nothing.
+    await userEvent.keyboard("j");
+    await focused(row(1));
+    await userEvent.keyboard("x");
+    await expect(row(1)).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("x");
+    await expect(row(1)).toHaveAttribute("aria-selected", "false");
+    await userEvent.keyboard("s");
+    await expect(row(1)).toHaveFocus();
+    await userEvent.keyboard("k");
+    await focused(row(0));
+
     // Space checks and unchecks the focused row; the count of checked rows follows.
     await expect(selected()).toBe(0);
     await userEvent.keyboard("{ArrowDown}");

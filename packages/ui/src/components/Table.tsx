@@ -42,6 +42,7 @@ import type { ColumnSize, Key, Selection, SortDescriptor } from "../types";
 import { Announcement } from "./Announcement";
 import { CheckboxMark } from "./Checkbox";
 import { loadingText } from "./loadingText";
+import { useRowKeys, withoutTypeAhead } from "./rowKeys";
 import {
   ariaSelection,
   enabledKeysIn,
@@ -197,6 +198,7 @@ export function Table({
   const container = useRef<HTMLDivElement>(null);
   const table = useRef<HTMLTableElement | HTMLDivElement>(null);
   const [anchoredKeys, rememberSelection] = useAnchoredSelection(selectedKeys);
+  useRowKeys(table);
   useFocusedRowKey(table, '.vps-table__body [role="row"]', onFocusedKeyChange);
   useScrollsWhenNeeded(container);
   // React Aria does not pass aria-busy on, so it is set on the grid element itself.
@@ -440,8 +442,8 @@ export interface TableRowProps {
   /** The row's key. It is what `onAction`, `selectedKeys` and `disabledKeys` hold. */
   id: Key;
   /**
-   * What the row is about, in words: "Ayesha Khan". Type-ahead matches it. The row is named
-   * by its row header cell, and the checkbox is named "Select" followed by that name.
+   * What the row is about, in words: "Ayesha Khan". The row is named by its row header cell,
+   * and the checkbox is named "Select" followed by that name.
    */
   textValue: string;
   /** The row's object is open next to the table. Neutral fill, aria-current. */
@@ -468,7 +470,7 @@ export function TableRow({
     <Row
       id={id}
       className="vps-table__row"
-      textValue={textValue}
+      textValue={withoutTypeAhead(textValue)}
       isDisabled={isDisabled}
       onAction={onAction}
       data-current={isCurrent ? "" : undefined}

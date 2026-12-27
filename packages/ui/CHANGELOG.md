@@ -10,6 +10,7 @@ Components and fixes that the prototype asked for (`ENG-006` r25 §23). Every ne
 ### Added
 
 - **`DurationField` `allowsNegative` (`PLT-154`):** takes `-2h` for a change to an amount and shows it as "−2 h". Without it, a negative duration is still an error. `parseDuration` has the same option.
+- **`PlannerGrid` day marks and `onFocusedKeyChange` (`PLT-150`):** `PlannerCell` takes `closedDays` and `overDays`, lists of `{ date, label }` (the new type `DayMark`). A closed day is a bar in its place in the week, and an over day adds the alert icon to a week that is not over as a whole. Both are in the cell's description and in the popover. `onFocusedKeyChange` hears the focused cell's key, or `null`. The legend gains an entry for each mark the grid holds.
 
 ### Changed behaviour
 
@@ -19,6 +20,8 @@ These are the only changes an existing screen can notice without a new prop (§2
 - **`Combobox` (`PLT-149`):** while you type, the first match is highlighted, so Enter picks it. The field shows the chosen item's label however the item was chosen, also when `selectedKey` is set from outside, so `defaultInputValue` is not needed for that any more. Leaving the field with other text in it, or closing the list with Escape, brings the label back, or clears the text when nothing is chosen. Clear and a second Escape still remove the choice.
 - **`DateRangePicker` (`PLT-148`):** typed dates are never swapped. `onChange` runs when both dates are complete and in order, not for a half-typed year, and with `null` when the field is left with a date missing. An end before the start is an error.
 - **`List`, `GroupedList` and `Table` (`PLT-146`):** Shift+click and Shift+Arrow select the whole range when the selection is controlled too, and clearing it from outside works. `GroupedList` had this fault even when it was not controlled.
+- **Row keys (`PLT-132`):** in `List`, `GroupedList`, `Table`, `Board`, `InboxList` and `PlannerGrid`, J and K move like Arrow Down and Arrow Up, and X toggles the selection of the focused row where selection is on. In `PlannerGrid`, X selects the focused cell without opening it. Typing any other letter no longer moves the focus, so an app shortcut can act on the focused row. The keys do nothing in a text field, and menus, `Select` and `Combobox` keep their type-ahead.
+- **`PlannerGrid` unfilled rows (`PLT-150`):** a row of kind `unfilled` shows the hours that are needed ("16 h") in a dashed cell, not a share of capacity in the load colours. The legend says "Unfilled need".
 
 ## 0.3.0 - 2026-12-26
 

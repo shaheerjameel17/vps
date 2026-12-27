@@ -13,6 +13,7 @@ import {
 const lowBandThreshold = 50;
 const highBandThreshold = 90;
 const overBandThreshold = 100;
+const minutesInHour = 60;
 
 let cellRenderListener: ((cellKey: Key) => void) | null = null;
 
@@ -66,6 +67,16 @@ export function totalNavKey(weekId: Key): Key {
  */
 export function formatPlannerHours(minutes: number): string {
   return formatDuration(toWholeMinutes(minutes));
+}
+
+/**
+ * The hours an unfilled row needs, short enough for a week cell: "16 h", "45 m", and "37:30"
+ * when there are hours and minutes.
+ */
+export function formatNeededHours(minutes: number): string {
+  if (minutes <= 0) return "—";
+  const isMixed = minutes > minutesInHour && minutes % minutesInHour !== 0;
+  return formatDuration(minutes, isMixed ? "grid" : "prose");
 }
 
 /** Computes the integer percentage of capacity (`0` when capacity is 0 or input is non-finite). */
