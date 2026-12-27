@@ -70,6 +70,11 @@ function Accept({ token, email }: { token: string; email: string }) {
       }
     }
   }
+  /** The link in the email keeps working; signing in no longer leads here. */
+  function skip(): void {
+    pendingInvitation.forget();
+    startOver("/");
+  }
   return (
     <>
       {error ? <InlineAlert tone="danger" raisedBy="action" description={error} /> : null}
@@ -80,6 +85,9 @@ function Accept({ token, email }: { token: string; email: string }) {
         </Button>
         <Button variant="ghost" onPress={() => void signOut(client)}>
           Use another account
+        </Button>
+        <Button variant="ghost" onPress={skip}>
+          Not now
         </Button>
       </div>
     </>

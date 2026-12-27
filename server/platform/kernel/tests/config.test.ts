@@ -65,6 +65,12 @@ describe("ENG-001 §5 configuration", () => {
     ).toThrow(/https/);
   });
 
+  it("refuses the published example secret outside local", () => {
+    const AUTH_SECRET = "local-only-example-value-not-a-secret";
+    expect(parseConfig({ ...local, AUTH_SECRET }).mode).toBe("local");
+    expect(() => parseConfig({ ...staging, AUTH_SECRET })).toThrow(/AUTH_SECRET/);
+  });
+
   it("takes an OAuth provider only with both of its values", () => {
     expect(() => parseConfig({ ...local, GOOGLE_CLIENT_ID: "id" })).toThrow(/together/);
     expect(parseConfig({ ...local, GOOGLE_CLIENT_ID: "" }).google).toBeUndefined();

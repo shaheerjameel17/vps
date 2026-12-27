@@ -40,19 +40,22 @@ describe("DOM-002 members", () => {
   });
 
   it("LAST_OWNER holds when two Owners are demoted at the same moment", async () => {
+    const first = await product.owner(newEmail());
+    const second = await product.join(first, newEmail(), ["owner"]);
+    const owners = [
+      { visitor: first, personId: await personIdOf(first) },
+      { visitor: second.visitor, personId: second.personId },
+    ] as const;
+    const setRoles = (
+      visitor: Visitor,
+      personId: string,
+      roles: ("owner" | "member")[],
+    ) => visitor.command(tenancy.changeMemberRoles, { personId, roles });
     for (let round = 0; round < 5; round += 1) {
-      const first = await product.owner(newEmail());
-      const second = await product.join(first, newEmail(), ["owner"]);
-      const firstId = await personIdOf(first);
+      const [one, two] = owners;
       const outcomes = await Promise.allSettled([
-        first.command(tenancy.changeMemberRoles, {
-          personId: second.personId,
-          roles: ["member"],
-        }),
-        second.visitor.command(tenancy.changeMemberRoles, {
-          personId: firstId,
-          roles: ["member"],
-        }),
+        setRoles(one.visitor, two.personId, ["member"]),
+        setRoles(two.visitor, one.personId, ["member"]),
       ]);
       expect(outcomes.map(({ status }) => status).sort()).toEqual([
         "fulfilled",
@@ -64,6 +67,10 @@ describe("DOM-002 members", () => {
         first.organizationId,
       );
       expect(row?.owners).toBe(1);
+      // The one who stayed makes the other an Owner again, for the next round.
+      const [stayed, demoted] =
+        outcomes[0].status === "fulfilled" ? [one, two] : [two, one];
+      await setRoles(stayed.visitor, demoted.personId, ["owner"]);
     }
   });
 

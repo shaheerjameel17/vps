@@ -95,11 +95,6 @@ export function createApiClient(options: ApiClientOptions) {
   }
 
   return {
-    /** Forgets the membership seen so far, for an organization switch or a sign-out. */
-    reset(): void {
-      membershipVersion = null;
-    },
-
     /** Signing in and everything around it. The cookie does the rest. */
     async auth<Input extends z.ZodType, Result extends z.ZodType>(
       endpoint: auth.AuthEndpoint<Input, Result>,

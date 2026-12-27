@@ -24,6 +24,15 @@ export const test = base.extend<{ freshLimits: undefined }>({
     },
     { auto: true },
   ],
+  page: async ({ page }, use) => {
+    const refused: string[] = [];
+    page.on("console", (message) => {
+      if (message.text().includes("Content Security Policy"))
+        refused.push(message.text());
+    });
+    await use(page);
+    expect(refused, "what the security policy refused").toEqual([]);
+  },
 });
 export { expect };
 
@@ -107,8 +116,6 @@ const axeSource = readFileSync(
 export async function expectAccessible(page: Page): Promise<void> {
   // A page that is still loading has nothing to check yet.
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
-  // A busy button is read out by a hidden element, which is gone a few seconds later.
-  await expect(page.locator("[data-live-announcer] [role=img]")).toHaveCount(0);
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
@@ -117,9 +124,18 @@ export async function expectAccessible(page: Page): Promise<void> {
       Promise.allSettled(document.getAnimations().map((animation) => animation.finished)),
     );
     await page.evaluate(axeSource);
-    const { violations } = await page.evaluate(() =>
-      (globalThis as unknown as { axe: { run: () => Promise<AxeResult> } }).axe.run(),
-    );
+    const { violations } = await page.evaluate(async () => {
+      const { axe } = globalThis as unknown as { axe: { run: () => Promise<AxeResult> } };
+      // React Aria reads a busy button out with a hidden element that names it, and removes
+      // it a few seconds later. By then the button is often gone, so wait for both to be.
+      const isAnnouncing = () =>
+        document.querySelector("[data-live-announcer] [role=img]") !== null;
+      for (;;) {
+        while (isAnnouncing()) await new Promise((resolve) => setTimeout(resolve, 100));
+        const result = await axe.run();
+        if (!isAnnouncing()) return result;
+      }
+    });
     expect(
       violations.map(
         ({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html).join(" ")}`,

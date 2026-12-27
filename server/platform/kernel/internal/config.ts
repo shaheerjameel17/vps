@@ -66,6 +66,10 @@ export function parseConfig(env: Record<string, unknown>): Config {
   if (!isDevelopment && !value.VPS_BASE_URL.startsWith("https://")) {
     throw new ConfigError("Invalid configuration. VPS_BASE_URL: must use https");
   }
+  // The example value is public, so whoever knows it could sign cookies.
+  if (!isDevelopment && value.AUTH_SECRET.startsWith("local-only")) {
+    throw new ConfigError("Invalid configuration. AUTH_SECRET: is the example value");
+  }
   return {
     mode: value.VPS_ENV,
     baseUrl: value.VPS_BASE_URL,

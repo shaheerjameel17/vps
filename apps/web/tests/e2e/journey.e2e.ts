@@ -14,6 +14,7 @@ import {
 const rowOf = (page: Page, person: string) => page.getByRole("row", { name: person });
 
 test("PLT-165 sign up, create a company, invite, change a role, switch, lose access", async ({
+  page,
   browser,
 }) => {
   test.setTimeout(120_000);
@@ -22,7 +23,7 @@ test("PLT-165 sign up, create a company, invite, change a role, switch, lose acc
   const company = "Juniper Works";
 
   // The first person signs up and creates a company.
-  const owner = await newPage(browser);
+  const owner = page;
   await owner.goto("/");
   await expect(owner).toHaveURL("/sign-in");
   await expectAccessible(owner);
@@ -51,12 +52,17 @@ test("PLT-165 sign up, create a company, invite, change a role, switch, lose acc
 
   // That person opens the link in the email, signs up and joins.
   const member = await newPage(browser);
-  await member.goto(await linkFromMail(memberEmail, "invitation"));
+  const invitationLink = await linkFromMail(memberEmail, "invitation");
+  await member.goto(invitationLink);
   await expectAccessible(member);
   await member.getByRole("link", { name: "Create your account" }).click();
   await signUp(member, "Sam Stone", memberEmail);
   await expect(member).toHaveURL("/invitation");
   await expectAccessible(member);
+  // Joining can wait: the link still works afterwards.
+  await member.getByRole("button", { name: "Not now" }).click();
+  await expect(member).toHaveURL("/organizations");
+  await member.goto(invitationLink);
   await member.getByRole("button", { name: "Join the organization" }).click();
   await expect(member).toHaveURL(/\/m\/\w{17}$/);
   await expect(member.getByRole("heading", { level: 1 })).toContainText("Sam Stone");
