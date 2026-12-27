@@ -228,7 +228,7 @@
             }
           },
           "422": {
-            "description": "INVITATION_INVALID, INVITATION_EMAIL_MISMATCH, EMAIL_NOT_VERIFIED",
+            "description": "INVITATION_INVALID, INVITATION_EMAIL_MISMATCH, EMAIL_NOT_VERIFIED, ALREADY_MEMBER",
             "content": {
               "application/json": {
                 "schema": {

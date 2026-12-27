@@ -1,9 +1,10 @@
 import { scryptSync } from "node:crypto";
-import { ApiError } from "@vps/api-client";
-import { auth, type ErrorCode } from "@vps/contracts";
+import type { ApiError } from "@vps/api-client";
+import { auth } from "@vps/contracts";
 import { exportUser } from "@vps/server-platform/identity";
 import { totpCode } from "@vps/test-kit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { refuses } from "./support/expect";
 import { password, startProduct, type Product, type Visitor } from "./support/product";
 
 let product: Product;
@@ -29,15 +30,6 @@ const sessionOf = (visitor: Visitor) =>
       }),
     );
 type AnyEndpoint = Parameters<Visitor["auth"]>[0];
-const refuses = async (work: Promise<unknown>, code: ErrorCode, reason?: string) => {
-  const error = await work.then(
-    () => undefined,
-    (thrown: unknown) => thrown,
-  );
-  expect(error).toBeInstanceOf(ApiError);
-  expect(error).toMatchObject({ code, ...(reason ? { details: { reason } } : {}) });
-};
-
 describe("PLT-161 email and password", () => {
   it("signs up, verifies the address and signs in", async () => {
     const email = newEmail();
@@ -47,7 +39,7 @@ describe("PLT-161 email and password", () => {
     await refuses(
       visitor.auth(auth.signIn, { email, password }),
       "AUTHENTICATION_FAILED",
-      "EMAIL_NOT_VERIFIED",
+      { reason: "EMAIL_NOT_VERIFIED" },
     );
     await product.settled();
     await visitor.auth(auth.verifyEmail, { token: product.mailbox.token(email) });
@@ -59,7 +51,7 @@ describe("PLT-161 email and password", () => {
 
   it("DOM-002 §2 creates the User row at the first sign-in, once", async () => {
     const email = newEmail();
-    const visitor = await product.signedIn(email, "Grace Example");
+    const visitor = product.visitor();
     const rows = () =>
       product.database.query(
         "owner",
@@ -67,8 +59,15 @@ describe("PLT-161 email and password", () => {
          from identity."user" where email = $1`,
         [email],
       );
+    await visitor.auth(auth.signUp, { name: "Grace Example", email, password });
+    await product.settled();
+    await visitor.auth(auth.verifyEmail, { token: product.mailbox.token(email) });
     expect(await rows()).toEqual([]);
-    const sessions = await Promise.all([sessionOf(visitor), sessionOf(visitor)]);
+    const signIn = async (browser: typeof visitor) => {
+      await browser.auth(auth.signIn, { email, password });
+      return sessionOf(browser);
+    };
+    const sessions = await Promise.all([signIn(visitor), signIn(product.visitor())]);
     expect(sessions[0]?.userId).toBe(sessions[1]?.userId);
     expect(await rows()).toEqual([
       { display_name: "Grace Example", status: "active", linked: true },
@@ -119,12 +118,12 @@ describe("PLT-161 email and password", () => {
     await refuses(
       product.visitor().auth(auth.resetPassword, { token, newPassword }),
       "AUTHENTICATION_FAILED",
-      "INVALID_TOKEN",
+      { reason: "INVALID_TOKEN" },
     );
     await refuses(
       visitor.auth(auth.signIn, { email, password }),
       "AUTHENTICATION_FAILED",
-      "INVALID_EMAIL_OR_PASSWORD",
+      { reason: "INVALID_EMAIL_OR_PASSWORD" },
     );
     await visitor.auth(auth.signIn, { email, password: newPassword });
   });
@@ -242,7 +241,7 @@ describe("PLT-161 two-factor", () => {
     await refuses(
       visitor.auth(auth.enableTwoFactor, { password: "not the password" }),
       "AUTHENTICATION_FAILED",
-      "INVALID_PASSWORD",
+      { reason: "INVALID_PASSWORD" },
     );
     const { totpURI, backupCodes } = await visitor.auth(auth.enableTwoFactor, {
       password,
@@ -261,7 +260,7 @@ describe("PLT-161 two-factor", () => {
     await refuses(
       withApp.auth(auth.verifyTotp, { code: "000000" }),
       "AUTHENTICATION_FAILED",
-      "INVALID_CODE",
+      { reason: "INVALID_CODE" },
     );
     await withApp.auth(auth.verifyTotp, { code: totpCode(totpURI) });
     expect(await sessionOf(withApp)).not.toBeNull();

@@ -113,7 +113,12 @@ export const acceptInvitation = defineCommand({
   access: "signed-in",
   input: z.strictObject({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }),
   result: z.strictObject({ organizationId: z.uuid() }),
-  errors: ["INVITATION_INVALID", "INVITATION_EMAIL_MISMATCH", "EMAIL_NOT_VERIFIED"],
+  errors: [
+    "INVITATION_INVALID",
+    "INVITATION_EMAIL_MISMATCH",
+    "EMAIL_NOT_VERIFIED",
+    "ALREADY_MEMBER",
+  ],
   invalidates: ["me"],
   optimistic: false,
 });

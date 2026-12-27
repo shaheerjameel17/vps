@@ -22,6 +22,7 @@ export {
   type LogEntry,
   type Logger,
 } from "../internal/logger";
+export { pageBy, type PageRequest } from "../internal/page";
 export {
   executeCommand,
   executeQuery,

@@ -1,31 +1,32 @@
+import { sql } from "kysely";
 import { newUuid, type Database, type UnitOfWork } from "../../kernel/public";
 import type { DB } from "../db/types";
 
-type AuthUser = { id: string; email: string; name: string };
-
-/** Our own row for a login, made at the first sign-in (DOM-002 §2). */
-export async function readUser(database: Database, authUser: AuthUser) {
-  const find = () =>
-    database
-      .unscoped<DB>()
-      .selectFrom("identity.user")
-      .select(["id", "status", "lastOrganizationId"])
-      .where("authSubject", "=", authUser.id);
-  const existing = await find().executeTakeFirst();
-  if (existing) return existing;
+/** Our own row for a login, made when its first session starts (DOM-002 §2). */
+export async function ensureUser(database: Database, authUserId: string): Promise<void> {
   await database
     .unscoped<DB>()
     .insertInto("identity.user")
-    .values({
-      id: newUuid(),
-      authSubject: authUser.id,
-      email: authUser.email,
-      displayName: authUser.name,
-    })
-    // Two requests can be the first one.
-    .onConflict((conflict) => conflict.column("authSubject").doNothing())
+    .columns(["id", "authSubject", "email", "displayName"])
+    .expression((tables) =>
+      tables
+        .selectFrom("identity.authUser")
+        .select([sql<string>`${newUuid()}::uuid`.as("id"), "id as authSubject"])
+        .select(["email", "name"])
+        .where("id", "=", authUserId),
+    )
+    // Two sessions can be the first one. Both the login and its address are unique.
+    .onConflict((conflict) => conflict.doNothing())
     .execute();
-  return find().executeTakeFirstOrThrow();
+}
+
+export function readUser(database: Database, authUserId: string) {
+  return database
+    .unscoped<DB>()
+    .selectFrom("identity.user")
+    .select(["id", "status", "lastOrganizationId"])
+    .where("authSubject", "=", authUserId)
+    .executeTakeFirstOrThrow();
 }
 
 export type UserProfile = {
@@ -59,13 +60,14 @@ export async function setActiveOrganization(
   sessionId: string,
   organizationId: string,
 ): Promise<void> {
-  const tables = unitOfWork.tables<DB>();
-  await tables
-    .updateTable("identity.authSession")
-    .set({ activeOrganizationId: organizationId })
-    .where("id", "=", sessionId)
-    .execute();
-  await tables
+  await unitOfWork
+    .tables<DB>()
+    .with("session", (tables) =>
+      tables
+        .updateTable("identity.authSession")
+        .set({ activeOrganizationId: organizationId })
+        .where("id", "=", sessionId),
+    )
     .updateTable("identity.user")
     .set({ lastOrganizationId: organizationId })
     .where("id", "=", unitOfWork.userId)

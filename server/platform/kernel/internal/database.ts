@@ -36,7 +36,7 @@ export interface Database {
   ): Promise<Result>;
   /** Outside any tenant context, so it sees no tenant row. For sign-in and job claiming. */
   unscoped<Tables>(): Kysely<Tables>;
-  /** SQL statements sent so far (ARC-003 §5). */
+  /** SQL statements sent so far, without begin and commit (ARC-003 §5). */
   readonly statementCount: number;
   close(): Promise<void>;
 }
@@ -70,8 +70,8 @@ export function openDatabase(connectionString: string): Database {
   const kysely = new Kysely<unknown>({
     dialect: new PostgresDialect({ pool }),
     plugins: [new CamelCasePlugin({ maintainNestedObjectKeys: true })],
-    log: () => {
-      statementCount += 1;
+    log: ({ query }) => {
+      if (query.sql !== "begin" && query.sql !== "commit") statementCount += 1;
     },
   });
   return {

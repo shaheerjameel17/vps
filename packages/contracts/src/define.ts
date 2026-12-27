@@ -18,12 +18,13 @@ export type CommandDefinition<
   Name extends string = string,
   Input extends z.ZodObject = z.ZodObject,
   Result extends z.ZodType = z.ZodType,
+  RunsIn extends Scope = Scope,
 > = {
   kind: "command";
   /** `{module}.{commandName}`, as in the URL (ARC-003 §4). */
   name: Name;
   summary: string;
-  scope: Scope;
+  scope: RunsIn;
   access: Access;
   /** Always a strict object: an unknown field is refused (DOM-009 A6). */
   input: Input;
@@ -40,13 +41,14 @@ export type QueryDefinition<
   Key extends QueryKey = QueryKey,
   Input extends z.ZodObject = z.ZodObject,
   Result extends z.ZodType = z.ZodType,
+  RunsIn extends Scope = Scope,
 > = {
   kind: "query";
   key: Key;
   /** `/v1/...`; a `{name}` part is a field of the input. The other fields go in the query. */
   path: `/v1/${string}`;
   summary: string;
-  scope: Scope;
+  scope: RunsIn;
   access: Access;
   input: Input;
   result: Result;
@@ -60,9 +62,10 @@ export function defineCommand<
   const Name extends `${string}.${string}`,
   Input extends z.ZodObject,
   Result extends z.ZodType,
+  const RunsIn extends Scope,
 >(
-  definition: Omit<CommandDefinition<Name, Input, Result>, "kind">,
-): CommandDefinition<Name, Input, Result> {
+  definition: Omit<CommandDefinition<Name, Input, Result, RunsIn>, "kind">,
+): CommandDefinition<Name, Input, Result, RunsIn> {
   return { kind: "command", ...definition };
 }
 
@@ -70,9 +73,10 @@ export function defineQuery<
   const Key extends QueryKey,
   Input extends z.ZodObject,
   Result extends z.ZodType,
+  const RunsIn extends Scope,
 >(
-  definition: Omit<QueryDefinition<Key, Input, Result>, "kind">,
-): QueryDefinition<Key, Input, Result> {
+  definition: Omit<QueryDefinition<Key, Input, Result, RunsIn>, "kind">,
+): QueryDefinition<Key, Input, Result, RunsIn> {
   return { kind: "query", ...definition };
 }
 

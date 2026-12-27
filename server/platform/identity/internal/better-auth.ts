@@ -14,7 +14,7 @@ import {
 import type { DB } from "../db/types";
 import { queueMail, type MailKind } from "./mail";
 import type { AuthProvider } from "./provider";
-import { listSessions, readUser, revokeSession } from "./users";
+import { ensureUser, listSessions, readUser, revokeSession } from "./users";
 
 export const authPath = "/v1/auth";
 const day = 24 * 60 * 60;
@@ -39,7 +39,7 @@ export function createBetterAuthProvider(request: AuthRequest): AuthProvider {
   async function getSession(headers: Headers): Promise<Session | null> {
     const found = await instance.api.getSession({ headers });
     if (!found) return null;
-    const user = await readUser(database, found.user);
+    const user = await readUser(database, found.user.id);
     if (user.status !== "active") return null;
     return {
       id: found.session.id,
@@ -155,6 +155,11 @@ function createInstance(request: AuthRequest) {
       transaction: true,
     },
     user: { modelName: "auth_user" },
+    databaseHooks: {
+      session: {
+        create: { after: ({ userId }) => ensureUser(database, userId) },
+      },
+    },
     session: {
       modelName: "auth_session",
       additionalFields: {

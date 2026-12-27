@@ -1,0 +1,41 @@
+// PLT-160: every command and query has a schema, a capability, a handler and a test.
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { capabilities, commands, queries } from "@vps/contracts";
+import { describe, expect, it } from "vitest";
+import { moduleCommands, moduleQueries } from "../src/modules";
+
+const tests = readdirSync(import.meta.dirname)
+  .filter((name) => name.endsWith("test.ts") && name !== "architecture.test.ts")
+  .map((name) => readFileSync(join(import.meta.dirname, name), "utf8"))
+  .join("\n");
+
+describe("ARC-003 the contracts and the handlers", () => {
+  it("match one to one", () => {
+    expect(moduleCommands.map(({ definition }) => definition).sort(byName)).toEqual(
+      [...commands].sort(byName),
+    );
+    expect(moduleQueries.map(({ definition }) => definition).sort(byName)).toEqual(
+      [...queries].sort(byName),
+    );
+  });
+
+  it.each([...commands, ...queries])(
+    "$name$key names who may use it and is tested",
+    (entry) => {
+      expect([...capabilities, "member", "signed-in"]).toContain(entry.access);
+      // "Signed in" is enough only before an organization is active.
+      if (entry.access === "signed-in") expect(entry.scope).toBe("user");
+      const [, name] = entry.kind === "command" ? entry.name.split(".") : ["", entry.key];
+      expect(tests).toMatch(new RegExp(`\\btenancy\\.${name}\\b`));
+    },
+  );
+});
+
+function byName(
+  a: { name: string } | { key: string },
+  b: { name: string } | { key: string },
+): number {
+  const name = (entry: typeof a) => ("name" in entry ? entry.name : entry.key);
+  return name(a).localeCompare(name(b));
+}
