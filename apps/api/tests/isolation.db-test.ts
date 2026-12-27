@@ -73,7 +73,7 @@ describe("DOM-009 §6 one company", () => {
     it("no table lets a row be changed, moved or added in another company", async () => {
       const { tables, mine, theirs, theirRows, product } = tenants;
       const before = await theirRows();
-      for (const { name, key, updatable } of tables) {
+      for (const { name, key, updatable, insertable } of tables) {
         if (updatable) {
           await product.database.query(
             "app",
@@ -91,7 +91,7 @@ describe("DOM-009 §6 one company", () => {
         await expect(
           product.database.query("app", inside(copy, mine.id)),
           name,
-        ).rejects.toThrow(/row-level security/);
+        ).rejects.toThrow(insertable ? /row-level security/ : /permission denied/);
       }
       expect(await theirRows()).toEqual(before);
     });
@@ -126,18 +126,21 @@ describe("DOM-009 §6 one company", () => {
   it("DOM-009-A4 every endpoint refuses at once what a lost role allowed", async () => {
     const { product, mine, attacker } = tenants;
     const admin = await product.seeded(mine, "Alex Admin");
-    const member = {
+    const asRole = (role: "admin" | "member") => ({
       userId: "x",
       membership: {
         organizationId: mine.id,
         personId: "x",
-        roles: ["member" as const],
+        roles: [role],
         version: 1,
       },
-    };
+    });
     const lost = inOrganization.filter(
       ({ access }) =>
-        access !== "member" && access !== "signed-in" && !holds(member, access),
+        access !== "member" &&
+        access !== "signed-in" &&
+        holds(asRole("admin"), access) &&
+        !holds(asRole("member"), access),
     );
     expect(lost.length).toBeGreaterThan(5);
     const attempt = (endpoint: Endpoint) =>

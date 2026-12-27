@@ -237,7 +237,7 @@ const person = handleQuery(
       .execute();
     return {
       ...toView(row),
-      today: await todayOf(unitOfWork, patterns, clock.now()),
+      today: await todayWith(unitOfWork, patterns, clock.now()),
       workingPatterns: patterns,
       holidayCalendars: calendars,
       timeOff: timeOff.map((entry) => ({ ...entry, status: entry.status as "pending" })),
@@ -246,7 +246,7 @@ const person = handleQuery(
 );
 
 /** Today in the time zone of the pattern that holds now, or else the workspace's own. */
-async function todayOf(
+async function todayWith(
   unitOfWork: UnitOfWork,
   patterns: readonly { effectiveFrom: BusinessDate; timeZone: string }[],
   now: Date,
@@ -259,6 +259,23 @@ async function todayOf(
     current?.timeZone ??
     (await organizationSettings(unitOfWork)).schedulingTimezoneDefault;
   return dateIn(timeZone, now);
+}
+
+/** Today where a person works, for dates that are theirs (DOM-006 §3). */
+export async function todayOf(
+  unitOfWork: UnitOfWork,
+  personId: string,
+  now: Date,
+): Promise<BusinessDate> {
+  const patterns = await unitOfWork
+    .tables<Tables>()
+    .selectFrom("people.workingPattern")
+    .select(["effectiveFrom", "timezone as timeZone"])
+    .where("orgId", "=", unitOfWork.organizationId)
+    .where("personId", "=", personId)
+    .orderBy("effectiveFrom", "desc")
+    .execute();
+  return todayWith(unitOfWork, patterns, now);
 }
 
 export const directoryQueries = [directory, person];

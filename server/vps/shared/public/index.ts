@@ -1,5 +1,25 @@
 // Small helpers that the command handlers of every VPS module need in the same form.
-import { AppError, violates, type AuditChanges } from "@vps/server-platform/kernel";
+import type { Capability } from "@vps/contracts";
+import { can } from "@vps/server-platform/authz";
+import {
+  AppError,
+  violates,
+  type AuditChanges,
+  type MemberActor,
+  type UnitOfWork,
+} from "@vps/server-platform/kernel";
+
+/**
+ * Asks for the capability on the whole organization. The refusal comes before any record is
+ * looked up, and so tells nothing about one.
+ */
+export function requireEverywhere(
+  actor: MemberActor,
+  capability: Capability,
+  { organizationId }: UnitOfWork,
+): void {
+  if (!can(actor, capability, { organizationId })) throw new AppError("FORBIDDEN");
+}
 
 /**
  * Creates a record under the id the client chose. A taken id gives the same answer whoever

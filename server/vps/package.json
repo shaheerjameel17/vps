@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./people": "./people/public/index.ts"
+    "./clients": "./clients/public/index.ts",
+    "./delivery": "./delivery/public/index.ts",
+    "./people": "./people/public/index.ts",
+    "./staffing": "./staffing/public/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

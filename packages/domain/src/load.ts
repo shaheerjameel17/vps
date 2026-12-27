@@ -30,6 +30,41 @@ export function hasCapacity(effort: Effort, capacity: DailyMinutes): boolean {
   return capacityOver(effort, capacity).some(([, minutes]) => minutes > 0);
 }
 
+/**
+ * The part of the effort inside a window. Its days hold the same minutes as before. Only a
+ * total stays as it is, because it is spread over all of its dates.
+ */
+export function within<Work extends Effort>(
+  effort: Work,
+  startDate: BusinessDate,
+  endDate: BusinessDate,
+): Work {
+  if (effort.mode === "total_minutes") return effort;
+  return {
+    ...effort,
+    startDate: effort.startDate > startDate ? effort.startDate : startDate,
+    endDate: effort.endDate < endDate ? effort.endDate : endDate,
+  };
+}
+
+/**
+ * The effort when it ends earlier: the days until then keep their minutes, so a total loses
+ * what was planned later. `null` when nothing is left.
+ */
+export function endingOn(
+  effort: Effort,
+  lastDay: BusinessDate,
+  capacity: DailyMinutes,
+): Effort | null {
+  if (effort.startDate > lastDay) return null;
+  if (effort.endDate <= lastDay) return effort;
+  if (effort.mode !== "total_minutes") return { ...effort, endDate: lastDay };
+  const value = Object.entries(dailyLoad(effort, capacity))
+    .filter(([date]) => date <= lastDay)
+    .reduce((sum, [, minutes]) => sum + minutes, 0);
+  return value === 0 ? null : { ...effort, endDate: lastDay, value };
+}
+
 export function capacityOver(
   { startDate, endDate }: Effort,
   capacity: DailyMinutes,

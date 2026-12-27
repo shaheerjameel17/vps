@@ -24,7 +24,14 @@ export {
   type WorkCalendar,
   type WorkingPattern,
 } from "./capacity";
-export { dailyLoad, hasCapacity, type Effort, type EffortMode } from "./load";
+export {
+  dailyLoad,
+  endingOn,
+  hasCapacity,
+  within,
+  type Effort,
+  type EffortMode,
+} from "./load";
 export {
   conflictsIn,
   dailyMeasures,

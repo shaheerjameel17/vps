@@ -46,13 +46,20 @@ const tenantTables = `
   select format('%I.%I', n.nspname, c.relname) as name,
     case when c.oid = 'tenancy.organization'::regclass then 'id' else 'org_id' end as key,
     has_table_privilege('vps_app', c.oid, 'select') as readable,
-    has_table_privilege('vps_app', c.oid, 'update') as updatable
+    has_table_privilege('vps_app', c.oid, 'update') as updatable,
+    has_table_privilege('vps_app', c.oid, 'insert') as insertable
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where c.relkind in ('r', 'p') and (c.oid = 'tenancy.organization'::regclass or exists (
     select 1 from pg_attribute a
     where a.attrelid = c.oid and a.attname = 'org_id' and not a.attisdropped))
   order by 1`;
-type TenantTable = { name: string; key: string; readable: boolean; updatable: boolean };
+type TenantTable = {
+  name: string;
+  key: string;
+  readable: boolean;
+  updatable: boolean;
+  insertable: boolean;
+};
 
 export async function startTenants() {
   const product = await startProduct();

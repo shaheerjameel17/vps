@@ -1,9 +1,12 @@
+import * as clients from "./clients";
 import type { CommandDefinition, QueryDefinition } from "./define";
+import * as delivery from "./delivery";
 import * as people from "./people";
+import * as staffing from "./staffing";
 import * as tenancy from "./tenancy";
 
 /** The modules of the product, by the name they have in code. */
-export const modules = { tenancy, people };
+export const modules = { tenancy, people, clients, delivery, staffing };
 
 const definitions = Object.values(modules)
   .flatMap((module) => Object.values(module) as unknown[])

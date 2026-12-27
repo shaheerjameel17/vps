@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { convertEffort, dailyLoad, hasCapacity, type Effort } from "../src/index";
+import {
+  convertEffort,
+  dailyLoad,
+  endingOn,
+  hasCapacity,
+  within,
+  type Effort,
+} from "../src/index";
 import { capacityOf, fiveDays, sum, week } from "./support";
 
 const effort = (mode: Effort["mode"], value: number): Effort => ({
@@ -84,4 +91,35 @@ describe("changing the mode of an allocation", () => {
     const weekend = { ...effort("percent", 5000), startDate: "2026-11-07" };
     expect(convertEffort(weekend, "minutes_per_day", capacity)).toBeNull();
   });
+});
+
+describe("an allocation that ends earlier", () => {
+  const capacity = capacityOf();
+  it("keeps the minutes of the days until then", () => {
+    expect(endingOn(effort("percent", 5000), "2026-11-03", capacity)).toEqual({
+      ...effort("percent", 5000),
+      endDate: "2026-11-03",
+    });
+    // 333, 333 and 334 before: the total loses the last of them.
+    const ended = endingOn(effort("total_minutes", 1000), "2026-11-04", capacity);
+    expect(ended).toMatchObject({ endDate: "2026-11-04", value: 666 });
+  });
+
+  it("is nothing when it would end before its first minute", () => {
+    expect(endingOn(effort("percent", 5000), "2026-11-01", capacity)).toBeNull();
+    const late = { ...effort("total_minutes", 480), startDate: "2026-11-04" };
+    expect(endingOn(late, "2026-11-04", capacity)).toBeNull();
+  });
+
+  it("stays as it is when it ends before that day anyway", () => {
+    const work = effort("total_minutes", 1000);
+    expect(endingOn(work, week.endDate, capacity)).toBe(work);
+  });
+});
+
+it("only a total has to be spread over all of its dates", () => {
+  const cut = (mode: Effort["mode"]) =>
+    within(effort(mode, 480), "2026-11-03", "2026-11-04").startDate;
+  expect(cut("percent")).toBe("2026-11-03");
+  expect(cut("total_minutes")).toBe(week.startDate);
 });

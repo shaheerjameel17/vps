@@ -65,6 +65,16 @@ export const queryKeys = [
   "capacity",
   "roles",
   "holidayCalendars",
+  "clients",
+  "client",
+  "projects",
+  "project",
+  "projectConsequences",
+  "projectStaffing",
+  "planner",
+  "unfilledNeeds",
+  "allocations",
+  "allocationPreview",
 ] as const;
 export type QueryKey = (typeof queryKeys)[number];
 
@@ -89,6 +99,11 @@ export function defineQuery<
 ): QueryDefinition<Key, Input, Result, RunsIn> {
   return { kind: "query", ...definition };
 }
+
+/** For an edit: the id and the version, and at least one field besides. */
+export const atLeast = (count: number) => (input: Record<string, unknown>) =>
+  Object.values(input).filter((value) => value !== undefined).length >= count;
+export const changeSomething = "Change at least one field.";
 
 /** The dates of a window, both ends included; at most a year and a day, so one answer stays small. */
 export const windowFields = { startDate: dateField, endDate: dateField };
@@ -117,6 +132,17 @@ export function sortField<const Field extends string>(
 export function page<Item extends z.ZodType>(item: Item) {
   return z.strictObject({ items: z.array(item), nextCursor: z.string().nullable() });
 }
+
+/** Dated work that a change of a person or a project touches. */
+export const affectedWork = z.strictObject({
+  kind: z.enum(["allocation", "task"]),
+  id: z.uuid(),
+  /** What tells it apart where it is listed: the project, the person or the task. */
+  label: z.string(),
+  startDate: z.string().nullable(),
+  endDate: z.string().nullable(),
+});
+export type AffectedWork = z.infer<typeof affectedWork>;
 
 export const warningSchema = z.strictObject({
   code: z.string(),

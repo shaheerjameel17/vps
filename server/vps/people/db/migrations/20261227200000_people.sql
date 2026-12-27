@@ -132,3 +132,10 @@ create policy tenant on people.time_off using (org_id = (select kernel.current_o
 grant select, insert, update on
   people.role, people.resource_profile, people.working_pattern, people.holiday_calendar,
   people.holiday, people.calendar_assignment, people.time_off to vps_app;
+
+-- What other modules may join on (ARC-003 §3), with the rights and policies of who asks.
+create view people.role_directory with (security_invoker = true) as
+  select org_id, id, name from people.role;
+create view people.resource_directory with (security_invoker = true) as
+  select org_id, id, primary_role_id from people.resource_profile;
+grant select on people.role_directory, people.resource_directory to vps_app;

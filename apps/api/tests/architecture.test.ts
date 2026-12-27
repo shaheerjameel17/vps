@@ -5,8 +5,8 @@ import { capabilities, commands, modules, queries } from "@vps/contracts";
 import { describe, expect, it } from "vitest";
 import { moduleCommands, moduleQueries } from "../src/modules";
 
-const tests = readdirSync(import.meta.dirname)
-  .filter((name) => name.endsWith("test.ts") && name !== "architecture.test.ts")
+const tests = [...readdirSync(import.meta.dirname), "support/work.ts"]
+  .filter((name) => name.endsWith(".ts") && name !== "architecture.test.ts")
   .map((name) => readFileSync(join(import.meta.dirname, name), "utf8"))
   .join("\n");
 

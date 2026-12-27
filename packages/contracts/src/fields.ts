@@ -2,7 +2,16 @@ import { z } from "zod";
 
 /** The kinds of record a request can point at by id. */
 export type ObjectType =
-  "organization" | "person" | "role" | "workingPattern" | "holidayCalendar" | "timeOff";
+  | "organization"
+  | "person"
+  | "role"
+  | "workingPattern"
+  | "holidayCalendar"
+  | "timeOff"
+  | "client"
+  | "project"
+  | "staffingDemand"
+  | "allocation";
 
 /**
  * What an id field means. The isolation suite reads this to try another organization's ids on
@@ -33,6 +42,19 @@ export function publicId(object: ObjectType) {
 }
 
 export const nameField = z.string().trim().min(1).max(120);
+/**
+ * The short code of a client or project. Records are called "{code}-{number}" or
+ * "{code}-D{number}" (PRD-008 §7), so a code never ends like that itself.
+ */
+export const codeField = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .max(16)
+  .regex(
+    /^(?!.*-D?\d+$)[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$/,
+    "Use letters, digits and dashes, starting with a letter, such as ACME-WEB.",
+  );
 export const emailField = z.string().trim().toLowerCase().pipe(z.email().max(254));
 export const dateField = z.iso.date();
 /** The record that an edit was based on (DOM-010 §5). An older one is a VERSION_CONFLICT. */

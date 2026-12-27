@@ -61,6 +61,13 @@ const candidates: readonly unknown[] = [
   [480, 480, 480, 480, 480, 0, 0],
   1,
   true,
+  { reason: "Example" },
+  {
+    startDate: "2027-01-05",
+    endDate: "2027-01-05",
+    mode: "minutes_per_day",
+    value: 1,
+  },
 ];
 
 /**

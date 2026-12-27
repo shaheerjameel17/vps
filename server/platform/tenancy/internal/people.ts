@@ -1,4 +1,4 @@
-import { tenancy } from "@vps/contracts";
+import { tenancy, type AffectedWork } from "@vps/contracts";
 import { sql } from "kysely";
 import { z } from "zod";
 import { can } from "../../authz/public";
@@ -105,11 +105,6 @@ const endAccess = {
   payload: z.strictObject({ endDate: z.iso.date() }),
 } satisfies JobDefinition;
 
-/** Work that a person is still planned on after their last day (I-ID-5). */
-export type AffectedWork = z.output<
-  typeof tenancy.deactivatePerson.result
->["affected"][number];
-
 /** What the product supplies, because this module may not import it (ENG-001 §2). */
 export type TenancyPorts = {
   /** Reads only. Whoever plans the work decides what happens to it. */
@@ -137,7 +132,12 @@ const createDeactivatePerson = ({ findWorkAfter }: TenancyPorts) =>
         .tables<DB>()
         .updateTable("tenancy.person")
         .from("tenancy.organization")
-        .set({ endDate })
+        .set({
+          endDate,
+          status: sql`case when (${endDate}::date + 1)::timestamp
+            at time zone reporting_timezone <= ${clock.now()}
+            then 'inactive' else tenancy.person.status end`,
+        })
         .whereRef("tenancy.organization.id", "=", "tenancy.person.orgId")
         .where("tenancy.person.orgId", "=", unitOfWork.organizationId)
         .where("tenancy.person.id", "=", personId)
@@ -153,7 +153,7 @@ const createDeactivatePerson = ({ findWorkAfter }: TenancyPorts) =>
       if (!person) throw await missingOrTooEarly(unitOfWork, personId);
       if (person.ends <= clock.now()) {
         if (invited.length > 0) await withdrawInvitation(unitOfWork, personId);
-        await endMembership(unitOfWork, personId, member);
+        await endMembership(unitOfWork, member);
       } else {
         await enqueue(unitOfWork, endAccess, {
           aggregateId: personId,
@@ -189,21 +189,13 @@ async function missingOrTooEarly(
 }
 
 /**
- * The person stays in the records; only their access ends (I-ID-6). The caller withdraws an
- * open invitation.
+ * The person stays in the records, as inactive; only their access ends (I-ID-6). The caller
+ * withdraws an open invitation.
  */
 async function endMembership(
   unitOfWork: UnitOfWork,
-  personId: string,
   member: MemberRow | undefined,
 ): Promise<void> {
-  await unitOfWork
-    .tables<DB>()
-    .updateTable("tenancy.person")
-    .set({ status: "inactive" })
-    .where("orgId", "=", unitOfWork.organizationId)
-    .where("id", "=", personId)
-    .execute();
   if (member && member.status !== "removed") {
     await changeMember(unitOfWork, member, { status: "removed" });
   }
@@ -228,7 +220,14 @@ export const endAccessHandler = handleJob(
     // Became the only Owner since: I-ID-2 comes first, and somebody has to decide.
     if (member && (await isLastOwner(unitOfWork, member))) return;
     await withdrawInvitation(unitOfWork, person.id);
-    await endMembership(unitOfWork, person.id, member);
+    await unitOfWork
+      .tables<DB>()
+      .updateTable("tenancy.person")
+      .set({ status: "inactive" })
+      .where("orgId", "=", unitOfWork.organizationId)
+      .where("id", "=", person.id)
+      .execute();
+    await endMembership(unitOfWork, member);
   },
 );
 

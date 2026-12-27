@@ -39,6 +39,12 @@ export interface PeopleHolidayCalendar {
   orgId: string;
 }
 
+export interface PeopleResourceDirectory {
+  id: string | null;
+  orgId: string | null;
+  primaryRoleId: string | null;
+}
+
 export interface PeopleResourceProfile {
   createdAt: Generated<Timestamp>;
   id: string;
@@ -51,6 +57,12 @@ export interface PeopleRole {
   id: string;
   name: string;
   orgId: string;
+}
+
+export interface PeopleRoleDirectory {
+  id: string | null;
+  name: string | null;
+  orgId: string | null;
 }
 
 export interface PeopleTimeOff {
@@ -81,8 +93,10 @@ export interface DB {
   "people.calendarAssignment": PeopleCalendarAssignment;
   "people.holiday": PeopleHoliday;
   "people.holidayCalendar": PeopleHolidayCalendar;
+  "people.resourceDirectory": PeopleResourceDirectory;
   "people.resourceProfile": PeopleResourceProfile;
   "people.role": PeopleRole;
+  "people.roleDirectory": PeopleRoleDirectory;
   "people.timeOff": PeopleTimeOff;
   "people.workingPattern": PeopleWorkingPattern;
 }

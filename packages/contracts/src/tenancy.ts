@@ -1,7 +1,14 @@
 // Organizations, people and memberships (DOM-002 §5).
 import { z } from "zod";
 import { assignableRoles, assignableRoleSchema, capabilitySchema, roles } from "./access";
-import { defineCommand, defineQuery, page, pageFields, sortField } from "./define";
+import {
+  affectedWork,
+  defineCommand,
+  defineQuery,
+  page,
+  pageFields,
+  sortField,
+} from "./define";
 import {
   currencyField,
   dateField,
@@ -218,16 +225,7 @@ export const deactivatePerson = defineCommand({
   input: z.strictObject({ personId: reference("person"), endDate: dateField }),
   result: personResult.extend({
     /** What the person is still planned on after that day. Nothing of it was changed (I-ID-5). */
-    affected: z.array(
-      z.strictObject({
-        kind: z.enum(["allocation"]),
-        id: z.uuid(),
-        /** The name of the project. */
-        label: z.string(),
-        startDate: z.string(),
-        endDate: z.string(),
-      }),
-    ),
+    affected: z.array(affectedWork),
   }),
   errors: ["LAST_OWNER"],
   invalidates: memberKeys,

@@ -6,8 +6,10 @@ import { timeOffCommands } from "../internal/time-off";
 import { workingPatternCommands } from "../internal/working-patterns";
 
 export { capacityOf, standardCapacity } from "../internal/capacity";
-export { lockResources } from "../internal/profiles";
+export { lockResources, requireActivePerson } from "../internal/profiles";
 export { requireRole } from "../internal/roles";
+export { todayOf } from "../internal/directory";
+export type { PeopleViews } from "./views";
 
 export const peopleCommands = [
   ...roleCommands,

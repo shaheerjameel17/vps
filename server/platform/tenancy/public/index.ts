@@ -11,7 +11,7 @@ import {
 
 export { isInvited } from "../internal/invitations";
 export { loadMembership } from "../internal/members";
-export type { AffectedWork, TenancyPorts } from "../internal/people";
+export type { TenancyPorts } from "../internal/people";
 export { tenancyQueries } from "../internal/queries";
 export { organizationSettings } from "../internal/settings";
 export type { TenancyViews } from "./views";

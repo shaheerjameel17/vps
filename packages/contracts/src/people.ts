@@ -1,6 +1,8 @@
 // When people can work, and what a colleague may know of them (DOM-006 §4, DOM-009 §4).
 import { z } from "zod";
 import {
+  atLeast,
+  changeSomething,
   defineCommand,
   defineQuery,
   isWindow,
@@ -28,10 +30,6 @@ export const timeOffStatuses = ["pending", "approved", "cancelled"] as const;
 const weekMinutesField = z.array(dayMinutesField).length(7);
 /** `null` takes the whole day. */
 const minutesOffField = z.int().min(1).max(1440).nullable();
-
-const atLeast = (count: number) => (input: Record<string, unknown>) =>
-  Object.values(input).filter((value) => value !== undefined).length >= count;
-const changeSomething = "Change at least one field.";
 
 const personKeys = ["people", "person", "capacity"] as const;
 const personResult = z.strictObject({ personId: z.uuid() });

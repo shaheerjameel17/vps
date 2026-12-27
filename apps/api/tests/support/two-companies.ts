@@ -1,4 +1,5 @@
 // What one company can reach of another, for every endpoint (DOM-009 §6, ENG-004 §4).
+import { ApiError } from "@vps/api-client";
 import { newUuid } from "@vps/server-platform/kernel";
 import { endpoints, fieldsOf, referencesOf, sampleInput } from "@vps/test-kit";
 import { tenancy } from "@vps/contracts";
@@ -150,9 +151,25 @@ export function describeTwoCompanies(label: string, hasPolicies: boolean): void 
       "%s does find an own record, so the refusals above mean something",
       async (_name, endpoint) => {
         const { attacker, mine } = tenants;
-        // The first eight people have a part of their own, such as the attacker's.
-        const index = 8 + (ownerLast.indexOf(endpoint) % (mine.people.length - 8));
-        await call(attacker, endpoint, sampleInput(endpoint, idIn(mine, index)));
+        // The first eight people have a part of their own, such as the attacker's. The last
+        // becomes the next Owner, so nothing before that may end their membership.
+        const last = mine.people.length - 1;
+        const index =
+          endpoint === tenancy.transferOwnership
+            ? last
+            : 8 + (ownerLast.indexOf(endpoint) % (last - 8));
+        const attempt = call(
+          attacker,
+          endpoint,
+          sampleInput(endpoint, idIn(mine, index)),
+        );
+        // A business rule (422) is an answer about a record that was found: a project in
+        // another status, for example. "Not found" and "not allowed" are not.
+        const problem = await attempt.then(
+          () => undefined,
+          (error: unknown) => (error instanceof ApiError ? error.status : error),
+        );
+        expect([undefined, 422]).toContain(problem);
       },
     );
   });

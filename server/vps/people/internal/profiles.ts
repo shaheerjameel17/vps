@@ -1,17 +1,13 @@
-import { can } from "@vps/server-platform/authz";
 import { AppError, type MemberActor, type UnitOfWork } from "@vps/server-platform/kernel";
+import { requireEverywhere } from "../../shared/public";
 import type { Tables } from "./tables";
 
 /**
  * Working time and roles are not among the "limited fields" a Member may change of their own
- * record (DOM-009 §4), so these commands need the capability for the whole organization. The
- * refusal comes before any record is looked up, and so tells nothing about one.
+ * record (DOM-009 §4), so these commands need the capability for the whole organization.
  */
 export function requireEditor(actor: MemberActor, unitOfWork: UnitOfWork): void {
-  const { organizationId } = unitOfWork;
-  if (!can(actor, "people.profile.edit", { organizationId })) {
-    throw new AppError("FORBIDDEN");
-  }
+  requireEverywhere(actor, "people.profile.edit", unitOfWork);
 }
 
 /**
@@ -51,4 +47,22 @@ export async function lockResources(
     .onConflict((conflict) => conflict.doNothing())
     .execute();
   if ((await lock()).length < ids.length) throw new AppError("NOT_FOUND");
+}
+
+/** Somebody who can take on work: a project, a task. */
+export async function requireActivePerson(
+  unitOfWork: UnitOfWork,
+  personId: string,
+): Promise<void> {
+  const person = await unitOfWork
+    .tables<Tables>()
+    .selectFrom("tenancy.personDirectory")
+    .select("status")
+    .where("orgId", "=", unitOfWork.organizationId)
+    .where("id", "=", personId)
+    .executeTakeFirst();
+  if (!person) throw new AppError("NOT_FOUND");
+  if (person.status !== "active") {
+    throw new AppError("WRONG_STATUS", { status: person.status });
+  }
 }

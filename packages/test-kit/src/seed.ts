@@ -2,11 +2,15 @@
 // same rows, ids included. A later module adds its tables to `rowsOf`.
 import { scryptSync } from "node:crypto";
 import type { ObjectType, Role } from "@vps/contracts";
+import { deliveryRecords, deliveryRows } from "./seed-delivery";
 import { digest, idOf, publicIdOf } from "./seed-ids";
 import { peopleRecords, peopleRows } from "./seed-people";
 
-/** People per organization. Projects, tasks and history come with their modules. */
-export const tiers = { S: 30, M: 500 } as const;
+/** How much each organization has (ARC-008 §2). */
+export const tiers = {
+  S: { people: 30, projects: 20, tasks: 2000 },
+  M: { people: 500, projects: 300, tasks: 60_000 },
+} as const;
 export type Tier = keyof typeof tiers;
 
 /** Every seeded login has this password. The data exists on local databases only. */
@@ -110,7 +114,7 @@ function createPeople(slug: string, count: number): SeedPerson[] {
 export function createTenants(tier: Tier): [SeedOrganization, SeedOrganization] {
   const build = ({ name, ...settings }: (typeof companies)[number]) => {
     const slug = name.toLowerCase().replace(" ", "-");
-    const people = createPeople(slug, tiers[tier]);
+    const people = createPeople(slug, tiers[tier].people);
     return {
       id: idOf(`organization ${slug}`),
       workspaceId: idOf(`workspace ${slug}`),
@@ -119,7 +123,10 @@ export function createTenants(tier: Tier): [SeedOrganization, SeedOrganization] 
       slug,
       ...settings,
       people,
-      records: { ...peopleRecords(slug, people) },
+      records: {
+        ...peopleRecords(slug, people),
+        ...deliveryRecords(slug, people, tiers[tier].projects),
+      },
     };
   };
   return [build(companies[0]), build(companies[1])];
@@ -277,6 +284,7 @@ function rowsOf(organization: SeedOrganization): TableRows {
       })),
     ],
     ...peopleRows(organization),
+    ...deliveryRows(organization),
   ];
 }
 
