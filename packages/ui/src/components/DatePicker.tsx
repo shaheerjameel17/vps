@@ -163,7 +163,7 @@ export function DatePicker({
       onBlur={() => {
         // React Aria does not report a date that loses only one of its parts.
         const isIncomplete = box.current?.querySelector("[data-placeholder]");
-        if (isIncomplete && currentDate) commitDate(null);
+        if (isIncomplete && calendarDate) commitDate(null);
       }}
       minValue={minCal ?? undefined}
       maxValue={maxCal ?? undefined}

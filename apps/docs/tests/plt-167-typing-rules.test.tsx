@@ -29,6 +29,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("PLT-167 MultiSelect: the first match", () => {
@@ -275,6 +276,24 @@ describe("PLT-167 DatePicker: typed dates", () => {
     rerender(field("2027-03-05" as BusinessDate));
     expect(read()).toBe("05 03 2027");
     rerender(field(null));
+    await user.click(document.body);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("reports nothing on a walk through a field whose value is not a date", async () => {
+    const onChange = vi.fn<OnChange>();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      provided(
+        <DatePicker
+          label="Due date"
+          value={"soon" as BusinessDate}
+          onChange={onChange}
+        />,
+      ),
+    );
+    const user = userEvent.setup();
+    await user.click(part("day"));
     await user.click(document.body);
     expect(onChange).not.toHaveBeenCalled();
   });
