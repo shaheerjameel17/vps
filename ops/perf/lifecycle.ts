@@ -201,5 +201,6 @@ export async function memberRound(
   await run(tenancy.transferOwnership, { personId });
   await newcomer.command(tenancy.transferOwnership, { personId: self.id });
   await run(tenancy.suspendMember, { personId });
+  await run(tenancy.reactivateMember, { personId });
   await run(tenancy.removeMember, { personId });
 }

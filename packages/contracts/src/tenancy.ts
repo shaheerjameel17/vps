@@ -158,6 +158,18 @@ export const suspendMember = defineCommand({
   optimistic: false,
 });
 
+export const reactivateMember = defineCommand({
+  name: "tenancy.reactivateMember",
+  summary: "Give a suspended member their access back, with the roles they had",
+  scope: "organization",
+  access: "tenancy.members.manage",
+  input: personOnly,
+  result: personResult,
+  errors: ["PERSON_INACTIVE", "WRONG_STATUS"],
+  invalidates: memberKeys,
+  optimistic: false,
+});
+
 export const removeMember = defineCommand({
   name: "tenancy.removeMember",
   summary: "End a member's access, or withdraw an open invitation",

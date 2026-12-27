@@ -107,13 +107,37 @@ describe("ADR-005 database roles", () => {
     ]);
   });
 
-  it("gives the maintenance role the job queue and nothing else", async () => {
-    const reachable = await list(`select n.nspname || '.' || c.relname as name
+  it("gives the maintenance role the job queue and the clean-up, and nothing else", async () => {
+    // With "*" where it is the whole table, and else the columns.
+    const rights =
+      await list(`select n.nspname || '.' || c.relname || ' ' || lower(right_name)
+        || ' ' || case when has_table_privilege('vps_maintenance', c.oid, right_name) then '*'
+          else (select string_agg(attname, ',' order by attname) from pg_attribute
+            where attrelid = c.oid and attnum > 0
+              and has_column_privilege('vps_maintenance', c.oid, attnum, right_name)) end as name
       from pg_class c join pg_namespace n on n.oid = c.relnamespace
+        cross join unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE']) as right_name
       where c.relkind in ('r', 'p', 'v', 'm') and n.nspname = any($1)
-        and (has_table_privilege('vps_maintenance', c.oid, 'select, insert, update, delete')
-          or has_any_column_privilege('vps_maintenance', c.oid, 'update'))`);
-    expect(reachable).toEqual(["jobs.job"]);
+        and case right_name
+          when 'DELETE' then has_table_privilege('vps_maintenance', c.oid, right_name)
+          else has_any_column_privilege('vps_maintenance', c.oid, right_name) end`);
+    expect(rights.toSorted()).toEqual([
+      "identity.auth_rate_limit delete *",
+      "identity.auth_rate_limit select id,last_request",
+      "identity.auth_session delete *",
+      "identity.auth_session select expires_at,id",
+      "identity.auth_verification delete *",
+      "identity.auth_verification select expires_at,id",
+      "jobs.job delete *",
+      "jobs.job select *",
+      "jobs.job update attempts,claim_id,finished_at,last_error,lease_until,run_at,status",
+      "jobs.processed_job delete *",
+      "jobs.processed_job select job_id",
+      "kernel.idempotency_key delete *",
+      "kernel.idempotency_key select created_at,id",
+      "kernel.rate_limit delete *",
+      "kernel.rate_limit select ends_at,key",
+    ]);
   });
 
   it("I-ID-6 never lets the application delete audit, people or membership rows", async () => {

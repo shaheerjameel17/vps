@@ -26,6 +26,8 @@ export const errorCodes = {
   EFFECTIVE_DATE_IN_USE: { status: 422, retryable: false },
   /** The record's status does not allow this step. `details.status` says what it is. */
   WRONG_STATUS: { status: 422, retryable: false },
+  /** Whoever left comes back as a person first, and then as a member (DOM-002 §3). */
+  PERSON_INACTIVE: { status: 422, retryable: false },
   /** A tentative project says how likely it is (I-PRJ-1). */
   PROBABILITY_REQUIRED: { status: 422, retryable: false },
   /** A client with work that is not closed cannot be archived (DOM-003 §2). */

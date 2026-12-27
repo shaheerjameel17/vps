@@ -5,6 +5,7 @@ import {
   changeMember,
   findMember,
   lockMembers,
+  requireActivePerson,
   requireMember,
   requireRoleChange,
 } from "./members";
@@ -43,6 +44,30 @@ const suspendMember = handleCommand(
       audit: {
         targetIds: [personId],
         changes: { status: { from: member.status, to: "suspended" } },
+      },
+    };
+  },
+);
+
+const reactivateMember = handleCommand(
+  tenancy.reactivateMember,
+  async ({ unitOfWork, actor }, { personId }) => {
+    await lockMembers(unitOfWork, actor);
+    await requireActivePerson(unitOfWork, personId);
+    const member = await requireMember(unitOfWork, personId);
+    // An open invitation has lost its purpose, and would change the roles later.
+    const invitation = await withdrawInvitation(unitOfWork, personId);
+    requireRoleChange(actor, [...member.roles, ...(invitation?.roles ?? [])], []);
+    if (member.status !== "suspended") {
+      throw new AppError("WRONG_STATUS", { status: member.status });
+    }
+    const version = await changeMember(unitOfWork, member, { status: "active" });
+    return {
+      result: { personId },
+      versions: { [personId]: version },
+      audit: {
+        targetIds: [personId],
+        changes: { status: { from: "suspended", to: "active" } },
       },
     };
   },
@@ -116,6 +141,7 @@ const transferOwnership = handleCommand(
 export const memberCommands = [
   changeMemberRoles,
   suspendMember,
+  reactivateMember,
   removeMember,
   transferOwnership,
 ];

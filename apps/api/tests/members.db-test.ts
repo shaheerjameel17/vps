@@ -126,6 +126,101 @@ describe("DOM-002 members", () => {
     },
   );
 
+  describe("PLT-170 a suspended member", () => {
+    const suspended = async (roles: ("admin" | "member" | "owner")[]) => {
+      const owner = await product.owner(newEmail());
+      const email = newEmail();
+      const { visitor, personId } = await product.join(owner, email, roles);
+      await owner.command(tenancy.suspendMember, { personId });
+      return { owner, visitor, personId, email };
+    };
+
+    it("is back on the very next request, with the same roles", async () => {
+      const { owner, visitor, personId } = await suspended(["admin", "member"]);
+      await refuses(visitor.query(tenancy.members, {}), "ACCESS_ENDED");
+      await owner.command(tenancy.reactivateMember, { personId });
+      // Being suspended took the company out of their session, so they open it again.
+      await visitor.command(tenancy.switchOrganization, {
+        organizationId: owner.organizationId ?? "",
+      });
+      await visitor.query(tenancy.members, {});
+      expect((await me(visitor)).active).toMatchObject({
+        roles: ["admin", "member"],
+        membershipVersion: 3,
+      });
+      const audit = await sql<{ changes: unknown; target_ids: string[] }>(
+        "select changes, target_ids from audit.audit_event where org_id = $1 and command = $2",
+        owner.organizationId,
+        "tenancy.reactivateMember",
+      );
+      expect(audit).toEqual([
+        {
+          changes: { status: { from: "suspended", to: "active" } },
+          target_ids: [personId],
+        },
+      ]);
+    });
+
+    it("comes back once only, and not after being removed", async () => {
+      const { owner, personId } = await suspended(["member"]);
+      const reactivate = () => owner.command(tenancy.reactivateMember, { personId });
+      await reactivate();
+      await refuses(reactivate(), "WRONG_STATUS");
+      await owner.command(tenancy.removeMember, { personId });
+      await refuses(reactivate(), "NOT_FOUND");
+    });
+
+    it("is not brought back by an Admin when they are an Owner", async () => {
+      const { owner, personId } = await suspended(["owner"]);
+      const admin = await product.join(owner, newEmail(), ["admin"]);
+      const attempt = (visitor: Visitor) =>
+        visitor.command(tenancy.reactivateMember, { personId });
+      await refuses(attempt(admin.visitor), "FORBIDDEN");
+      expect((await list(owner)).items).toContainEqual(
+        expect.objectContaining({ personId, status: "suspended" }),
+      );
+      await attempt(owner);
+    });
+
+    it("cannot be reached by a Member, or from another company", async () => {
+      const { owner, personId } = await suspended(["member"]);
+      const member = await product.join(owner, newEmail(), ["member"]);
+      const stranger = await product.owner(newEmail());
+      const attempt = (visitor: Visitor) =>
+        visitor.command(tenancy.reactivateMember, { personId });
+      await refuses(attempt(member.visitor), "FORBIDDEN");
+      await refuses(attempt(stranger), "NOT_FOUND");
+    });
+
+    it("has to be an active person first, and the answer says so", async () => {
+      const { owner, visitor, personId, email } = await suspended(["admin"]);
+      await owner.command(tenancy.deactivatePerson, { personId, endDate: "2020-01-01" });
+      const { message } = await refuses(
+        owner.command(tenancy.reactivateMember, { personId }),
+        "PERSON_INACTIVE",
+      );
+      expect(message).toContain("Make them active first");
+      await product.join(owner, email, ["member"], visitor);
+      expect((await me(visitor)).active?.roles).toEqual(["member"]);
+    });
+
+    it("leaves no open invitation that would change their roles later", async () => {
+      const { owner, personId, email } = await suspended(["member"]);
+      const admin = await product.join(owner, newEmail(), ["admin"]);
+      const invite = (roles: ("owner" | "admin")[]) =>
+        owner.command(tenancy.inviteMember, { email, fullName: "X", roles });
+      await invite(["owner"]);
+      const reactivate = (visitor: Visitor) =>
+        visitor.command(tenancy.reactivateMember, { personId });
+      await refuses(reactivate(admin.visitor), "FORBIDDEN");
+      await invite(["admin"]);
+      await reactivate(admin.visitor);
+      expect((await list(owner)).items).toContainEqual(
+        expect.objectContaining({ personId, status: "active", roles: ["member"] }),
+      );
+    });
+  });
+
   it("DOM-009-A4 a role that is taken away is gone on the very next request", async () => {
     const owner = await product.owner(newEmail());
     const { visitor, personId } = await product.join(owner, newEmail(), ["admin"]);

@@ -169,12 +169,14 @@ export function describeTwoCompanies(label: string, hasPolicies: boolean): void 
           sampleInput(endpoint, idIn(mine, index)),
         );
         // A business rule (422) is an answer about a record that was found: a project in
-        // another status, for example. "Not found" and "not allowed" are not.
+        // another status, for example. So is a version that an earlier request here has
+        // raised. "Not found" and "not allowed" are not.
         const problem = await attempt.then(
           () => undefined,
-          (error: unknown) => (error instanceof ApiError ? error.status : error),
+          (error: unknown) => (error instanceof ApiError ? error : { status: error }),
         );
-        expect([undefined, 422]).toContain(problem);
+        if (problem && "code" in problem && problem.code === "VERSION_CONFLICT") return;
+        expect([undefined, 422]).toContain(problem?.status);
       },
     );
   });

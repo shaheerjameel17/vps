@@ -33,6 +33,7 @@
                   "CODE_IN_USE",
                   "EFFECTIVE_DATE_IN_USE",
                   "WRONG_STATUS",
+                  "PERSON_INACTIVE",
                   "PROBABILITY_REQUIRED",
                   "CLIENT_HAS_OPEN_PROJECTS",
                   "OVERALLOCATION",
@@ -1399,6 +1400,207 @@
           },
           "422": {
             "description": "ALREADY_MEMBER",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/tenancy.reactivateMember": {
+      "post": {
+        "operationId": "tenancy.reactivateMember",
+        "summary": "Give a suspended member their access back, with the roles they had",
+        "x-access": "tenancy.members.manage",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,64}$"
+            },
+            "required": true,
+            "name": "Idempotency-Key",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "X-Vps-Organization",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "personId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "personId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "type": "object",
+                      "properties": {
+                        "personId": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "required": [
+                        "personId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "versions": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "integer"
+                      }
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "details": {
+                            "type": "object",
+                            "additionalProperties": {}
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "message",
+                          "details"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "invalidates": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "me",
+                          "organization",
+                          "members",
+                          "people",
+                          "person",
+                          "capacity",
+                          "roles",
+                          "holidayCalendars",
+                          "clients",
+                          "client",
+                          "projects",
+                          "project",
+                          "projectConsequences",
+                          "projectStaffing",
+                          "planner",
+                          "unfilledNeeds",
+                          "allocations",
+                          "allocationPreview",
+                          "tasks",
+                          "task",
+                          "myTasks",
+                          "taskByKey"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "result",
+                    "versions",
+                    "warnings",
+                    "invalidates"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, ACCESS_ENDED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ORGANIZATION_MISMATCH, IDEMPOTENCY_CONFLICT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "PERSON_INACTIVE, WRONG_STATUS",
             "content": {
               "application/json": {
                 "schema": {
