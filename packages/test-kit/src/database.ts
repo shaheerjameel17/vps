@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import pg from "pg";
 import { inject } from "vitest";
+import { seedTenants, type SeedOrganization } from "./seed";
 
 export type TestDatabaseUrls = {
   admin: string;
@@ -25,6 +26,8 @@ export type TestDatabase = {
     text: string,
     values?: unknown[],
   ) => Promise<Row[]>;
+  /** Two companies of the S tier, side by side (DOM-009 §6). */
+  seedTenants: () => Promise<[SeedOrganization, SeedOrganization]>;
   drop: () => Promise<void>;
 };
 
@@ -51,6 +54,10 @@ export async function createTestDatabase(): Promise<TestDatabase> {
     name,
     urls: cloneUrls,
     query: (role, text, values) => run(cloneUrls[role], text, values),
+    seedTenants: () =>
+      connected(cloneUrls.owner, (client) =>
+        seedTenants((text, values) => client.query(text, values), "S"),
+      ),
     drop: async () => {
       await run(
         urls.admin,
@@ -60,16 +67,22 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   };
 }
 
-async function run<Row extends pg.QueryResultRow>(
+async function connected<Result>(
   url: string,
-  text: string,
-  values?: unknown[],
-): Promise<Row[]> {
+  work: (client: pg.Client) => Promise<Result>,
+): Promise<Result> {
   const client = new pg.Client({ connectionString: url });
   await client.connect();
   try {
-    return (await client.query<Row>(text, values)).rows;
+    return await work(client);
   } finally {
     await client.end();
   }
 }
+
+const run = <Row extends pg.QueryResultRow>(
+  url: string,
+  text: string,
+  values?: unknown[],
+): Promise<Row[]> =>
+  connected(url, async (client) => (await client.query<Row>(text, values)).rows);

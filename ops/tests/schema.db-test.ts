@@ -42,6 +42,17 @@ describe("I-ID-1 every tenant table", () => {
     expect(open).toEqual([]);
   });
 
+  // Its own id is the tenant, so the query above does not find it by its org_id column.
+  it("includes the organization itself", async () => {
+    const rows = await database.query(
+      "owner",
+      `select relrowsecurity and relforcerowsecurity as forced,
+        (select count(*)::int from pg_policy where polrelid = c.oid and polcmd = '*') as policies
+       from pg_class c where c.oid = 'tenancy.organization'::regclass`,
+    );
+    expect(rows).toEqual([{ forced: true, policies: 1 }]);
+  });
+
   it("has org_id NOT NULL, unless it is listed with a reason", async () => {
     const nullable = await list(`select name from (${tenantTable}) t
       join pg_attribute a on a.attrelid = t.oid and a.attname = 'org_id'

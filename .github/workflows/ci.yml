@@ -4,6 +4,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -19,13 +20,17 @@ concurrency:
 jobs:
   ci:
     name: ci
+    # A draft costs no minutes. Marking it ready runs both jobs, and so does every later push.
+    if: github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The migration check compares with origin/main.
+          fetch-depth: 0
 
       - name: Install toolchain from mise.toml
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
@@ -55,11 +60,22 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Types, lint, module boundaries and the OpenAPI file against the contracts.
       - name: Check
         run: pnpm check
 
+      - name: Start the local services
+        run: pnpm services:up
+
+      - name: Check migrations
+        run: pnpm db:check
+
       - name: Test
         run: pnpm test
+
+      # Real PostgreSQL: invariants, concurrency and the isolation of two companies.
+      - name: Test with the database
+        run: pnpm test:db
 
       # Every story rendered in jsdom across all four theme and density combinations, with
       # full play + axe in Light/Comfortable and render-only smoke checks in the other
@@ -80,6 +96,7 @@ jobs:
   # time.
   browser:
     name: browser
+    if: github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
