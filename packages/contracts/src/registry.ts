@@ -1,10 +1,19 @@
 import type { CommandDefinition, QueryDefinition } from "./define";
+import * as people from "./people";
 import * as tenancy from "./tenancy";
 
-const definitions = Object.values(tenancy).filter(
-  (entry): entry is Extract<(typeof tenancy)[keyof typeof tenancy], { kind: string }> =>
-    typeof entry === "object" && "kind" in entry,
-);
+/** The modules of the product, by the name they have in code. */
+export const modules = { tenancy, people };
+
+const definitions = Object.values(modules)
+  .flatMap((module) => Object.values(module) as unknown[])
+  .filter(
+    (entry): entry is CommandDefinition | QueryDefinition =>
+      typeof entry === "object" &&
+      entry !== null &&
+      "kind" in entry &&
+      (entry.kind === "command" || entry.kind === "query"),
+  );
 
 /** Every command and query of the product: the API, OpenAPI and the test suites read these. */
 export const commands: readonly CommandDefinition[] = definitions.filter(

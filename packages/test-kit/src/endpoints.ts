@@ -58,6 +58,7 @@ const candidates: readonly unknown[] = [
   "UTC",
   "x".repeat(43),
   ["member"],
+  [480, 480, 480, 480, 480, 0, 0],
   1,
   true,
 ];
@@ -73,11 +74,11 @@ export function sampleInput(
 ): Record<string, unknown> {
   const input: Record<string, unknown> = {};
   for (const { name, schema, isOptional, id } of fieldsOf(endpoint)) {
+    if (isOptional && endpoint.kind === "query") continue;
     if (id) {
       input[name] = idFor(id, name);
       continue;
     }
-    if (isOptional && endpoint.kind === "query") continue;
     const inner = unwrap(schema);
     const values = inner instanceof z.ZodEnum ? inner.options : candidates;
     const value = values.find((candidate) => schema.safeParse(candidate).success);

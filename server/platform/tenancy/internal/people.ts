@@ -105,52 +105,71 @@ const endAccess = {
   payload: z.strictObject({ endDate: z.iso.date() }),
 } satisfies JobDefinition;
 
-const deactivatePerson = handleCommand(
-  tenancy.deactivatePerson,
-  async ({ unitOfWork, actor, clock }, { personId, endDate }) => {
-    await lockMembers(unitOfWork, actor);
-    const member = await findMember(unitOfWork, personId);
-    // The last day ends an open invitation as well, so its roles count too.
-    const invited = await invitedRoles(unitOfWork, personId);
-    requireRoleChange(actor, [...(member?.roles ?? []), ...invited], []);
-    if (member && (await isLastOwner(unitOfWork, member))) {
-      throw new AppError("LAST_OWNER");
-    }
-    // Access lasts until the end of that day, in the organization's own time zone.
-    const person = await unitOfWork
-      .tables<DB>()
-      .updateTable("tenancy.person")
-      .from("tenancy.organization")
-      .set({ endDate })
-      .whereRef("tenancy.organization.id", "=", "tenancy.person.orgId")
-      .where("tenancy.person.orgId", "=", unitOfWork.organizationId)
-      .where("tenancy.person.id", "=", personId)
-      .where((where) =>
-        where.or([where("startDate", "is", null), where("startDate", "<=", endDate)]),
-      )
-      .returning(
-        sql<Date>`(${endDate}::date + 1)::timestamp at time zone reporting_timezone`.as(
-          "ends",
-        ),
-      )
-      .executeTakeFirst();
-    if (!person) throw await missingOrTooEarly(unitOfWork, personId);
-    if (person.ends <= clock.now()) {
-      if (invited.length > 0) await withdrawInvitation(unitOfWork, personId);
-      await endMembership(unitOfWork, personId, member);
-    } else {
-      await enqueue(unitOfWork, endAccess, {
-        aggregateId: personId,
-        payload: { endDate },
-        runAt: person.ends,
-      });
-    }
-    return {
-      result: { personId },
-      audit: { targetIds: [personId], changes: { endDate: true } },
-    };
-  },
-);
+/** Work that a person is still planned on after their last day (I-ID-5). */
+export type AffectedWork = z.output<
+  typeof tenancy.deactivatePerson.result
+>["affected"][number];
+
+/** What the product supplies, because this module may not import it (ENG-001 §2). */
+export type TenancyPorts = {
+  /** Reads only. Whoever plans the work decides what happens to it. */
+  findWorkAfter: (
+    unitOfWork: UnitOfWork,
+    personId: string,
+    lastDay: string,
+  ) => Promise<AffectedWork[]>;
+};
+
+const createDeactivatePerson = ({ findWorkAfter }: TenancyPorts) =>
+  handleCommand(
+    tenancy.deactivatePerson,
+    async ({ unitOfWork, actor, clock }, { personId, endDate }) => {
+      await lockMembers(unitOfWork, actor);
+      const member = await findMember(unitOfWork, personId);
+      // The last day ends an open invitation as well, so its roles count too.
+      const invited = await invitedRoles(unitOfWork, personId);
+      requireRoleChange(actor, [...(member?.roles ?? []), ...invited], []);
+      if (member && (await isLastOwner(unitOfWork, member))) {
+        throw new AppError("LAST_OWNER");
+      }
+      // Access lasts until the end of that day, in the organization's own time zone.
+      const person = await unitOfWork
+        .tables<DB>()
+        .updateTable("tenancy.person")
+        .from("tenancy.organization")
+        .set({ endDate })
+        .whereRef("tenancy.organization.id", "=", "tenancy.person.orgId")
+        .where("tenancy.person.orgId", "=", unitOfWork.organizationId)
+        .where("tenancy.person.id", "=", personId)
+        .where((where) =>
+          where.or([where("startDate", "is", null), where("startDate", "<=", endDate)]),
+        )
+        .returning(
+          sql<Date>`(${endDate}::date + 1)::timestamp at time zone reporting_timezone`.as(
+            "ends",
+          ),
+        )
+        .executeTakeFirst();
+      if (!person) throw await missingOrTooEarly(unitOfWork, personId);
+      if (person.ends <= clock.now()) {
+        if (invited.length > 0) await withdrawInvitation(unitOfWork, personId);
+        await endMembership(unitOfWork, personId, member);
+      } else {
+        await enqueue(unitOfWork, endAccess, {
+          aggregateId: personId,
+          payload: { endDate },
+          runAt: person.ends,
+        });
+      }
+      return {
+        result: {
+          personId,
+          affected: await findWorkAfter(unitOfWork, personId, endDate),
+        },
+        audit: { targetIds: [personId], changes: { endDate: true } },
+      };
+    },
+  );
 
 async function missingOrTooEarly(
   unitOfWork: UnitOfWork,
@@ -213,4 +232,8 @@ export const endAccessHandler = handleJob(
   },
 );
 
-export const personCommands = [createPerson, updatePerson, deactivatePerson];
+export const createPersonCommands = (ports: TenancyPorts) => [
+  createPerson,
+  updatePerson,
+  createDeactivatePerson(ports),
+];

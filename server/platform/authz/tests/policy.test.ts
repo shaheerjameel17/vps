@@ -24,6 +24,7 @@ const matrix: Record<Capability, [Cell, Cell, Cell]> = {
   "tenancy.members.manage": ["org", "org", "-"],
   "tenancy.roles.assign": ["org", "org", "-"],
   "tenancy.entities.manage": ["org", "org", "-"],
+  "people.directory.view": ["org", "org", "org"],
   "people.profile.edit": ["org", "org", "own"],
   "people.timeoff.request": ["own", "own", "own"],
   "people.timeoff.approve": ["org", "-", "-"],

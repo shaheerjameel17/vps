@@ -18,6 +18,12 @@ export const errorCodes = {
   LAST_OWNER: { status: 422, retryable: false },
   ALREADY_MEMBER: { status: 422, retryable: false },
   WORK_EMAIL_IN_USE: { status: 422, retryable: false },
+  /** Another record of the same kind has this name. */
+  NAME_IN_USE: { status: 422, retryable: false },
+  /** Something else starts on this date already, and one date has one answer (I-CAL-1). */
+  EFFECTIVE_DATE_IN_USE: { status: 422, retryable: false },
+  /** The record's status does not allow this step. `details.status` says what it is. */
+  WRONG_STATUS: { status: 422, retryable: false },
   INVITATION_INVALID: { status: 422, retryable: false },
   INVITATION_EMAIL_MISMATCH: { status: 422, retryable: false },
   EMAIL_NOT_VERIFIED: { status: 422, retryable: false },

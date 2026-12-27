@@ -23,6 +23,8 @@ export const grants: Record<Capability, Grants> = {
   // An Admin never gives or takes the Owner role: `mayChangeRoles`.
   "tenancy.roles.assign": { owner: "org", admin: "org" },
   "tenancy.entities.manage": { owner: "org", admin: "org" },
+  // The name and work email of active colleagues, nothing else (GOV-006 D-081).
+  "people.directory.view": everyRole("org"),
   "people.profile.edit": {
     owner: "org",
     admin: "org",

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Capability } from "./access";
 import type { ErrorCode } from "./errors";
+import { dateField } from "./fields";
 
 /**
  * Where a request runs. "organization": inside the session's active organization. "user": the
@@ -55,7 +56,16 @@ export type QueryDefinition<
 };
 
 /** The names used in query keys, below the organization (ARC-002 §5). */
-export const queryKeys = ["me", "organization", "members", "people", "person"] as const;
+export const queryKeys = [
+  "me",
+  "organization",
+  "members",
+  "people",
+  "person",
+  "capacity",
+  "roles",
+  "holidayCalendars",
+] as const;
 export type QueryKey = (typeof queryKeys)[number];
 
 export function defineCommand<
@@ -79,6 +89,14 @@ export function defineQuery<
 ): QueryDefinition<Key, Input, Result, RunsIn> {
   return { kind: "query", ...definition };
 }
+
+/** The dates of a window, both ends included; at most a year and a day, so one answer stays small. */
+export const windowFields = { startDate: dateField, endDate: dateField };
+export function isWindow(input: { startDate: string; endDate: string }): boolean {
+  const days = (Date.parse(input.endDate) - Date.parse(input.startDate)) / 86_400_000;
+  return days >= 0 && days <= 366;
+}
+export const windowMessage = "Choose a range of one day to one year.";
 
 /** Rows of a list: 100 at a time unless asked otherwise, never more than 500 (ARC-003 §5). */
 export const pageFields = {

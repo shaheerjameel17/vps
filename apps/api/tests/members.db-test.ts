@@ -1,8 +1,8 @@
-import { tenancy } from "@vps/contracts";
+import { people, tenancy } from "@vps/contracts";
 import { newUuid } from "@vps/server-platform/kernel";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectQuietLogs, refuses } from "./support/expect";
-import { startProduct, type Product, type Visitor } from "./support/product";
+import { directory, startProduct, type Product, type Visitor } from "./support/product";
 
 let product: Product;
 beforeAll(async () => {
@@ -13,8 +13,8 @@ afterAll(async () => {
   await product.stop();
 });
 
-let people = 0;
-const newEmail = () => `member-${(people += 1)}@example.com`;
+let addresses = 0;
+const newEmail = () => `member-${(addresses += 1)}@example.com`;
 const me = (visitor: Visitor) => visitor.query(tenancy.me, {});
 const list = (visitor: Visitor) => visitor.query(tenancy.members, {});
 const personIdOf = async (visitor: Visitor) =>
@@ -117,7 +117,7 @@ describe("DOM-002 members", () => {
       );
       expect(await me(visitor)).toMatchObject({ organizations: [], active: null });
       // I-ID-6: the person stays in the records, and can come back.
-      expect((await owner.query(tenancy.people, {})).items).toHaveLength(2);
+      expect(await directory(owner)).toHaveLength(2);
       await product.join(owner, email, ["member"], visitor);
       expect((await me(visitor)).active).toMatchObject({
         roles: ["member"],
@@ -145,7 +145,7 @@ describe("DOM-002 members", () => {
     await both.command(tenancy.switchOrganization, { organizationId: companyA });
     both.organizationId = companyA;
     const { status } = await refuses(
-      both.query(tenancy.person, { publicId: inB?.personPublicId ?? "" }),
+      both.query(people.person, { publicId: inB?.personPublicId ?? "" }),
       "NOT_FOUND",
     );
     expect(status).toBe(404);
@@ -255,7 +255,7 @@ describe("DOM-002 members", () => {
     expect((await list(owner)).items).toContainEqual(
       expect.objectContaining({ email, status: "invited", roles: ["owner"] }),
     );
-    const { items } = await owner.query(tenancy.people, {});
+    const items = await directory(owner);
     expect(items.find(({ id }) => id === result.personId)).toMatchObject({
       status: "active",
       endDate: null,

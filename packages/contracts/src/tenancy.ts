@@ -8,7 +8,6 @@ import {
   emailField,
   nameField,
   newId,
-  publicId,
   reference,
   timeZoneField,
   weekStartField,
@@ -217,7 +216,19 @@ export const deactivatePerson = defineCommand({
   scope: "organization",
   access: "tenancy.members.manage",
   input: z.strictObject({ personId: reference("person"), endDate: dateField }),
-  result: personResult,
+  result: personResult.extend({
+    /** What the person is still planned on after that day. Nothing of it was changed (I-ID-5). */
+    affected: z.array(
+      z.strictObject({
+        kind: z.enum(["allocation"]),
+        id: z.uuid(),
+        /** The name of the project. */
+        label: z.string(),
+        startDate: z.string(),
+        endDate: z.string(),
+      }),
+    ),
+  }),
   errors: ["LAST_OWNER"],
   invalidates: memberKeys,
   optimistic: false,
@@ -293,39 +304,4 @@ export const members = defineQuery({
       invitationExpiresAt: z.iso.datetime().nullable(),
     }),
   ),
-});
-
-const personView = z.strictObject({
-  id: z.uuid(),
-  publicId: z.string(),
-  fullName: z.string(),
-  workEmail: z.string().nullable(),
-  employmentType: z.enum(employmentTypes),
-  status: z.enum(["active", "inactive"]),
-  startDate: z.string().nullable(),
-  endDate: z.string().nullable(),
-});
-
-export const people = defineQuery({
-  key: "people",
-  path: "/v1/people",
-  summary: "The people directory",
-  scope: "organization",
-  access: "people.profile.edit",
-  input: z.strictObject({
-    ...pageFields,
-    sort: sortField(["fullName"]),
-    status: z.enum(["active", "inactive"]).optional(),
-  }),
-  result: page(personView),
-});
-
-export const person = defineQuery({
-  key: "person",
-  path: "/v1/people/{publicId}",
-  summary: "One person, by the id in the URL",
-  scope: "organization",
-  access: "people.profile.edit",
-  input: z.strictObject({ publicId: publicId("person") }),
-  result: personView,
 });

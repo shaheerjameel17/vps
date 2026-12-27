@@ -78,6 +78,19 @@ export interface TenancyPerson {
   workEmail: string | null;
 }
 
+export interface TenancyPersonDirectory {
+  employmentType: string | null;
+  endDate: string | null;
+  fullName: string | null;
+  id: string | null;
+  orgId: string | null;
+  publicId: string | null;
+  startDate: string | null;
+  status: string | null;
+  userId: string | null;
+  workEmail: string | null;
+}
+
 export interface TenancyWorkspace {
   application: Generated<string>;
   createdAt: Generated<Timestamp>;
@@ -100,6 +113,7 @@ export interface DB {
   "tenancy.organization": TenancyOrganization;
   "tenancy.orgMembership": TenancyOrgMembership;
   "tenancy.person": TenancyPerson;
+  "tenancy.personDirectory": TenancyPersonDirectory;
   "tenancy.workspace": TenancyWorkspace;
   "tenancy.workspaceMembership": TenancyWorkspaceMembership;
 }

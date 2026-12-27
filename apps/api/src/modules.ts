@@ -8,17 +8,24 @@ import type {
   RegisteredQuery,
 } from "@vps/server-platform/kernel";
 import {
+  createTenancyCommands,
   createTenancyJobHandlers,
   loadMembership,
-  tenancyCommands,
   tenancyQueries,
 } from "@vps/server-platform/tenancy";
+import { peopleCommands, peopleQueries } from "@vps/server-vps/people";
 
 export { isInvited } from "@vps/server-platform/tenancy";
 
 /** Every handler of the product. A test compares these with the contracts. */
-export const moduleCommands: readonly RegisteredCommand[] = tenancyCommands;
-export const moduleQueries: readonly RegisteredQuery[] = tenancyQueries;
+export const moduleCommands: readonly RegisteredCommand[] = [
+  ...createTenancyCommands({ findWorkAfter: () => Promise.resolve([]) }),
+  ...peopleCommands,
+];
+export const moduleQueries: readonly RegisteredQuery[] = [
+  ...tenancyQueries,
+  ...peopleQueries,
+];
 
 export function jobHandlers(config: Config): readonly JobHandler[] {
   const mailer = createMailCatcherMailer(config.mail);

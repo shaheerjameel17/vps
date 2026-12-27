@@ -1,4 +1,4 @@
-import { tenancy } from "@vps/contracts";
+import { people, tenancy } from "@vps/contracts";
 import {
   messageOf,
   useActiveMembership,
@@ -18,7 +18,7 @@ import { useState } from "react";
 
 /** One person, at `/m/{public id}` (PRD-008 §4 and §7). */
 export function PersonPage({ publicId }: { publicId: string }) {
-  const person = useApiQuery(tenancy.person, { publicId });
+  const person = useApiQuery(people.person, { publicId });
   const { capabilities, personPublicId } = useActiveMembership();
   const update = useCommand(tenancy.updatePerson);
   const [error, setError] = useState<string | null>(null);

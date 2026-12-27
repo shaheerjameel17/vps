@@ -1,7 +1,9 @@
 // Fictional companies for local work and tests (ARC-008 §2). The same tier always gives the
 // same rows, ids included. A later module adds its tables to `rowsOf`.
-import { createHash, scryptSync } from "node:crypto";
-import type { Role } from "@vps/contracts";
+import { scryptSync } from "node:crypto";
+import type { ObjectType, Role } from "@vps/contracts";
+import { digest, idOf, publicIdOf } from "./seed-ids";
+import { peopleRecords, peopleRows } from "./seed-people";
 
 /** People per organization. Projects, tasks and history come with their modules. */
 export const tiers = { S: 30, M: 500 } as const;
@@ -30,9 +32,18 @@ export type SeedOrganization = {
   timeZone: string;
   currency: string;
   people: SeedPerson[];
+  /** The records of the product modules, for a test that needs some of each kind. */
+  records: SeedRecords;
 };
+export type SeedRecord = { id: string; publicId: string };
+export type SeedRecords = Record<
+  Exclude<ObjectType, "organization" | "person">,
+  SeedRecord[]
+>;
 
-type Row = Record<string, unknown>;
+export type Row = Record<string, unknown>;
+/** The rows of some tables, parents first. */
+export type TableRows = [table: string, rows: Row[]][];
 type Query = (text: string, values?: unknown[]) => Promise<unknown>;
 
 const companies = [
@@ -51,21 +62,6 @@ const lastNames =
 
 /** Works in both companies, for everything that is about switching between them. */
 const sharedEmail = "both@example.com";
-
-const digest = (name: string) => createHash("sha256").update(name).digest();
-
-/** A UUIDv7 with a fixed time, so that the ids sort like real ones and never change. */
-function idOf(name: string): string {
-  const hex = digest(name).toString("hex");
-  return `019b0000-0000-7${hex.slice(0, 3)}-8${hex.slice(3, 6)}-${hex.slice(6, 18)}`;
-}
-
-function publicIdOf(name: string): string {
-  const letters = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-  return Array.from(digest(`public ${name}`).subarray(0, 17), (byte) =>
-    letters.charAt(byte % letters.length),
-  ).join("");
-}
 
 /** One person, active with a login unless told otherwise. */
 export function createPerson(
@@ -114,6 +110,7 @@ function createPeople(slug: string, count: number): SeedPerson[] {
 export function createTenants(tier: Tier): [SeedOrganization, SeedOrganization] {
   const build = ({ name, ...settings }: (typeof companies)[number]) => {
     const slug = name.toLowerCase().replace(" ", "-");
+    const people = createPeople(slug, tiers[tier]);
     return {
       id: idOf(`organization ${slug}`),
       workspaceId: idOf(`workspace ${slug}`),
@@ -121,7 +118,8 @@ export function createTenants(tier: Tier): [SeedOrganization, SeedOrganization] 
       name,
       slug,
       ...settings,
-      people: createPeople(slug, tiers[tier]),
+      people,
+      records: { ...peopleRecords(slug, people) },
     };
   };
   return [build(companies[0]), build(companies[1])];
@@ -134,7 +132,7 @@ function hashPassword(): string {
   return `${salt}:${scryptSync(seedPassword, salt, 64, options).toString("hex")}`;
 }
 
-function loginRows(organizations: readonly SeedOrganization[]): [string, Row[]][] {
+function loginRows(organizations: readonly SeedOrganization[]): TableRows {
   const password = hashPassword();
   // The organization a first sign-in opens. A person in two of them starts in the first.
   const firstOrganization = new Map(
@@ -192,7 +190,7 @@ function loginRows(organizations: readonly SeedOrganization[]): [string, Row[]][
 }
 
 /** The rows of one organization, parents first. */
-function rowsOf(organization: SeedOrganization): [string, Row[]][] {
+function rowsOf(organization: SeedOrganization): TableRows {
   const { id: org_id, people, name, slug, timeZone, currency } = organization;
   const members = people.filter(({ membershipId }) => membershipId !== null);
   const invited = people.filter(({ status }) => status === "invited");
@@ -278,6 +276,7 @@ function rowsOf(organization: SeedOrganization): [string, Row[]][] {
         expires_at: "2099-01-01T00:00:00Z",
       })),
     ],
+    ...peopleRows(organization),
   ];
 }
 
@@ -290,7 +289,7 @@ export async function seedTenants(
   tier: Tier,
 ): Promise<[SeedOrganization, SeedOrganization]> {
   const organizations = createTenants(tier);
-  const insert = async (tables: [string, Row[]][]) => {
+  const insert = async (tables: TableRows) => {
     for (const [table, rows] of tables) {
       const columns = Object.keys(rows[0] ?? {})
         .map((column) => `"${column}"`)

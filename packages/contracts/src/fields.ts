@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 /** The kinds of record a request can point at by id. */
-export type ObjectType = "organization" | "person";
+export type ObjectType =
+  "organization" | "person" | "role" | "workingPattern" | "holidayCalendar" | "timeOff";
 
 /**
  * What an id field means. The isolation suite reads this to try another organization's ids on
@@ -34,6 +35,11 @@ export function publicId(object: ObjectType) {
 export const nameField = z.string().trim().min(1).max(120);
 export const emailField = z.string().trim().toLowerCase().pipe(z.email().max(254));
 export const dateField = z.iso.date();
+/** The record that an edit was based on (DOM-010 §5). An older one is a VERSION_CONFLICT. */
+export const versionField = z.int().positive();
+/** Durations are whole minutes; a day has 1,440 (DOM-006 §2). */
+export const dayMinutesField = z.int().min(0).max(1440);
+export const reasonField = z.string().trim().min(1).max(500);
 export const currencyField = z.string().regex(/^[A-Z]{3}$/, "Use a three-letter code.");
 
 const timeZones = new Set(["UTC", ...Intl.supportedValuesOf("timeZone")]);

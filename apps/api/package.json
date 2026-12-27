@@ -10,6 +10,7 @@
     "@hono/zod-openapi": "1.7.0",
     "@vps/contracts": "workspace:*",
     "@vps/server-platform": "workspace:*",
+    "@vps/server-vps": "workspace:*",
     "hono": "5.0.6",
     "zod": "4.6.7"
   },

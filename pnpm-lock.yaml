@@ -274,6 +274,9 @@ importers:
       '@vps/server-platform':
         specifier: workspace:*
         version: link:../../server/platform
+      '@vps/server-vps':
+        specifier: workspace:*
+        version: link:../../server/vps
       hono:
         specifier: 5.0.6
         version: 5.0.6
@@ -553,13 +556,28 @@ importers:
 
   server/vps:
     dependencies:
+      '@vps/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@vps/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@vps/server-platform':
+        specifier: workspace:*
+        version: link:../platform
+      kysely:
+        specifier: 0.29.10
+        version: 0.29.10
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
     devDependencies:
       '@vps/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@vps/test-kit':
+        specifier: workspace:*
+        version: link:../../packages/test-kit
 
 packages:
 

@@ -16,6 +16,7 @@ export {
   tiers,
   type SeedOrganization,
   type SeedPerson,
+  type SeedRecords,
   type Tier,
 } from "./seed";
 export { totpCode } from "./totp";
