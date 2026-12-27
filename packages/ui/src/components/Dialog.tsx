@@ -17,6 +17,7 @@ import { X } from "../icons";
 import { Button, IconButton } from "./Button";
 import { InlineAlert } from "./InlineAlert";
 import { ModalLayer } from "./modalLayer";
+import { useFirstFieldFocus } from "./useFirstFieldFocus";
 import { useIsScrollable } from "./useIsScrollable";
 
 /** The size.overlay.dialog-* tokens (§5): confirmations, the default, and with a preview. */
@@ -48,6 +49,8 @@ interface FrameProps {
   /** Draws the close button in the header. */
   onDismiss?: () => void;
   footer?: ReactNode;
+  /** Focuses the first field of the body as the dialog opens. */
+  focusesField?: boolean;
   children?: ReactNode;
 }
 
@@ -58,9 +61,11 @@ function Frame({
   descriptionId,
   onDismiss,
   footer,
+  focusesField = false,
   children,
 }: FrameProps) {
   const body = useRef<HTMLDivElement>(null);
+  useFirstFieldFocus(body, focusesField);
   const scrolls = useIsScrollable(body);
   const hasBody = children !== undefined && children !== null && children !== false;
   return (
@@ -170,8 +175,10 @@ export interface DialogProps extends DialogStateProps {
 }
 
 /**
- * A modal dialog. Escape, the close button and a press on the scrim close it; focus stays
- * inside while it is open and goes back to where it came from.
+ * A modal dialog. It opens with the focus in its first enabled, editable field, or in the one
+ * that asks for `autoFocus`; without a field, and on a touch screen, the dialog itself has the
+ * focus. Escape, the close button and a press on the scrim close it; focus stays inside while
+ * it is open and goes back to where it came from.
  */
 export function Dialog({
   title,
@@ -197,6 +204,7 @@ export function Dialog({
           descriptionId={descriptionId}
           onDismiss={close}
           footer={typeof footer === "function" ? footer(close) : footer}
+          focusesField
         >
           {typeof children === "function" ? children(close) : children}
         </Frame>
@@ -384,7 +392,10 @@ export function ConfirmDialog({
   );
 }
 
-export interface DialogSurfaceProps extends Omit<FrameProps, "descriptionId"> {
+export interface DialogSurfaceProps extends Omit<
+  FrameProps,
+  "descriptionId" | "focusesField"
+> {
   size?: DialogSize;
 }
 

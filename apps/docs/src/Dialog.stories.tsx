@@ -1,7 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Dialog } from "@vps/ui";
+import {
+  Button,
+  Combobox,
+  DatePicker,
+  Dialog,
+  Select,
+  TextField,
+  type DialogProps,
+} from "@vps/ui";
 import { dialogSizes, isAnotherModalOpen } from "@vps/ui/internal";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import {
   DeleteProjectDialog,
   DialogPage,
@@ -91,6 +99,163 @@ const sized = (size: (typeof dialogSizes)[number]): Story => ({
 export const Small: Story = sized("sm");
 export const Medium: Story = sized("md");
 export const Large: Story = sized("lg");
+
+const people = [
+  { id: "mara", label: "Mara Quill" },
+  { id: "tobin", label: "Tobin Vale" },
+];
+
+/** A dialog that a button opens, with the given fields as its body. */
+const withBody = (children: DialogProps["children"]): Story["render"] =>
+  function BodyDialog() {
+    return (
+      <Dialog
+        title="New project"
+        description="Everyone on the team can see it."
+        trigger={<Button>New project</Button>}
+        footer={(close) => <Button onPress={close}>Cancel</Button>}
+      >
+        {children}
+      </Dialog>
+    );
+  };
+
+/** Opens the dialog with the keyboard, checks where the focus is, and closes it again. */
+const focusGoesTo =
+  (target: (dialog: HTMLElement) => HTMLElement): NonNullable<Story["play"]> =>
+  async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole("button", { name: "New project" });
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    // The name and the description are the dialog's own, so a screen reader still says
+    // both as the focus enters it.
+    const dialog = await body().findByRole("dialog", { name: "New project" });
+    await expect(dialog).toHaveAccessibleDescription("Everyone on the team can see it.");
+    await waitFor(() => expect(target(dialog)).toHaveFocus());
+    // Focus alone opens no list, calendar or tooltip.
+    await expect(
+      document.querySelector("[role=listbox], [role=grid], .vps-popover, .vps-tooltip"),
+    ).toBeNull();
+    // So one Escape closes the dialog.
+    await userEvent.keyboard("{Escape}");
+    await gone("dialog");
+    await waitFor(() => expect(trigger).toHaveFocus());
+  };
+
+const field = (role: string, name: string) => (dialog: HTMLElement) =>
+  within(dialog).getByRole(role, { name });
+
+/** The focus goes to the first field, so that a person can type at once. */
+export const FocusFirstField: Story = {
+  name: "Focus: first field",
+  parameters: { layout: "padded" },
+  render: withBody(
+    <>
+      <Button>Use a template</Button>
+      <TextField label="Name" />
+      <TextField label="Code" />
+    </>,
+  ),
+  play: focusGoesTo(field("textbox", "Name")),
+};
+
+/** Without a field the focus is on the dialog. */
+export const FocusNoFields: Story = {
+  name: "Focus: no fields",
+  parameters: { layout: "padded" },
+  render: withBody("Projects start as a draft."),
+  play: focusGoesTo((dialog) => dialog),
+};
+
+/** A disabled or read-only field is passed over. */
+export const FocusDisabledFirst: Story = {
+  name: "Focus: disabled first field",
+  parameters: { layout: "padded" },
+  render: withBody(
+    <>
+      <TextField label="Client" defaultValue="Acorn Books" isDisabled />
+      <Select label="Owner" options={people} isDisabled />
+      <TextField label="Number" defaultValue="P-104" isReadOnly />
+      <TextField label="Name" />
+    </>,
+  ),
+  play: focusGoesTo(field("textbox", "Name")),
+};
+
+/** A field that asks for the focus gets it. */
+export const FocusAutoFocus: Story = {
+  name: "Focus: autoFocus",
+  parameters: { layout: "padded" },
+  render: withBody(
+    <>
+      <TextField label="Name" />
+      {/* eslint-disable-next-line jsx-a11y/no-autofocus -- the case under test */}
+      <TextField label="Code" autoFocus />
+    </>,
+  ),
+  play: focusGoesTo(field("textbox", "Code")),
+};
+
+/** A Combobox gets the focus with its list closed. */
+export const FocusCombobox: Story = {
+  name: "Focus: Combobox first",
+  parameters: { layout: "padded" },
+  render: withBody(
+    <>
+      <Combobox label="Client" items={people} />
+      <TextField label="Name" />
+    </>,
+  ),
+  play: focusGoesTo(field("combobox", "Client")),
+};
+
+/** So does a Select. */
+export const FocusSelect: Story = {
+  name: "Focus: Select first",
+  parameters: { layout: "padded" },
+  render: withBody(
+    <>
+      <Select label="Owner" options={people} defaultSelectedKey="mara" />
+      <TextField label="Name" />
+    </>,
+  ),
+  play: focusGoesTo((dialog) => within(dialog).getByRole("button", { name: /Owner/ })),
+};
+
+/** And the first part of a date. */
+export const FocusDatePicker: Story = {
+  name: "Focus: DatePicker first",
+  parameters: { layout: "padded" },
+  render: withBody(
+    <>
+      <DatePicker label="Starts on" />
+      <TextField label="Name" />
+    </>,
+  ),
+  play: focusGoesTo(
+    (dialog) => within(dialog).getAllByRole("spinbutton")[0] as HTMLElement,
+  ),
+};
+
+/** On a touch screen the focus stays on the dialog, so that no keyboard covers it. */
+export const FocusOnTouch: Story = {
+  name: "Focus: touch screen",
+  parameters: { layout: "padded" },
+  render: withBody(<TextField label="Name" />),
+  play: async (context) => {
+    const asked = window.matchMedia.bind(window);
+    const touch = spyOn(window, "matchMedia").mockImplementation((query) =>
+      query === "(pointer: coarse)"
+        ? ({ ...asked(query), matches: true } as MediaQueryList)
+        : asked(query),
+    );
+    try {
+      await focusGoesTo((dialog) => dialog)(context);
+    } finally {
+      touch.mockRestore();
+    }
+  },
+};
 
 /** Header, body and footer actions. Focus is trapped, Escape closes and focus returns. */
 export const Composed: Story = {

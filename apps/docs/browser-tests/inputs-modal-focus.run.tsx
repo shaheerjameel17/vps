@@ -294,6 +294,26 @@ describe("PLT-102 inputs inside Dialog (A-01)", () => {
   });
 });
 
+// The plays in Components/Dialog cover the keyboard. A screen reader's press is a click without
+// a pointer, after which React Aria moves the focus a frame later.
+describe("PLT-177 focus after a press by a screen reader", () => {
+  it.each([
+    ["the first field", false, "Name"],
+    ["the field with autoFocus", true, "Code"],
+  ])("goes to %s", async (_, autoFocus, name) => {
+    render(
+      <Dialog title="New project" trigger={<Button>New project</Button>}>
+        <TextField label="Name" />
+        <TextField label="Code" autoFocus={autoFocus} />
+      </Dialog>,
+    );
+    screen.getByRole("button", { name: "New project" }).click();
+    const dialog = await screen.findByRole("dialog", { name: "New project" });
+    const field = within(dialog).getByRole("textbox", { name });
+    await waitFor(() => expect(document.activeElement).toBe(field));
+  });
+});
+
 describe.each([
   { theme: "light" as const, density: "comfortable" as const },
   { theme: "dark" as const, density: "compact" as const },
