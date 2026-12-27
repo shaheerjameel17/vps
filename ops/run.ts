@@ -21,7 +21,7 @@ export function run(
 export function read(
   command: string,
   args: string[],
-  options: { cwd?: string } = {},
+  options: { cwd?: string; /** Keep the output as it is. */ raw?: boolean } = {},
 ): string {
   const result = spawnSync(command, args, {
     cwd: options.cwd ?? repositoryRoot,
@@ -29,7 +29,7 @@ export function read(
   });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(result.stderr.trim() || `${command} failed.`);
-  return result.stdout.trim();
+  return options.raw ? result.stdout : result.stdout.trim();
 }
 
 /** Prints an expected failure as one line, without a stack trace. */
