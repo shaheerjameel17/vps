@@ -29,6 +29,7 @@ Components and fixes that the prototype asked for (`ENG-006` r25 §23). Every ne
 - **`Tooltip` `rows` (`PLT-147`):** a few rows of label and value under the label, with figures that line up. They are part of the trigger's description.
 - **`CommandPalette` `filter` and `footer` (`PLT-133`):** `filter` replaces the built-in search, and `false` turns it off for an app that ranks its own items. `footer` is a quiet line under the results, for a key hint.
 - **`InboxItem` `decision`, `InboxList` `onFocusedKeyChange` and `renderEmptyState` (`PLT-134`):** a short line and two or three labelled buttons in an item, reached with Arrow Right.
+- **`EmptyState`, `ErrorState` and `NoPermissionState` `headingLevel={1}` (`PLT-173`):** for a page that shows nothing but the state, so that it has a main heading. The default is still 2, and the title looks the same. The shared type `HeadingLevel` is still 2 to 4.
 
 ### Changed behaviour
 

@@ -92,6 +92,8 @@ export function ErrorStatePage() {
         ["Enter, Space", "Retry, or open and close the details."],
       ]}
       accessibility={[
+        "A page title is a heading, level 2 unless headingLevel says otherwise. An inline title is text unless a level is given.",
+        "Use headingLevel={1} when the state is all the page shows and nothing else on it is the page's heading. The title looks the same at every level.",
         "It is role=alert only when it answers the person: raisedBy=action, or their own retry failing again. Otherwise it has no live role.",
         "Keep it mounted while the retry runs, with isPending. If the retry fails, focus stays on Retry and the message is said again.",
         "Pass focusAfterRetryRef: when the retry works and the error goes away, focus moves to the content.",

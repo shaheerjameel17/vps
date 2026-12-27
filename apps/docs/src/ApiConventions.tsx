@@ -58,7 +58,7 @@ export const conventions: readonly Convention[] = [
   },
   {
     id: "heading-level",
-    rule: "Heading levels are 2 to 4 (HeadingLevel).",
+    rule: "Heading levels are 2 to 4 (HeadingLevel). Only EmptyState, ErrorState and NoPermissionState also take 1, for a page that shows nothing else.",
     example: `<EmptyState headingLevel={3} icon={Inbox} title="No tasks yet" description="…" />`,
   },
   {

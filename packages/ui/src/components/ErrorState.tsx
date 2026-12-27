@@ -31,8 +31,11 @@ export interface ErrorStateProps {
   details?: string;
   icon?: RegistryIcon;
   size?: StateSize;
-  /** The title's heading level. A page state is 2 unless set; an inline one is text. */
-  headingLevel?: HeadingLevel;
+  /**
+   * The title's heading level. A page state is 2 unless set; an inline one is text. Use 1 when
+   * the state is all the page shows, so that the page still has its main heading (PLT-173).
+   */
+  headingLevel?: 1 | HeadingLevel;
   /** How the error got on screen, which decides whether it is announced. */
   raisedBy?: CalloutRaisedBy;
   retryLabel?: string;

@@ -1,5 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { EmptyState, Inbox, ListTodo, Search } from "@vps/ui";
+import {
+  EmptyState,
+  ErrorState,
+  Inbox,
+  ListTodo,
+  NoPermissionState,
+  Search,
+} from "@vps/ui";
 import { stateSizes } from "@vps/ui/internal";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { EmptyStatePage } from "./EmptyState";
@@ -26,7 +33,7 @@ const meta = {
     size: { control: "inline-radio", options: stateSizes },
     action: { control: "object" },
     link: { control: "object" },
-    headingLevel: { control: "inline-radio", options: [2, 3, 4] },
+    headingLevel: { control: "inline-radio", options: [1, 2, 3, 4] },
   },
 } satisfies Meta<typeof EmptyState>;
 
@@ -39,6 +46,50 @@ export const Usage: Story = {
 };
 
 export const Playground: Story = { parameters: { layout: "padded" } };
+
+/** The state is all the page shows, so its title is the page's level 1 heading. */
+export const WholePage: Story = {
+  parameters: { layout: "padded" },
+  args: { headingLevel: 1 },
+  play: async ({ canvasElement }) => {
+    const headings = within(canvasElement).getAllByRole("heading");
+    await expect(headings).toHaveLength(1);
+    await expect(headings[0]).toHaveAccessibleName("No tasks yet");
+    await expect(headings[0]?.tagName).toBe("H1");
+  },
+};
+
+const looks = ["font", "letterSpacing", "color", "margin", "blockSize"] as const;
+const levels = [1, 2] as const;
+const text = { title: "Nothing here", description: "The same words at each level." };
+
+/** The level is for assistive technology: each page state's title looks the same at 1 and 2. */
+export const LevelsLookTheSame: Story = {
+  tags: ["ci-skip-jsdom"],
+  parameters: { layout: "padded", ciSkipJsdom: "Compares computed styles." },
+  render: () => (
+    <>
+      {levels.map((headingLevel) => (
+        <div key={headingLevel}>
+          <EmptyState {...text} icon={Inbox} headingLevel={headingLevel} />
+          <ErrorState {...text} onRetry={() => {}} headingLevel={headingLevel} />
+          <NoPermissionState {...text} headingLevel={headingLevel} />
+        </div>
+      ))}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const look = (level: number) =>
+      within(canvasElement)
+        .getAllByRole("heading", { level })
+        .map((title) => {
+          const style = getComputedStyle(title);
+          return looks.map((name) => style[name]);
+        });
+    await expect(look(1)).toHaveLength(3);
+    await expect(look(1)).toEqual(look(2));
+  },
+};
 
 const onPage = fn();
 
