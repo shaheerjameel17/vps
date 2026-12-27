@@ -212,7 +212,9 @@ const createConsequences = ({ findConflicts, listAllocations }: DeliveryPorts) =
       return {
         openTasks: tasks?.count ?? 0,
         conflicts:
-          row.status === "tentative" ? await findConflicts(unitOfWork, row.id) : [],
+          row.status === "tentative"
+            ? await findConflicts(unitOfWork, row.id, { lock: false })
+            : [],
         ending: closed.includes(row.status)
           ? []
           : await listAllocations(unitOfWork, row.id, today),

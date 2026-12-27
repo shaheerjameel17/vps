@@ -20,6 +20,13 @@ export type DeliveryPorts = {
     projectId: string,
     lastDay: string,
   ) => Promise<AffectedWork[]>;
-  /** Who has more work than time on the project's days, with the project as committed. */
-  findConflicts: (unitOfWork: UnitOfWork, projectId: string) => Promise<ProjectConflicts>;
+  /**
+   * Who has more work than time on the project's days, with the project as committed. A
+   * command that holds the project's lock has the people locked too; a query must not.
+   */
+  findConflicts: (
+    unitOfWork: UnitOfWork,
+    projectId: string,
+    options: { lock: boolean },
+  ) => Promise<ProjectConflicts>;
 };

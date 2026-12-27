@@ -12,15 +12,13 @@ import {
   type UnitOfWork,
 } from "../../kernel/public";
 import type { DB } from "../db/types";
-import { invitedRoles, withdrawInvitation } from "./invitations";
+import { endPlace } from "./invitations";
 import {
-  changeMember,
   findMember,
   isLastOwner,
-  lockMembers,
+  lockMembersFor,
   lockOrganization,
   requireRoleChange,
-  type MemberRow,
 } from "./members";
 import { idInUse } from "./organizations";
 
@@ -107,7 +105,10 @@ const endAccess = {
 
 /** What the product supplies, because this module may not import it (ENG-001 §2). */
 export type TenancyPorts = {
-  /** Reads only. Whoever plans the work decides what happens to it. */
+  /**
+   * Changes no work: whoever plans it decides what happens to it. It may lock what the
+   * product keeps about the person, so it comes after the locks and changes here.
+   */
   findWorkAfter: (
     unitOfWork: UnitOfWork,
     personId: string,
@@ -119,14 +120,10 @@ const createDeactivatePerson = ({ findWorkAfter }: TenancyPorts) =>
   handleCommand(
     tenancy.deactivatePerson,
     async ({ unitOfWork, actor, clock }, { personId, endDate }) => {
-      await lockMembers(unitOfWork, actor);
-      const member = await findMember(unitOfWork, personId);
+      const place = await lockMembersFor(unitOfWork, actor, personId);
       // The last day ends an open invitation as well, so its roles count too.
-      const invited = await invitedRoles(unitOfWork, personId);
-      requireRoleChange(actor, [...(member?.roles ?? []), ...invited], []);
-      if (member && (await isLastOwner(unitOfWork, member))) {
-        throw new AppError("LAST_OWNER");
-      }
+      requireRoleChange(actor, place.roles, []);
+      if (place.isLastOwner) throw new AppError("LAST_OWNER");
       // Access lasts until the end of that day, in the organization's own time zone.
       const person = await unitOfWork
         .tables<DB>()
@@ -152,8 +149,7 @@ const createDeactivatePerson = ({ findWorkAfter }: TenancyPorts) =>
         .executeTakeFirst();
       if (!person) throw await missingOrTooEarly(unitOfWork, personId);
       if (person.ends <= clock.now()) {
-        if (invited.length > 0) await withdrawInvitation(unitOfWork, personId);
-        await endMembership(unitOfWork, member);
+        await endPlace(unitOfWork, personId);
       } else {
         await enqueue(unitOfWork, endAccess, {
           aggregateId: personId,
@@ -188,19 +184,6 @@ async function missingOrTooEarly(
   });
 }
 
-/**
- * The person stays in the records, as inactive; only their access ends (I-ID-6). The caller
- * withdraws an open invitation.
- */
-async function endMembership(
-  unitOfWork: UnitOfWork,
-  member: MemberRow | undefined,
-): Promise<void> {
-  if (member && member.status !== "removed") {
-    await changeMember(unitOfWork, member, { status: "removed" });
-  }
-}
-
 export const endAccessHandler = handleJob(
   "tenancy.endAccess",
   endAccess,
@@ -219,7 +202,6 @@ export const endAccessHandler = handleJob(
     const member = await findMember(unitOfWork, person.id);
     // Became the only Owner since: I-ID-2 comes first, and somebody has to decide.
     if (member && (await isLastOwner(unitOfWork, member))) return;
-    await withdrawInvitation(unitOfWork, person.id);
     await unitOfWork
       .tables<DB>()
       .updateTable("tenancy.person")
@@ -227,7 +209,7 @@ export const endAccessHandler = handleJob(
       .where("orgId", "=", unitOfWork.organizationId)
       .where("id", "=", person.id)
       .execute();
-    await endMembership(unitOfWork, member);
+    await endPlace(unitOfWork, person.id);
   },
 );
 

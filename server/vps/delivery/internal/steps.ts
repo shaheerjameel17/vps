@@ -107,7 +107,9 @@ const closeProject = async (
 export const createStepCommands = (ports: DeliveryPorts): RegisteredCommand[] => [
   handleCommand(delivery.confirmProject, async (context, input) => {
     const { outcome } = await takeStep(context, "confirm", input);
-    const conflicts = await ports.findConflicts(context.unitOfWork, input.projectId);
+    const conflicts = await ports.findConflicts(context.unitOfWork, input.projectId, {
+      lock: true,
+    });
     // Reported and recorded, not blocked (DOM-007 §7).
     const recorded = conflicts.map(({ personId, days }) => ({
       personId,

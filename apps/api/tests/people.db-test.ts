@@ -167,6 +167,44 @@ describe("PLT-162 people", () => {
       await visitor.query(tenancy.organization, {});
     });
 
+    // The checks and the end of access are the longest here. The limit of ARC-003 §5 holds
+    // for them too, which is checked for every request at the end of this file.
+    it("I-ID-2 ends the place of an Owner and of a suspended person who is invited", async () => {
+      const owner = await product.owner(newEmail());
+      const other = await product.join(owner, newEmail(), ["owner"]);
+      const email = newEmail();
+      const { personId } = await product.join(owner, email, ["member"]);
+      await owner.command(tenancy.suspendMember, { personId });
+      expect(await invite(owner, email)).toBe(personId);
+
+      const placesOf = (id: string) =>
+        sql(
+          `select membership.status, version, withdrawn_at is not null as is_withdrawn
+           from tenancy.org_membership as membership
+           left join tenancy.invitation on invitation.org_id = membership.org_id
+             and invitation.person_id = membership.person_id and accepted_at is null
+           where membership.person_id = $1`,
+          id,
+        );
+      const end = (id: string, endDate: string) =>
+        owner.command(tenancy.deactivatePerson, { personId: id, endDate });
+      for (const id of [other.personId, personId]) await end(id, "2999-01-01");
+      expect(await placesOf(other.personId)).toEqual([
+        { status: "active", version: 1, is_withdrawn: false },
+      ]);
+      for (const id of [other.personId, personId]) await end(id, "2020-01-01");
+      expect(await placesOf(other.personId)).toEqual([
+        { status: "removed", version: 2, is_withdrawn: false },
+      ]);
+      expect(await placesOf(personId)).toEqual([
+        { status: "removed", version: 3, is_withdrawn: true },
+      ]);
+      await refuses(
+        end((await me(owner)).active?.personId ?? "", "2020-01-01"),
+        "LAST_OWNER",
+      );
+    });
+
     it("judges the last day in the time zone of the organization", async () => {
       // These zones are 25 hours apart: yesterday in the first is never over in the second.
       const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Pacific/Kiritimati" });

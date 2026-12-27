@@ -15,12 +15,17 @@ import { listAllocations, loadOf, max, min, minutesOf } from "./load";
 import type { Tables } from "./tables";
 import { peopleOf } from "./view";
 
-/** Work that a person is still booked for after their last day (I-ID-5). */
+/**
+ * Work that a person is still booked for after their last day (I-ID-5). For a command that
+ * has saved that day: with the person locked, an allocation is either in the answer or
+ * decided after the command, with the last day known.
+ */
 export async function findWorkAfter(
   unitOfWork: UnitOfWork,
   personId: string,
   lastDay: BusinessDate,
 ): Promise<AffectedWork[]> {
+  await lockResources(unitOfWork, [personId]);
   const rows = await listAllocations(unitOfWork, { personIds: [personId] });
   return rows
     .filter(({ endDate }) => endDate > lastDay)
@@ -132,16 +137,21 @@ export async function endAllocations(
 
 /**
  * Who has more work than time on the days of a project's allocations, counting the project
- * as committed. For the confirmation of a project, which it never blocks (DOM-007 §7).
+ * as committed. For the confirmation of a project, which it never blocks (DOM-007 §7). The
+ * confirmation itself asks with the people locked, so that work which is saved at the same
+ * moment is counted here or counts this project. It holds the project's lock, so that these
+ * stay the people concerned. A query, which only looks ahead, takes no lock.
  */
 export async function findConflicts(
   unitOfWork: UnitOfWork,
   projectId: string,
+  { lock }: { lock: boolean },
 ): Promise<ProjectConflicts> {
   const own = await listAllocations(unitOfWork, { projectId });
   const [first] = own;
   if (!first) return [];
   const personIds = [...new Set(own.map(({ personId }) => personId))];
+  if (lock) await lockResources(unitOfWork, personIds);
   const startDate = own.reduce((date, row) => min(date, row.startDate), first.startDate);
   const endDate = own.reduce((date, row) => max(date, row.endDate), first.endDate);
   const all = await listAllocations(unitOfWork, {

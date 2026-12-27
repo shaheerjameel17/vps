@@ -593,6 +593,34 @@ describe("DOM-002 people who leave", () => {
   });
 });
 
+describe("ARC-003 §5 the longest way to an allocation", () => {
+  // The number of statements is checked for every request at the end of this file.
+  it("fills a need and accepts an overbooking in one request", async () => {
+    const [{ personId }, projectId, roleId] = await Promise.all([
+      personP(),
+      committed(),
+      work.role(),
+    ]);
+    const staffingDemandId = newUuid();
+    await owner.command(staffing.createStaffingDemand, {
+      staffingDemandId,
+      projectId,
+      roleId,
+      ...percent(10_000),
+    });
+    await work.allocate(projectId, personId, percent(5000));
+    const allocate = (values = {}) =>
+      work.allocate(projectId, personId, {
+        ...percent(10_000),
+        staffingDemandId,
+        ...values,
+      });
+    await refuses(allocate(), "OVERALLOCATION");
+    await allocate({ overallocationAck: { reason: "Agreed" } });
+    expect((await plannerRow(personId)).weeks[0]?.isAcknowledged).toBe(true);
+  });
+});
+
 describe("DOM-009 §3 who sees the staffing", () => {
   it("DOM-009-A4 a Member sees their own bookings and nobody else's", async () => {
     const { visitor, personId } = await product.join(owner, "planned@example.com", [

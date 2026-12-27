@@ -21,7 +21,10 @@ import { fullCapacity } from "./ending";
 import type { Acknowledgement } from "./load";
 import type { Tables } from "./tables";
 
-/** The need that an allocation fills. One of another project is as good as none (I-STF-3). */
+/**
+ * The need that an allocation fills. One of another project is as good as none (I-STF-3).
+ * With the policy, which would be one statement more for an allocation with a reason.
+ */
 async function requireDemand(
   unitOfWork: UnitOfWork,
   { demandId, projectId }: { demandId: string; projectId: string },
@@ -29,7 +32,7 @@ async function requireDemand(
   const demand = await unitOfWork
     .tables<Tables>()
     .selectFrom("staffing.staffingDemand")
-    .select(["id", "roleId", "status"])
+    .select(["id", "roleId", "status", policyOf(unitOfWork).as("policy")])
     .where("orgId", "=", unitOfWork.organizationId)
     .where("projectId", "=", projectId)
     .where("id", "=", demandId)
@@ -70,7 +73,12 @@ const allocateResource = handleCommand(
     if (demand) requireOpen(demand.status);
     const assessment = await assess(unitOfWork, { personId, effort, project });
     const { overallocationAck, warnings } = await settle(
-      { unitOfWork, actor, now: clock.now() },
+      {
+        unitOfWork,
+        actor,
+        now: clock.now(),
+        ...(demand ? { policy: demand.policy } : {}),
+      },
       assessment,
       ack?.reason,
     );
