@@ -145,9 +145,11 @@ export function DatePicker({
       setDraft({ date: next });
       return;
     }
-    setDraft(null);
     const date = fromCalendarDate(next);
-    if (date !== currentDate) commitDate(date);
+    const isCurrent = date === currentDate;
+    // The same date chosen again is a new object, which fills in the parts that were cleared.
+    setDraft(isCurrent ? { date: next } : null);
+    if (!isCurrent) commitDate(date);
   };
 
   const strings = useCalendarStrings();

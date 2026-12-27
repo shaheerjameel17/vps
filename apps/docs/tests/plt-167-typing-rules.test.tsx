@@ -4,10 +4,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import {
   DatePicker,
+  DateRangePicker,
   MultiSelect,
   type BusinessDate,
   type ComboboxItem,
   type DatePickerProps,
+  type DateRange,
   type MultiSelectProps,
 } from "@vps/ui";
 import { useState } from "react";
@@ -242,6 +244,20 @@ describe("PLT-167 DatePicker: typed dates", () => {
       expect(onChange.mock.calls).toEqual([[null]]);
     });
 
+    it("fills in again when the same date is chosen in the calendar", async () => {
+      const { onChange, user } = show("2026-12-04" as BusinessDate);
+      await user.click(part("day"));
+      await user.keyboard("{Backspace}");
+      expect(read()).toBe("dd 12 2026");
+      await user.click(screen.getByRole("button", { name: /Choose date/ }));
+      await user.click(await screen.findByRole("button", { name: /\b4 December 2026/ }));
+      await waitFor(() => expect(screen.queryByRole("grid")).toBeNull());
+      expect(read()).toBe("04 12 2026");
+      await user.click(document.body);
+      expect(read()).toBe("04 12 2026");
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
     it("reports nothing when an empty field is left half filled", async () => {
       const { onChange, user } = show(null);
       await user.click(part("day"));
@@ -339,5 +355,52 @@ describe("PLT-167 DatePicker: typed dates", () => {
     await user.click(screen.getByRole("button", { name: "Reset" }));
     await waitFor(() => expect(onChange).toHaveBeenLastCalledWith(null));
     expect(new FormData(screen.getByRole<HTMLFormElement>("form")).get("due")).toBe("");
+  });
+});
+
+describe("PLT-167 DateRangePicker: the same range chosen again", () => {
+  const range = { start: "2026-12-04", end: "2026-12-09" } as DateRange;
+
+  function Controlled({ onChange }: { onChange: (value: DateRange | null) => void }) {
+    const [value, setValue] = useState<DateRange | null>(range);
+    return (
+      <DateRangePicker
+        label="Dates"
+        value={value}
+        onChange={(next) => {
+          setValue(next);
+          onChange(next);
+        }}
+      />
+    );
+  }
+
+  it.each(["uncontrolled", "controlled"])("fills in again, %s", async (kind) => {
+    const onChange = vi.fn<(value: DateRange | null) => void>();
+    render(
+      provided(
+        kind === "controlled" ? (
+          <Controlled onChange={onChange} />
+        ) : (
+          <DateRangePicker label="Dates" defaultValue={range} onChange={onChange} />
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    const read = () =>
+      screen.getAllByRole("spinbutton").map((segment) => segment.textContent);
+    const [startDay] = screen.getAllByRole("spinbutton");
+    if (!startDay) throw new Error("The field has no parts.");
+    await user.click(startDay);
+    await user.keyboard("{Backspace}");
+    expect(read()).toEqual(["dd", "12", "2026", "09", "12", "2026"]);
+    await user.click(screen.getByRole("button", { name: /Choose date range/ }));
+    await user.click(await screen.findByRole("button", { name: /\b4 December 2026/ }));
+    await user.click(screen.getByRole("button", { name: /\b9 December 2026/ }));
+    await waitFor(() => expect(screen.queryByRole("grid")).toBeNull());
+    expect(read()).toEqual(["04", "12", "2026", "09", "12", "2026"]);
+    await user.click(document.body);
+    expect(read()).toEqual(["04", "12", "2026", "09", "12", "2026"]);
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

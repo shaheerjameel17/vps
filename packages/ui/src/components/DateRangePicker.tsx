@@ -172,12 +172,13 @@ export function DateRangePicker({
       setDraft({ range: next });
       return;
     }
-    setDraft(null);
     const start = fromCalendarDate(next.start);
     const end = fromCalendarDate(next.end);
-    if (start && end && rangeKey({ start, end }) !== currentKey) {
-      commitRange({ start, end });
-    }
+    if (!start || !end) return;
+    const isCurrent = rangeKey({ start, end }) === currentKey;
+    // The same range chosen again is a new object, which fills in the parts that were cleared.
+    setDraft(isCurrent ? { range: next } : null);
+    if (!isCurrent) commitRange({ start, end });
   };
 
   const strings = useCalendarStrings();
