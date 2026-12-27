@@ -1,7 +1,7 @@
 // Shared anatomy for Combobox and MultiSelect (Linear ENG-006 §6, §19.2, §19.5, §19.7;
 // ADR-013; PLT-98). Keeps the popover, list, item variants (text, person, project),
 // loading/empty states, and polite result-count announcements in one place.
-import { useContext, useEffect, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ComboBoxStateContext, ListBoxItem, VisuallyHidden } from "react-aria-components";
 import { Check, Icon, Search } from "../icons";
 import type { RegistryIcon } from "../icons/Icon";
@@ -127,19 +127,29 @@ export function useChosenLabel(items: readonly ComboboxItem[], key: Key | null):
 /**
  * Highlights the first item that can be chosen while the text filters the list, so Enter picks
  * it (PLT-149). React Aria drops the highlight on every change of the text; this puts it back.
+ * Where several can be chosen, Enter on a chosen item would remove it, so those are passed over
+ * (PLT-167).
  */
 export function ComboboxFirstMatch({ chosenLabel }: { chosenLabel: string }) {
   const state = useContext(ComboBoxStateContext);
+  const wasOpen = useRef(false);
 
   useEffect(() => {
-    if (!state?.isOpen || state.selectionManager.focusedKey !== null) return;
+    const isOpening = state?.isOpen && !wasOpen.current;
+    wasOpen.current = state?.isOpen ?? false;
+    if (!state?.isOpen) return;
     if (state.inputValue === "" || state.inputValue === chosenLabel) return;
-    for (const key of state.collection.getKeys()) {
-      if (state.selectionManager.canSelectItem(key)) {
-        state.selectionManager.setFocusedKey(key);
-        return;
-      }
-    }
+    const { selectionManager, collection } = state;
+    const isChosen = (key: string | number) =>
+      selectionManager.selectionMode === "multiple" && selectionManager.isSelected(key);
+    const focused = selectionManager.focusedKey;
+    // A list that opens highlights a chosen item by itself.
+    if (focused !== null && !(isOpening && isChosen(focused))) return;
+    const first = [...collection.getKeys()].find(
+      (key) => selectionManager.canSelectItem(key) && !isChosen(key),
+    );
+    if (first !== undefined || focused !== null)
+      selectionManager.setFocusedKey(first ?? null);
   });
 
   return null;

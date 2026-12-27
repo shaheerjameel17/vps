@@ -27,6 +27,7 @@ const meta = {
     onRetry: { control: false },
     focusAfterRetryRef: { control: false },
     icon: { control: false },
+    headingLevel: { control: "inline-radio", options: [1, 2, 3, 4] },
   },
 } satisfies Meta<typeof ErrorState>;
 
@@ -39,6 +40,18 @@ export const Usage: Story = {
 };
 
 export const Playground: Story = { parameters: { layout: "padded" } };
+
+/** The state is all the page shows, so its title is the page's level 1 heading. */
+export const WholePage: Story = {
+  parameters: { layout: "padded" },
+  args: { headingLevel: 1 },
+  play: async ({ canvasElement }) => {
+    const headings = within(canvasElement).getAllByRole("heading");
+    await expect(headings).toHaveLength(1);
+    await expect(headings[0]).toHaveAccessibleName("Error: Tasks did not load");
+    await expect(headings[0]?.tagName).toBe("H1");
+  },
+};
 
 /** What came with the page has no live role. The details open and close by keyboard. */
 export const Details: Story = {

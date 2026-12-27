@@ -28,7 +28,7 @@ export function StateText({
   children,
 }: {
   size: StateSize;
-  headingLevel?: HeadingLevel;
+  headingLevel?: 1 | HeadingLevel;
   title: ReactNode;
   children?: ReactNode;
 }) {

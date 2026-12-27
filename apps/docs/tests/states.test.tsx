@@ -9,6 +9,7 @@ import {
   Inbox,
   LoadingState,
   NoPermissionState,
+  PanelSection,
   VultoProvider,
 } from "@vps/ui";
 import { defaultLoadingRowCount } from "@vps/ui/internal";
@@ -272,5 +273,37 @@ describe("PLT-108 no permission state", () => {
     expect(region.textContent).toBe(
       "You don't have access to this project. Ask a workspace admin for access",
     );
+  });
+});
+
+describe("PLT-173 heading level", () => {
+  const text = { title: "Not here", description: "Nothing to see." };
+  const states = {
+    EmptyState: (level?: 1 | 2) => (
+      <EmptyState {...text} icon={Inbox} headingLevel={level} />
+    ),
+    ErrorState: (level?: 1 | 2) => (
+      <ErrorState {...text} onRetry={noop} headingLevel={level} />
+    ),
+    NoPermissionState: (level?: 1 | 2) => (
+      <NoPermissionState {...text} headingLevel={level} />
+    ),
+  };
+
+  it.each(Object.entries(states))(
+    "%s takes level 1, and is 2 without one",
+    (_, state) => {
+      const html = (level?: 1 | 2) => renderToStaticMarkup(state(level));
+      expect(html(1)).toMatch(/<h1 class="vps-state__title">/);
+      expect(html()).toMatch(/<h2 class="vps-state__title">/);
+      expect(html(1).replace("<h1 ", "<h2 ").replace("</h1>", "</h2>")).toBe(html());
+    },
+  );
+
+  it("leaves the levels of other components at 2 to 4", () => {
+    const section = { title: "Details", children: null };
+    expect(<PanelSection {...section} headingLevel={2} />).toBeTruthy();
+    // @ts-expect-error -- a section is never the page's own heading
+    expect(<PanelSection {...section} headingLevel={1} />).toBeTruthy();
   });
 });

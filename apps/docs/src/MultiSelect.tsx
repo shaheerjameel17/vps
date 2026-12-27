@@ -139,13 +139,13 @@ export function MultiSelectPage() {
         ],
         [
           "Type",
-          "Filters the list (or drives controlled async search) and opens the popover.",
+          "Filters the list (or drives controlled async search), opens the popover, and highlights the first match that can be added.",
         ],
         [
           "Arrow Down, Arrow Up",
           "Opens the list and moves virtual focus while keeping focus in the input.",
         ],
-        ["Enter", "Toggles selection of the focused item."],
+        ["Enter", "Adds the highlighted item, or removes it when it is chosen already."],
         ["Backspace (empty input)", "Removes the last selected chip."],
         [
           "Escape",

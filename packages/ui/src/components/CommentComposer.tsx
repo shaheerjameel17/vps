@@ -11,7 +11,12 @@ import type { Key, Person } from "../types";
 import { Announcement } from "./Announcement";
 import { Button } from "./Button";
 import { ComboboxItemContent } from "./comboboxShared";
-import { mentionParts, mentionQuery } from "./internal/mentions";
+import {
+  mentionedKeys,
+  mentionQuery,
+  movePicked,
+  type PickedMention,
+} from "./internal/mentions";
 import { useControlledState } from "./internal/useControlledState";
 import { Keycap } from "./Keycap";
 import { useCoverableOpenState } from "./modalLayer";
@@ -59,6 +64,12 @@ export interface CommentComposerProps {
 
 const textRows = 2;
 
+/** A text, and the people who were picked in it. */
+interface PickedText {
+  text: string;
+  mentions: PickedMention[];
+}
+
 const matching = (people: readonly MentionPerson[], query: string) => {
   // From the start of any of the names, so "@ah" finds Bilal Ahmed.
   const text = ` ${query.toLocaleLowerCase()}`;
@@ -91,6 +102,20 @@ export function CommentComposer({
   const [isFocused, setFocused] = useState(false);
   const [, , isCovered] = useCoverableOpenState(undefined, false, undefined);
 
+  // Who was picked follows every change of the text, also one that the app makes.
+  const [picked, setPicked] = useState<PickedText>({ text, mentions: [] });
+  const [sent, setSent] = useState<PickedText | null>(null);
+  if (picked.text !== text) {
+    // The app may put a text back that it could not send.
+    const isPutBack = picked.text === "" && text.trimEnd() === sent?.text;
+    setPicked({
+      text,
+      mentions: isPutBack
+        ? sent.mentions
+        : movePicked(picked.mentions, picked.text, text, caret),
+    });
+  }
+
   const mention = isFocused ? mentionQuery(text, caret) : null;
   const matches = mention ? matching(people, mention.query) : [];
   const isOpen = matches.length > 0 && mention?.start !== closedAt && !isCovered;
@@ -119,8 +144,19 @@ export function CommentComposer({
   const pick = (person: MentionPerson | undefined) => {
     if (!person || !mention) return;
     const written = `@${person.name} `;
-    setText(text.slice(0, mention.start) + written + text.slice(caret).replace(/^ /, ""));
+    const next =
+      text.slice(0, mention.start) + written + text.slice(caret).replace(/^ /, "");
     const at = mention.start + written.length;
+    setText(next);
+    setPicked({
+      text: next,
+      mentions: [
+        ...movePicked(picked.mentions, text, next, at).filter(
+          ({ start }) => start !== mention.start,
+        ),
+        { key: person.id, name: person.name, start: mention.start },
+      ],
+    });
     nextCaret.current = at;
     setCaret(at);
     setHighlighted(0);
@@ -131,16 +167,14 @@ export function CommentComposer({
   const canSend = text.trim() !== "" && !isPending && !isDisabled;
   const send = () => {
     if (!canSend) return;
-    const named = new Set(
-      mentionParts(
-        text,
-        people.map(({ name }) => name),
-      ).map(({ name }) => name),
-    );
-    onSubmit(
-      text.trim(),
-      people.filter(({ name }) => named.has(name)).map((person) => person.id),
-    );
+    const trimmed = text.trim();
+    const spaces = text.indexOf(trimmed);
+    const mentions = picked.mentions.map((one) => ({
+      ...one,
+      start: one.start - spaces,
+    }));
+    setSent({ text: trimmed, mentions });
+    onSubmit(trimmed, mentionedKeys(trimmed, people, mentions));
     setText("");
     setCaret(0);
     setClosedAt(null);
