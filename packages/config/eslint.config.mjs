@@ -3,6 +3,11 @@ import jsxA11y from "eslint-plugin-jsx-a11y";
 import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
+const reactFiles = [
+  "packages/{ui,api-client,feature-*}/src/**/*.{ts,tsx}",
+  "apps/{docs,web}/src/**/*.{ts,tsx}",
+];
+
 export default tseslint.config(
   {
     ignores: [
@@ -32,7 +37,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["packages/ui/src/**/*.{ts,tsx}", "apps/docs/src/**/*.{ts,tsx}"],
+    files: reactFiles,
     ...reactHooks.configs.flat.recommended,
     rules: {
       ...reactHooks.configs.flat.recommended.rules,
@@ -42,6 +47,6 @@ export default tseslint.config(
   },
   {
     ...jsxA11y.flatConfigs.recommended,
-    files: ["packages/ui/src/**/*.{ts,tsx}", "apps/docs/src/**/*.{ts,tsx}"],
+    files: reactFiles,
   },
 );

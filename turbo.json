@@ -17,7 +17,7 @@
       "dependsOn": ["^build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/{packages,server}/**/*.ts",
+        "$TURBO_ROOT$/{packages,server}/**/*.{ts,tsx}",
         "!**/.turbo/**"
       ],
       "outputs": []
@@ -28,12 +28,27 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/ui/src/**", "!**/.turbo/**"],
       "outputs": ["dist/**"]
     },
+    // The web app is built from the source of these packages, which have no build of their own.
+    "@vps/web#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/{api-client,contracts,feature-admin}/**",
+        "!**/{node_modules,.turbo}/**"
+      ],
+      "outputs": ["dist/**"]
+    },
     "tokens:check": {
       "inputs": ["tokens/**", "scripts/**", "src/tokens/**", "package.json"],
       "outputs": []
     },
     "//#typecheck:root": {
-      "inputs": ["tsconfig.json", "*.ts"],
+      "inputs": [
+        "tsconfig.json",
+        "*.ts",
+        "ops/**/*.ts",
+        "{apps,packages,server}/**/*.ts"
+      ],
       "outputs": []
     },
     "//#lint": {
@@ -46,6 +61,14 @@
         "!**/.turbo/**",
         "!design-reference/**",
         "!pnpm-lock.yaml"
+      ],
+      "outputs": []
+    },
+    "//#openapi:check": {
+      "inputs": [
+        "apps/api/{src,scripts}/**",
+        "apps/api/openapi.json",
+        "packages/contracts/**"
       ],
       "outputs": []
     },
@@ -63,6 +86,8 @@
       "dependsOn": ["@vps/ui#build"],
       "inputs": [
         "vitest.config.ts",
+        ".env.example",
+        "ops/**",
         "{apps,packages,server}/**",
         "!**/node_modules/**",
         "!**/dist/**",

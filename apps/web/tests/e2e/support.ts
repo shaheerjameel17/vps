@@ -1,0 +1,146 @@
+import { expect, test as base, type Browser, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { randomBytes } from "node:crypto";
+import { withClient } from "../../../../ops/db/admin";
+import { urlsFor } from "../../../../ops/db/test-template";
+import { databaseName, databaseUrls, readEnvironment } from "../../../../ops/environment";
+
+const environment = readEnvironment();
+const { owner: ownerUrl } = databaseUrls(environment);
+
+/**
+ * The tests sign in more often from one address than the limits allow in a minute, so each
+ * starts with none counted. The limits have their own tests in server/platform/identity.
+ */
+export const test = base.extend<{ freshLimits: undefined }>({
+  freshLimits: [
+    // Playwright reads the first parameter, so it has to be this empty pattern.
+    async ({}, use) => {
+      await withClient(urlsFor(`${databaseName(ownerUrl)}_e2e`).owner, (owner) =>
+        owner.query("delete from identity.auth_rate_limit"),
+      );
+      await use(undefined);
+    },
+    { auto: true },
+  ],
+  page: async ({ page }, use) => {
+    const refused: string[] = [];
+    page.on("console", (message) => {
+      if (message.text().includes("Content Security Policy"))
+        refused.push(message.text());
+    });
+    await use(page);
+    expect(refused, "what the security policy refused").toEqual([]);
+  },
+});
+export { expect };
+
+export const password = "a-long-local-password";
+
+/** A new address for each run, so that a repeated run meets nobody it knows. */
+export const newAddress = (name: string) =>
+  `${name}-${randomBytes(4).toString("hex")}@example.com`;
+
+const mailUrl = environment.MAIL_HTTP_URL;
+
+const startedAt = Date.now();
+
+/** Reads the mail catcher until the link arrives (it is sent by a job, after the answer). */
+export async function linkFromMail(address: string, page: string): Promise<string> {
+  let link = "";
+  await expect(async () => {
+    const search = `${mailUrl}/api/v1/search?query=${encodeURIComponent(`to:"${address}"`)}`;
+    const { messages } = (await (await fetch(search)).json()) as {
+      messages: { ID: string; Created: string }[];
+    };
+    // Newest first. The sample people also have mail from earlier runs.
+    for (const { ID, Created } of messages) {
+      if (link || Date.parse(Created) < startedAt) break;
+      const response = await fetch(`${mailUrl}/api/v1/message/${ID}`);
+      const { Text } = (await response.json()) as { Text: string };
+      link = new RegExp(`\\S+/${page}#token=\\S+`).exec(Text)?.[0] ?? link;
+    }
+    expect(link).not.toBe("");
+  }).toPass({ timeout: 15_000 });
+  return link;
+}
+
+/** From the sign-up page to being signed in. */
+export async function signUp(page: Page, name: string, email: string): Promise<void> {
+  await page.getByLabel("Full name").fill(name);
+  await page.getByLabel("Work email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText(`We have sent an email to ${email}`)).toBeVisible();
+  await page.goto(await linkFromMail(email, "verify-email"));
+  await expect(page.getByText("Your email address is confirmed.")).toBeVisible();
+  // The one-time token does not stay in the address.
+  expect(new URL(page.url()).hash).toBe("");
+  await page.getByRole("link", { name: "Sign in to continue" }).click();
+  await signIn(page, email);
+}
+
+export async function signIn(
+  page: Page,
+  email: string,
+  secret = password,
+): Promise<void> {
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(secret);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+}
+
+export async function newPage(browser: Browser): Promise<Page> {
+  return (await browser.newContext()).newPage();
+}
+
+/** Opens an item of the menu behind a button. */
+export async function choose(page: Page, button: string | RegExp, item: string) {
+  await page.getByRole("button", { name: button, exact: true }).click();
+  await page.getByRole("menuitem", { name: item }).click();
+}
+
+type AxeResult = { violations: { id: string; nodes: { html: string }[] }[] };
+
+// axe-core comes with the documentation's accessibility addon.
+const fromDocs = createRequire(new URL("../../../docs/package.json", import.meta.url));
+const axeSource = readFileSync(
+  createRequire(fromDocs.resolve("@storybook/addon-a11y/package.json")).resolve(
+    "axe-core/axe.min.js",
+  ),
+  "utf8",
+);
+
+/** No accessibility problem on what is shown now, in light and in dark (ENG-006 §8). */
+export async function expectAccessible(page: Page): Promise<void> {
+  // A page that is still loading has nothing to check yet.
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+    // Colours change with a short transition.
+    await page.evaluate(() =>
+      Promise.allSettled(document.getAnimations().map((animation) => animation.finished)),
+    );
+    await page.evaluate(axeSource);
+    const { violations } = await page.evaluate(async () => {
+      const { axe } = globalThis as unknown as { axe: { run: () => Promise<AxeResult> } };
+      // React Aria reads a busy button out with a hidden element that names it, and removes
+      // it a few seconds later. By then the button is often gone, so wait for both to be.
+      const isAnnouncing = () =>
+        document.querySelector("[data-live-announcer] [role=img]") !== null;
+      for (;;) {
+        while (isAnnouncing()) await new Promise((resolve) => setTimeout(resolve, 100));
+        const result = await axe.run();
+        if (!isAnnouncing()) return result;
+      }
+    });
+    expect(
+      violations.map(
+        ({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html).join(" ")}`,
+      ),
+      `${page.url()} in ${colorScheme}`,
+    ).toEqual([]);
+  }
+}

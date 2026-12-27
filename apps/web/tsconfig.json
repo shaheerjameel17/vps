@@ -1,0 +1,10 @@
+{
+  "extends": "@vps/config/tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    // Types for CSS imports, and "pg" brings the Node types for the scripts and tests.
+    "types": ["vite/client", "pg"]
+  },
+  "include": ["**/*.ts", "**/*.tsx"]
+}

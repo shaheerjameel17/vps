@@ -1,0 +1,31 @@
+{
+  "name": "@vps/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.108.9",
+    "@tanstack/react-router": "1.172.1",
+    "@vps/api-client": "workspace:*",
+    "@vps/contracts": "workspace:*",
+    "@vps/feature-admin": "workspace:*",
+    "@vps/ui": "workspace:*",
+    "geist": "1.9.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "uuidv7": "1.2.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "@vps/config": "workspace:*",
+    "@vps/test-kit": "workspace:*",
+    "vite": "8.4.1"
+  }
+}

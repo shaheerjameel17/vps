@@ -1,0 +1,53 @@
+import { z } from "zod";
+
+/** The kinds of record a request can point at by id. */
+export type ObjectType = "organization" | "person";
+
+/**
+ * What an id field means. The isolation suite reads this to try another organization's ids on
+ * every endpoint (DOM-009 §6, A1 and A5), so an id is always declared with one of the
+ * helpers below. A test refuses a plain UUID field.
+ */
+export const idFields = z.registry<{
+  object: ObjectType;
+  use: "reference" | "new" | "public";
+}>();
+
+/** The id of a record that exists already. */
+export function reference(object: ObjectType) {
+  return z.uuid().register(idFields, { object, use: "reference" });
+}
+
+/** An id that the client makes for a record it creates (UUIDv7, ARC-002 §6). */
+export function newId(object: ObjectType) {
+  return z.uuidv7().register(idFields, { object, use: "new" });
+}
+
+/** The opaque id used in URLs (ADR-011 §3): 17 letters and digits, 101 random bits. */
+export function publicId(object: ObjectType) {
+  return z
+    .string()
+    .regex(/^[A-Za-z0-9]{17}$/)
+    .register(idFields, { object, use: "public" });
+}
+
+export const nameField = z.string().trim().min(1).max(120);
+export const emailField = z.string().trim().toLowerCase().pipe(z.email().max(254));
+export const dateField = z.iso.date();
+export const currencyField = z.string().regex(/^[A-Z]{3}$/, "Use a three-letter code.");
+
+const timeZones = new Set(["UTC", ...Intl.supportedValuesOf("timeZone")]);
+export const timeZoneField = z
+  .string()
+  .refine((zone) => timeZones.has(zone), "Choose a time zone from the list.");
+
+export const weekDays = [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+] as const;
+export const weekStartField = z.enum(weekDays);

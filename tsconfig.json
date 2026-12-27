@@ -1,4 +1,8 @@
 {
   "extends": "@vps/config/tsconfig.base.json",
-  "include": ["*.ts"]
+  "compilerOptions": {
+    // "pg" brings the Node types with it.
+    "types": ["pg"]
+  },
+  "include": ["*.ts", "ops/**/*.ts"]
 }

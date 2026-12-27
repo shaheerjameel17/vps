@@ -4,7 +4,7 @@ import config from "./dependency-cruiser.mjs";
 
 // Runs the real rules against a fixture tree laid out like the repository.
 async function checkFixture(
-  name: "allowed" | "forbidden",
+  name: "allowed" | "forbidden" | "forbidden-packages",
   targets: string[] = ["server"],
 ) {
   const { output, exitCode } = await cruise(targets, {
@@ -18,8 +18,8 @@ async function checkFixture(
 }
 
 describe("ENG-001 §2 module boundaries", () => {
-  it("passes imports of another module's public/ folder and of own internal/", async () => {
-    const { report, errors } = await checkFixture("allowed");
+  it("passes public/ folders, own internal/, and test-kit in the tests of a module", async () => {
+    const { report, errors } = await checkFixture("allowed", ["server", "packages"]);
     expect(errors, report).toBe(0);
   });
 
@@ -52,5 +52,19 @@ describe("ENG-001 §2 module boundaries", () => {
     expect(report).toContain(
       "lucide-icon-registry-only: packages/ui/src/components/bad-lucide.ts → lucide-react",
     );
+  });
+
+  it.each([
+    ["platform-not-vps", "server/platform/gamma/public/uses-vps.ts"],
+    ["server-packages-contracts-only", "server/vps/alpha/internal/uses-packages.ts"],
+    ["test-kit-in-tests-only", "server/vps/alpha/internal/uses-packages.ts"],
+    ["server-tests-contracts-and-test-kit", "server/vps/alpha/tests/uses-client.ts"],
+    ["cloudflare-worker-entry-only", "server/vps/alpha/internal/uses-cloudflare.ts"],
+    ["contracts-ui-not-domain", "packages/contracts/uses-server.ts"],
+    ["feature-allowed-imports", "packages/feature-one/index.ts"],
+    ["api-client-contracts-only", "packages/api-client/index.ts"],
+  ])("%s fails %s", async (rule, file) => {
+    const { report } = await checkFixture("forbidden-packages", ["server", "packages"]);
+    expect(report).toContain(`${rule}: ${file}`);
   });
 });
