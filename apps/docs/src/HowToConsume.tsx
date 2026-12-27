@@ -75,6 +75,14 @@ body,
   margin: 0;
 }`;
 
+const localesExample = `// vite.config.ts
+import optimizeLocales from "@react-aria/optimize-locales-plugin";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [{ ...optimizeLocales.vite({ locales: ["en-GB", "en-US"] }), enforce: "pre" }],
+});`;
+
 export function HowToConsumePage() {
   return (
     <main style={styles.page}>
@@ -126,7 +134,7 @@ export function HowToConsumePage() {
       <Section
         id="router"
         title="3. Connect your router"
-        note="Give VultoProvider your router's navigate and useHref, inside the router, and every link with an href changes the page without a reload (PLT-145)."
+        note="Give VultoProvider your router's navigate and useHref, inside the router, and every link with an href changes the page without a reload (PLT-145). It also takes the locale, the clock and the holidays that every calendar marks."
       >
         <pre style={local.block}>
           <code>{routerExample}</code>
@@ -158,8 +166,30 @@ export function HowToConsumePage() {
       </Section>
 
       <Section
+        id="size"
+        title="5. Keep only the languages you use"
+        note="React Aria brings its own short texts in more than 30 languages. An app that has one or two of them can leave the rest out (PLT-113)."
+      >
+        <pre style={local.block}>
+          <code>{localesExample}</code>
+        </pre>
+        <p style={styles.note}>
+          Add <code style={local.inlineCode}>@react-aria/optimize-locales-plugin</code> to
+          the app, not to this package. Without the other languages, a form screen is
+          about 26 kB smaller (gzip), a list screen 21 kB and a board 24 kB. Always keep
+          en-US: React Aria falls back to it.
+        </p>
+        <p style={styles.note}>
+          <code style={local.inlineCode}>pnpm size</code> lists what a form screen, a list
+          screen and each heavy component add to an app. Leaving out the calendars other
+          than the Gregorian one would save only 3 kB of a DatePicker, and needs a change
+          inside React Aria, so it is not offered.
+        </p>
+      </Section>
+
+      <Section
         id="upgrades"
-        title="5. Pinned versions and upgrades"
+        title="6. Pinned versions and upgrades"
         note="Always pin an exact x.y.z version (no ^ or ~ ranges) so the prototype never breaks on an upstream release."
       >
         <ol style={local.list}>
@@ -175,7 +205,7 @@ export function HowToConsumePage() {
         </ol>
       </Section>
 
-      <Section id="change-policy" title="6. Change policy">
+      <Section id="change-policy" title="7. Change policy">
         <ol style={local.list}>
           <li>
             The prototype never forks or copies a component. A missing or wrong piece
@@ -193,7 +223,7 @@ export function HowToConsumePage() {
 
       <Section
         id="release-checklist"
-        title="7. Release checklist"
+        title="8. Release checklist"
         note="Manual release steps for @shaheerjameel17/vps-ui (ADR-014, PLT-117, PLT-126)."
       >
         <ol style={local.list}>

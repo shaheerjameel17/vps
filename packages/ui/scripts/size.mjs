@@ -11,9 +11,41 @@ import { compareSizes } from "./size-limit.mjs";
 const dist = join(import.meta.dirname, "../dist");
 const limitsPath = join(import.meta.dirname, "../size-limit.json");
 const index = JSON.stringify(join(dist, "index.js"));
+const only = (...names) =>
+  `import { ${names.join(", ")} } from ${index}; globalThis.ui = [${names.join(", ")}];`;
+
+// What a screen downloads, then the heavy components one by one (audit A-27, PLT-113). They
+// share most of their code, so the parts of a screen add up to more than the screen.
 const entries = {
   "Whole package, JS": `import * as ui from ${index}; globalThis.ui = ui;`,
-  "Button only, JS": `import { Button } from ${index}; globalThis.ui = Button;`,
+  "Form screen, JS": only(
+    "Button",
+    "Combobox",
+    "DatePicker",
+    "Dialog",
+    "DurationField",
+    "Select",
+    "TextField",
+  ),
+  "List screen, JS": only(
+    "AppShell",
+    "Button",
+    "GroupedList",
+    "PageHeader",
+    "PeekPanel",
+    "StatusLabel",
+    "Table",
+    "ViewToolbar",
+  ),
+  "Button only, JS": only("Button"),
+  "Board, JS": only("Board", "BoardCard", "BoardColumn"),
+  "Combobox, JS": only("Combobox"),
+  "DatePicker, JS": only("DatePicker"),
+  "PlannerGrid, JS": only("PlannerGrid"),
+  "Table, JS": only("Table"),
+  "ActivityStream, JS": only("ActivityStream", "CommentComposer"),
+  "Timeline, JS": only("Timeline"),
+  "WeekGrid, JS": only("WeekGrid"),
 };
 
 /** The minified JS of one entry, bundled as a consumer's bundler would. */
@@ -51,10 +83,9 @@ const measure = (name, text) => ({
   gzip: gzipSync(text).length,
 });
 
-const measured = [];
-for (const [name, code] of Object.entries(entries)) {
-  measured.push(measure(name, await bundle(code)));
-}
+const measured = await Promise.all(
+  Object.entries(entries).map(async ([name, code]) => measure(name, await bundle(code))),
+);
 measured.push(measure("styles.css", readFileSync(join(dist, "styles.css"), "utf8")));
 
 if (process.argv.includes("--json")) {
