@@ -28,6 +28,8 @@
     "staging:database:test": "tsx ops/staging/database-test.ts",
     "staging:deploy": "tsx ops/staging/deploy.ts",
     "staging:proof": "tsx ops/staging/proof.ts",
+    "staging:measure": "tsx ops/staging/measure.ts",
+    "staging:journey": "tsx ops/staging/journey.ts",
     "auth:export-user": "tsx ops/auth-export.ts",
     "dev": "tsx ops/dev.ts",
     "check": "turbo run typecheck tokens:check //#typecheck:root //#lint //#boundaries //#openapi:check",

@@ -53,6 +53,7 @@ export type SeedRecords = Record<
 export type Row = Record<string, unknown>;
 /** The rows of some tables, parents first. */
 export type TableRows = [table: string, rows: Row[]][];
+const rowsAtOnce = 5000;
 type Query = (text: string, values?: unknown[]) => Promise<unknown>;
 
 const companies = [
@@ -319,11 +320,14 @@ export async function seedTenants(
       const columns = Object.keys(rows[0] ?? {})
         .map((column) => `"${column}"`)
         .join(", ");
-      await query(
-        `insert into ${table} (${columns})
-         select ${columns} from jsonb_populate_recordset(null::${table}, $1)`,
-        [JSON.stringify(rows)],
-      );
+      // In parts: a small server has no memory for one statement with 60,000 tasks.
+      for (let start = 0; start < rows.length; start += rowsAtOnce) {
+        await query(
+          `insert into ${table} (${columns})
+           select ${columns} from jsonb_populate_recordset(null::${table}, $1)`,
+          [JSON.stringify(rows.slice(start, start + rowsAtOnce))],
+        );
+      }
     }
   };
   await query("begin");
