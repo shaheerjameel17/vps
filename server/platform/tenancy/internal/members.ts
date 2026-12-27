@@ -135,12 +135,18 @@ export async function changeMember(
 
 /**
  * Lets a person in, for the first time or again: the login, the membership and the place in
- * the workspace, in one statement. The caller holds the lock, or has just made the
+ * the workspace, in one statement. A planned last day stays, and its job still ends the
+ * access; one that has passed is cleared. The caller holds the lock, or has just made the
  * organization.
  */
 export async function admitMember(
   unitOfWork: UnitOfWork,
-  { personId, userId, roles }: { personId: string; userId: string; roles: Role[] },
+  {
+    personId,
+    userId,
+    roles,
+    now,
+  }: { personId: string; userId: string; roles: Role[]; now: Date },
 ): Promise<void> {
   const orgId = unitOfWork.organizationId;
   await unitOfWork
@@ -148,9 +154,17 @@ export async function admitMember(
     .with("person", (tables) =>
       tables
         .updateTable("tenancy.person")
-        .set({ userId, status: "active", endDate: null })
-        .where("orgId", "=", orgId)
-        .where("id", "=", personId),
+        .from("tenancy.organization as organization")
+        .set({
+          userId,
+          status: "active",
+          endDate: sql<string | null>`case
+            when (end_date + 1)::timestamp at time zone reporting_timezone > ${now}
+            then end_date end`,
+        })
+        .whereRef("organization.id", "=", "tenancy.person.orgId")
+        .where("tenancy.person.orgId", "=", orgId)
+        .where("tenancy.person.id", "=", personId),
     )
     .with("membership", (tables) =>
       tables

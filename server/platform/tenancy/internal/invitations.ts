@@ -32,6 +32,23 @@ const sendInvitation = {
   payload: z.strictObject({}),
 } satisfies JobDefinition;
 
+/** The roles that the open invitation of a person would give; none without one. */
+export async function invitedRoles(
+  unitOfWork: UnitOfWork,
+  personId: string,
+): Promise<Role[]> {
+  const row = await unitOfWork
+    .tables<DB>()
+    .selectFrom("tenancy.invitation")
+    .select("roles")
+    .where("orgId", "=", unitOfWork.organizationId)
+    .where("personId", "=", personId)
+    .where("acceptedAt", "is", null)
+    .where("withdrawnAt", "is", null)
+    .executeTakeFirst();
+  return (row?.roles ?? []) as Role[];
+}
+
 /** Closes the open invitation of a person, if there is one. */
 export async function withdrawInvitation(
   unitOfWork: UnitOfWork,
@@ -213,6 +230,7 @@ const acceptInvitation = handleCommand(
       personId: invitation.personId,
       userId: user.id,
       roles: invitation.roles as Role[],
+      now: clock.now(),
     });
     await setActiveOrganization(unitOfWork, session.id, orgId);
     return {

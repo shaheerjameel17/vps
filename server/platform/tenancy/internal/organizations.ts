@@ -28,7 +28,7 @@ function slugFor(name: string): string {
 
 const createOrganization = handleCommand(
   tenancy.createOrganization,
-  async ({ unitOfWork, session }, { organizationId, ...settings }) => {
+  async ({ unitOfWork, session, clock }, { organizationId, ...settings }) => {
     const user = await getUser(unitOfWork, session.userId);
     // The new organization is empty, so entering it opens nothing. If the id is taken, the
     // insert below fails and everything is rolled back.
@@ -79,7 +79,12 @@ const createOrganization = handleCommand(
         employmentType: "employee",
       })
       .execute();
-    await admitMember(unitOfWork, { personId, userId: user.id, roles: ["owner"] });
+    await admitMember(unitOfWork, {
+      personId,
+      userId: user.id,
+      roles: ["owner"],
+      now: clock.now(),
+    });
     await setActiveOrganization(unitOfWork, session.id, orgId);
     return {
       result: { organizationId },

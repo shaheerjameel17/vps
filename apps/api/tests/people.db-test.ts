@@ -119,6 +119,75 @@ describe("PLT-162 people", () => {
     ]);
   });
 
+  describe("a last day and an invitation", () => {
+    const endDateOf = async (owner: Visitor, personId: string) =>
+      (await owner.query(tenancy.people, {})).items.find(({ id }) => id === personId)
+        ?.endDate;
+    const invite = async (owner: Visitor, email: string) => {
+      const { result } = await owner.command(tenancy.inviteMember, {
+        email,
+        fullName: "Invited Person",
+        roles: ["member"],
+      });
+      await product.settled();
+      return result.personId;
+    };
+    const accept = async (owner: Visitor, visitor: Visitor, email: string) => {
+      await visitor.command(tenancy.acceptInvitation, {
+        token: product.mailbox.token(email),
+      });
+      visitor.organizationId = owner.organizationId;
+    };
+
+    it("keeps a planned last day when the invitation is accepted, and ends access then", async () => {
+      const owner = await product.owner(newEmail());
+      const email = newEmail();
+      const visitor = await product.signedIn(email);
+      const personId = await invite(owner, email);
+      await owner.command(tenancy.deactivatePerson, { personId, endDate: "2999-07-31" });
+      await accept(owner, visitor, email);
+      expect(await endDateOf(owner, personId)).toBe("2999-07-31");
+      await visitor.query(tenancy.organization, {});
+
+      await product.settled();
+      await sql("update jobs.job set run_at = now() where aggregate_id = $1", personId);
+      await product.dependencies.drainJobs();
+      await refuses(visitor.query(tenancy.organization, {}), "ACCESS_ENDED");
+    });
+
+    it("clears a last day that has passed when a former member is invited again", async () => {
+      const owner = await product.owner(newEmail());
+      const email = newEmail();
+      const { visitor, personId } = await product.join(owner, email, ["member"]);
+      await owner.command(tenancy.deactivatePerson, { personId, endDate: "2020-01-01" });
+      await refuses(visitor.query(tenancy.organization, {}), "ACCESS_ENDED");
+      expect(await invite(owner, email)).toBe(personId);
+      await accept(owner, visitor, email);
+      expect(await endDateOf(owner, personId)).toBeNull();
+      await visitor.query(tenancy.organization, {});
+    });
+
+    it("judges the last day in the time zone of the organization", async () => {
+      // These zones are 25 hours apart: yesterday in the first is never over in the second.
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Pacific/Kiritimati" });
+      const endDate = today.format(Date.now() - 24 * 60 * 60 * 1000);
+      for (const [reportingTimezone, kept] of [
+        ["Pacific/Kiritimati", null],
+        ["Pacific/Pago_Pago", endDate],
+      ] as const) {
+        const owner = await product.owner(newEmail());
+        await owner.command(tenancy.updateOrganization, { reportingTimezone });
+        const email = newEmail();
+        const { visitor, personId } = await product.join(owner, email, ["member"]);
+        await owner.command(tenancy.deactivatePerson, { personId, endDate });
+        if (kept) await owner.command(tenancy.removeMember, { personId });
+        await invite(owner, email);
+        await accept(owner, visitor, email);
+        expect(await endDateOf(owner, personId)).toBe(kept);
+      }
+    });
+  });
+
   it("ARC-003 §5 pages through a list without a gap or a repeat, both ways", async () => {
     const owner = await product.owner(newEmail());
     const names = ["Bo", "Al", "Bo", "Cy", "Bo"];

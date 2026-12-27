@@ -243,9 +243,28 @@ describe("DOM-002 members", () => {
       admin.visitor.command(tenancy.removeMember, { personId: result.personId }),
       "FORBIDDEN",
     );
+    for (const endDate of ["2020-01-01", "2999-01-01"]) {
+      await refuses(
+        admin.visitor.command(tenancy.deactivatePerson, {
+          personId: result.personId,
+          endDate,
+        }),
+        "FORBIDDEN",
+      );
+    }
     expect((await list(owner)).items).toContainEqual(
       expect.objectContaining({ email, status: "invited", roles: ["owner"] }),
     );
+    const { items } = await owner.query(tenancy.people, {});
+    expect(items.find(({ id }) => id === result.personId)).toMatchObject({
+      status: "active",
+      endDate: null,
+    });
+    await owner.command(tenancy.deactivatePerson, {
+      personId: result.personId,
+      endDate: "2020-01-01",
+    });
+    expect((await list(owner)).items.map((member) => member.email)).not.toContain(email);
   });
 
   it("hands the ownership over", async () => {

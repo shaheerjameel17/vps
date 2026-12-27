@@ -12,7 +12,7 @@ import {
   type UnitOfWork,
 } from "../../kernel/public";
 import type { DB } from "../db/types";
-import { withdrawInvitation } from "./invitations";
+import { invitedRoles, withdrawInvitation } from "./invitations";
 import {
   changeMember,
   findMember,
@@ -110,7 +110,9 @@ const deactivatePerson = handleCommand(
   async ({ unitOfWork, actor, clock }, { personId, endDate }) => {
     await lockMembers(unitOfWork, actor);
     const member = await findMember(unitOfWork, personId);
-    requireRoleChange(actor, member?.roles ?? [], []);
+    // The last day ends an open invitation as well, so its roles count too.
+    const invited = await invitedRoles(unitOfWork, personId);
+    requireRoleChange(actor, [...(member?.roles ?? []), ...invited], []);
     if (member && (await isLastOwner(unitOfWork, member))) {
       throw new AppError("LAST_OWNER");
     }
@@ -134,6 +136,7 @@ const deactivatePerson = handleCommand(
       .executeTakeFirst();
     if (!person) throw await missingOrTooEarly(unitOfWork, personId);
     if (person.ends <= clock.now()) {
+      if (invited.length > 0) await withdrawInvitation(unitOfWork, personId);
       await endMembership(unitOfWork, personId, member);
     } else {
       await enqueue(unitOfWork, endAccess, {
@@ -166,7 +169,10 @@ async function missingOrTooEarly(
   });
 }
 
-/** The person stays in the records; only their access ends (I-ID-6). */
+/**
+ * The person stays in the records; only their access ends (I-ID-6). The caller withdraws an
+ * open invitation.
+ */
 async function endMembership(
   unitOfWork: UnitOfWork,
   personId: string,
@@ -179,7 +185,6 @@ async function endMembership(
     .where("orgId", "=", unitOfWork.organizationId)
     .where("id", "=", personId)
     .execute();
-  await withdrawInvitation(unitOfWork, personId);
   if (member && member.status !== "removed") {
     await changeMember(unitOfWork, member, { status: "removed" });
   }
@@ -203,6 +208,7 @@ export const endAccessHandler = handleJob(
     const member = await findMember(unitOfWork, person.id);
     // Became the only Owner since: I-ID-2 comes first, and somebody has to decide.
     if (member && (await isLastOwner(unitOfWork, member))) return;
+    await withdrawInvitation(unitOfWork, person.id);
     await endMembership(unitOfWork, person.id, member);
   },
 );
