@@ -33,7 +33,7 @@
       "dependsOn": ["^build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/packages/{api-client,contracts,feature-admin}/**",
+        "$TURBO_ROOT$/packages/{api-client,contracts,feature-admin,feature-delivery,feature-people-capacity}/**",
         "!**/{node_modules,.turbo}/**"
       ],
       "outputs": ["dist/**"]

@@ -1,15 +1,24 @@
 import type { auth, CommandDefinition, QueryDefinition } from "@vps/contracts";
 import {
   QueryClientProvider,
+  keepPreviousData,
+  skipToken,
   useMutation,
+  useQuery,
   useSuspenseInfiniteQuery,
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { createContext, useContext, type ReactNode } from "react";
 import type { z } from "zod";
-import type { CommandInput, CommandResult, QueryInput, QueryResult } from "../client";
+import {
+  ApiError,
+  type CommandInput,
+  type CommandResult,
+  type QueryInput,
+  type QueryResult,
+} from "../client";
 import { me } from "../shell";
-import type { Api } from "./api";
+import { editKey, type Api, type Edit } from "./api";
 
 const ApiContext = createContext<Api | null>(null);
 
@@ -57,6 +66,7 @@ export function useApiPages<D extends PagedDefinition>(
     getNextPageParam: (page) => (page as Page).nextCursor ?? undefined,
   });
   return {
+    pages: query.data.pages as QueryResult<D>[],
     items: query.data.pages.flatMap(
       (page) => (page as Page).items,
     ) as QueryResult<D> extends { items: (infer Item)[] } ? Item[] : never,
@@ -66,21 +76,78 @@ export function useApiPages<D extends PagedDefinition>(
   };
 }
 
-/** Runs a command, then reads again what it changed. Rejects with an `ApiError`. */
+/** Every row, for a field to choose from: a few hundred at most. */
+export function useApiList<D extends PagedDefinition>(
+  definition: D,
+  input: QueryInput<D>,
+): QueryResult<D>["items"] {
+  const api = useApi();
+  const { queryKey } = api.options(definition, input);
+  return useSuspenseQuery({
+    queryKey: [...queryKey, "list"],
+    queryFn: async ({ signal }) => {
+      const items: unknown[] = [];
+      let cursor: string | null = null;
+      do {
+        const page: Page = await api.client.query(
+          definition,
+          { ...input, limit: 500, ...(cursor ? { cursor } : {}) },
+          { signal },
+        );
+        items.push(...page.items);
+        cursor = page.nextCursor;
+      } while (cursor);
+      return { items } as QueryResult<D>;
+    },
+  }).data.items;
+}
+
+/**
+ * An answer beside a form that is being filled in: nothing is asked while `input` is `null`,
+ * and the last answer stays while the next one is on its way.
+ */
+export function useApiLookup<D extends QueryDefinition>(
+  definition: D,
+  input: QueryInput<D> | null,
+) {
+  const options = useApi().options(definition, input ?? ({} as QueryInput<D>));
+  const { data, error, isFetching } = useQuery({
+    ...options,
+    queryFn: input ? options.queryFn : skipToken,
+    placeholderData: keepPreviousData,
+  });
+  return { data: input ? data : undefined, error, isPending: isFetching };
+}
+
+/**
+ * Runs a command, then reads again what it changed. Rejects with an `ApiError`.
+ *
+ * With `edit`, the change shows at once and is taken back if the server refuses it. Edits run
+ * one after the other, so that the second one can count on the version the first one made.
+ */
 export function useCommand<D extends CommandDefinition>(
   definition: D,
+  options: { edit?: (input: CommandInput<D>) => Edit } = {},
 ): (input: CommandInput<D>) => Promise<CommandResult<D>> {
   const api = useApi();
+  const { edit } = options;
   const { mutateAsync } = useMutation({
+    ...(edit ? { mutationKey: editKey, scope: { id: "edits" } } : {}),
     mutationFn: async (input: CommandInput<D>) => {
       const response = await api.client.command(definition, input);
-      await api.invalidate(response);
+      await (edit ? api.finishEdit(response) : api.invalidate(response));
       return response.result;
+    },
+    onMutate: (input) => (edit ? api.edit(definition.invalidates, edit(input)) : null),
+    onError: (error, _, takeBack) => {
+      takeBack?.();
+      if (error instanceof ApiError && error.code === "VERSION_CONFLICT") {
+        void api.finishEdit(definition);
+      }
     },
   });
   return mutateAsync;
 }
-
 /** The signed-in person's sign-in settings. */
 export function useAuthQuery<Result extends z.ZodType>(
   endpoint: auth.AuthEndpoint<z.ZodObject<Record<never, never>>, Result>,
@@ -112,4 +179,9 @@ export function useActiveMembership() {
   const { active } = useApiQuery(me, {});
   if (!active) throw new Error("There is no active organization.");
   return active;
+}
+
+/** Whether the person knows more of a colleague than a name and an email (GOV-006 D-081). */
+export function useSeesColleagues(): boolean {
+  return useActiveMembership().roles.some((role) => role !== "member");
 }

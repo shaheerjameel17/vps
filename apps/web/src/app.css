@@ -81,6 +81,10 @@ ul {
   gap: var(--space-16);
 }
 
+.stack--tight {
+  gap: var(--space-8);
+}
+
 .stack--narrow,
 .admin-form--page {
   max-inline-size: var(--size-overlay-dialog-sm);
@@ -149,6 +153,75 @@ ul {
   display: flex;
   align-items: center;
   gap: var(--space-12);
+}
+
+.admin-actions--end {
+  justify-content: flex-end;
+}
+
+/* Choices above a table, and what belongs at their other end. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+}
+
+.bar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-inline-start: auto;
+}
+
+/* A field and the button that adds what is in it. */
+.add-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-8);
+  max-inline-size: var(--size-overlay-dialog-lg);
+}
+
+/* A picture or a glyph, and the name of what it stands for. */
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}
+
+/* A quiet button in a table starts where the text of the other rows and the header do. */
+.status-menu {
+  margin-inline-start: calc(-1 * var(--space-8));
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-24);
+  padding: 0;
+  list-style: none;
+}
+
+.planner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-inline-size: 0;
+}
+
+/* Seven days in one form. */
+.week-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-48) * 2), 1fr));
+  gap: var(--space-12);
+}
+
+/* Text as somebody typed it. */
+.written {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .row {

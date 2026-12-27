@@ -36,14 +36,15 @@ export function useForm<Schema extends z.ZodType>(options: {
     const values = Object.fromEntries(new FormData(event.currentTarget));
     const parsed = options.schema.safeParse(options.read?.(values) ?? values);
     if (!parsed.success) {
+      const { issues } = parsed.error;
+      const whole = issues.find((issue) => issue.path.length === 0);
       setProblems({
         fields: Object.fromEntries(
-          parsed.error.issues.map((issue) => [
-            String(issue.path[0] ?? ""),
-            fieldMessage(issue),
-          ]),
+          issues
+            .filter((issue) => issue.path.length > 0)
+            .map((issue) => [String(issue.path[0]), fieldMessage(issue)]),
         ),
-        form: null,
+        form: whole ? fieldMessage(whole) : null,
       });
       return;
     }

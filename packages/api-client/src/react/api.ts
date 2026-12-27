@@ -28,6 +28,8 @@ export function createApi(events: ApiEvents) {
    */
   let organizationId: string | null = null;
   let isSignedIn = false;
+  /** What finished edits changed, while later ones are still on their way. */
+  const unread = new Set<Name>();
 
   const client = createApiClient({
     ...(events.fetch ? { fetch: events.fetch } : {}),
@@ -92,14 +94,63 @@ export function createApi(events: ApiEvents) {
       ]);
     },
 
+    /**
+     * Shows a change to one record before the server has answered, wherever that record is
+     * on screen (ARC-002 §5). Returns what takes it back.
+     */
+    async edit(names: readonly string[], edit: Edit): Promise<() => void> {
+      const filter = { predicate: ({ queryKey }: Query) => isNamed(queryKey, names) };
+      await cache.cancelQueries(filter);
+      const before = cache.getQueriesData(filter);
+      for (const [key, data] of before) cache.setQueryData(key, withEdit(data, edit));
+      return () => {
+        for (const [key, data] of before) cache.setQueryData(key, data);
+      };
+    },
+
     /** Reads again what a command says it changed. */
-    async invalidate({
-      invalidates,
-    }: Pick<CommandResponse<unknown>, "invalidates">): Promise<void> {
-      const names: readonly string[] = invalidates;
+    async invalidate({ invalidates }: Changed): Promise<void> {
       await cache.invalidateQueries({
-        predicate: ({ queryKey }: Query) => names.includes(String(queryKey[2])),
+        predicate: ({ queryKey }: Query) => isNamed(queryKey, invalidates),
       });
     },
+
+    /**
+     * The same after an edit, once it is the last one: the answer to an earlier edit does not
+     * know of the later ones, and would put the old values back on screen for a moment.
+     */
+    async finishEdit({ invalidates }: Changed): Promise<void> {
+      for (const name of invalidates) unread.add(name);
+      if (cache.isMutating({ mutationKey: editKey }) > 1) return;
+      const names = [...unread];
+      unread.clear();
+      await this.invalidate({ invalidates: names });
+    },
   };
+}
+
+type Name = CommandResponse<unknown>["invalidates"][number];
+type Changed = { invalidates: readonly Name[] };
+
+/** Marks the edits that show before the server has answered. */
+export const editKey = ["edit"];
+
+/** New values for the record with this id. */
+export type Edit = { id: string; changes: Record<string, unknown> };
+
+const isNamed = (queryKey: readonly unknown[], names: readonly string[]) =>
+  names.includes(String(queryKey[2]));
+
+/** An answer is the record itself, a list of `items`, or `pages` of such lists. */
+function withEdit(data: unknown, edit: Edit): unknown {
+  if (typeof data !== "object" || data === null) return data;
+  const each = (list: unknown[]) => list.map((entry) => withEdit(entry, edit));
+  if ("id" in data) return data.id === edit.id ? { ...data, ...edit.changes } : data;
+  if ("items" in data && Array.isArray(data.items)) {
+    return { ...data, items: each(data.items) };
+  }
+  if ("pages" in data && Array.isArray(data.pages)) {
+    return { ...data, pages: each(data.pages) };
+  }
+  return data;
 }

@@ -13,6 +13,8 @@
     "@vps/api-client": "workspace:*",
     "@vps/contracts": "workspace:*",
     "@vps/feature-admin": "workspace:*",
+    "@vps/feature-delivery": "workspace:*",
+    "@vps/feature-people-capacity": "workspace:*",
     "@vps/ui": "workspace:*",
     "geist": "1.9.2",
     "react": "19.3.1",

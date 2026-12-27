@@ -54,14 +54,14 @@ test("PLT-161 two-factor sign-in with a code, then with a backup code", async ({
     .getByLabel("Code from your authenticator app")
     .fill(totpCode(`otpauth://totp/Vulto?secret=${key}`));
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL("/settings/members");
+  await expect(page).toHaveURL("/my-work");
 
   await choose(page, "Alex Admin", "Sign out");
   await signIn(page, email, seedPassword);
   await page.getByRole("button", { name: "Use a backup code" }).click();
   await page.getByLabel("Backup code").fill(backupCode);
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL("/settings/members");
+  await expect(page).toHaveURL("/my-work");
 });
 
 test("PLT-161 a passkey is added, signs in, and is removed", async ({ page }) => {
@@ -89,7 +89,7 @@ test("PLT-161 a passkey is added, signs in, and is removed", async ({ page }) =>
 
   await choose(page, "Olive Owner", "Sign out");
   await page.getByRole("button", { name: "Sign in with a passkey" }).click();
-  await expect(page).toHaveURL("/settings/members");
+  await expect(page).toHaveURL("/my-work");
 
   await page.goto("/account");
   await page.getByRole("button", { name: "Remove" }).click();
@@ -132,7 +132,7 @@ test("PLT-161 a forgotten password is replaced by email", async ({ page }) => {
     page.getByText("The email address or the password is not right."),
   ).toBeVisible();
   await signIn(page, email, replacement);
-  await expect(page).toHaveURL(/\/m\/\w{17}$/);
+  await expect(page).toHaveURL("/my-work");
 });
 
 test("PLT-162 a tab stays out of the organization that another tab chose", async ({
