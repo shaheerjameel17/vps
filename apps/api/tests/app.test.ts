@@ -118,6 +118,18 @@ describe("API", () => {
     }
   });
 
+  it.each([
+    ["staging", "noindex"],
+    ["production", null],
+    ["test", null],
+  ] as const)("PLT-2 in mode %s X-Robots-Tag is %s", async (mode, expected) => {
+    const other = createApp({ ...dependencies, config: { ...config, mode } });
+    for (const path of ["/health", "/v1/unknown", "/anything"]) {
+      const response = await other.request(baseUrl + path);
+      expect(response.headers.get("X-Robots-Tag")).toBe(expected);
+    }
+  });
+
   it("ARC-008 §6 logs one line per request, and never an error's own text", async () => {
     await call("/v1/people/kim-lee?email=kim@example.com");
     expect(lines.map(({ event }) => event)).toEqual(["request.failed", "request"]);

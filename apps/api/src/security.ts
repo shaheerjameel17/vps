@@ -33,6 +33,8 @@ export function secureHeaders(config: Config): MiddlewareHandler {
       "Permissions-Policy",
       "camera=(), geolocation=(), microphone=(), payment=(), usb=()",
     );
+    // Staging is on a public address, and no search engine should list it.
+    if (config.mode === "staging") context.header("X-Robots-Tag", "noindex");
     if (isHttps) {
       context.header("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
     }

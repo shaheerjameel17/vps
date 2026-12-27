@@ -29,7 +29,8 @@ const environmentSchema = z.object({
   MAIL_HTTP_URL: optionalText.pipe(httpOrigin.optional()),
   /** The binding of the host's own mail service. Only whether it is there counts here. */
   EMAIL: z.unknown().optional(),
-  MAIL_FROM: z.email(),
+  /** Needed wherever mail goes out. */
+  MAIL_FROM: optionalText.pipe(z.email().optional()),
   MAIL_ALLOWED_RECIPIENTS: optionalText,
   AUTH_SECRET: z.string().min(32),
   JOBS_SECRET: z.string().min(32),
@@ -56,7 +57,8 @@ export type Config = {
   baseUrl: string;
   databaseUrl: string;
   maintenanceDatabaseUrl: string;
-  mail: MailConfig;
+  /** Null on a staging that has no mail route: every mail is dropped (PLT-2). */
+  mail: MailConfig | null;
   authSecret: string;
   /** Opens the address that runs the jobs (PLT-174). */
   jobsSecret: string;
@@ -108,23 +110,27 @@ export function parseConfig(env: Record<string, unknown>): Config {
   };
 }
 
-/** One way out for mail, never two and never none. */
+/** One way out for mail, never two. None at all is for staging only, which has no domain yet. */
 function mailConfig(
   value: z.infer<typeof environmentSchema>,
   isDevelopment: boolean,
-): MailConfig {
+): MailConfig | null {
   const refuse = (problem: string) =>
     new ConfigError(`Invalid configuration. ${problem}`);
   const catcherUrl = value.MAIL_HTTP_URL ?? null;
+  const hasRoute = catcherUrl !== null || value.EMAIL !== undefined;
+  if (!hasRoute && value.VPS_ENV === "staging") return null;
   if ((catcherUrl === null) === (value.EMAIL === undefined)) {
     throw refuse("Set exactly one mail route: MAIL_HTTP_URL or the binding EMAIL");
   }
   if (catcherUrl !== null && !isDevelopment) {
     throw refuse("MAIL_HTTP_URL: the mail catcher is for this machine only");
   }
+  const from = value.MAIL_FROM;
+  if (from === undefined) throw refuse("MAIL_FROM: is missing");
   const mayReachAnybody = catcherUrl !== null || value.VPS_ENV === "production";
   if (mayReachAnybody) {
-    return { from: value.MAIL_FROM, catcherUrl, allowedRecipients: null };
+    return { from, catcherUrl, allowedRecipients: null };
   }
   const allowed = z
     .array(z.email())
@@ -137,7 +143,7 @@ function mailConfig(
   if (!allowed.success) {
     throw refuse("MAIL_ALLOWED_RECIPIENTS: name email addresses, with commas between");
   }
-  return { from: value.MAIL_FROM, catcherUrl, allowedRecipients: allowed.data };
+  return { from, catcherUrl, allowedRecipients: allowed.data };
 }
 
 /**

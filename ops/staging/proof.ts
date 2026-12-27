@@ -1,9 +1,9 @@
-// pnpm staging:proof <address>: proves the promises that matter on a running product, over
+// pnpm staging:proof [address]: proves the promises that matter on a running product, over
 // HTTP and as the application's own database role (PLT-174). It works against `pnpm dev` and
 // against staging, inside the product's limits, with two companies of its own.
 //
-// On this machine it takes everything from .env.local. For any other address it needs
-// STAGING_DATABASE_OWNER_URL, STAGING_DATABASE_URL and STAGING_JOBS_SECRET.
+// Without an address it is staging, with the values that `pnpm staging:setup` kept. With an
+// address on this machine it takes everything from .env.local.
 import { setTimeout } from "node:timers/promises";
 import { auth, queries, type ErrorCode } from "@vps/contracts";
 import {
@@ -40,20 +40,30 @@ import {
   removeCompanies,
   type Company,
 } from "./companies";
+import { guardOutput, stagingEnvironment } from "./settings";
 
 const rounds = 8;
 const planners = 20;
 /** Many people ask for the jobs at once, as they do on a busy day. */
 const drains = 20;
 const jobCount = 1000;
-/** ARC-008 §3 at p95 in milliseconds, and ADR-009, whose target is for staging only. */
-const budgets = { query: 200, command: 300, jobsPerSecond: 200 };
+/** ARC-008 §3 in milliseconds, and ADR-009, whose target is for staging only. */
+const budgets = {
+  query: { p50: 50, p95: 200, p99: 500 },
+  command: { p50: 80, p95: 300, p99: 800 },
+  jobsPerSecond: 200,
+};
 
 type Target = { base: URL; owner: URL; app: URL; jobsSecret: string };
 
-function readTarget(address: string | undefined): Target {
-  if (!address || !URL.canParse(address)) {
-    throw new Error("Usage: pnpm staging:proof <address>, such as http://localhost:4100");
+function readTarget(given: string | undefined): Target {
+  const environment = stagingEnvironment();
+  const { STAGING_HOST: host, STAGING_JOBS_SECRET: jobsSecret } = environment;
+  const address = given ?? (host ? `https://${host}` : "");
+  if (!URL.canParse(address)) {
+    throw new Error(
+      "Usage: pnpm staging:proof http://localhost:4100, or no address for staging once pnpm staging:setup has run.",
+    );
   }
   const base = new URL(address);
   if (isLoopback(base.hostname)) {
@@ -64,9 +74,9 @@ function readTarget(address: string | undefined): Target {
   }
   assertDatabaseHostAllowed("staging", address);
   if (base.protocol !== "https:") throw new Error("The address has to start with https.");
-  const jobsSecret = process.env.STAGING_JOBS_SECRET;
   if (!jobsSecret) throw new Error("STAGING_JOBS_SECRET is missing.");
-  return { base, owner: readAddress("owner"), app: readAddress("app"), jobsSecret };
+  const owner = readAddress("owner", environment);
+  return { base, owner, app: readAddress("app", environment), jobsSecret };
 }
 
 function assert(isTrue: boolean, problem: string): asserts isTrue {
@@ -346,7 +356,9 @@ async function prove(target: Target, companies: Companies): Promise<string[]> {
     const [query, command] = [percentiles(times.query), percentiles(times.command)];
     const list = ({ p50, p95, p99 }: typeof query) => `${p50} / ${p95} / ${p99} ms`;
     const summary = `p50 / p95 / p99 of ${times.query.length} queries ${list(query)}, of ${times.command.length} allocations ${list(command)}; slowest query ${slowest.name} with p50 ${slowest.p50} ms; ${distance} ms for the way there and back taken off`;
-    const isFast = query.p95 <= budgets.query && command.p95 <= budgets.command;
+    const isWithin = (times: typeof query, budget: typeof query) =>
+      times.p50 <= budget.p50 && times.p95 <= budget.p95 && times.p99 <= budget.p99;
+    const isFast = isWithin(query, budgets.query) && isWithin(command, budgets.command);
     assert(isFast, `over the budget. ${summary}`);
     return summary;
   });
@@ -396,6 +408,7 @@ async function prove(target: Target, companies: Companies): Promise<string[]> {
 type Companies = Awaited<ReturnType<typeof makeCompanies>>;
 
 if (process.argv[1] === import.meta.filename) {
+  guardOutput();
   await main(async () => {
     const target = readTarget(process.argv[2]);
     const run = newRun();

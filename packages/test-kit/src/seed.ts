@@ -335,3 +335,21 @@ export async function seedTenants(
   await query("commit");
   return organizations;
 }
+
+/** Gives every login of these companies another password, and ends their sessions. */
+export async function setSeedPassword(
+  query: Query,
+  organizations: readonly SeedOrganization[],
+  password: string,
+): Promise<void> {
+  const emails = organizations.flatMap(({ people }) => people.map(({ email }) => email));
+  const logins = "select id from identity.auth_user where email = any($1)";
+  await query("begin");
+  await query(
+    `update identity.auth_account set password = $2
+     where provider_id = 'credential' and user_id in (${logins})`,
+    [emails, hashPassword(password)],
+  );
+  await query(`delete from identity.auth_session where user_id in (${logins})`, [emails]);
+  await query("commit");
+}

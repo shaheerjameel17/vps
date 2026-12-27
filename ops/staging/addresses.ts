@@ -15,7 +15,10 @@ export type DatabaseRole = keyof typeof databaseSettings;
 const minimumPasswordLength = 24;
 
 /** Reads one address, and refuses one that cannot be right before anything is sent there. */
-export function readAddress(role: DatabaseRole, env = process.env): URL {
+export function readAddress(
+  role: DatabaseRole,
+  env: Record<string, string | undefined>,
+): URL {
   const { name, role: roleName } = databaseSettings[role];
   const refuse = (problem: string) => new Error(`${name} ${problem}.`);
   const value = env[name];

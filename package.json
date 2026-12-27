@@ -22,6 +22,8 @@
     "db:check": "tsx ops/db/check.ts && tsx ops/db/types.ts --check",
     "db:types": "tsx ops/db/types.ts",
     "perf": "tsx ops/perf/index.ts",
+    "staging:setup": "tsx ops/staging/setup.ts",
+    "staging:sample": "tsx ops/staging/sample.ts",
     "staging:database": "tsx ops/staging/database.ts",
     "staging:database:test": "tsx ops/staging/database-test.ts",
     "staging:deploy": "tsx ops/staging/deploy.ts",

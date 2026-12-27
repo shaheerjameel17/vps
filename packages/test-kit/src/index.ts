@@ -13,6 +13,7 @@ export {
   createTenants,
   seedPassword,
   seedTenants,
+  setSeedPassword,
   tiers,
   type SeedOrganization,
   type SeedPerson,
