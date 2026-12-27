@@ -44,6 +44,20 @@ export type CapacityDay = {
   pendingLeave: Minutes;
 };
 
+/** What a day of so many minutes loses. */
+const off = (minutes: Minutes | null, pattern: Minutes) =>
+  Math.min(pattern, minutes ?? pattern);
+const leaveOf = (
+  spans: readonly TimeOffSpan[],
+  status: TimeOffSpan["status"],
+  pattern: Minutes,
+) =>
+  spans.reduce(
+    (total, span) =>
+      span.status === status ? total + off(span.minutesPerDay, pattern) : total,
+    0,
+  );
+
 export function capacityDays(
   calendar: WorkCalendar,
   startDate: BusinessDate,
@@ -54,27 +68,23 @@ export function capacityDays(
     a.effectiveFrom < b.effectiveFrom ? 1 : -1,
   );
   const holidays = Map.groupBy(calendar.holidays, ({ date }) => date);
-  return eachDate(startDate, endDate).map((date) => {
+  const firstWeekday = weekdayOf(startDate);
+  return eachDate(startDate, endDate).map((date, index) => {
     const isEmployed =
       (calendar.startDate === null || date >= calendar.startDate) &&
       (calendar.endDate === null || date <= calendar.endDate);
     const current = patterns.find(({ effectiveFrom }) => effectiveFrom <= date);
-    const pattern = isEmployed ? (current?.minutes[weekdayOf(date)] ?? 0) : 0;
-    const off = (minutes: Minutes | null) => Math.min(pattern, minutes ?? pattern);
+    const pattern = isEmployed ? (current?.minutes[(firstWeekday + index) % 7] ?? 0) : 0;
     const holiday = Math.max(
       0,
-      ...(holidays.get(date) ?? []).map(({ minutesOff }) => off(minutesOff)),
+      ...(holidays.get(date) ?? []).map(({ minutesOff }) => off(minutesOff, pattern)),
     );
-    const leaveOf = (status: TimeOffSpan["status"]) =>
-      timeOff
-        .filter(
-          (entry) =>
-            entry.status === status && entry.startDate <= date && entry.endDate >= date,
-        )
-        .reduce((total, { minutesPerDay }) => total + off(minutesPerDay), 0);
-    const leave = Math.min(pattern, leaveOf("approved"));
+    const away = timeOff.filter(
+      (entry) => entry.startDate <= date && entry.endDate >= date,
+    );
+    const leave = Math.min(pattern, leaveOf(away, "approved", pattern));
     const capacity = Math.max(0, pattern - holiday - leave);
-    const pendingLeave = Math.min(capacity, leaveOf("pending"));
+    const pendingLeave = Math.min(capacity, leaveOf(away, "pending", pattern));
     return { date, pattern, holiday, leave, capacity, pendingLeave };
   });
 }

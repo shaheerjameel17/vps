@@ -34,9 +34,27 @@ export function daysBetween(from: BusinessDate, to: BusinessDate): number {
 
 /** Every date of the range, both ends included. Empty when the end is before the start. */
 export function eachDate(startDate: BusinessDate, endDate: BusinessDate): BusinessDate[] {
-  const start = toDayNumber(startDate);
-  const length = Math.max(0, toDayNumber(endDate) - start + 1);
-  return Array.from({ length }, (_, index) => fromDayNumber(start + index));
+  const last = toDayNumber(endDate);
+  const dates: BusinessDate[] = [];
+  // Every planner window comes through here, for each person and allocation. A month at a
+  // time, because inside a month only the last two digits change.
+  for (let day = toDayNumber(startDate); day <= last;) {
+    const label = fromDayNumber(day);
+    const month = label.slice(0, 8);
+    const first = Number(label.slice(8));
+    const end = Math.min(daysInMonth(day), first + last - day);
+    for (let date = first; date <= end; date += 1) {
+      dates.push(month + (date < 10 ? `0${date}` : String(date)));
+    }
+    day += end - first + 1;
+  }
+  return dates;
+}
+
+function daysInMonth(day: number): number {
+  const date = new Date(day * dayInMilliseconds);
+  date.setUTCMonth(date.getUTCMonth() + 1, 0);
+  return date.getUTCDate();
 }
 
 /** 0 = Monday … 6 = Sunday. */

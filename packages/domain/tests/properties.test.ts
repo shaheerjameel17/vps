@@ -122,3 +122,19 @@ it("DOM-007 §4 total minutes always add up exactly, on days with capacity only"
     }),
   );
 });
+
+it("DOM-006 §2 the dates of a range are what single steps give, over any month and year", () => {
+  fc.assert(
+    fc.property(
+      fc.integer({ min: 0, max: 60_000 }),
+      fc.integer({ min: 0, max: 400 }),
+      (offset, length) => {
+        const start = addDays("1950-01-01", offset);
+        const steps = Array.from({ length: length + 1 }, (_, index) =>
+          addDays(start, index),
+        );
+        expect(eachDate(start, addDays(start, length))).toEqual(steps);
+      },
+    ),
+  );
+});

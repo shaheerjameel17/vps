@@ -3,7 +3,7 @@
 import type { UnitOfWork } from "@vps/server-platform/kernel";
 import {
   dailyLoad,
-  dailyMeasures,
+  measuresOf,
   within,
   type BusinessDate,
   type CapacityDay,
@@ -178,29 +178,28 @@ export async function loadOf(
     personIds,
     ...reachOf(allocations, startDate, endDate),
   );
+  const byPerson = Map.groupBy(allocations, ({ personId }) => personId);
   const loads = new Map<string, PersonLoad>();
   for (const personId of personIds) {
     const known = capacities.get(personId) ?? [];
     const capacity = minutesOf(known);
-    const work = allocations
-      .filter((row) => row.personId === personId)
-      .map((row) => {
-        const inside = within(row, startDate, endDate);
-        return { row, inside, load: dailyLoad(inside, capacity) };
-      });
+    const work = (byPerson.get(personId) ?? []).map((row) => ({
+      ...row,
+      load: dailyLoad(within(row, startDate, endDate), capacity),
+    }));
     loads.set(personId, {
       capacity: known.filter(({ date }) => date >= startDate && date <= endDate),
-      days: dailyMeasures({
+      days: measuresOf({
         startDate,
         endDate,
         capacity,
-        work: work.map(({ inside }) => ({
-          ...inside,
-          status: inside.project.status,
-          probability: inside.project.probability,
+        work: work.map(({ project, isBillable, load }) => ({
+          ...project,
+          isBillable,
+          load,
         })),
       }),
-      work: work.map(({ row, load }) => ({ ...row, load })),
+      work,
     });
   }
   return loads;

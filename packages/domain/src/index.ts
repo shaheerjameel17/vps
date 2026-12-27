@@ -35,6 +35,7 @@ export {
 export {
   conflictsIn,
   dailyMeasures,
+  measuresOf,
   projectCategory,
   tentativeOverloadIn,
   utilization,

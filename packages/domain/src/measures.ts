@@ -43,43 +43,62 @@ export type DayMeasures = {
   expectedBench: Minutes;
 };
 
-/** The capacity has to cover the dates asked for and those of every allocation. */
-export function dailyMeasures(input: {
+type Window = {
   startDate: BusinessDate;
   endDate: BusinessDate;
   capacity: DailyMinutes;
-  work: readonly AllocatedWork[];
-}): DayMeasures[] {
+};
+
+/** The capacity has to cover the dates asked for and those of every allocation. */
+export function dailyMeasures({
+  work,
+  ...window
+}: Window & { work: readonly AllocatedWork[] }): DayMeasures[] {
+  return measuresOf({
+    ...window,
+    work: work
+      .filter(
+        ({ startDate, endDate }) =>
+          startDate <= window.endDate && endDate >= window.startDate,
+      )
+      .map((each) => ({ ...each, load: dailyLoad(each, window.capacity) })),
+  });
+}
+
+const minutesOn = (date: BusinessDate, work: readonly { load: DailyMinutes }[]) =>
+  work.reduce((sum, { load }) => sum + (load[date] ?? 0), 0);
+
+/** The same, for work whose daily minutes are known already. */
+export function measuresOf(
+  input: Window & {
+    work: readonly (Pick<AllocatedWork, "status" | "probability" | "isBillable"> & {
+      load: DailyMinutes;
+    })[];
+  },
+): DayMeasures[] {
   const { startDate, endDate, capacity } = input;
-  const open = input.work
-    .filter(
-      (work) =>
-        projectCategory(work.status) !== "closed" &&
-        work.startDate <= endDate &&
-        work.endDate >= startDate,
-    )
-    .map((work) => ({ ...work, load: dailyLoad(work, capacity) }));
+  const open = input.work.filter(({ status }) => projectCategory(status) !== "closed");
   const committedWork = open.filter(({ status }) => status !== "tentative");
+  const billableWork = committedWork.filter(({ isBillable }) => isBillable);
   const tentativeWork = open.filter(({ status }) => status === "tentative");
   return eachDate(startDate, endDate).map((date) => {
-    const on = ({ load }: { load: DailyMinutes }) => load[date] ?? 0;
-    const total = (work: typeof open) => work.reduce((sum, each) => sum + on(each), 0);
     const available = capacity[date];
     if (available === undefined) {
       throw new RangeError("The capacity does not cover the dates.");
     }
-    const committed = total(committedWork);
-    const weightedTentative = Math.floor(
-      (tentativeWork.reduce((sum, each) => sum + on(each) * each.probability, 0) + 50) /
-        100,
+    const committed = minutesOn(date, committedWork);
+    const weighted = tentativeWork.reduce(
+      (sum, { load, probability }) => sum + (load[date] ?? 0) * probability,
+      0,
     );
+    const weightedTentative = Math.floor((weighted + 50) / 100);
     const availability = available - committed;
     return {
       date,
       capacity: available,
       committed,
-      committedBillable: total(committedWork.filter(({ isBillable }) => isBillable)),
-      tentative: total(tentativeWork),
+      committedBillable: minutesOn(date, billableWork),
+      tentative: minutesOn(date, tentativeWork),
       weightedTentative,
       availability,
       overallocation: Math.max(0, -availability),
