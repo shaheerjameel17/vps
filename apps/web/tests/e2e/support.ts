@@ -1,4 +1,10 @@
-import { expect, test as base, type Browser, type Page } from "@playwright/test";
+import {
+  expect,
+  test as base,
+  type Browser,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { randomBytes } from "node:crypto";
@@ -120,6 +126,18 @@ export async function openAs(
   await page.goto(path);
   await signIn(page, seeded(organization, fullName).email, seedPassword);
   await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+}
+
+/**
+ * Opens the details of a planner cell. A scroll closes details that are open, and a click
+ * that has to scroll first is faster than its own scroll event. So the scroll comes before.
+ */
+export async function openCell(cell: Locator): Promise<void> {
+  await cell.scrollIntoViewIfNeeded();
+  await cell.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+  await cell.click();
 }
 
 /** The address behind a link of a list. */

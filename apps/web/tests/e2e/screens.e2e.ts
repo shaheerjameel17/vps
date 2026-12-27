@@ -162,6 +162,10 @@ test.describe("PAC-10 screens", () => {
     await page.getByRole("button", { name: "Morgan Member" }).click();
     await page.getByRole("menuitem", { name: "Your profile" }).click();
     await expect(page).toHaveURL(/\/m\/\w{17}$/);
+    // The list before it has a heading too.
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Morgan Member" }),
+    ).toBeVisible();
     await check(page);
     await checkDialog(page, "Request time off");
   });

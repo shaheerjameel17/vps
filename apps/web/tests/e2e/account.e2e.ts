@@ -13,10 +13,11 @@ import {
   test,
 } from "./support";
 
+// Tests run side by side. One that changes how somebody signs in has that person to itself.
 test("PLT-161 two-factor sign-in with a code, then with a backup code", async ({
   page,
 }) => {
-  const { email } = seeded(first, "Alex Admin");
+  const { email } = seeded(first, "Ada Quist");
   await page.goto("/account");
   await signIn(page, email, seedPassword);
   // Signing in returns to where the person was going.
@@ -39,7 +40,7 @@ test("PLT-161 two-factor sign-in with a code, then with a backup code", async ({
   await page.getByRole("button", { name: "Turn on", exact: true }).click();
   await expect(page.getByRole("button", { name: "Turn off two-factor" })).toBeVisible();
 
-  await choose(page, "Alex Admin", "Sign out");
+  await choose(page, "Ada Quist", "Sign out");
   await signIn(page, email, seedPassword);
   await expect(page.getByLabel("Code from your authenticator app")).toBeVisible();
   await expectAccessible(page);
@@ -52,7 +53,7 @@ test("PLT-161 two-factor sign-in with a code, then with a backup code", async ({
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL("/my-work");
 
-  await choose(page, "Alex Admin", "Sign out");
+  await choose(page, "Ada Quist", "Sign out");
   await signIn(page, email, seedPassword);
   await page.getByRole("button", { name: "Use a backup code" }).click();
   await page.getByLabel("Backup code").fill(backupCode);
@@ -94,7 +95,7 @@ test("PLT-161 a passkey is added, signs in, and is removed", async ({ page }) =>
 });
 
 test("PLT-161 signing out another session ends it at once", async ({ page, browser }) => {
-  const { email } = seeded(second, "Olive Owner");
+  const { email } = seeded(second, "Ada Thorne");
   const other = await newPage(browser);
   for (const each of [page, other]) {
     await each.goto("/account");

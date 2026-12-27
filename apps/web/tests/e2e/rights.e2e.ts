@@ -1,7 +1,16 @@
 // What each role sees of the slice (DOM-009, GOV-006 D-081), and what happens when two people
 // change the same task (ARC-002 §5).
 import type { Page } from "@playwright/test";
-import { addressOf, first, newPage, openAs, second, expect, test } from "./support";
+import {
+  addressOf,
+  first,
+  newPage,
+  openAs,
+  openCell,
+  second,
+  expect,
+  test,
+} from "./support";
 
 const project = "Acorn Books website";
 const sidebar = (page: Page) =>
@@ -44,8 +53,7 @@ test("DOM-009 an Admin sees the planner, and nothing that changes it", async ({
   page,
 }) => {
   await openAs(page, first, "Alex Admin", "/planner");
-  const cell = page.getByRole("gridcell", { name: /Greta Abbott/ }).nth(5);
-  await cell.click();
+  await openCell(page.getByRole("gridcell", { name: /Greta Abbott/ }).nth(5));
   await expect(page.getByText(/· Capacity /)).toBeVisible();
   await expect(page.getByRole("button", { name: /Allocate/ })).toHaveCount(0);
   await page.goto(`${await addressOf(page, "/projects", project)}/staffing`);

@@ -5,6 +5,7 @@ import {
   linkFromMail,
   newAddress,
   newPage,
+  openCell,
   signUp,
   expect,
   test,
@@ -207,7 +208,7 @@ async function runJourney(page: Page, browser: Browser, company: Company): Promi
       .getByRole("row", { name: new RegExp(row) })
       .getByRole("gridcell", { name: new RegExp(`${short(week)}\\b`) });
   await expect(cell(company.person, monday)).toContainText("50%");
-  await cell(company.person, shift(monday, 7)).click();
+  await openCell(cell(company.person, shift(monday, 7)));
   await expect(page.getByText("Capacity 24 h")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(cell(`Designer.*${company.code}`, monday)).toContainText("25 h");
