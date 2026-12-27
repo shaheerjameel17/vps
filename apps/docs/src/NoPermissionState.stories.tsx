@@ -28,7 +28,7 @@ const meta = {
     size: { control: "inline-radio", options: stateSizes },
     action: { control: "object" },
     link: { control: "object" },
-    headingLevel: { control: "inline-radio", options: [2, 3, 4] },
+    headingLevel: { control: "inline-radio", options: [1, 2, 3, 4] },
   },
   decorators: [
     (Story) => (
@@ -48,6 +48,20 @@ export const Usage: Story = {
 };
 
 export const Playground: Story = { parameters: { layout: "padded" } };
+
+/** The state is all the page shows, so its title is the page's level 1 heading. */
+export const WholePage: Story = {
+  parameters: { layout: "padded" },
+  args: { headingLevel: 1 },
+  play: async ({ canvasElement }) => {
+    const headings = within(canvasElement).getAllByRole("heading");
+    await expect(headings).toHaveLength(1);
+    await expect(headings[0]).toHaveAccessibleName(
+      "You don't have access to this project",
+    );
+    await expect(headings[0]?.tagName).toBe("H1");
+  },
+};
 
 /** Default page-sized state explaining what is restricted and who to ask. */
 export const Default: Story = {

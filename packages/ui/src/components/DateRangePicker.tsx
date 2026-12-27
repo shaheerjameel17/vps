@@ -22,6 +22,7 @@ import {
   CalendarGridView,
   DatePickerPopover,
   fromCalendarDate,
+  isYearPartial,
   orderDateRange,
   SegmentedDateInput,
   toCalendarDate,
@@ -97,9 +98,8 @@ function toCalendarRange(range: DateRange | null | undefined): CalendarRangeValu
   return { start, end };
 }
 
-/** A year still being typed: 2, 20 and 202 are whole years to a calendar, but not here. */
-const isYearPartial = ({ start, end }: CalendarRangeValue) =>
-  start.year < 1000 || end.year < 1000;
+const isPartial = ({ start, end }: CalendarRangeValue) =>
+  isYearPartial(start) || isYearPartial(end);
 
 const isReversed = ({ start, end }: CalendarRangeValue) => start.compare(end) > 0;
 
@@ -168,16 +168,17 @@ export function DateRangePicker({
   }, [currentKey]);
 
   const handleChange = (next: CalendarRangeValue | null) => {
-    if (!next || isYearPartial(next) || isReversed(next)) {
+    if (!next || isPartial(next) || isReversed(next)) {
       setDraft({ range: next });
       return;
     }
-    setDraft(null);
     const start = fromCalendarDate(next.start);
     const end = fromCalendarDate(next.end);
-    if (start && end && rangeKey({ start, end }) !== currentKey) {
-      commitRange({ start, end });
-    }
+    if (!start || !end) return;
+    const isCurrent = rangeKey({ start, end }) === currentKey;
+    // The same range chosen again is a new object, which fills in the parts that were cleared.
+    setDraft(isCurrent ? { range: next } : null);
+    if (!isCurrent) commitRange({ start, end });
   };
 
   const strings = useCalendarStrings();
@@ -198,7 +199,7 @@ export function DateRangePicker({
       placeholderValue={placeholderValue}
       isDateUnavailable={unavailable}
       validate={(next) => {
-        if (next && isYearPartial(next)) return strings.format("yearDigits");
+        if (next && isPartial(next)) return strings.format("yearDigits");
         // React Aria has its own words, in the user's language, for an end before the start.
         if (next && isReversed(next)) return undefined;
         const start = fromCalendarDate(next?.start);

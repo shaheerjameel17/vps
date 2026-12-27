@@ -1,5 +1,8 @@
 // Mentions in plain text (Linear ENG-006 §23.1; PLT-130): "@" and a person's whole name. The
-// composer and the stream read them the same way, so what is picked is what is shown.
+// composer and the stream read them the same way, so what is picked is what is shown. The text does
+// not say which of two people with one name is meant, so the composer remembers who was picked
+// (PLT-166).
+import type { Key } from "../../types";
 
 export interface MentionPart {
   text: string;
@@ -35,4 +38,54 @@ export function mentionQuery(text: string, caret: number) {
   const match = /(?:^|[\s(])@((?:[^\s@][^@\n]*)?)$/u.exec(text.slice(0, caret));
   const query = match?.[1];
   return query === undefined ? null : { query, start: caret - query.length - 1 };
+}
+
+/** A person who was picked from the list, and where the "@" of the mention is. */
+export interface PickedMention {
+  key: Key;
+  name: string;
+  start: number;
+}
+
+/** The picked mentions after an edit: those before it stay, those after it move along, and those
+    it changes are gone. The caret after the edit tells which of two equal texts was deleted. */
+export function movePicked(
+  picked: readonly PickedMention[],
+  before: string,
+  after: string,
+  caret: number,
+): PickedMention[] {
+  const shorter = Math.min(before.length, after.length);
+  const rest = after.slice(caret);
+  let tail = before.endsWith(rest) ? rest.length : 0;
+  let start = 0;
+  while (start < shorter - tail && before[start] === after[start]) start += 1;
+  while (tail < shorter - start && before.at(-1 - tail) === after.at(-1 - tail))
+    tail += 1;
+  return picked.flatMap((mention) => {
+    if (mention.start + mention.name.length + 1 <= start) return [mention];
+    if (mention.start < before.length - tail) return [];
+    return [{ ...mention, start: mention.start + after.length - before.length }];
+  });
+}
+
+/** The people that the text mentions. A name of several people counts only for the picked one. */
+export function mentionedKeys(
+  text: string,
+  people: readonly { id: Key; name: string }[],
+  picked: readonly PickedMention[],
+): Key[] {
+  const keys = new Set<Key>();
+  let start = 0;
+  for (const part of mentionParts(
+    text,
+    people.map(({ name }) => name),
+  )) {
+    const pick = picked.find((one) => one.start === start && one.name === part.name);
+    const named = people.filter(({ name }) => name === part.name);
+    if (pick) keys.add(pick.key);
+    else if (named.length === 1 && named[0]) keys.add(named[0].id);
+    start += part.text.length;
+  }
+  return people.map(({ id }) => id).filter((id) => keys.has(id));
 }

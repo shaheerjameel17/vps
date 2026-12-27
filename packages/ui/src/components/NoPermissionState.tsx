@@ -38,8 +38,11 @@ export interface NoPermissionStateProps {
   /** A quieter second way on, such as permissions documentation. */
   link?: NoPermissionStateLink;
   size?: StateSize;
-  /** The title's heading level. A page state is 2 unless set; an inline one is text. */
-  headingLevel?: HeadingLevel;
+  /**
+   * The title's heading level. A page state is 2 unless set; an inline one is text. Use 1 when
+   * the state is all the page shows, so that the page still has its main heading (PLT-173).
+   */
+  headingLevel?: 1 | HeadingLevel;
 }
 
 function announcementMessage(title: ReactNode, description: ReactNode): string {

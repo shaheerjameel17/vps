@@ -209,6 +209,7 @@ export function ActivityStreamPage() {
       doItems={[
         "Write a change as a sentence after the name: 'changed the status to In review'.",
         "Save the keys of the mentioned people that onSubmit gives, not only the text.",
+        "Give people with the same name an email, so the right one can be picked. Only the picked one is reported.",
         "Put the text back with value when sending fails.",
       ]}
       dontItems={[

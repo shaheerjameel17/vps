@@ -78,6 +78,7 @@ export function NoPermissionStatePage() {
       accessibility={[
         "The icon is decorative: the title and description say everything.",
         "A page title is a heading, level 2 unless headingLevel says otherwise. An inline title is text unless a level is given.",
+        "Use headingLevel={1} when the state is all the page shows and nothing else on it is the page's heading. The title looks the same at every level.",
         "Static content with no live role on the block itself; announced once politely through the persistent status region when it appears.",
       ]}
       doItems={[

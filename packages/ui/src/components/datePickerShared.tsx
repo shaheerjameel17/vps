@@ -87,6 +87,9 @@ export function fromCalendarDate(
   return parseBusinessDate(text);
 }
 
+/** A year still being typed: 2, 20 and 202 are whole years to a calendar, but not here. */
+export const isYearPartial = (date: CalendarDate) => date.year < 1000;
+
 /**
  * Orders a `{ start, end }` range so `start <= end`, returning `null` if either date is
  * invalid.

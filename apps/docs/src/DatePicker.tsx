@@ -128,6 +128,14 @@ export function DatePickerPage() {
       statesNote="Empty and filled across default, hover, focus-visible, invalid, read-only, and disabled."
       states={<DatePickerStateMatrix />}
       keyboard={[
+        [
+          "Digits",
+          "Fill the date part by part. The date is reported when it is whole, not for a half-typed year.",
+        ],
+        [
+          "Backspace",
+          "Clears a part. A field that is left with a part missing reports null.",
+        ],
         ["Tab", "Moves focus through the date segments and the calendar trigger button."],
         [
           "ArrowLeft, ArrowRight",
@@ -145,6 +153,7 @@ export function DatePickerPage() {
         ["Escape", "Closes the calendar popover and returns focus to the trigger."],
       ]}
       accessibility={[
+        "A year of fewer than four digits is an error in words when the field is left: 'Enter a year with four digits.'",
         "Week starts explicitly on Monday (firstDayOfWeek='mon') regardless of locale default.",
         "Holidays and non-working days use a non-colour cue (filled dot or hollow square).",
         "Screen reader: holiday cells append the holiday name and 'holiday' to the computed date label (e.g. 'Friday, 25 December 2026, Christmas Day, holiday', falling back to 'holiday' when unnamed); non-working days append 'non-working day'; unavailable dates append 'unavailable' with aria-disabled='true'.",
