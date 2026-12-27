@@ -1,11 +1,14 @@
-import { recordAudit } from "@vps/server-platform/audit";
+import { auditStatement } from "@vps/server-platform/audit";
 import { createBetterAuthProvider } from "@vps/server-platform/identity";
 import { drainJobs } from "@vps/server-platform/jobs";
 import {
+  createAttemptCounter,
+  limits as productLimits,
   openDatabase,
   type Clock,
   type Config,
   type Database,
+  type Limits,
   type Logger,
 } from "@vps/server-platform/kernel";
 import type { AppDependencies } from "./app";
@@ -17,6 +20,8 @@ export type Environment = {
   clock: Clock;
   /** Tests share one connection between requests here (ADR-007 §3). */
   open?: (url: string) => Database;
+  /** Only tests that send a crowd of commands as one person change these. */
+  limits?: Limits;
 };
 
 /** Puts the modules together. Nothing here knows where it runs. */
@@ -25,7 +30,9 @@ export function compose({
   logger,
   clock,
   open = openDatabase,
+  limits = productLimits,
 }: Environment): AppDependencies {
+  const countAttempt = createAttemptCounter(config.authSecret, limits);
   const drain = async () => {
     const maintenance = open(config.maintenanceDatabaseUrl);
     const application = open(config.databaseUrl);
@@ -46,7 +53,8 @@ export function compose({
     clock,
     commands: moduleCommands,
     queries: moduleQueries,
-    ports: { ...ports, recordAudit },
+    ports: { ...ports, auditStatement },
+    countAttempt,
     openDatabase: () => open(config.databaseUrl),
     createAuthProvider: (request) =>
       createBetterAuthProvider({
@@ -54,6 +62,7 @@ export function compose({
         config,
         logger,
         drainJobs: drain,
+        countAttempt,
         isInvited: (email, token) => isInvited(request.database, email, token),
       }),
     drainJobs: drain,

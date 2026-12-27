@@ -22,6 +22,14 @@ export function signInMessage(reason: unknown): string {
   return known ?? "That did not work. Try again.";
 }
 
+/** How long a person has to wait, rounded up. */
+export function limitMessage(seconds: unknown): string {
+  const minutes = Math.ceil(Number(seconds) / 60);
+  return minutes > 1
+    ? `Too many attempts. Try again in ${minutes} minutes.`
+    : "Too many attempts. Try again in a minute.";
+}
+
 /** One sentence for a problem with one field. */
 export function fieldMessage(issue: z.core.$ZodIssue): string {
   switch (issue.code) {

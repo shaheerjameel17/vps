@@ -2,6 +2,7 @@
 import { createApiClient } from "@vps/api-client";
 import { auth, people, tenancy, type Role } from "@vps/contracts";
 import {
+  limits,
   newUuid,
   parseConfig,
   systemClock,
@@ -26,7 +27,12 @@ export type Product = Awaited<ReturnType<typeof startProduct>>;
 export type Visitor = ReturnType<typeof createVisitor>;
 
 export async function startProduct(
-  options: { settings?: Record<string, string>; clock?: Clock } = {},
+  options: {
+    settings?: Record<string, string>;
+    clock?: Clock;
+    /** For a file that sends more commands as one person than anybody could. */
+    isCrowded?: boolean;
+  } = {},
 ) {
   const database: TestDatabase = await createTestDatabase();
   const mailbox: Mailbox = await openMailbox();
@@ -44,6 +50,9 @@ export async function startProduct(
   const dependencies = compose({
     config,
     clock: options.clock ?? systemClock,
+    ...(options.isCrowded
+      ? { limits: { ...limits, command: { attempts: 100_000, seconds: 60 } } }
+      : {}),
     logger: {
       info: (entry) => void lines.push(entry),
       error: (entry) => void lines.push(entry),

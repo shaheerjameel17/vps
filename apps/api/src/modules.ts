@@ -54,4 +54,4 @@ export function jobHandlers(config: Config): readonly JobHandler[] {
   ];
 }
 
-export const ports: Omit<PipelinePorts, "recordAudit"> = { loadMembership, holds };
+export const ports: Omit<PipelinePorts, "auditStatement"> = { loadMembership, holds };

@@ -2,7 +2,7 @@
 import { randomBytes } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { auth, tenancy } from "@vps/contracts";
-import { parseConfig, systemClock } from "@vps/server-platform/kernel";
+import { limits, parseConfig, systemClock } from "@vps/server-platform/kernel";
 import {
   openMailbox,
   seedPassword,
@@ -47,6 +47,8 @@ export async function startProduct(databaseUrl: string, maintenanceUrl: string) 
     compose({
       config,
       clock: systemClock,
+      // The measurements send more commands as one person than anybody could.
+      limits: { ...limits, command: { attempts: 1_000_000, seconds: 60 } },
       logger: {
         info: (entry) => {
           if (entry.event === "request") statements = Number(entry.statements);

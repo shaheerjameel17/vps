@@ -8,7 +8,7 @@ import type {
 } from "@vps/contracts";
 import { headers } from "@vps/contracts/requests";
 import type { z } from "zod";
-import { signInMessage } from "./messages";
+import { limitMessage, signInMessage } from "./messages";
 
 /** What the server answered, or `NETWORK` when no answer arrived. */
 export class ApiError extends Error {
@@ -22,16 +22,19 @@ export class ApiError extends Error {
     status: number,
     error: Omit<ErrorEnvelope["error"], "code"> & { code: ErrorCode | "NETWORK" },
   ) {
-    super(
-      error.code === "AUTHENTICATION_FAILED"
-        ? signInMessage(error.details.reason)
-        : error.message,
-    );
+    super(messageOf(error));
     this.code = error.code;
     this.status = status;
     this.details = error.details;
     this.isRetryable = error.retryable;
   }
+}
+
+type AnyError = Pick<ErrorEnvelope["error"], "message" | "details"> & { code: string };
+function messageOf({ code, message, details }: AnyError): string {
+  if (code === "AUTHENTICATION_FAILED") return signInMessage(details.reason);
+  if (code === "RATE_LIMITED") return limitMessage(details.retryAfterSeconds);
+  return message;
 }
 
 export type ApiClientOptions = {

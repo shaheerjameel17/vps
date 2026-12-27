@@ -11,6 +11,7 @@ import {
   toErrorResponse,
   type Clock,
   type Config,
+  type CountAttempt,
   type Database,
   type Execution,
   type Logger,
@@ -38,6 +39,7 @@ export type AppDependencies = {
   commands: readonly RegisteredCommand[];
   queries: readonly RegisteredQuery[];
   ports: PipelinePorts;
+  countAttempt: CountAttempt;
   /** Called once per request that needs data; closed when the request is done. */
   openDatabase: () => Database;
   createAuthProvider: (request: {
@@ -62,7 +64,7 @@ type AppContext = Context<{ Bindings: RequestHost; Variables: Variables }>;
 const maxBodyBytes = 100 * 1024;
 
 export function createApp(dependencies: AppDependencies) {
-  const { config, logger, clock, ports } = dependencies;
+  const { config, logger, clock, ports, countAttempt } = dependencies;
   const app = new Hono<{ Bindings: RequestHost; Variables: Variables }>();
 
   app.use(async (context, next) => {
@@ -156,7 +158,7 @@ export function createApp(dependencies: AppDependencies) {
     app.post(`/v1/commands/${command.definition.name}`, async (context) => {
       context.set("route", command.definition.name);
       const execution = await executeCommand(
-        { database: context.get("database")(), clock, ports },
+        { database: context.get("database")(), clock, ports, countAttempt },
         command,
         {
           ...(await readRequest(context)),

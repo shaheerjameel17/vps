@@ -103,3 +103,21 @@ export async function contractChangesReachCallers() {
   // @ts-expect-error a result field the contract does not have
   return items[0]?.salary;
 }
+
+describe("PLT-168 too many attempts", () => {
+  it.each([
+    [871, "Too many attempts. Try again in 15 minutes."],
+    [61, "Too many attempts. Try again in 2 minutes."],
+    [12, "Too many attempts. Try again in a minute."],
+    [undefined, "Too many attempts. Try again in a minute."],
+  ])("after %s seconds says: %s", (retryAfterSeconds, message) => {
+    const details = { retryAfterSeconds };
+    const error = {
+      code: "RATE_LIMITED",
+      message: "x",
+      details,
+      retryable: true,
+    } as const;
+    expect(new ApiError(429, error).message).toBe(message);
+  });
+});

@@ -66,7 +66,7 @@ type TenantTable = {
 };
 
 export async function startTenants() {
-  const product = await startProduct();
+  const product = await startProduct({ isCrowded: true });
   const [mine, theirs] = await product.database.seedTenants();
   const own = mine.people[sample];
   if (own?.fullName !== "Morgan Member") throw new Error("The sample data moved.");

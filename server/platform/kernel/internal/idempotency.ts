@@ -1,4 +1,5 @@
 import type { CommandResponse } from "@vps/contracts";
+import { sql, type RawBuilder } from "kysely";
 import type { DB } from "../db/types";
 import type { UnitOfWork } from "./database";
 import { AppError } from "./errors";
@@ -47,17 +48,17 @@ export async function claimIdempotencyKey(
   };
 }
 
+/** Ends a command: the audit row and the response in one statement (ARC-003 §5). */
 export async function storeResponse(
   unitOfWork: UnitOfWork,
   claim: IdempotencyClaim,
   response: CommandResponse<unknown>,
+  audit: RawBuilder<unknown>,
 ): Promise<void> {
-  await unitOfWork
-    .tables<DB>()
-    .updateTable("kernel.idempotencyKey")
-    .set({ response: JSON.stringify(response) })
-    .where("id", "=", claim.id)
-    .execute();
+  await sql`
+    with audited as (${audit})
+    update kernel.idempotency_key set response = ${JSON.stringify(response)}
+    where id = ${claim.id}`.execute(unitOfWork.tables<DB>());
 }
 
 /** The same text for the same content, whatever the order of an object's keys. */

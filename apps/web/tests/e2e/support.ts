@@ -11,21 +11,29 @@ import { randomBytes } from "node:crypto";
 import { createTenants, seedPassword } from "@vps/test-kit";
 import { withClient } from "../../../../ops/db/admin";
 import { urlsFor } from "../../../../ops/db/test-template";
-import { databaseName, databaseUrls, readEnvironment } from "../../../../ops/environment";
+import {
+  databaseName,
+  databaseUrls,
+  readEnvironment,
+  withDatabase,
+} from "../../../../ops/environment";
 
 const environment = readEnvironment();
 const { owner: ownerUrl } = databaseUrls(environment);
 
 /**
  * The tests sign in more often from one address than the limits allow in a minute, so each
- * starts with none counted. The limits have their own tests in server/platform/identity.
+ * starts with none counted. The limits have their own tests in apps/api.
  */
 export const test = base.extend<{ freshLimits: undefined }>({
   freshLimits: [
     // Playwright reads the first parameter, so it has to be this empty pattern.
     async ({}, use) => {
-      await withClient(urlsFor(`${databaseName(ownerUrl)}_e2e`).owner, (owner) =>
-        owner.query("delete from identity.auth_rate_limit"),
+      const name = `${databaseName(ownerUrl)}_e2e`;
+      await withClient(withDatabase(urlsFor(name).admin, name), (admin) =>
+        admin.query(
+          "delete from identity.auth_rate_limit; delete from kernel.rate_limit",
+        ),
       );
       await use(undefined);
     },

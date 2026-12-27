@@ -6,11 +6,13 @@ import type {
   Role,
 } from "@vps/contracts";
 import { idempotencyKeyField } from "@vps/contracts";
+import type { RawBuilder } from "kysely";
 import type { z } from "zod";
 import type { Clock } from "./clock";
 import type { Database, UnitOfWork } from "./database";
 import { AppError, parseInput } from "./errors";
 import { claimIdempotencyKey, storeResponse } from "./idempotency";
+import type { CountAttempt } from "./limits";
 
 /** The signed-in session, read from the database on every request (ARC-007 §2). */
 export type Session = {
@@ -89,10 +91,11 @@ export type PipelinePorts = {
   loadMembership: (unitOfWork: UnitOfWork) => Promise<Membership | null>;
   /** Whether the actor holds the capability at all; handlers check the record itself. */
   holds: (actor: Actor, capability: Capability) => boolean;
-  recordAudit: (
+  /** The insert of the audit row, which goes out in one statement with the response. */
+  auditStatement: (
     unitOfWork: UnitOfWork,
     event: AuditEntry & { command: string },
-  ) => Promise<void>;
+  ) => RawBuilder<unknown>;
 };
 
 export type PipelineRequest = {
@@ -110,13 +113,16 @@ export type Execution<Response> = {
 };
 
 type Dependencies = { database: Database; clock: Clock; ports: PipelinePorts };
+type CommandDependencies = Dependencies & { countAttempt: CountAttempt };
 
 /** The one path for every change (ARC-003 §4). Any failure rolls all of it back. */
 export async function executeCommand(
-  { database, clock, ports }: Dependencies,
+  { database, clock, ports, countAttempt }: CommandDependencies,
   { definition, handle }: RegisteredCommand,
   request: PipelineRequest & { idempotencyKey: string | null },
 ): Promise<Execution<CommandResponse<unknown>>> {
+  // Before anything can refuse it, so that every attempt counts.
+  if (request.session) await countAttempt(database, "command", request.session.userId);
   const { session, organizationId } = authenticate(definition, request);
   const key = idempotencyKeyField.safeParse(request.idempotencyKey);
   if (!key.success) {
@@ -141,14 +147,17 @@ export async function executeCommand(
         return { response: claim.replay, membershipVersion, hasQueuedJobs: false };
       }
       const outcome = await handle({ unitOfWork, session, clock, actor }, input);
-      await ports.recordAudit(unitOfWork, { command: definition.name, ...outcome.audit });
       const response: CommandResponse<unknown> = {
         result: outcome.result,
         versions: outcome.versions ?? {},
         warnings: outcome.warnings ?? [],
         invalidates: [...definition.invalidates],
       };
-      await storeResponse(unitOfWork, claim, response);
+      const audit = ports.auditStatement(unitOfWork, {
+        command: definition.name,
+        ...outcome.audit,
+      });
+      await storeResponse(unitOfWork, claim, response, audit);
       return { response, membershipVersion, hasQueuedJobs: unitOfWork.hasQueuedJobs };
     },
   );

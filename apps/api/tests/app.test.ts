@@ -43,8 +43,9 @@ const dependencies: AppDependencies = {
   ports: {
     loadMembership: async () => null,
     holds: () => false,
-    recordAudit: async () => undefined,
+    auditStatement: noDatabase,
   },
+  countAttempt: async () => undefined,
   openDatabase: noDatabase,
   createAuthProvider: () => ({
     getSession: async () => null,
