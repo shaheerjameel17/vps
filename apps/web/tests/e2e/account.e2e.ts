@@ -1,21 +1,17 @@
 // PLT-161 and PLT-165: the person's own security settings, in the Worker runtime.
-import { createTenants, seedPassword, totpCode } from "@vps/test-kit";
+import { seedPassword, totpCode } from "@vps/test-kit";
 import {
   choose,
   expectAccessible,
+  first,
   linkFromMail,
   newPage,
+  second,
+  seeded,
   signIn,
   expect,
   test,
 } from "./support";
-
-const [first, second] = createTenants("S");
-const seeded = (organization: typeof first, fullName: string) => {
-  const person = organization.people.find((entry) => entry.fullName === fullName);
-  if (!person?.email) throw new Error(`There is no ${fullName} in the sample company.`);
-  return person as typeof person & { email: string };
-};
 
 test("PLT-161 two-factor sign-in with a code, then with a backup code", async ({
   page,
