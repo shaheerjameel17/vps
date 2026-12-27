@@ -1,6 +1,5 @@
 // Contexts and public prop types for Board, BoardColumn and BoardCard (PLT-36, PLT-111, A-35).
 import { createContext, type ReactNode, type RefObject } from "react";
-import type { DropTarget } from "react-aria-components";
 import type { Priority, TaskStatus } from "../../glyphs";
 import type { BusinessDate, Key, LabelValue, Person } from "../../types";
 
@@ -23,11 +22,14 @@ export interface BoardMove {
   end: () => void;
   /** Whether the card that is being moved may go to a column. */
   isAllowed: (column: string) => boolean;
-  /** `keys` are the column's cards, from top to bottom, before the move. */
+  /**
+   * `keys` are the column's cards before the move, from top to bottom. `gap` is where the card
+   * goes among them, 0 for before the first.
+   */
   drop: (
     column: string,
     columnName: string,
-    target: DropTarget,
+    gap: number,
     keys: readonly Key[],
   ) => Promise<void>;
 }

@@ -56,17 +56,12 @@ export function useBoardMove(
     },
     isAllowed: (column) =>
       dragged.current !== null && canMove?.(dragged.current.key, column) !== false,
-    drop: async (column, columnName, target, keys) => {
+    drop: async (column, columnName, gap, keys) => {
       const card = dragged.current;
       if (!card) return;
       const rest = keys.filter((key) => key !== card.key);
       const from = keys.indexOf(card.key);
-      let index = rest.length;
-      if (target.type === "item") {
-        const at =
-          keys.indexOf(keyOf(target.key)) + (target.dropPosition === "after" ? 1 : 0);
-        index = from >= 0 && from < at ? at - 1 : at;
-      }
+      const index = from >= 0 && from < gap ? gap - 1 : gap;
       if (index === from) return;
       let isMoved = false;
       try {
@@ -147,7 +142,14 @@ export function useColumnMove({
         target.type === "item" ? target.dropPosition !== "on" : keys().length === 0;
       return isPlace ? "move" : "cancel";
     },
-    onDrop: ({ target }) => void move?.drop(column, name, target, keys()),
+    onDrop: ({ target }) => {
+      const cards = keys();
+      const gap =
+        target.type === "item"
+          ? cards.indexOf(keyOf(target.key)) + (target.dropPosition === "after" ? 1 : 0)
+          : cards.length;
+      void move?.drop(column, name, gap, cards);
+    },
     renderDropIndicator: (target) => (
       <DropIndicator target={target} className="vps-board-column__drop" />
     ),

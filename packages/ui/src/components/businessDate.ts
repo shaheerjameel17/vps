@@ -51,6 +51,10 @@ export function readDay(value: unknown): number | null {
   return day;
 }
 
+/** The business date of a day number. */
+export const dateOfDay = (day: number): BusinessDate =>
+  new Date(day * dayMilliseconds).toISOString().slice(0, 10) as BusinessDate;
+
 /** Today on the user's calendar, as a business date. */
 export function currentDate(now: Date = new Date()): BusinessDate {
   const pad = (value: number) => String(value).padStart(2, "0");
