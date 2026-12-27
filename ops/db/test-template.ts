@@ -43,7 +43,8 @@ export async function ensureTemplate(urls = databaseUrls()): Promise<string> {
 
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
   const urls = databaseUrls();
-  const template = await ensureTemplate(urls);
+  // A database that somebody else prepared: `pnpm staging:database:test`.
+  const template = process.env.VPS_TEST_TEMPLATE ?? (await ensureTemplate(urls));
   const prefix = `vps_test_${randomBytes(4).toString("hex")}`;
   project.provide("testDatabase", { template, prefix, urls });
   return async () => {

@@ -136,6 +136,22 @@ export async function requireMember(
   return member;
 }
 
+/** Only an active person can sign in as a member. */
+export async function requireActivePerson(
+  unitOfWork: UnitOfWork,
+  personId: string,
+): Promise<void> {
+  const person = await unitOfWork
+    .tables<DB>()
+    .selectFrom("tenancy.person")
+    .select("status")
+    .where("orgId", "=", unitOfWork.organizationId)
+    .where("id", "=", personId)
+    .executeTakeFirst();
+  if (!person) throw new AppError("NOT_FOUND");
+  if (person.status !== "active") throw new AppError("PERSON_INACTIVE");
+}
+
 export function requireRoleChange(
   actor: MemberActor,
   before: readonly Role[],

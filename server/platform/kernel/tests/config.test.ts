@@ -9,8 +9,16 @@ const local = {
   MAIL_HTTP_URL: "http://127.0.0.1:48025",
   MAIL_FROM: "no-reply@vulto.example.com",
   AUTH_SECRET: "x".repeat(32),
+  JOBS_SECRET: "j".repeat(32),
 };
-const staging = { ...local, VPS_ENV: "staging", VPS_BASE_URL: "https://vps.example.com" };
+const staging = {
+  ...local,
+  VPS_ENV: "staging",
+  VPS_BASE_URL: "https://vps.example.com",
+  MAIL_HTTP_URL: "",
+  EMAIL: {},
+  MAIL_ALLOWED_RECIPIENTS: "kim@example.com, Sam@example.org",
+};
 const onHost = (host: string) => ({
   DATABASE_URL: `postgres://vps_app:pw@${host}/vps`,
   DATABASE_MAINTENANCE_URL: `postgres://vps_maintenance:pw@${host}/vps`,
@@ -65,10 +73,50 @@ describe("ENG-001 §5 configuration", () => {
     ).toThrow(/https/);
   });
 
-  it("refuses the published example secret outside local", () => {
-    const AUTH_SECRET = "local-only-example-value-not-a-secret";
-    expect(parseConfig({ ...local, AUTH_SECRET }).mode).toBe("local");
-    expect(() => parseConfig({ ...staging, AUTH_SECRET })).toThrow(/AUTH_SECRET/);
+  it.each(["AUTH_SECRET", "JOBS_SECRET"])(
+    "refuses the published example value of %s outside local",
+    (name) => {
+      const example = { [name]: "local-only-example-value-not-a-secret" };
+      const remote = { ...staging, ...onHost("staging-eu.example.net") };
+      expect(parseConfig({ ...local, ...example }).mode).toBe("local");
+      expect(() => parseConfig({ ...remote, ...example })).toThrow(new RegExp(name));
+    },
+  );
+
+  describe("PLT-174 mail", () => {
+    const remote = { ...staging, ...onHost("staging-eu.example.net") };
+
+    it("goes out one way: never two, never none", () => {
+      expect(parseConfig(local).mail.catcherUrl).toBe(local.MAIL_HTTP_URL);
+      expect(parseConfig(remote).mail.catcherUrl).toBeNull();
+      for (const wrong of [
+        { ...local, EMAIL: {} },
+        { ...local, MAIL_HTTP_URL: "" },
+      ]) {
+        expect(() => parseConfig(wrong)).toThrow(/exactly one mail route/);
+      }
+    });
+
+    it("never goes to the mail catcher outside local", () => {
+      const caught = { MAIL_HTTP_URL: local.MAIL_HTTP_URL, EMAIL: undefined };
+      for (const VPS_ENV of ["staging", "production"]) {
+        expect(() => parseConfig({ ...remote, ...caught, VPS_ENV })).toThrow(/catcher/);
+      }
+    });
+
+    it("needs a list of recipients on staging, and names none of them", () => {
+      expect(parseConfig(remote).mail.allowedRecipients).toEqual([
+        "kim@example.com",
+        "sam@example.org",
+      ]);
+      for (const MAIL_ALLOWED_RECIPIENTS of [undefined, "", "kim@example.com,oops"]) {
+        const parse = () => parseConfig({ ...remote, MAIL_ALLOWED_RECIPIENTS });
+        expect(parse).toThrow(/MAIL_ALLOWED_RECIPIENTS/);
+        expect(parse).not.toThrow(/kim|oops/);
+      }
+      const production = { ...remote, VPS_ENV: "production" };
+      expect(parseConfig(production).mail.allowedRecipients).toBeNull();
+    });
   });
 
   it("takes an OAuth provider only with both of its values", () => {

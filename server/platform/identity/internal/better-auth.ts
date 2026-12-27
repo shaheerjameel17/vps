@@ -7,6 +7,7 @@ import {
   describeError,
   newUuid,
   type Config,
+  type CountAttempt,
   type Database,
   type Logger,
   type Session,
@@ -27,6 +28,7 @@ export type AuthRequest = {
   logger: Logger;
   background: (work: Promise<unknown>) => void;
   drainJobs: () => Promise<unknown>;
+  countAttempt: CountAttempt;
   /** Whether this address may sign up while sign-up is closed. */
   isInvited: (email: string, invitationToken: string) => Promise<boolean>;
 };
@@ -81,6 +83,20 @@ export function createBetterAuthProvider(request: AuthRequest): AuthProvider {
     return answer;
   }
 
+  /** Before anything is looked up: the answer is the same for an unknown address. */
+  const countAttempt = (limit: "password" | "mail", input: Record<string, unknown>) =>
+    request.countAttempt(database, limit, String(input.email));
+
+  /** For somebody with the right password and an address that is not verified yet. */
+  async function sendAnotherLink(input: Record<string, unknown>): Promise<void> {
+    const isWithinLimit = await countAttempt("mail", input).then(
+      () => true,
+      () => false,
+    );
+    if (!isWithinLimit) return;
+    await instance.api.sendVerificationEmail({ body: { email: String(input.email) } });
+  }
+
   return {
     getSession,
     async answer(endpoint, input, original) {
@@ -93,8 +109,19 @@ export function createBetterAuthProvider(request: AuthRequest): AuthProvider {
             (invitationToken !== undefined &&
               (await request.isInvited(email, invitationToken)));
           if (!isAllowed) throw new AppError("SIGN_UP_CLOSED");
+          await countAttempt("mail", input);
           return forward(endpoint, original, { body });
         }
+        case endpoints.signIn:
+          await countAttempt("password", input);
+          return forward(endpoint, original, { body: input }).catch(async (error) => {
+            if (isUnverified(error)) await sendAnotherLink(input);
+            throw error;
+          });
+        case endpoints.sendVerificationEmail:
+        case endpoints.requestPasswordReset:
+          await countAttempt("mail", input);
+          return forward(endpoint, original, { body: input });
         // The link opens a page, which posts the token: a mail scanner that follows links
         // verifies nothing, and the token is in no request log.
         case endpoints.verifyEmail:
@@ -186,7 +213,7 @@ function createInstance(request: AuthRequest) {
     },
     emailVerification: {
       sendOnSignUp: true,
-      sendOnSignIn: true,
+      sendOnSignIn: false, // `answer` does, within the limit of the address.
       autoSignInAfterVerification: false,
       expiresIn: 60 * minute,
       sendVerificationEmail: send("verify-email"),
@@ -252,6 +279,9 @@ function createInstance(request: AuthRequest) {
     telemetry: { enabled: false },
   });
 }
+
+const isUnverified = (error: unknown) =>
+  error instanceof AppError && error.details.reason === "EMAIL_NOT_VERIFIED";
 
 function toAppError(response: Response, body: unknown): AppError {
   const reason = (body as { code?: unknown } | null)?.code;

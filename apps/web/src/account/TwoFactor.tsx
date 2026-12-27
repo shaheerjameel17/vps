@@ -1,8 +1,11 @@
 import { auth } from "@vps/contracts";
 import { useApi, useAuthAction, useForm } from "@vps/api-client/react";
 import { Button, Dialog, InlineAlert, TextField } from "@vps/ui";
-import { useId, useState } from "react";
+import { lazy, Suspense, useId, useState } from "react";
 import { Section } from "./Section";
+
+/** Only this step needs it. When it does not load, the key below is enough. */
+const QrCode = lazy(() => import("./QrCode").catch(() => ({ default: () => null })));
 
 type Step = "enable" | "disable" | null;
 
@@ -32,13 +35,15 @@ export function TwoFactor({ isOn }: { isOn: boolean }) {
 function EnableDialog({ onClose }: { onClose: () => void }) {
   const { client } = useApi();
   const formId = useId();
-  const [setup, setSetup] = useState<{ key: string; backupCodes: string[] } | null>(null);
+  const [setup, setSetup] = useState<{ address: string; backupCodes: string[] } | null>(
+    null,
+  );
   const confirm = useAuthAction(auth.verifyTotp);
   const passwordForm = useForm({
     schema: auth.enableTwoFactor.input,
     submit: async (input) => {
       const { totpURI, backupCodes } = await client.auth(auth.enableTwoFactor, input);
-      setSetup({ key: new URL(totpURI).searchParams.get("secret") ?? "", backupCodes });
+      setSetup({ address: totpURI, backupCodes });
     },
   });
   const codeForm = useForm({
@@ -74,9 +79,20 @@ function EnableDialog({ onClose }: { onClose: () => void }) {
         ) : null}
         {setup ? (
           <>
-            <p>Add this key to your authenticator app, by hand:</p>
+            <p>Scan this code with your authenticator app.</p>
+            <div className="qr-code">
+              <Suspense>
+                <QrCode
+                  text={setup.address}
+                  label="QR code for your authenticator app. The key below does the same."
+                />
+              </Suspense>
+            </div>
+            <p>Or type this key into the app:</p>
             <p>
-              <code className="secret">{setup.key}</code>
+              <code className="secret">
+                {new URL(setup.address).searchParams.get("secret")}
+              </code>
             </p>
             <p>
               Keep these backup codes somewhere safe. Each works once, when you do not

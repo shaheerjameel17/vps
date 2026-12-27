@@ -20,6 +20,8 @@ const defaultMessages: Record<ErrorCode, string> = {
   CODE_IN_USE: "This code is in use. Choose another one.",
   EFFECTIVE_DATE_IN_USE: "Something else starts on this date already.",
   WRONG_STATUS: "This is not possible in the current status.",
+  PERSON_INACTIVE:
+    "This person has left. Make them active first: invite them again to do that.",
   PROBABILITY_REQUIRED: "Say how likely this project is.",
   CLIENT_HAS_OPEN_PROJECTS: "Complete or cancel the projects of this client first.",
   OVERALLOCATION: "This person would have more work than time.",

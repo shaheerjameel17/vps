@@ -8,6 +8,7 @@ dist/
 coverage/
 .turbo/
 .release/
+.wrangler/
 .worktrees/
 .claude/
 

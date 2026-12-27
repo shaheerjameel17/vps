@@ -2,7 +2,7 @@
 import { randomBytes } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { auth, tenancy } from "@vps/contracts";
-import { parseConfig, systemClock } from "@vps/server-platform/kernel";
+import { limits, parseConfig, systemClock } from "@vps/server-platform/kernel";
 import {
   openMailbox,
   seedPassword,
@@ -41,12 +41,15 @@ export async function startProduct(databaseUrl: string, maintenanceUrl: string) 
     MAIL_HTTP_URL: mailbox.url,
     MAIL_FROM: "no-reply@vulto.example.com",
     AUTH_SECRET: "a-secret-that-only-this-measurement-uses",
+    JOBS_SECRET: "another-secret-that-only-this-measurement-uses",
     SIGN_UP_OPEN: "true",
   });
   const app = createApp(
     compose({
       config,
       clock: systemClock,
+      // The measurements send more commands as one person than anybody could.
+      limits: { ...limits, command: { attempts: 1_000_000, seconds: 60 } },
       logger: {
         info: (entry) => {
           if (entry.event === "request") statements = Number(entry.statements);

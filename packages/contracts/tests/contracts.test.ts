@@ -23,7 +23,7 @@ const label = (entry: (typeof all)[number]) =>
 
 describe("ARC-003 §6 contracts", () => {
   it("registers every definition once", () => {
-    expect(commands.length).toBe(53);
+    expect(commands.length).toBe(54);
     expect(queries.length).toBe(22);
     expect(new Set(all.map(label)).size).toBe(all.length);
   });

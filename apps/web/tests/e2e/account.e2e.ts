@@ -6,6 +6,7 @@ import {
   first,
   linkFromMail,
   newPage,
+  readQrCode,
   second,
   seeded,
   signIn,
@@ -24,8 +25,12 @@ test("PLT-161 two-factor sign-in with a code, then with a backup code", async ({
   await expect(page).toHaveURL("/account");
   await expectAccessible(page);
 
+  const requested: string[] = [];
+  page.on("request", (request) => void requested.push(request.url()));
   await page.getByRole("button", { name: "Turn on two-factor" }).click();
   await page.getByLabel("Your password").fill(seedPassword);
+  const isQrCode = (url: string) => /\/assets\/QrCode-.+\.js$/.test(url);
+  expect(requested.filter(isQrCode)).toEqual([]);
   await page.getByRole("button", { name: "Continue" }).click();
   const key = await page.locator("code").first().innerText();
   const backupCode = await page
@@ -33,6 +38,19 @@ test("PLT-161 two-factor sign-in with a code, then with a backup code", async ({
     .getByRole("listitem")
     .first()
     .innerText();
+  // PLT-171: the code holds the same as the typed key, and reads in both themes.
+  const qrCode = page.getByRole("img", { name: "QR code for your authenticator app" });
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+    const address = new URL((await readQrCode(page, qrCode)) ?? "about:blank");
+    expect(address.protocol).toBe("otpauth:");
+    expect(address.searchParams.get("secret")).toBe(key);
+    expect(totpCode(address.href)).toBe(totpCode(`otpauth://totp/Vulto?secret=${key}`));
+  }
+  expect(requested.filter(isQrCode)).toHaveLength(1);
+  // The key stays on this page: it is in no address that the page asked for.
+  expect(requested.filter((url) => url.includes(key))).toEqual([]);
   await expectAccessible(page);
   await page
     .getByLabel("Code from your app")

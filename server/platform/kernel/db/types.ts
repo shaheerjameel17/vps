@@ -35,6 +35,13 @@ export interface KernelIdempotencyKey {
   userId: string;
 }
 
+export interface KernelRateLimit {
+  count: number;
+  endsAt: Timestamp;
+  key: string;
+}
+
 export interface DB {
   "kernel.idempotencyKey": KernelIdempotencyKey;
+  "kernel.rateLimit": KernelRateLimit;
 }

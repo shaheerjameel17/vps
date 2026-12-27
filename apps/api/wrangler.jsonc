@@ -1,6 +1,6 @@
 {
-  // One Worker serves the API and the web app (ADR-007). It runs locally only: there is no
-  // account id, route or real database id here, and nothing is ever deployed from this file.
+  // One Worker serves the API and the web app (ADR-007). At the top is what `pnpm dev` runs on
+  // this machine. This file is public: it holds no account id, address, database id or secret.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "vps",
   "main": "src/worker.ts",
@@ -20,5 +20,44 @@
     { "binding": "DATABASE", "id": "local-only" },
     { "binding": "DATABASE_MAINTENANCE", "id": "local-only" },
   ],
-  "triggers": { "crons": ["* * * * *"] },
+  // The Worker itself: the timer asks it for the jobs with a request (`scheduled`).
+  "services": [{ "binding": "SELF", "service": "vps" }],
+  // Every minute the jobs, once a day the clean-up of old rows (`cleanUpCron`).
+  "triggers": { "crons": ["* * * * *", "30 3 * * *"] },
+  "env": {
+    // `pnpm staging:deploy` puts the values of <STAGING_…> in, and refuses while one is
+    // missing. The two database bindings have query caching off, because a cached answer
+    // would show old rights (ADR-007 §3).
+    "staging": {
+      "name": "vps-staging",
+      // The region of the database. Cloudflare then runs every request beside it.
+      "placement": { "region": "aws:us-east-1" },
+      "routes": [{ "pattern": "<STAGING_HOST>", "custom_domain": true }],
+      "workers_dev": false,
+      "preview_urls": false,
+      "vars": {
+        "VPS_ENV": "staging",
+        "VPS_BASE_URL": "https://<STAGING_HOST>",
+        "MAIL_FROM": "<STAGING_MAIL_FROM>",
+        // Whoever signs up has to open a mail first, and mail goes to the allowed recipients
+        // only (MAIL_ALLOWED_RECIPIENTS).
+        "SIGN_UP_OPEN": "true",
+      },
+      // Names only. `wrangler secret put <name> --env staging` asks for each value.
+      "secrets": {
+        "required": ["AUTH_SECRET", "JOBS_SECRET", "MAIL_ALLOWED_RECIPIENTS"],
+      },
+      "hyperdrive": [
+        { "binding": "DATABASE", "id": "<STAGING_HYPERDRIVE_ID>" },
+        {
+          "binding": "DATABASE_MAINTENANCE",
+          "id": "<STAGING_HYPERDRIVE_MAINTENANCE_ID>",
+        },
+      ],
+      "send_email": [{ "name": "EMAIL" }],
+      "services": [{ "binding": "SELF", "service": "vps-staging" }],
+      // Our own log lines only: Cloudflare's line for each request would hold its address.
+      "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+    },
+  },
 }

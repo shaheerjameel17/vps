@@ -1,7 +1,9 @@
+export { cleanUp, oldKernelRows, type OldRows } from "../internal/clean-up";
 export { systemClock, type Clock } from "../internal/clock";
 export {
   assertDatabaseHostAllowed,
   ConfigError,
+  isLoopback,
   parseConfig,
   type Config,
   type DeploymentMode,
@@ -15,6 +17,12 @@ export {
 } from "../internal/database";
 export { AppError, parseInput, toErrorResponse, violates } from "../internal/errors";
 export { newPublicId, newSecretToken, newUuid, sha256 } from "../internal/ids";
+export {
+  createAttemptCounter,
+  limits,
+  type CountAttempt,
+  type Limits,
+} from "../internal/limits";
 export {
   consoleLogger,
   describeError,

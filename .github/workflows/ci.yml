@@ -99,6 +99,10 @@ jobs:
       - name: Check the size of the web app
         run: pnpm size:web
 
+      # Builds the Worker for staging as a deploy would, without an account (PLT-174).
+      - name: Check the staging configuration
+        run: pnpm staging:deploy --dry-run
+
       # Every story rendered in jsdom across all four theme and density combinations, with
       # full play + axe in Light/Comfortable and render-only smoke checks in the other
       # three; the browser job runs full axe and colour contrast on all four (PLT-68, PLT-112).

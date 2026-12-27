@@ -25,6 +25,7 @@ import { ChangeRoleDialog } from "./ChangeRoleDialog";
 import { InviteDialog } from "./InviteDialog";
 import { memberStatuses, rolesText, type Member } from "./labels";
 import { PageTop } from "./PageTop";
+import { ReactivateDialog } from "./ReactivateDialog";
 
 /** Settings, Members & roles (PRD-008 §3): who can sign in here, and as what. */
 export function MembersPage() {
@@ -43,7 +44,10 @@ export function MembersPage() {
   return <Members />;
 }
 
-type OpenDialog = { action: "role" | "suspend" | "remove"; member: Member };
+type OpenDialog = {
+  action: "role" | "suspend" | "reactivate" | "remove";
+  member: Member;
+};
 
 function Members() {
   const { items, hasMore, isLoadingMore, loadMore } = useApiPages(tenancy.members, {});
@@ -115,6 +119,9 @@ function Members() {
       {open?.action === "suspend" ? (
         <SuspendDialog member={open.member} onClose={close} />
       ) : null}
+      {open?.action === "reactivate" ? (
+        <ReactivateDialog member={open.member} onClose={close} />
+      ) : null}
       {open?.action === "remove" ? (
         <RemoveDialog member={open.member} onClose={close} />
       ) : null}
@@ -148,6 +155,9 @@ function MemberMenu({
     >
       {isInvited ? null : <MenuItem id="role">Change role…</MenuItem>}
       {member.status === "active" ? <MenuItem id="suspend">Suspend…</MenuItem> : null}
+      {member.status === "suspended" ? (
+        <MenuItem id="reactivate">Reactivate…</MenuItem>
+      ) : null}
       <MenuItem id="remove" isDanger icon={Trash2}>
         {isInvited ? "Withdraw invitation…" : "Remove…"}
       </MenuItem>
@@ -162,7 +172,7 @@ function SuspendDialog({ member, onClose }: { member: Member; onClose: () => voi
       isOpen
       onOpenChange={onClose}
       title={`Suspend ${member.fullName}?`}
-      description="They lose access at once. Their work and history stay. Invite them again to give access back."
+      description="They lose access at once. Their work and history stay. You can reactivate them later."
       actionLabel="Suspend member"
       onAction={() => suspend({ personId: member.personId })}
     />
