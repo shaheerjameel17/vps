@@ -83,7 +83,7 @@ function CalendarSection({ calendar }: { calendar: Calendar }) {
         <div className="bar__end">
           <Button
             size="sm"
-            aria-label={`Add a day to ${calendar.name}`}
+            aria-label={`Add day to ${calendar.name}`}
             onPress={() => setAdding(true)}
           >
             Add day

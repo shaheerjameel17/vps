@@ -1,4 +1,4 @@
-import { tenancy } from "@vps/contracts";
+import { delivery, tenancy } from "@vps/contracts";
 import { headers } from "@vps/contracts/requests";
 import { describe, expect, it, vi } from "vitest";
 import { ApiError, me, signOut, switchOrganization } from "../src";
@@ -127,4 +127,66 @@ it("ARC-008 the shell's requests are the ones of the contracts", async () => {
   expect(tenancy.me).toMatchObject(me);
   expect(tenancy.switchOrganization).toMatchObject(switchOrganization);
   expect(auth.signOut).toMatchObject(signOut);
+});
+
+describe("edits that show before the server has answered (ARC-002 §5)", () => {
+  const list = (status: string) => ({
+    items: [
+      { id: "t1", status, version: 3 },
+      { id: "t2", status: "todo", version: 1 },
+    ],
+    nextCursor: null,
+  });
+  const input = { publicId: "0123456789abcdefg" };
+
+  async function withTask() {
+    const setup = apiWith(signedIn("org-1"));
+    await setup.api.start();
+    const { cache } = setup.api;
+    const { queryKey } = setup.api.options(delivery.tasks, input);
+    const pages = [...queryKey, "pages"];
+    cache.setQueryData(pages, { pages: [list("todo")], pageParams: [undefined] });
+    const one = setup.api.options(delivery.task, input).queryKey;
+    cache.setQueryData(one as readonly unknown[], {
+      id: "t1",
+      status: "todo",
+      version: 3,
+    });
+    return { ...setup, cache, pages, one };
+  }
+
+  it("changes the record in every list and page it is on, and nothing else", async () => {
+    const { api, cache, pages, one } = await withTask();
+    const changes = { status: "done", version: 4 };
+    const takeBack = await api.edit(["tasks", "task"], { id: "t1", changes });
+    expect(cache.getQueryData(pages)).toMatchObject({
+      pages: [
+        {
+          items: [
+            { id: "t1", ...changes },
+            { id: "t2", status: "todo" },
+          ],
+        },
+      ],
+    });
+    expect(cache.getQueryData(one)).toMatchObject(changes);
+
+    takeBack();
+    expect(cache.getQueryData(pages)).toMatchObject({ pages: [list("todo")] });
+    expect(cache.getQueryData(one)).toMatchObject({ status: "todo", version: 3 });
+  });
+
+  it("reads everything again after the last of several edits only", async () => {
+    const { api, cache } = await withTask();
+    const invalidated = vi.spyOn(cache, "invalidateQueries");
+    const mutating = vi.spyOn(cache, "isMutating").mockReturnValue(2);
+    await api.finishEdit({ invalidates: ["project"] });
+    expect(invalidated).not.toHaveBeenCalled();
+    mutating.mockReturnValue(1);
+    const finished = vi.spyOn(api, "invalidate");
+    await api.finishEdit({ invalidates: ["tasks"] });
+    expect(finished).toHaveBeenCalledExactlyOnceWith({
+      invalidates: ["project", "tasks"],
+    });
+  });
 });

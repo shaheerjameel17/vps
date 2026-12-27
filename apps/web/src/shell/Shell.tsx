@@ -162,14 +162,12 @@ function Frame() {
             </>
           }
         >
-          <ul className="vps-sidebar__list">
-            <SidebarItem
-              label="My work"
-              href="/my-work"
-              icon={SquareCheck}
-              isCurrent={pathname === "/my-work"}
-            />
-          </ul>
+          <SidebarItem
+            label="My work"
+            href="/my-work"
+            icon={SquareCheck}
+            isCurrent={pathname === "/my-work"}
+          />
           <SidebarSection title="Workspace">
             {areas
               .filter(({ isFor }) => isFor(viewer))
@@ -188,7 +186,7 @@ function Frame() {
       header={
         <PageHeader
           breadcrumb={breadcrumb}
-          {...(tabbed && tabs.length > 1
+          {...(tabbed
             ? {
                 tabs: tabs.map(({ id, label }) => ({ id, label })),
                 tabsLabel: tabbed.label,
