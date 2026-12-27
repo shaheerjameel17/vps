@@ -80,6 +80,7 @@
 @import "./components/DayLoadStrip.css";
 @import "./components/Timeline.css";
 @import "./components/WeekGrid.css";
+@import "./components/MobileBar.css";
 @import "./components/ActivityStream.css";
 @import "./components/CommentComposer.css";
 @import "./components/ObjectPage.css";

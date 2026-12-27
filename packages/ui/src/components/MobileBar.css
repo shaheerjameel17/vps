@@ -1,0 +1,120 @@
+/*
+ * Mobile bar (ENG-006 §7, §8, §23.1; PLT-101). It has its own row under the content, so nothing
+ * is behind it. Current is neutral, as in the sidebar: a fill and strong text (§22.1). What is
+ * fixed to the window, the toasts and a docked peek, reads its height and stays above it.
+ */
+:root {
+  --vps-mobile-bar-size: calc(var(--space-2) * 0);
+}
+:root:has(.vps-mobile-bar) {
+  --vps-mobile-bar-size: calc(
+    var(--size-touch) + var(--space-12) + env(safe-area-inset-bottom)
+  );
+}
+
+.vps-mobile-bar {
+  box-sizing: border-box;
+  flex: none;
+  block-size: var(--vps-mobile-bar-size);
+  padding: var(--space-4) var(--space-8);
+  background: var(--color-bg-canvas);
+  border-block-start: var(--border-width-default) solid var(--color-border-default);
+}
+.vps-mobile-bar__list {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vps-mobile-bar__entry {
+  display: flex;
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.vps-mobile-bar__item {
+  --vps-mobile-bar-text: var(--color-text-secondary);
+  --vps-mobile-bar-bg: transparent;
+  --vps-mobile-bar-border: transparent;
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: var(--size-touch);
+  min-block-size: var(--size-touch);
+  margin: 0;
+  padding: 0 var(--space-2);
+  color: var(--vps-mobile-bar-text);
+  background: var(--vps-mobile-bar-bg);
+  border: var(--border-width-default) solid var(--vps-mobile-bar-border);
+  border-radius: var(--radius-control);
+  font-family: var(--type-caption-family);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--type-caption-weight);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+.vps-mobile-bar__item[data-hovered] {
+  --vps-mobile-bar-text: var(--color-text-primary);
+  --vps-mobile-bar-bg: var(--color-bg-hover);
+}
+.vps-mobile-bar__item[data-pressed],
+.vps-mobile-bar__item[aria-current] {
+  --vps-mobile-bar-text: var(--color-text-primary);
+  --vps-mobile-bar-bg: var(--color-bg-pressed);
+}
+.vps-mobile-bar__item[aria-current] .vps-mobile-bar__label {
+  font-weight: var(--type-body-strong-weight);
+}
+.vps-mobile-bar__item[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+.vps-mobile-bar__icon {
+  display: inline-flex;
+}
+.vps-mobile-bar__label {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* On the corner of the icon, in the middle of the item. */
+.vps-mobile-bar__count {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(50% + var(--space-4));
+  box-sizing: border-box;
+  min-inline-size: var(--space-16);
+  padding: 0 var(--space-4);
+  color: var(--color-accent-on);
+  background: var(--color-accent-default);
+  border-radius: var(--radius-pill);
+  font-family: var(--type-numeric-family);
+  font-size: var(--type-caption-size);
+  line-height: var(--space-16);
+  font-weight: var(--type-body-strong-weight);
+  text-align: center;
+}
+
+@media (prefers-contrast: more) {
+  .vps-mobile-bar__item[aria-current] {
+    --vps-mobile-bar-border: var(--color-border-field);
+  }
+}
+@media (forced-colors: active) {
+  .vps-mobile-bar__item {
+    --vps-mobile-bar-border: Canvas;
+  }
+  .vps-mobile-bar__item[aria-current] {
+    --vps-mobile-bar-border: Highlight;
+  }
+}

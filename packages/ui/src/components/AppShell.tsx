@@ -17,7 +17,7 @@ import {
 import { FocusScope } from "react-aria/FocusScope";
 import { useLocale } from "react-aria-components";
 import { PanelLeft, X } from "../icons";
-import { appShellCollapseWidth } from "./breakpoints";
+import { appShellCollapseWidth, mobileBarMaxWidth } from "./breakpoints";
 import type { Placement } from "../types";
 import { IconButton, type ButtonSize, type ButtonVariant } from "./Button";
 import { useControlledState } from "./internal/useControlledState";
@@ -90,6 +90,8 @@ export interface AppShellProps {
   header?: ReactNode;
   /** The main page content inside the inset panel, 8 px from the panel edges and below tabs. */
   children: ReactNode;
+  /** A `MobileBar`, shown under the content while the shell is 640 px wide or less. */
+  mobileBar?: ReactNode;
   /** Text of the skip-to-content link, which is always the first focusable element. */
   skipLabel?: string;
   /** Accessible name of the `main` landmark when the page has no visible heading yet. */
@@ -116,6 +118,7 @@ export function AppShell({
   sidebar,
   header,
   children,
+  mobileBar,
   skipLabel = "Skip to content",
   mainLabel,
   sidebarDrawerLabel = "Navigation",
@@ -131,6 +134,8 @@ export function AppShell({
   const mainId = useId();
   const drawerId = useId();
   const [measuredNarrow, setMeasuredNarrow] = useState(false);
+  const [measuredMobile, setMeasuredMobile] = useState(false);
+  const hasMobileBar = mobileBar !== undefined && mobileBar !== null;
   const [sidebarOpen, setSidebarOpen] = useControlledState(
     isSidebarOpen,
     defaultSidebarOpen,
@@ -138,23 +143,26 @@ export function AppShell({
   );
 
   useEffect(() => {
-    if (sidebarMode !== "auto") return undefined;
+    if (sidebarMode !== "auto" && !hasMobileBar) return undefined;
     const node = shellRef.current;
     if (!node || typeof ResizeObserver === "undefined") return undefined;
     const measure = () => {
       const width = node.getBoundingClientRect().width;
-      if (width > 0) setMeasuredNarrow(width < appShellCollapseWidth);
+      if (width === 0) return;
+      setMeasuredNarrow(width < appShellCollapseWidth);
+      setMeasuredMobile(width <= mobileBarMaxWidth);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     return () => observer.disconnect();
-  }, [sidebarMode]);
+  }, [sidebarMode, hasMobileBar]);
 
   const { direction } = useLocale();
   const isOverlay =
     sidebarMode === "overlay" || (sidebarMode === "auto" && measuredNarrow);
   const open = isOverlay ? sidebarOpen : false;
+  const isMobile = hasMobileBar && measuredMobile;
   const drawerModalId = useModalLayer(open);
 
   // Close an uncontrolled drawer if the shell widens back to docked mode.
@@ -214,6 +222,7 @@ export function AppShell({
         dir={direction === "rtl" ? "rtl" : undefined}
         data-sidebar-mode={isOverlay ? "overlay" : "docked"}
         data-sidebar-open={open ? "true" : undefined}
+        data-mobile={isMobile || undefined}
       >
         <a
           href={`#${mainId}`}
@@ -276,6 +285,12 @@ export function AppShell({
             </main>
           </div>
         </div>
+
+        {isMobile ? (
+          <div className="vps-app-shell__mobile-bar" inert={open ? true : undefined}>
+            {mobileBar}
+          </div>
+        ) : null}
       </div>
     </AppShellContext>
   );

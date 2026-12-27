@@ -250,6 +250,8 @@ export type {
   DayLoadStripLabels,
   DayLoadStripProps,
 } from "./DayLoadStrip";
+export { MobileBar } from "./MobileBar";
+export type { MobileBarItem, MobileBarProps } from "./MobileBar";
 export { WeekGrid } from "./WeekGrid";
 export type { WeekGridLabels, WeekGridProps, WeekGridRow } from "./WeekGrid";
 export { Timeline } from "./Timeline";

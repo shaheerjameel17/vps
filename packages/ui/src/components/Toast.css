@@ -6,7 +6,7 @@
  */
 .vps-toast-region {
   position: fixed;
-  inset-block-end: var(--space-16);
+  inset-block-end: calc(var(--space-16) + var(--vps-mobile-bar-size));
   inset-inline-end: var(--space-16);
   z-index: var(--z-toast);
   /* React Aria draws its list and items as display: contents, so the gap is set here. */
