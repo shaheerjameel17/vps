@@ -105,6 +105,60 @@ describe("I-STF-1 20 allocations to one person at once", () => {
   });
 });
 
+// The profile appears after the allocation has looked for it and before it can write one. Only
+// then does the lock take a second statement (PLT-175).
+it("ARC-003 §5 the most expensive allocation takes at most 15 statements", async () => {
+  const [{ projectId }, roleId] = await Promise.all([
+    work.project({ status: "confirmed" }),
+    work.role(),
+  ]);
+  const staffingDemandId = newUuid();
+  const personId = newUuid();
+  await owner.command(staffing.createStaffingDemand, {
+    staffingDemandId,
+    projectId,
+    roleId,
+    ...fullTime,
+  });
+  await owner.command(tenancy.createPerson, { personId, fullName: "New Name" });
+  // Somebody else gives the person a working pattern, and saves it once the allocation waits.
+  const pattern = product.database.query(
+    "admin",
+    `do $$ begin
+       insert into people.resource_profile (org_id, id)
+         values ('${owner.organizationId}', '${personId}');
+       insert into people.working_pattern
+         (id, org_id, person_id, effective_from, timezone, minutes)
+         values (gen_random_uuid(), '${owner.organizationId}', '${personId}',
+           '2026-01-01', 'Europe/London', '{480,480,480,480,480,0,0}');
+       for round in 1..500 loop
+         perform pg_sleep(0.01);
+         if exists (
+           select from pg_locks as waiting
+           join pg_locks as held using (transactionid)
+           where held.pid = pg_backend_pid() and held.granted and not waiting.granted
+         ) then return; end if;
+       end loop;
+       raise exception 'Nobody waited for the profile.';
+     end $$`,
+  );
+  await setTimeout(50);
+  const allocated = work.allocate(projectId, personId, {
+    ...week,
+    mode: "minutes_per_day",
+    value: 600,
+    staffingDemandId,
+    overallocationAck: { reason: "Agreed with the client." },
+  });
+  await Promise.all([pattern, allocated]);
+  await product.settled();
+  const line = product.lines.findLast(
+    ({ route }) => route === "staffing.allocateResource",
+  );
+  expect(line?.status).toBe(200);
+  expect(line?.statements).toBeLessThanOrEqual(15);
+});
+
 /** The two answers to requests that start together. Only these refusals are all right. */
 async function together<First, Second>(
   first: Promise<First>,

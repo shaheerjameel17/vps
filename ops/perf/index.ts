@@ -2,8 +2,8 @@
 // and what row-level security costs at tier M (ADR-005 §3, PLT-4). It works on databases of
 // its own, so nothing else should be busy on this machine.
 //
-//   pnpm perf                 both tables
-//   pnpm perf --only S        one of them (S or M)
+//   pnpm perf                 everything
+//   pnpm perf --only S        one of S, M and planner (how smoothly it scrolls)
 //   pnpm perf --runs 300      more requests of each kind
 //
 // Times are milliseconds from the request to the whole answer, with a new database connection
@@ -23,6 +23,7 @@ import { endpointName, sampleInput, type SeedOrganization } from "@vps/test-kit"
 import { repositoryRoot } from "../environment";
 import { main } from "../run";
 import { memberRound, workRound } from "./lifecycle";
+import { longestFrame, plannerScroll } from "./planner";
 import { startProduct, withSeededDatabase, type Sample, type Visitor } from "./product";
 import { withoutPolicies } from "./without-policies";
 
@@ -203,6 +204,25 @@ async function policyCost(runs: number) {
   return results;
 }
 
+async function planner(rounds: number) {
+  const result = await plannerScroll(rounds);
+  const { frames, p50, p95, p99, longest, overBudget, longTasks, longestTask } = result;
+  printTable(
+    [
+      "frames",
+      "p50",
+      "p95",
+      "p99",
+      `longest (${longestFrame})`,
+      "over",
+      "long tasks",
+      "longest",
+    ],
+    [[frames, p50, p95, p99, longest, overBudget, longTasks, longestTask]],
+  );
+  return result;
+}
+
 await main(async () => {
   const { values } = parseArgs({
     options: {
@@ -212,11 +232,14 @@ await main(async () => {
   });
   const machine = `${cpus()[0]?.model ?? "unknown"}, Node ${process.version}`;
   console.log(`Measured in-process on ${machine}.`);
+  const { only, runs } = values;
+  const isAsked = (part: string) => only === undefined || only === part;
   const report = {
     at: new Date().toISOString(),
     machine,
-    S: values.only === "M" ? null : await baseline(Number(values.runs ?? 100)),
-    M: values.only === "S" ? null : await policyCost(Number(values.runs ?? 200)),
+    S: isAsked("S") ? await baseline(Number(runs ?? 100)) : null,
+    M: isAsked("M") ? await policyCost(Number(runs ?? 200)) : null,
+    planner: isAsked("planner") ? await planner(Number(runs ?? 5)) : null,
   };
   const folder = join(repositoryRoot, "coverage/perf");
   mkdirSync(folder, { recursive: true });

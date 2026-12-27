@@ -18,14 +18,18 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/{packages,server}/**/*.{ts,tsx}",
-        "!**/.turbo/**"
+        "!**/{.turbo,.wrangler}/**"
       ],
       "outputs": []
     },
     "build": {
       "dependsOn": ["^build"],
       "env": ["STORYBOOK_A11Y"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/ui/src/**", "!**/.turbo/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/ui/src/**",
+        "!**/{.turbo,.wrangler}/**"
+      ],
       "outputs": ["dist/**"]
     },
     // The web app is built from the source of these packages, which have no build of their own.
@@ -58,7 +62,7 @@
         ".editorconfig",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.turbo/**",
+        "!**/{.turbo,.wrangler}/**",
         "!design-reference/**",
         "!pnpm-lock.yaml"
       ],
@@ -78,7 +82,7 @@
         "{apps,packages,server}/**",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.turbo/**"
+        "!**/{.turbo,.wrangler}/**"
       ],
       "outputs": []
     },
@@ -91,7 +95,7 @@
         "{apps,packages,server}/**",
         "!**/node_modules/**",
         "!**/dist/**",
-        "!**/.turbo/**"
+        "!**/{.turbo,.wrangler}/**"
       ],
       "outputs": []
     }

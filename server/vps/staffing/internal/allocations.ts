@@ -18,13 +18,15 @@ import {
 } from "../../shared/public";
 import { assess, policyOf, settle } from "./check";
 import { fullCapacity } from "./ending";
-import type { Acknowledgement } from "./load";
+import {
+  selectAllocations,
+  toAllocation,
+  type Acknowledgement,
+  type SelectedAllocation,
+} from "./load";
 import type { Tables } from "./tables";
 
-/**
- * The need that an allocation fills. One of another project is as good as none (I-STF-3).
- * With the policy, which would be one statement more for an allocation with a reason.
- */
+/** The need that an allocation fills. One of another project is as good as none (I-STF-3). */
 async function requireDemand(
   unitOfWork: UnitOfWork,
   { demandId, projectId }: { demandId: string; projectId: string },
@@ -32,13 +34,61 @@ async function requireDemand(
   const demand = await unitOfWork
     .tables<Tables>()
     .selectFrom("staffing.staffingDemand")
-    .select(["id", "roleId", "status", policyOf(unitOfWork).as("policy")])
+    .select(["id", "roleId", "status"])
     .where("orgId", "=", unitOfWork.organizationId)
     .where("projectId", "=", projectId)
     .where("id", "=", demandId)
     .executeTakeFirst();
   if (!demand) throw new AppError("NOT_FOUND");
   return demand;
+}
+
+/**
+ * The same need, with the organization's policy and the person's other work on these dates. One
+ * statement for all of it: no command takes more than an allocation for a need (ARC-003 §5).
+ * To be read only after the person is locked.
+ */
+async function requireDemandWithWork(
+  unitOfWork: UnitOfWork,
+  demandId: string,
+  {
+    personId,
+    projectId,
+    startDate,
+    endDate,
+  }: Effort & Record<"personId" | "projectId", string>,
+) {
+  const rows = await unitOfWork
+    .tables<Tables>()
+    .selectFrom("staffing.staffingDemand as demand")
+    .leftJoin(
+      selectAllocations(unitOfWork, {
+        personIds: [personId],
+        dates: { startDate, endDate },
+      }).as("other"),
+      (join) => join.onTrue(),
+    )
+    .selectAll("other")
+    .select([
+      "demand.roleId as demandRoleId",
+      "demand.status as demandStatus",
+      policyOf(unitOfWork).as("policy"),
+    ])
+    .where("demand.orgId", "=", unitOfWork.organizationId)
+    .where("demand.projectId", "=", projectId)
+    .where("demand.id", "=", demandId)
+    .execute();
+  const [first] = rows;
+  if (!first) throw new AppError("NOT_FOUND");
+  return {
+    roleId: first.demandRoleId,
+    status: first.demandStatus,
+    policy: first.policy,
+    // Without other work there is one row, with nothing in these columns.
+    others: rows
+      .filter((row): row is typeof row & SelectedAllocation => row.id !== null)
+      .map(toAllocation),
+  };
 }
 
 function requireOpen(status: string): void {
@@ -65,13 +115,22 @@ const allocateResource = handleCommand(
     const effort: Effort = { startDate, endDate, mode, value };
     // The locks come in the order of DOM-010 §5: the project, then the person.
     const project = await holdProjectStatus(unitOfWork, projectId);
-    const demand = staffingDemandId
-      ? await requireDemand(unitOfWork, { demandId: staffingDemandId, projectId })
-      : null;
     await lockResources(unitOfWork, [personId]);
+    const demand = staffingDemandId
+      ? await requireDemandWithWork(unitOfWork, staffingDemandId, {
+          ...effort,
+          personId,
+          projectId,
+        })
+      : null;
     requireOpen(project.status);
     if (demand) requireOpen(demand.status);
-    const assessment = await assess(unitOfWork, { personId, effort, project });
+    const assessment = await assess(unitOfWork, {
+      personId,
+      effort,
+      project,
+      others: demand?.others,
+    });
     const { overallocationAck, warnings } = await settle(
       {
         unitOfWork,
