@@ -97,6 +97,8 @@
   z-index: var(--z-raised);
   display: flex;
   block-size: var(--type-caption-line-height);
+  /* The labels that are not shown are still there, to be measured, and take no room. */
+  overflow: clip;
 }
 
 .vps-timeline__scale[data-line="tick"] {
@@ -113,7 +115,16 @@
 .vps-timeline__part-label {
   position: sticky;
   inset-inline-start: var(--vps-timeline-label);
+}
+
+/* fitLabels.ts marks the longest one that fits in what is in view of the part. */
+.vps-timeline__part-text {
+  display: inline-block;
   padding-inline: var(--space-4);
+}
+.vps-timeline__part-text:not([data-shown]) {
+  position: absolute;
+  visibility: hidden;
 }
 
 .vps-timeline__today-label {

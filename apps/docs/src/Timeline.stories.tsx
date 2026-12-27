@@ -1,6 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Timeline } from "@vps/ui";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+  Button,
+  parseBusinessDate,
+  SegmentedControl,
+  Timeline,
+  type TimelineProps,
+  type TimelineScale,
+  VultoProvider,
+} from "@vps/ui";
+import { useState } from "react";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import {
   allocationGroups,
   manyDeliverables,
@@ -209,5 +218,125 @@ export const Layout: Story = {
     await expect(box("amina-nwh").left).toBeGreaterThanOrEqual(
       label.getBoundingClientRect().right,
     );
+  },
+};
+
+/** A range that starts one day later with every press, on a scale of choice. */
+function MovingStart(props: TimelineProps) {
+  const [offset, setOffset] = useState(0);
+  const [scale, setScale] = useState<TimelineScale>("week");
+  const dayFrom = (days: number) =>
+    parseBusinessDate(
+      new Date(Date.UTC(2027, 7, 1 + days)).toISOString().slice(0, 10),
+    ) as TimelineProps["startDate"];
+  return (
+    <>
+      <SegmentedControl
+        aria-label="Scale"
+        items={[
+          { id: "week", label: "Week" },
+          { id: "month", label: "Month" },
+          { id: "quarter", label: "Quarter" },
+        ]}
+        selectedKey={scale}
+        onSelectionChange={(key) => {
+          setScale(key as TimelineScale);
+          setOffset(0);
+        }}
+      />
+      <Button onPress={() => setOffset(offset + 1)}>Start a day later</Button>
+      <Timeline
+        {...props}
+        startDate={dayFrom(offset)}
+        endDate={dayFrom(offset + 300)}
+        scale={scale}
+      />
+    </>
+  );
+}
+
+/** Every label that is drawn is whole, and is where the visible part of its month starts. */
+function clippedLabels(frame: HTMLElement): string[] {
+  const isRtl = getComputedStyle(frame).direction === "rtl";
+  const corner = frame.querySelector(".vps-timeline__corner") as HTMLElement;
+  const near = frame.getBoundingClientRect().left + frame.clientLeft;
+  const start = isRtl ? near : corner.getBoundingClientRect().right;
+  const end = isRtl ? corner.getBoundingClientRect().left : near + frame.clientWidth;
+  const wrong: string[] = [];
+  for (const part of frame.querySelectorAll(".vps-timeline__part")) {
+    const month = part.getBoundingClientRect();
+    const [left, right] = [Math.max(month.left, start), Math.min(month.right, end)];
+    const labels = [...part.querySelectorAll(".vps-timeline__part-text")];
+    const drawn = labels.find(
+      (label) => getComputedStyle(label).visibility === "visible",
+    );
+    if (drawn && right > left) {
+      const box = drawn.getBoundingClientRect();
+      const isWhole = box.left >= left - 1 && box.right <= right + 1;
+      const isAtStart = Math.abs(isRtl ? box.right - right : box.left - left) <= 1;
+      if (!isWhole || !isAtStart)
+        wrong.push(`${drawn.textContent} at ${frame.scrollLeft}`);
+    }
+    // Without a label, not even the shortest fits.
+    const shortest = labels.at(-1);
+    if (!drawn && shortest && shortest.getBoundingClientRect().width < right - left)
+      wrong.push(`no ${shortest.textContent} at ${frame.scrollLeft}`);
+  }
+  return wrong;
+}
+
+/** Scrolls the timeline by so much from its start, and says which labels are cut off there. */
+function clippedAt(canvas: HTMLElement, distance: number): string[] {
+  const frame = canvas.querySelector(".vps-timeline__scroll") as HTMLElement;
+  frame.scrollLeft = getComputedStyle(frame).direction === "rtl" ? -distance : distance;
+  // The browser sends the event with the next frame; this does not wait for it.
+  fireEvent.scroll(frame);
+  return clippedLabels(frame);
+}
+
+/** The label of a month is never cut off, whatever day the range starts on or is scrolled to. */
+export const MonthLabels: Story = {
+  name: "Month labels",
+  tags: ["ci-skip-jsdom"],
+  parameters: { ciSkipJsdom: "Needs layout: jsdom has no widths to measure." },
+  args: { groups: undefined, rows: [{ id: "a", label: "Ada Berg" }], closedDays: [] },
+  render: (args) => <MovingStart {...args} />,
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement);
+    const later = view.getByRole("button", { name: "Start a day later" });
+    for (const scale of ["Week", "Month", "Quarter"]) {
+      await userEvent.click(view.getByRole("radio", { name: scale }));
+      const wrong: string[] = [];
+      for (let day = 1; day <= 31; day += 1) {
+        // The first month, whole and in part, and the second.
+        for (const left of [0, 9, 23, 41, 97, 180])
+          wrong.push(
+            ...clippedAt(canvasElement, left).map((text) => `day ${day}: ${text}`),
+          );
+        await userEvent.click(later);
+      }
+      for (let left = 0; left < 400; left += 3)
+        wrong.push(...clippedAt(canvasElement, left));
+      await expect({ scale, wrong }).toEqual({ scale, wrong: [] });
+    }
+  },
+};
+
+/** The same in Arabic: the months run from the right, and their names are longer. */
+export const MonthLabelsRightToLeft: Story = {
+  ...MonthLabels,
+  name: "Month labels, right to left",
+  render: (args) => (
+    <VultoProvider locale="ar-EG">
+      <div dir="rtl">
+        <MovingStart {...args} />
+      </div>
+    </VultoProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const wrong: string[] = [];
+    for (let left = 0; left < 400; left += 3)
+      wrong.push(...clippedAt(canvasElement, left));
+    await expect(wrong).toEqual([]);
   },
 };

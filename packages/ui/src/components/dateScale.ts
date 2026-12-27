@@ -57,18 +57,13 @@ export interface ScalePart {
   day: number;
   from: number;
   length: number;
-  /** Empty where the part is too narrow for it. */
-  label: string;
+  /** The label, then a shorter one for where it does not fit. None where nothing is drawn. */
+  labels: readonly string[];
 }
-
-/** The narrowest part that can hold a label such as "Dec 2026", and one such as "Dec". */
-const widePart = 1;
-const narrowPart = 0.5;
 
 /** The months of the scale, or its quarters, each with its label. */
 function calendarParts(
   { first, last, at }: DateScale,
-  scale: TimelineScale,
   locale: string,
   unit: "month" | "short-month" | "quarter",
 ): ScalePart[] {
@@ -79,23 +74,24 @@ function calendarParts(
     const part = unit === "quarter" ? Math.floor(month / monthsInQuarter) : month;
     return { year: date.getUTCFullYear(), part };
   };
-  const labelOf = (day: number) => {
-    if (unit === "quarter") return `Q${keyOf(day).part + 1} ${keyOf(day).year}`;
-    return formatDayNumber(day, locale, {
-      month: "short",
-      ...(unit === "month" && { year: "numeric" }),
-    });
+  const labelsOf = (day: number) => {
+    if (unit === "quarter") {
+      const quarter = `Q${keyOf(day).part + 1}`;
+      return [`${quarter} ${keyOf(day).year}`, quarter];
+    }
+    const month = formatDayNumber(day, locale, { month: "short" });
+    if (unit === "short-month") return [month];
+    return [formatDayNumber(day, locale, { month: "short", year: "numeric" }), month];
   };
   const starts = [first];
   for (let day = first + 1; day <= last; day += 1) {
     if (keyOf(day).part !== keyOf(day - 1).part) starts.push(day);
   }
-  const least = weeksWide(unit === "short-month" ? narrowPart : widePart, scale);
   return starts
     .map((day, index) => {
       const from = at(day);
       const length = at(starts[index + 1] ?? last + 1) - from;
-      return { day, from, length, label: length >= least ? labelOf(day) : "" };
+      return { day, from, length, labels: labelsOf(day) };
     })
     .filter(({ length }) => length > 0);
 }
@@ -118,12 +114,12 @@ export function scaleHeader(
     todayAt !== null &&
     part.from < todayAt + weeksWide(todayWidth, scale) &&
     part.from + weeksWide(tickWidth, scale) > todayAt
-      ? { ...part, label: "" }
+      ? { ...part, labels: [] }
       : part;
   if (scale === "quarter") {
     return {
-      groups: calendarParts(dates, scale, locale, "quarter"),
-      ticks: calendarParts(dates, scale, locale, "short-month").map(clearOfToday),
+      groups: calendarParts(dates, locale, "quarter"),
+      ticks: calendarParts(dates, locale, "short-month").map(clearOfToday),
     };
   }
   const weeks = dates.length / workingDays;
@@ -133,11 +129,11 @@ export function scaleHeader(
       day,
       from: week * workingDays,
       length: workingDays,
-      label: formatDayNumber(day, locale, { day: "numeric" }),
+      labels: [formatDayNumber(day, locale, { day: "numeric" })],
     };
   });
   return {
-    groups: calendarParts(dates, scale, locale, "month"),
+    groups: calendarParts(dates, locale, "month"),
     ticks: ticks.map(clearOfToday),
   };
 }
