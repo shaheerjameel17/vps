@@ -1,5 +1,6 @@
 // Contexts and public prop types for Board, BoardColumn and BoardCard (PLT-36, PLT-111, A-35).
-import { createContext, type ReactNode } from "react";
+import { createContext, type ReactNode, type RefObject } from "react";
+import type { DropTarget } from "react-aria-components";
 import type { Priority, TaskStatus } from "../../glyphs";
 import type { BusinessDate, Key, LabelValue, Person } from "../../types";
 
@@ -9,11 +10,40 @@ export interface BoardContextValue {
   /** A column with a card that can take focus is on the board, until the returned call. */
   addColumn: (key: string, element: Element) => () => void;
   onAction?: (key: Key) => void;
+  /** Set while the board's cards can move. */
+  move?: BoardMove;
+  /** A column's cards changed, so a card that moved may be in its new place. */
+  onCardsChange: () => void;
+}
+
+/** What the board does while a card moves (boardMove.tsx). */
+export interface BoardMove {
+  isDragging: boolean;
+  start: (key: Key, name: string) => void;
+  end: () => void;
+  /** Whether the card that is being moved may go to a column. */
+  isAllowed: (column: string) => boolean;
+  /** `keys` are the column's cards, from top to bottom, before the move. */
+  drop: (
+    column: string,
+    columnName: string,
+    target: DropTarget,
+    keys: readonly Key[],
+  ) => Promise<void>;
+}
+
+export interface BoardColumnMove {
+  move: BoardMove | undefined;
+  column: string;
+  name: string;
+  root: RefObject<HTMLElement | null>;
 }
 
 export interface ColumnContextValue {
   /** Whether this column holds the board's tab stop. */
   isTabStop: boolean;
+  /** Whether its cards can be moved. */
+  isMovable: boolean;
   /** A card is in the column, until the returned call. */
   addCard: (key: string, isEnabled: boolean) => () => void;
 }
@@ -31,6 +61,15 @@ export interface BoardProps<T extends object = object> {
   onAction?: (key: Key) => void;
   /** Hears the key of the card that currently holds focus, or `null` when focus leaves. */
   onFocusedKeyChange?: (key: Key | null) => void;
+  /**
+   * Lets people move cards, by pointer or by keyboard, between columns and within one. It
+   * hears the card, the `id` of the column it goes to (its status, unless set) and its place
+   * there, counted from 0 without the card itself. The app applies the move by changing its
+   * data. Return `false`, or a promise of it, to refuse: the card stays where it was.
+   */
+  onMove?: (cardKey: Key, toColumn: string, index: number) => unknown;
+  /** Whether a card may go to a column. A column that says no is not offered. */
+  canMove?: (cardKey: Key, toColumn: string) => boolean;
   /**
    * `fixed`: every column keeps its width and the board scrolls sideways. `fluid`: the
    * columns share the board's width in equal parts, down to three quarters of the fixed

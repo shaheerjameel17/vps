@@ -88,6 +88,37 @@
   display: none;
 }
 
+/* While a card moves, a column takes it anywhere along its height. */
+.vps-board[data-moving] .vps-board-column {
+  align-self: stretch;
+}
+.vps-board[data-moving] .vps-board-column__body,
+.vps-board[data-moving] .vps-board-column__cards {
+  flex: 1 1 auto;
+}
+.vps-board-column__cards[data-drop-target] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-control);
+}
+
+/* Where the card goes: a line in the middle of the gap, which takes no room of its own. */
+.vps-board-column__drop {
+  position: relative;
+  block-size: 0;
+  margin-block: calc(var(--space-8) / -2);
+  outline: none;
+}
+.vps-board-column__drop[data-drop-target]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(var(--space-2) / -2);
+  block-size: var(--space-2);
+  background: var(--color-border-selected);
+  border-radius: var(--radius-pill);
+}
+
 /* The empty column's ghost "+": a card that is only an outline. */
 .vps-board-column__ghost {
   display: flex;
@@ -152,6 +183,13 @@
   --vps-card-title: var(--color-text-muted);
   --vps-card-bg: var(--color-bg-surface);
   cursor: default;
+}
+
+/* The card that is being moved stays in its place, as an outline of itself. */
+.vps-board-card[data-dragging] {
+  --vps-card-title: var(--color-text-muted);
+  --vps-card-bg: var(--color-bg-subtle);
+  border-style: dashed;
 }
 
 .vps-board-card__content {

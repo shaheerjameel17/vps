@@ -10,6 +10,8 @@ import {
 } from "react";
 import { useLocale } from "react-aria-components";
 import type { Key } from "../types";
+import { Announcement } from "./Announcement";
+import { useBoardMove } from "./board/boardMove";
 import {
   firstInDocument,
   itemKey,
@@ -40,6 +42,8 @@ export function Board<T extends object>({
   "aria-label": label,
   onAction,
   onFocusedKeyChange,
+  onMove,
+  canMove,
   columnSizing = "fixed",
   cardTitle = "clamp",
   items,
@@ -50,6 +54,8 @@ export function Board<T extends object>({
   const [focusedColumn, setFocusedColumn] = useState<string>();
   const [firstColumn, setFirstColumn] = useState<string>();
   const lastFocusedKey = useRef<Key | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const { move, said, follow, release } = useBoardMove(root, { onMove, canMove });
   const { direction } = useLocale();
   // After every render, as columns can change places without joining or leaving.
   // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect -- intentionally re-measure DOM order after every render so in-place column reordering updates the tab stop
@@ -66,6 +72,7 @@ export function Board<T extends object>({
   };
 
   const onKeyDownCapture = (event: KeyboardEvent<HTMLDivElement>) => {
+    release();
     // Not from an open menu: its events come up through React, but it is not in the board.
     if (event.currentTarget.contains(event.target as Node)) handleRowKeys(event);
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -82,6 +89,8 @@ export function Board<T extends object>({
 
   const onFocusCapture = (event: FocusEvent<HTMLDivElement>) => {
     const { target } = event;
+    // After the event: a column that is still taking focus would take it back, forever.
+    queueMicrotask(follow);
     if (onFocusedKeyChange) {
       reportFocusedKey(rowKeyFromTarget(target, '[role="row"]'));
     }
@@ -107,19 +116,25 @@ export function Board<T extends object>({
       : children;
 
   return (
-    <BoardContext value={{ activeColumn, addColumn, onAction }}>
+    <BoardContext
+      value={{ activeColumn, addColumn, onAction, move, onCardsChange: follow }}
+    >
       <div
+        ref={root}
         className="vps-board"
         role="group"
         aria-label={label}
         data-column-sizing={columnSizing}
         data-card-title={cardTitle}
+        data-moving={move?.isDragging || undefined}
+        onPointerDownCapture={release}
         onKeyDownCapture={onKeyDownCapture}
         onFocusCapture={onFocusCapture}
         onBlurCapture={onBlurCapture}
       >
         {columns}
       </div>
+      {said.text ? <Announcement key={said.id} text={said.text} /> : null}
     </BoardContext>
   );
 }

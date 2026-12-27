@@ -1,6 +1,6 @@
 // Board card component (ADR-013, PLT-36, PLT-111, A-35).
 import { useContext, useId, useLayoutEffect } from "react";
-import { GridListItem } from "react-aria-components";
+import { Button as AriaButton, GridListItem } from "react-aria-components";
 import { PriorityIcon, TaskStatusIcon } from "../../glyphs";
 import { Ban, Calendar, Icon, SquareCheck, Timer } from "../../icons";
 import { Avatar } from "../Avatar";
@@ -8,11 +8,11 @@ import { noDateText, parseBusinessDate } from "../businessDate";
 import { DateChip, formatChipDate } from "../DateChip";
 import { formatDuration } from "../duration";
 import { LabelChip } from "../LabelChip";
-import { useToday, useVultoLocale } from "../VultoProvider";
-import { boardCardDescription, isClosedStatus, isSet } from "./boardText";
+import { usePlatform, useToday, useVultoLocale } from "../VultoProvider";
+import { boardCardDescription, isClosedStatus, isSet, moveHint } from "./boardText";
 import { ColumnContext, type BoardCardProps } from "./types";
 
-/** Draggable card item displayed inside a `BoardColumn`. */
+/** A task on a board. It can be moved when the board has `onMove`. */
 export function BoardCard(props: BoardCardProps) {
   const {
     id,
@@ -34,7 +34,9 @@ export function BoardCard(props: BoardCardProps) {
   const today = useToday();
   const locale = useVultoLocale();
   const column = useContext(ColumnContext);
+  const platform = usePlatform();
   const isTabStop = column?.isTabStop ?? true;
+  const isMovable = column?.isMovable ?? false;
   const descriptionId = useId();
   const registration = useId();
   const addCard = column?.addCard;
@@ -151,7 +153,16 @@ export function BoardCard(props: BoardCardProps) {
         ) : null}
         <span id={descriptionId} className="vps-board-card__description">
           {boardCardDescription(props, { today, locale })}
+          {isMovable && !isDisabled ? `. ${moveHint(platform)}` : null}
         </span>
+        {/* For a screen reader without a keyboard: it moves the card, and React Aria names it. */}
+        {isMovable ? (
+          <AriaButton
+            slot="drag"
+            className="vps-board-card__description"
+            excludeFromTabOrder
+          />
+        ) : null}
       </div>
     </GridListItem>
   );

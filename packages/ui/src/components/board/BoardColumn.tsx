@@ -15,6 +15,7 @@ import { Ellipsis, Icon, Plus } from "../../icons";
 import { IconButton } from "../Button";
 import { MenuTrigger } from "../Menu";
 import { keyOf } from "../selection";
+import { useColumnMove } from "./boardMove";
 import { useRegistry } from "./boardRegistry";
 import { boardColumnName } from "./boardText";
 import { BoardContext, ColumnContext, type BoardColumnProps } from "./types";
@@ -61,8 +62,18 @@ export function BoardColumn<T extends object>({
     return addColumn?.(instance, root.current);
   }, [addColumn, instance, hasFocusable]);
 
+  const move = board?.move;
+  const dragAndDropHooks = useColumnMove({ move, column: columnId, name, root });
+  const onCardsChange = board?.onCardsChange;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the cards change
+  useLayoutEffect(() => onCardsChange?.(), [cards]);
+
   const isTabStop = board === undefined || board.activeColumn === instance;
-  const column = useMemo(() => ({ isTabStop, addCard }), [isTabStop, addCard]);
+  const isMovable = move !== undefined;
+  const column = useMemo(
+    () => ({ isTabStop, isMovable, addCard }),
+    [isTabStop, isMovable, addCard],
+  );
   return (
     <div
       ref={root}
@@ -110,7 +121,8 @@ export function BoardColumn<T extends object>({
         </span>
       </div>
       <div className="vps-board-column__body">
-        {given > 0 ? (
+        {/* A column without cards takes one as well, so it has its grid. */}
+        {given > 0 || move ? (
           <ColumnContext value={column}>
             <GridList
               aria-label={`${name} tasks`}
@@ -121,11 +133,12 @@ export function BoardColumn<T extends object>({
               keyboardNavigationBehavior="arrow"
               // Letters are the row keys' and the app's shortcuts (§23.2).
               disallowTypeAhead
+              dragAndDropHooks={dragAndDropHooks}
               onAction={board?.onAction && ((key) => board.onAction?.(keyOf(key)))}
               render={(props) => (
                 <div
                   {...props}
-                  hidden={count === 0}
+                  hidden={count === 0 && !move?.isDragging}
                   tabIndex={isTabStop ? props.tabIndex : -1}
                 />
               )}
@@ -134,7 +147,7 @@ export function BoardColumn<T extends object>({
             </GridList>
           </ColumnContext>
         ) : null}
-        {count === 0 && onAdd ? (
+        {count === 0 && onAdd && !move?.isDragging ? (
           <AriaButton
             className="vps-board-column__ghost"
             aria-label={`Add the first task to ${name}`}
