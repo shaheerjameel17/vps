@@ -46,7 +46,7 @@ export function ReactivateDialog({
         {form.error ? (
           <InlineAlert tone="danger" raisedBy="action" description={form.error} />
         ) : null}
-        <p>{`They can use this organization again at once, as ${rolesText(member.roles)}.`}</p>
+        <p>{`They get access back at once, as before: ${rolesText(member.roles)}.`}</p>
       </form>
     </Dialog>
   );
