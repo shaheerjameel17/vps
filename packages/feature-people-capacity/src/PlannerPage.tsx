@@ -6,6 +6,7 @@ import {
   Button,
   EmptyState,
   formatDuration,
+  PageTitle,
   parsePlannerCellKey,
   PlannerGrid,
   SegmentedControl,
@@ -18,7 +19,7 @@ import {
 } from "@vps/ui";
 import { useDeferredValue, useMemo, useState } from "react";
 import { AllocateDialog, type AllocateRequest } from "./AllocateDialog";
-import { PageTop, WeeksNavigation } from "./parts";
+import { WeeksNavigation } from "./parts";
 import { closedReasons, day, isTentative } from "./text";
 
 type PlannerPart = QueryResult<typeof staffing.planner>;
@@ -71,7 +72,7 @@ export function PlannerPage() {
   const [first, last] = [needs.weeks[0], needs.weeks.at(-1)];
   return (
     <div className="admin-page">
-      <PageTop
+      <PageTitle
         title="Planner"
         description="What everybody is booked for, against the time they have."
         actions={

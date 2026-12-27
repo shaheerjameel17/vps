@@ -61,6 +61,7 @@
 @import "./components/PeekPanel.css";
 @import "./components/Board.css";
 @import "./components/Dialog.css";
+@import "./components/FormDialog.css";
 @import "./components/callout.css";
 @import "./components/InlineAlert.css";
 @import "./components/Banner.css";
@@ -74,6 +75,7 @@
 /* Patterns. */
 @import "./components/AppShell.css";
 @import "./components/PageHeader.css";
+@import "./components/PageTitle.css";
 @import "./components/DisplayOptions.css";
 @import "./components/ViewToolbar.css";
 @import "./components/GroupedList.css";

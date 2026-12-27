@@ -331,7 +331,10 @@ export function TimelinePage() {
       purposeNote="A project's plan: phases, their deliverables, a milestone and a due date, and the work nobody is staffed for."
       purpose={<PlanTimeline />}
       anatomy={[
-        ["Header", "Months over weeks, or quarters over months, with today marked."],
+        [
+          "Header",
+          "Months over weeks, or quarters over months, with today marked. A month with too little in view for its label says its short name, or nothing.",
+        ],
         ["Group", "A heading with the number of its rows: a phase, a team."],
         [
           "Row",

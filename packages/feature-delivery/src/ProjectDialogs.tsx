@@ -15,10 +15,11 @@ import {
   SegmentedControl,
   Switch,
   TextField,
+  FormDialog,
 } from "@vps/ui";
 import { Suspense, useState } from "react";
 import { CodeField } from "./CodeField";
-import { FormDialog, WorkList } from "./parts";
+import { WorkList } from "./parts";
 import { billingModels, currencies, day, timeZones, type Project } from "./text";
 
 type Form = Pick<ReturnType<typeof useForm>, "field">;
@@ -133,7 +134,15 @@ function NewProject({
     },
   });
   return (
-    <FormDialog title="New project" action="Create project" form={form} onClose={onClose}>
+    <FormDialog
+      isOpen
+      onOpenChange={onClose}
+      title="New project"
+      actionLabel="Create project"
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
+    >
       <SegmentedControl
         aria-label="Kind of project"
         items={[
@@ -245,10 +254,13 @@ function EditProject({ project, onClose }: { project: Project; onClose: () => vo
   }
   return (
     <FormDialog
+      isOpen
+      onOpenChange={onClose}
       title={`Edit ${project.code}`}
-      action="Save changes"
-      form={form}
-      onClose={onClose}
+      actionLabel="Save changes"
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
       <TextField
         {...form.field("name")}

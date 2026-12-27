@@ -1,0 +1,6 @@
+/* Form dialog (ENG-006 §14.3; PLT-176): one field below the other. The panel is Dialog.css's. */
+.vps-form-dialog__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}

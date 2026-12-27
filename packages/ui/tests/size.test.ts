@@ -97,6 +97,8 @@ describe("PLT-113 the committed baseline", () => {
         "Form screen, JS",
         "List screen, JS",
         "Combobox, JS",
+        "FormDialog, JS",
+        "PageTitle, JS",
         "DatePicker, JS",
         "PlannerGrid, JS",
         "Table, JS",

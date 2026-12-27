@@ -5,6 +5,7 @@ import {
   Button,
   EmptyState,
   NumberCell,
+  PageTitle,
   Plus,
   SegmentedControl,
   Table,
@@ -18,7 +19,7 @@ import {
 } from "@vps/ui";
 import { useState, useTransition } from "react";
 import { ClientDialog } from "./ClientDialog";
-import { More, PageTop } from "./parts";
+import { More } from "./parts";
 
 type Status = "active" | "archived";
 
@@ -33,7 +34,7 @@ export function ClientsPage({ onOpen }: { onOpen: (publicId: string) => void }) 
   });
   return (
     <div className="admin-page">
-      <PageTop
+      <PageTitle
         title="Clients"
         description="The companies you work for."
         actions={

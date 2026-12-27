@@ -32,6 +32,7 @@ import { LoadingState } from "./LoadingState";
 import { useCoverableOpenState } from "./modalLayer";
 import { handleRowKeys } from "./rowKeys";
 import { useFocusedRowKey } from "./selection";
+import { fitLabels } from "./timeline/fitLabels";
 import {
   drawClosed,
   drawRow,
@@ -199,6 +200,19 @@ function TimelineGrid({
     view.scrollLeft = Math.max(0, start) * (isRtl ? -1 : 1);
   }, [todayAt, dates, scale, isRtl]);
 
+  // After the first scroll above, and again when the density, the font or the frame changes.
+  useLayoutEffect(() => {
+    const view = scroll.current;
+    if (!view) return undefined;
+    fitLabels(view, isRtl);
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(() => fitLabels(view, isRtl));
+    const parts = ".vps-timeline__dates, .vps-timeline__corner, .vps-timeline__part-text";
+    for (const element of [view, ...view.querySelectorAll(parts)])
+      observer.observe(element);
+    return () => observer.disconnect();
+  }, [header, isRtl]);
+
   const [card, setCard] = useState<Card | null>(null);
   const [isCardOpen, setCardOpen] = useCoverableOpenState(undefined, false, undefined);
   const hover = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -319,7 +333,8 @@ function TimelineGrid({
       className="vps-timeline__scroll"
       data-scale={scale}
       style={vars({ days: dates.length, "week-share": weekShare[scale] })}
-      onScroll={() => {
+      onScroll={(event) => {
+        fitLabels(event.currentTarget, isRtl);
         // The card keeps to its bar: a scroll from the arrow keys moves it, another closes it.
         if (card?.isFocused && isCardOpen) showCard(card.anchor.current, true);
         else hideCard();
@@ -448,9 +463,15 @@ function TimelineGrid({
 function ScaleLine({ parts, name }: { parts: readonly ScalePart[]; name: string }) {
   return (
     <div className="vps-timeline__scale" data-line={name}>
-      {parts.map(({ day, length, label }) => (
+      {parts.map(({ day, length, labels }) => (
         <span key={day} className="vps-timeline__part" style={vars({ length })}>
-          <span className="vps-timeline__part-label">{label}</span>
+          <span className="vps-timeline__part-label">
+            {labels.map((label) => (
+              <span key={label} className="vps-timeline__part-text">
+                {label}
+              </span>
+            ))}
+          </span>
         </span>
       ))}
     </div>

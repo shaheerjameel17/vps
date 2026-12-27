@@ -1,9 +1,9 @@
 import { delivery } from "@vps/contracts";
 import { daysText } from "@vps/api-client/format";
 import { useApiQuery, useCommand, useForm } from "@vps/api-client/react";
-import { formatDuration, InlineAlert, TextArea } from "@vps/ui";
+import { formatDuration, FormDialog, InlineAlert, TextArea } from "@vps/ui";
 import { Suspense } from "react";
-import { FormDialog, WorkList } from "./parts";
+import { WorkList } from "./parts";
 import { isClosed, type Project } from "./text";
 
 export type StatusStep =
@@ -122,12 +122,15 @@ function Status({
   });
   return (
     <FormDialog
+      isOpen
+      onOpenChange={onClose}
       title={title}
       description={description}
-      action={label}
+      actionLabel={label}
       isDanger={step === "cancel"}
-      form={form}
-      onClose={onClose}
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
       {isClosed(project) ? null : <Consequences project={project} step={step} />}
       {needsReason ? <TextArea {...form.field("reason")} label="Reason" /> : null}

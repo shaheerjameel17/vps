@@ -7,8 +7,8 @@ import {
   useAuthQuery,
   useForm,
 } from "@vps/api-client/react";
-import { Button, ConfirmDialog, Dialog, InlineAlert, TextField } from "@vps/ui";
-import { useId, useState } from "react";
+import { Button, ConfirmDialog, FormDialog, TextField } from "@vps/ui";
+import { useState } from "react";
 import { dayText } from "./dayText";
 import { Section } from "./Section";
 
@@ -66,7 +66,6 @@ const nameOnly = auth.registerPasskey.input.pick({ name: true });
 
 function AddDialog({ onClose }: { onClose: () => void }) {
   const api = useApi();
-  const formId = useId();
   const form = useForm({
     schema: nameOnly,
     submit: async ({ name }) => {
@@ -76,36 +75,22 @@ function AddDialog({ onClose }: { onClose: () => void }) {
     },
   });
   return (
-    <Dialog
+    <FormDialog
       isOpen
       size="sm"
       onOpenChange={onClose}
       title="Add a passkey"
-      footer={
-        <>
-          <Button onPress={onClose}>Cancel</Button>
-          <Button
-            variant="primary"
-            type="submit"
-            form={formId}
-            isPending={form.isPending}
-          >
-            Continue
-          </Button>
-        </>
-      }
+      actionLabel="Continue"
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
-      <form id={formId} className="stack" {...form.formProps}>
-        {form.error ? (
-          <InlineAlert tone="danger" raisedBy="action" description={form.error} />
-        ) : null}
-        <TextField
-          {...form.field("name")}
-          label="Name"
-          description="So that you recognise it later, such as “Work laptop”."
-          autoComplete="off"
-        />
-      </form>
-    </Dialog>
+      <TextField
+        {...form.field("name")}
+        label="Name"
+        description="So that you recognise it later, such as “Work laptop”."
+        autoComplete="off"
+      />
+    </FormDialog>
   );
 }

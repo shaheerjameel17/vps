@@ -130,7 +130,9 @@ export const AboveDialog: Story = {
     const view = within(dialog);
 
     const filter = view.getByRole("button", { name: "Filter" });
-    await waitFor(() => expect(dialog).toHaveFocus());
+    await waitFor(() =>
+      expect(view.getByRole("textbox", { name: "Title" })).toHaveFocus(),
+    );
     for (let step = 0; step < 12 && document.activeElement !== filter; step++) {
       await userEvent.tab();
     }

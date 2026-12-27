@@ -23,9 +23,10 @@ import {
   TextCell,
   TextField,
   Trash2,
+  FormDialog,
+  PageTitle,
 } from "@vps/ui";
 import { useState } from "react";
-import { FormDialog, PageTop } from "./parts";
 
 type Calendar = QueryResult<typeof people.holidayCalendars>["items"][number];
 
@@ -35,7 +36,7 @@ export function HolidaysPage() {
   const [isAdding, setAdding] = useState(false);
   return (
     <div className="admin-page">
-      <PageTop
+      <PageTitle
         title="Holidays"
         description="Days off that lower everybody's capacity. Give a person their calendar on their own page."
         actions={
@@ -145,10 +146,13 @@ function NewCalendarDialog({ onClose }: { onClose: () => void }) {
   });
   return (
     <FormDialog
+      isOpen
+      onOpenChange={onClose}
       title="New holiday calendar"
-      action="Add calendar"
-      form={form}
-      onClose={onClose}
+      actionLabel="Add calendar"
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
       <TextField
         {...form.field("name")}
@@ -187,10 +191,13 @@ function HolidayDialog({
   });
   return (
     <FormDialog
+      isOpen
+      onOpenChange={onClose}
       title={`Add a day to ${calendar.name}`}
-      action="Add day"
-      form={form}
-      onClose={onClose}
+      actionLabel="Add day"
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
       <TextField {...form.field("name")} label="Name" autoComplete="off" />
       <DatePicker {...form.field("date")} label="Date" />

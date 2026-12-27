@@ -12,6 +12,8 @@ import {
   Button,
   DurationCell,
   EmptyState,
+  FormDialog,
+  PageTitle,
   SegmentedControl,
   Select,
   StatusLabel,
@@ -28,7 +30,6 @@ import {
   Users,
 } from "@vps/ui";
 import { useState, useTransition } from "react";
-import { FormDialog, PageTop } from "./parts";
 import { patternText } from "./text";
 
 type Status = "active" | "inactive";
@@ -42,7 +43,7 @@ function Colleagues() {
   const { items, hasMore, isLoadingMore, loadMore } = useApiPages(people.people, {});
   return (
     <div className="admin-page">
-      <PageTop title="People" description="Your colleagues in this organization." />
+      <PageTitle title="People" description="Your colleagues in this organization." />
       <Table aria-label="People">
         <TableHeader>
           <TableColumn isRowHeader>Name</TableColumn>
@@ -75,7 +76,7 @@ function People() {
   const rows = items.filter((person) => "id" in person);
   return (
     <div className="admin-page">
-      <PageTop
+      <PageTitle
         title="People"
         description="Who works here, when, and who is away."
         actions={
@@ -193,11 +194,14 @@ function AddPersonDialog({ onClose }: { onClose: () => void }) {
   });
   return (
     <FormDialog
+      isOpen
+      onOpenChange={onClose}
       title="Add a person"
       description="Somebody to plan with, who does not sign in. To let a person sign in, invite them in Settings, Members & roles."
-      action="Add person"
-      form={form}
-      onClose={onClose}
+      actionLabel="Add person"
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
       <TextField {...form.field("fullName")} label="Full name" autoComplete="off" />
       <TextField

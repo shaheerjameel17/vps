@@ -5,10 +5,9 @@ import {
   useCommand,
   useForm,
 } from "@vps/api-client/react";
-import { Button, InlineAlert, PropertyList, PropertyRow } from "@vps/ui";
+import { Button, InlineAlert, PageTitle, PropertyList, PropertyRow } from "@vps/ui";
 import { useState } from "react";
 import { OrganizationFields } from "./OrganizationFields";
-import { PageTop } from "./PageTop";
 
 /** Settings, Organization (PRD-008 §3). */
 export function OrganizationPage() {
@@ -17,7 +16,7 @@ export function OrganizationPage() {
   const mayEdit = capabilities.includes("tenancy.members.manage");
   return (
     <div className="admin-page">
-      <PageTop
+      <PageTitle
         title="Organization"
         description="The name of your organization, and the settings its reports use."
       />

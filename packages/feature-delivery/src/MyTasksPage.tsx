@@ -1,7 +1,7 @@
 import { delivery } from "@vps/contracts";
 import { useApiPages } from "@vps/api-client/react";
-import { EmptyState, SquareCheck } from "@vps/ui";
-import { More, PageTop } from "./parts";
+import { EmptyState, PageTitle, SquareCheck } from "@vps/ui";
+import { More } from "./parts";
 import { ProblemNotice } from "./TaskParts";
 import { TasksTable } from "./TasksTable";
 import { useTaskChanges } from "./useTaskChanges";
@@ -12,7 +12,10 @@ export function MyTasksPage() {
   const { change, restore, problem } = useTaskChanges();
   return (
     <div className="admin-page">
-      <PageTop title="My work" description="Your open tasks, what is due first on top." />
+      <PageTitle
+        title="My work"
+        description="Your open tasks, what is due first on top."
+      />
       <ProblemNotice
         problem={problem}
         onAgain={(again) => {

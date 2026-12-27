@@ -272,7 +272,8 @@ export function DialogPage() {
       accessibility={[
         "role=dialog, or alertdialog for the destructive confirm, named by its title.",
         "The description is the dialog's description.",
-        "Focus moves into the dialog, stays there, and returns to the trigger on close.",
+        "The dialog opens with the focus in its first enabled, editable field; a field with autoFocus wins. Radios, segments, checkboxes, switches and sliders are passed over. Focus alone opens no list or calendar. Without a field, and on a touch screen, the focus is on the dialog.",
+        "Focus stays in the dialog, and returns to the trigger on close.",
         "The page behind is hidden from assistive technology and does not scroll.",
         "A press on the scrim closes a dialog, never a confirm.",
         "With reduced motion the panel fades and does not move.",

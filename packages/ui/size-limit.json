@@ -29,6 +29,16 @@
     "gzip": 79981,
     "budgetGzip": 88000
   },
+  "FormDialog, JS": {
+    "min": 174840,
+    "gzip": 45745,
+    "budgetGzip": 50000
+  },
+  "PageTitle, JS": {
+    "min": 681,
+    "gzip": 318,
+    "budgetGzip": 370
+  },
   "DatePicker, JS": {
     "min": 371384,
     "gzip": 94169,

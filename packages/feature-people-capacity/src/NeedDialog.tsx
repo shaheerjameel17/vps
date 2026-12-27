@@ -1,10 +1,16 @@
 import { people, staffing } from "@vps/contracts";
 import { newId } from "@vps/api-client";
 import { useApiLookup, useCommand, useForm } from "@vps/api-client/react";
-import { DateRangePicker, InlineAlert, Select, TextArea, TextLink } from "@vps/ui";
+import {
+  DateRangePicker,
+  FormDialog,
+  InlineAlert,
+  Select,
+  TextArea,
+  TextLink,
+} from "@vps/ui";
 import { useState } from "react";
 import { EffortFields } from "./EffortFields";
-import { FormDialog } from "./parts";
 import { day, type EffortMode, type StaffingDetails } from "./text";
 
 type Need = StaffingDetails["needs"][number];
@@ -31,6 +37,7 @@ export function NeedDialog({
   const [staffingDemandId] = useState(() => need?.id ?? newId());
   const [mode, setMode] = useState<EffortMode>(need?.mode ?? "percent");
   const [value, setValue] = useState<number | null>(need?.value ?? null);
+  const [chosenRoleId, setRoleId] = useState<string | null>(need?.role.id ?? null);
   const roles = useApiLookup(people.roles, {}).data?.items;
   const create = useCommand(staffing.createStaffingDemand);
   const update = useCommand(staffing.updateStaffingDemand);
@@ -62,11 +69,14 @@ export function NeedDialog({
 
   return (
     <FormDialog
+      isOpen
+      onOpenChange={onClose}
       title={need ? "Change staffing need" : "New staffing need"}
       description={`${project.code}. Percent is of the organization's standard day.`}
-      action={need ? "Save changes" : "Create staffing need"}
-      form={form}
-      onClose={onClose}
+      actionLabel={need ? "Save changes" : "Create staffing need"}
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
       {roles?.length === 0 ? (
         <InlineAlert
@@ -80,13 +90,13 @@ export function NeedDialog({
         />
       ) : null}
       <Select
-        // The choices arrive after the dialog has opened.
-        key={roles ? "ready" : "loading"}
         {...form.field("roleId")}
         label="Role"
         placeholder="Choose a role"
         options={(roles ?? []).map(({ id, name }) => ({ id, label: name }))}
-        defaultSelectedKey={need?.role.id ?? null}
+        // Controlled, because the choices arrive after the dialog has opened.
+        selectedKey={chosenRoleId}
+        onSelectionChange={setRoleId}
       />
       <EffortFields
         mode={mode}

@@ -1,7 +1,7 @@
 import { tenancy, type Role } from "@vps/contracts";
 import { useCommand, useForm } from "@vps/api-client/react";
-import { Button, Dialog, InlineAlert } from "@vps/ui";
-import { useId, useState } from "react";
+import { FormDialog } from "@vps/ui";
+import { useState } from "react";
 import type { Member } from "./labels";
 import { RoleSelect } from "./RoleSelect";
 
@@ -12,7 +12,6 @@ export function ChangeRoleDialog({
   member: Member;
   onClose: () => void;
 }) {
-  const formId = useId();
   const [role, setRole] = useState<Role>(member.roles[0] ?? "member");
   const change = useCommand(tenancy.changeMemberRoles);
   const form = useForm({
@@ -28,31 +27,17 @@ export function ChangeRoleDialog({
     },
   });
   return (
-    <Dialog
+    <FormDialog
       isOpen
       size="sm"
       onOpenChange={onClose}
       title={`Change the role of ${member.fullName}`}
-      footer={
-        <>
-          <Button onPress={onClose}>Cancel</Button>
-          <Button
-            variant="primary"
-            type="submit"
-            form={formId}
-            isPending={form.isPending}
-          >
-            Save role
-          </Button>
-        </>
-      }
+      actionLabel="Save role"
+      {...form.formProps}
+      errorMessage={form.error}
+      isPending={form.isPending}
     >
-      <form id={formId} className="admin-form" {...form.formProps}>
-        {form.error ? (
-          <InlineAlert tone="danger" raisedBy="action" description={form.error} />
-        ) : null}
-        <RoleSelect field={form.field("roles")} selected={role} onChange={setRole} />
-      </form>
-    </Dialog>
+      <RoleSelect field={form.field("roles")} selected={role} onChange={setRole} />
+    </FormDialog>
   );
 }
