@@ -1,3 +1,4 @@
+export { cleanUp, oldKernelRows, type OldRows } from "../internal/clean-up";
 export { systemClock, type Clock } from "../internal/clock";
 export {
   assertDatabaseHostAllowed,

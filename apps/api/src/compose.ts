@@ -1,9 +1,11 @@
 import { auditStatement } from "@vps/server-platform/audit";
-import { createBetterAuthProvider } from "@vps/server-platform/identity";
-import { drainJobs } from "@vps/server-platform/jobs";
+import { createBetterAuthProvider, oldIdentityRows } from "@vps/server-platform/identity";
+import { drainJobs, oldJobRows } from "@vps/server-platform/jobs";
 import {
+  cleanUp,
   createAttemptCounter,
   limits as productLimits,
+  oldKernelRows,
   openDatabase,
   type Clock,
   type Config,
@@ -13,6 +15,8 @@ import {
 } from "@vps/server-platform/kernel";
 import type { AppDependencies } from "./app";
 import { isInvited, jobHandlers, moduleCommands, moduleQueries, ports } from "./modules";
+
+const oldRows = [...oldKernelRows, ...oldJobRows, ...oldIdentityRows];
 
 export type Environment = {
   config: Config;
@@ -31,7 +35,7 @@ export function compose({
   clock,
   open = openDatabase,
   limits = productLimits,
-}: Environment): AppDependencies {
+}: Environment): AppDependencies & { cleanUp: () => Promise<void> } {
   const countAttempt = createAttemptCounter(config.authSecret, limits);
   const drain = async () => {
     const maintenance = open(config.maintenanceDatabaseUrl);
@@ -48,6 +52,15 @@ export function compose({
     }
   };
   return {
+    /** Once a day (PLT-169). */
+    cleanUp: async () => {
+      const maintenance = open(config.maintenanceDatabaseUrl);
+      try {
+        await cleanUp({ maintenance, oldRows, logger });
+      } finally {
+        await maintenance.close();
+      }
+    },
     config,
     logger,
     clock,

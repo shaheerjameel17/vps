@@ -20,5 +20,6 @@
     { "binding": "DATABASE", "id": "local-only" },
     { "binding": "DATABASE_MAINTENANCE", "id": "local-only" },
   ],
-  "triggers": { "crons": ["* * * * *"] },
+  // Every minute the jobs, once a day the clean-up of old rows (`cleanUpCron`).
+  "triggers": { "crons": ["* * * * *", "30 3 * * *"] },
 }

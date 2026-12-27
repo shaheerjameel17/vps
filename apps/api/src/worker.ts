@@ -16,6 +16,9 @@ type WorkerEnvironment = Record<string, unknown> & {
   ASSETS?: Fetcher;
 };
 
+/** One of the two "crons" in wrangler.jsonc. A quiet hour in Europe and America. */
+const cleanUpCron = "30 3 * * *";
+
 /** The settings do not change while an isolate lives, so they are read once. */
 let started: ReturnType<typeof start> | undefined;
 
@@ -26,7 +29,8 @@ function start(env: WorkerEnvironment) {
     DATABASE_MAINTENANCE_URL: env.DATABASE_MAINTENANCE.connectionString,
   });
   const dependencies = compose({ config, logger: consoleLogger, clock: systemClock });
-  return { app: createApp(dependencies), drainJobs: dependencies.drainJobs };
+  const { drainJobs, cleanUp } = dependencies;
+  return { app: createApp(dependencies), drainJobs, cleanUp };
 }
 
 export default {
@@ -46,9 +50,12 @@ export default {
     });
     return response as unknown as WorkerResponse;
   },
-  /** Every minute: retries, scheduled jobs and whatever a request left behind (ADR-009). */
-  async scheduled(_event, env) {
+  /**
+   * Every minute: retries, scheduled jobs and whatever a request left behind (ADR-009). Once a
+   * day at the time of `cleanUpCron`: old rows go (PLT-169).
+   */
+  async scheduled({ cron }, env) {
     started ??= start(env);
-    await started.drainJobs();
+    await (cron === cleanUpCron ? started.cleanUp() : started.drainJobs());
   },
 } satisfies ExportedHandler<WorkerEnvironment>;
