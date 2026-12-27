@@ -1,0 +1,194 @@
+/* The app's own layout. Every colour, size and font is a @vps/ui token (ENG-006). */
+/* The design system names Geist and Geist Mono; the app loads them. */
+@font-face {
+  font-family: "Geist";
+  src: url("../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* AppShell fills its parent, so the window's height is handed down to it (ENG-006 §22.3). */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg-canvas);
+  color: var(--color-text-primary);
+  font-family: var(--type-body-family), ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+}
+
+/* See index.html. */
+[data-react-aria-pressable] {
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+p,
+ul {
+  margin: 0;
+}
+
+.page-title,
+.admin-title {
+  margin: 0;
+  font-family: var(--type-display-family);
+  font-size: var(--type-display-size);
+  font-weight: var(--type-display-weight);
+  line-height: var(--type-display-line-height);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--type-subtitle-family);
+  font-size: var(--type-subtitle-size);
+  font-weight: var(--type-subtitle-weight);
+  line-height: var(--type-subtitle-line-height);
+}
+
+.quiet,
+.admin-text {
+  color: var(--color-text-secondary);
+}
+
+/* Forms: one field below the other. */
+.stack,
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.stack--narrow,
+.admin-form--page {
+  max-inline-size: var(--size-overlay-dialog-sm);
+}
+
+.plain-list,
+.rows,
+.secret-list {
+  padding: 0;
+  list-style: none;
+}
+
+/* Signing in: one narrow column in the middle of the window. */
+.entry {
+  box-sizing: border-box;
+  display: flex;
+  min-block-size: 100%;
+  padding: var(--space-32) var(--space-16);
+}
+
+.entry__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  inline-size: 100%;
+  max-inline-size: var(--size-overlay-dialog-sm);
+  margin: auto;
+}
+
+.entry__product {
+  color: var(--color-text-secondary);
+  font-weight: var(--type-label-weight);
+}
+
+/* Pages in the sheet. */
+.page,
+.admin-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  /* In line with the breadcrumb above. */
+  padding: var(--space-12);
+}
+
+.page {
+  max-inline-size: var(--size-column-reading);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding-block-start: var(--space-24);
+  border-block-start: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+.admin-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.admin-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-12);
+  padding-block: var(--space-8);
+  border-block-end: var(--border-width-default) solid var(--color-border-subtle);
+}
+
+.row > :nth-child(2) {
+  flex: 1;
+}
+
+.secret {
+  font-family: var(--type-mono-family), ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+.secret-list {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: var(--space-4) var(--space-24);
+}
+
+/* The signed-in person, at the foot of the sidebar. */
+.account-menu {
+  min-inline-size: 0;
+}
+
+.account-menu__person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}
+
+.account-menu__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

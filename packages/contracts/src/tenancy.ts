@@ -13,6 +13,7 @@ import {
   timeZoneField,
   weekStartField,
 } from "./fields";
+import { meRequest, switchOrganizationRequest } from "./requests";
 
 export const employmentTypes = ["employee", "contractor"] as const;
 export const membershipStatuses = ["active", "suspended", "removed"] as const;
@@ -63,9 +64,8 @@ export const createOrganization = defineCommand({
 });
 
 export const switchOrganization = defineCommand({
-  name: "tenancy.switchOrganization",
+  ...switchOrganizationRequest,
   summary: "Make another of the person's organizations the active one",
-  scope: "user",
   access: "signed-in",
   input: z.strictObject({ organizationId: reference("organization") }),
   result: z.strictObject({ organizationId: z.uuid() }),
@@ -230,11 +230,9 @@ const organizationSummary = z.strictObject({
 });
 
 export const me = defineQuery({
-  key: "me",
-  path: "/v1/me",
+  ...meRequest,
   summary:
     "The signed-in person, their organizations and what they may do in the active one",
-  scope: "user",
   access: "signed-in",
   input: z.strictObject({}),
   result: z.strictObject({

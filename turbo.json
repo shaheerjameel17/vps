@@ -28,6 +28,16 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/ui/src/**", "!**/.turbo/**"],
       "outputs": ["dist/**"]
     },
+    // The web app is built from the source of these packages, which have no build of their own.
+    "@vps/web#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/{api-client,contracts,feature-admin}/**",
+        "!**/{node_modules,.turbo}/**"
+      ],
+      "outputs": ["dist/**"]
+    },
     "tokens:check": {
       "inputs": ["tokens/**", "scripts/**", "src/tokens/**", "package.json"],
       "outputs": []

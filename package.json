@@ -28,6 +28,7 @@
     "test:db": "vitest run --config vitest.db.config.ts",
     "test:stories": "turbo run build --filter=@vps/ui && vitest run --config vitest.stories.config.ts",
     "test:browser": "turbo run build --filter=@vps/ui && vitest run --config vitest.browser.config.ts",
+    "test:e2e": "turbo run build --filter=@vps/web && playwright test --config apps/web/playwright.config.ts",
     "typecheck:root": "tsc -p tsconfig.json",
     "lint": "eslint . && prettier --check .",
     "boundaries": "depcruise --config packages/config/boundaries/dependency-cruiser.mjs --output-type err-long \"{apps,packages,server}\"",
@@ -35,9 +36,11 @@
     "test:unit": "vitest run",
     "docs:dev": "turbo run build --filter=@vps/ui && pnpm --parallel --filter @vps/ui --filter @vps/docs run dev",
     "docs:build": "turbo run build --filter=@vps/docs",
-    "size": "turbo run build --filter=@vps/ui && node packages/ui/scripts/size.mjs"
+    "size": "turbo run build --filter=@vps/ui && node packages/ui/scripts/size.mjs",
+    "size:web": "turbo run build --filter=@vps/web && node --import tsx apps/web/scripts/size.ts"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@types/pg": "8.23.1",
     "@vitest/browser": "5.1.2",
     "@vitest/browser-playwright": "5.1.2",

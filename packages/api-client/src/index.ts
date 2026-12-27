@@ -9,3 +9,4 @@ export {
   type QueryResult,
 } from "./client";
 export { keys } from "./keys";
+export { me, signOut, switchOrganization } from "./shell";

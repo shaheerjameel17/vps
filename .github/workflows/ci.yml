@@ -77,6 +77,28 @@ jobs:
       - name: Test with the database
         run: pnpm test:db
 
+      - name: Read the Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      # The browser download only: its system libraries are installed on every run.
+      - name: Cache Chromium
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      # A person's whole journey in the Worker runtime, headless, with axe in light and dark.
+      - name: Test end to end
+        run: pnpm test:e2e
+
+      # What the first page and each further page download (ARC-008 §3).
+      - name: Check the size of the web app
+        run: pnpm size:web
+
       # Every story rendered in jsdom across all four theme and density combinations, with
       # full play + axe in Light/Comfortable and render-only smoke checks in the other
       # three; the browser job runs full axe and colour contrast on all four (PLT-68, PLT-112).

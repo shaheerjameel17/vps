@@ -136,6 +136,16 @@ function hashPassword(): string {
 
 function loginRows(organizations: readonly SeedOrganization[]): [string, Row[]][] {
   const password = hashPassword();
+  // The organization a first sign-in opens. A person in two of them starts in the first.
+  const firstOrganization = new Map(
+    organizations
+      .toReversed()
+      .flatMap(({ id, people }) =>
+        people
+          .filter(({ status }) => status === "active")
+          .map(({ userId }) => [userId, id] as const),
+      ),
+  );
   const people = new Map(
     organizations
       .flatMap(({ people }) => people)
@@ -175,6 +185,7 @@ function loginRows(organizations: readonly SeedOrganization[]): [string, Row[]][
         auth_subject: authId,
         email,
         display_name: fullName,
+        last_organization_id: firstOrganization.get(id) ?? null,
       })),
     ],
   ];

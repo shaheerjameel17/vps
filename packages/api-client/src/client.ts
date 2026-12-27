@@ -1,13 +1,14 @@
-import {
-  headers,
-  type auth,
-  type CommandDefinition,
-  type CommandResponse,
-  type ErrorCode,
-  type ErrorEnvelope,
-  type QueryDefinition,
+import type {
+  auth,
+  CommandDefinition,
+  CommandResponse,
+  ErrorCode,
+  ErrorEnvelope,
+  QueryDefinition,
 } from "@vps/contracts";
+import { headers } from "@vps/contracts/requests";
 import type { z } from "zod";
+import { signInMessage } from "./messages";
 
 /** What the server answered, or `NETWORK` when no answer arrived. */
 export class ApiError extends Error {
@@ -21,7 +22,11 @@ export class ApiError extends Error {
     status: number,
     error: Omit<ErrorEnvelope["error"], "code"> & { code: ErrorCode | "NETWORK" },
   ) {
-    super(error.message);
+    super(
+      error.code === "AUTHENTICATION_FAILED"
+        ? signInMessage(error.details.reason)
+        : error.message,
+    );
     this.code = error.code;
     this.status = status;
     this.details = error.details;

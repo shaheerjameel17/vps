@@ -2,6 +2,7 @@
 // commands. The server answers only the endpoints listed here.
 import { z } from "zod";
 import { emailField, nameField } from "./fields";
+import { signOutRequest } from "./requests";
 
 export const minPasswordLength = 12;
 export const maxPasswordLength = 128;
@@ -57,7 +58,7 @@ export const signIn = post(
   /** True when a two-factor code is still needed. */
   z.object({ twoFactorRedirect: z.boolean().default(false) }),
 );
-export const signOut = post("/sign-out", nothing, done);
+export const signOut = post(signOutRequest.path, nothing, done);
 
 /** Sends the link again. */
 export const sendVerificationEmail = post(

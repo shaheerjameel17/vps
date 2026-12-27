@@ -123,14 +123,4 @@ export type CommandResponse<Result> = {
   invalidates: QueryKey[];
 };
 
-/** Request and response headers with a meaning of their own. */
-export const headers = {
-  idempotencyKey: "Idempotency-Key",
-  /** The organization the client believes is active (PLT-162). */
-  organization: "X-Vps-Organization",
-  /** Changes when the person's roles or status change, so the client can clear its cache. */
-  membershipVersion: "X-Vps-Membership-Version",
-  requestId: "X-Request-Id",
-} as const;
-
 export const idempotencyKeyField = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/);

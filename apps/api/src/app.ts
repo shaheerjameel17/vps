@@ -186,10 +186,20 @@ export function createApp(dependencies: AppDependencies) {
     throw new AppError("NOT_FOUND");
   });
 
-  app.get("*", (context) => {
+  app.get("*", async (context) => {
     if (!context.env.serveAsset) throw new AppError("NOT_FOUND");
     context.set("route", "asset");
-    return context.env.serveAsset(context.req.raw);
+    const asset = await context.env.serveAsset(context.req.raw);
+    const response = new Response(asset.body, asset);
+    // A built file has its own hash in its name. An unknown one gets the app's page instead.
+    const isBuiltFile =
+      context.req.path.startsWith("/assets/") &&
+      !asset.headers.get("Content-Type")?.includes("text/html");
+    response.headers.set(
+      "Cache-Control",
+      isBuiltFile ? "public, max-age=31536000, immutable" : "no-cache",
+    );
+    return response;
   });
 
   app.notFound((context) => fail(context, new AppError("NOT_FOUND")));
