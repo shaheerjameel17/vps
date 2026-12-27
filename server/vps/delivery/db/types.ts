@@ -23,6 +23,7 @@ export interface DeliveryProject {
   defaultRevisionAllowance: number | null;
   endDate: string;
   id: string;
+  lastTaskNumber: Generated<number>;
   name: string;
   orgId: string;
   probability: number;
@@ -59,8 +60,53 @@ export interface DeliveryProjectMember {
   removedAt: Timestamp | null;
 }
 
+export interface DeliveryTask {
+  assigneeId: string | null;
+  createdAt: Generated<Timestamp>;
+  createdBy: string;
+  deletedAt: Timestamp | null;
+  description: Generated<string>;
+  dueDate: string | null;
+  estimateMinutes: number | null;
+  id: string;
+  number: number;
+  orgId: string;
+  priority: Generated<string>;
+  projectId: string;
+  publicId: string;
+  startDate: string | null;
+  status: string;
+  title: string;
+  version: Generated<number>;
+}
+
+export interface DeliveryTaskList {
+  assigneeId: string | null;
+  createdAt: Timestamp | null;
+  createdBy: string | null;
+  deletedAt: Timestamp | null;
+  description: string | null;
+  dueDate: string | null;
+  dueOrder: string | null;
+  estimateMinutes: number | null;
+  id: string | null;
+  number: number | null;
+  orgId: string | null;
+  priority: string | null;
+  priorityOrder: number | null;
+  projectId: string | null;
+  publicId: string | null;
+  startDate: string | null;
+  status: string | null;
+  statusOrder: number | null;
+  title: string | null;
+  version: number | null;
+}
+
 export interface DB {
   "delivery.project": DeliveryProject;
   "delivery.projectDirectory": DeliveryProjectDirectory;
   "delivery.projectMember": DeliveryProjectMember;
+  "delivery.task": DeliveryTask;
+  "delivery.taskList": DeliveryTaskList;
 }

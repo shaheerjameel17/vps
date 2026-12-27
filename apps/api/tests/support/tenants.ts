@@ -37,6 +37,10 @@ export const idIn = (organization: SeedOrganization, index: number) => (id: IdFi
     id.object === "person" ? organization.people : organization.records[id.object];
   const record = records[index % records.length];
   if (!record) throw new Error(`The sample data has no ${id.object}.`);
+  if (id.use === "key") {
+    if ("key" in record && record.key) return record.key;
+    throw new Error(`A ${id.object} of the sample data has no key.`);
+  }
   return id.use === "public" ? record.publicId : record.id;
 };
 /** Morgan Member's place in the list of people: a record that nobody else needs. */

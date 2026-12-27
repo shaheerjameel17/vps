@@ -4,6 +4,8 @@ import type { DeliveryPorts } from "../internal/ports";
 import { createProjectCommands } from "../internal/projects";
 import { createProjectQueries } from "../internal/queries";
 import { createStepCommands } from "../internal/steps";
+import { taskQueries } from "../internal/task-view";
+import { taskCommands } from "../internal/tasks";
 
 export { addMember } from "../internal/members";
 export type { DeliveryPorts, ProjectConflicts } from "../internal/ports";
@@ -18,6 +20,7 @@ export const createDeliveryModule = (
     ...createProjectCommands(ports),
     ...createStepCommands(ports),
     ...memberCommands,
+    ...taskCommands,
   ],
-  queries: createProjectQueries(ports),
+  queries: [...createProjectQueries(ports), ...taskQueries],
 });

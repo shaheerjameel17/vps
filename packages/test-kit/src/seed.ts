@@ -39,7 +39,12 @@ export type SeedOrganization = {
   /** The records of the product modules, for a test that needs some of each kind. */
   records: SeedRecords;
 };
-export type SeedRecord = { id: string; publicId: string };
+export type SeedRecord = {
+  id: string;
+  publicId: string;
+  /** What people call it, for a record that has such a name. */
+  key?: string;
+};
 export type SeedRecords = Record<
   Exclude<ObjectType, "organization" | "person">,
   SeedRecord[]
@@ -125,7 +130,7 @@ export function createTenants(tier: Tier): [SeedOrganization, SeedOrganization] 
       people,
       records: {
         ...peopleRecords(slug, people),
-        ...deliveryRecords(slug, people, tiers[tier].projects),
+        ...deliveryRecords(slug, people, tiers[tier]),
       },
     };
   };

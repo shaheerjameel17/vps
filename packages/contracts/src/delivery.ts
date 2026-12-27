@@ -1,5 +1,6 @@
 // Projects, from work that may come to work that is done (DOM-003 §3, DOM-005 §2).
 import { z } from "zod";
+import { colleague } from "./colleague";
 import {
   affectedWork,
   atLeast,
@@ -49,6 +50,8 @@ const endsAfterStart = (input: { startDate?: string; endDate?: string }) =>
 const endsAfterStartMessage = "The end cannot be before the start.";
 
 const projectResult = z.strictObject({ projectId: z.uuid() });
+export * from "./tasks";
+
 const projectKeys = ["projects", "project", "projectConsequences"] as const;
 /** A status decides whether allocations count (DOM-007 §5). */
 const statusKeys = [
@@ -59,6 +62,9 @@ const statusKeys = [
   "planner",
   "unfilledNeeds",
   "allocations",
+  "tasks",
+  "task",
+  "myTasks",
 ] as const;
 
 /** What a project may change of itself. The type and the code never change. */
@@ -202,7 +208,11 @@ export const resumeProject = defineCommand({
 });
 
 /** The allocations as they were before they ended. */
-const closedResult = projectResult.extend({ ended: z.array(affectedWork) });
+const closedResult = projectResult.extend({
+  ended: z.array(affectedWork),
+  /** How many open tasks were cancelled with the project. */
+  cancelledTasks: z.int(),
+});
 
 export const completeProject = defineCommand({
   name: "delivery.completeProject",
@@ -218,7 +228,7 @@ export const completeProject = defineCommand({
 
 export const cancelProject = defineCommand({
   name: "delivery.cancelProject",
-  summary: "Give up a project; its allocations end today",
+  summary: "Give up a project; its allocations end today, its open tasks are cancelled",
   scope: "organization",
   access: "delivery.project.manage",
   input: z.strictObject({ ...step, reason: reasonField }),
@@ -267,16 +277,6 @@ export const removeProjectMember = defineCommand({
   errors: [],
   invalidates: ["project"],
   optimistic: false,
-});
-
-/**
- * A colleague on a project. The ids are there only for somebody who may open the person's
- * page: for everybody else a colleague is a name (GOV-006 D-081).
- */
-export const colleague = z.strictObject({
-  fullName: z.string(),
-  id: z.uuid().optional(),
-  publicId: z.string().optional(),
 });
 
 const projectView = z.strictObject({
@@ -352,5 +352,7 @@ export const projectConsequences = defineQuery({
     conflicts: z.array(conflict),
     /** The allocations that would end today if it were completed or cancelled. */
     ending: z.array(affectedWork),
+    /** Cancelled with the project; they stay as they are when it is completed. */
+    openTasks: z.int(),
   }),
 });

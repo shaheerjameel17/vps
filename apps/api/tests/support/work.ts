@@ -89,10 +89,22 @@ export function startWork(visitor: Visitor) {
     });
   const allocation = async (...input: Parameters<typeof allocate>) =>
     (await allocate(...input)).result.allocationId;
+  const task = async (
+    projectId: string,
+    values: Partial<Input<typeof delivery.createTask>> = {},
+  ) => {
+    const { result } = await visitor.command(delivery.createTask, {
+      taskId: newUuid(),
+      projectId,
+      title: "Example Task",
+      ...values,
+    });
+    return result;
+  };
   const role = async (name = nextCode("Role ")) => {
     const roleId = newUuid();
     await visitor.command(people.createRole, { roleId, name });
     return roleId;
   };
-  return { client, project, person, allocate, allocation, role };
+  return { client, project, person, allocate, allocation, task, role };
 }

@@ -20,7 +20,7 @@ type Field = {
   name: string;
   schema: z.ZodType;
   isOptional: boolean;
-  id: { object: ObjectType; use: "reference" | "new" | "public" } | undefined;
+  id: { object: ObjectType; use: "reference" | "new" | "public" | "key" } | undefined;
 };
 
 export function fieldsOf({ input }: Endpoint): Field[] {

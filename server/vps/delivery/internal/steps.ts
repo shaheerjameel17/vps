@@ -9,6 +9,7 @@ import {
   type RegisteredCommand,
   type UnitOfWork,
 } from "@vps/server-platform/kernel";
+import { sql } from "kysely";
 import { dateIn, type ProjectStatus } from "@vps/domain";
 import { requireActiveClient } from "../../clients/public";
 import { requireVersion } from "../../shared/public";
@@ -73,6 +74,19 @@ async function takeStep(
   return { project, outcome };
 }
 
+async function cancelTasks(unitOfWork: UnitOfWork, projectId: string): Promise<number> {
+  const { numUpdatedRows } = await unitOfWork
+    .tables<Tables>()
+    .updateTable("delivery.task")
+    .set({ status: "cancelled", version: sql`version + 1` })
+    .where("orgId", "=", unitOfWork.organizationId)
+    .where("projectId", "=", projectId)
+    .where("deletedAt", "is", null)
+    .where("status", "not in", ["done", "cancelled"])
+    .executeTakeFirst();
+  return Number(numUpdatedRows);
+}
+
 const closeProject = async (
   context: { unitOfWork: UnitOfWork; actor: MemberActor; clock: Clock },
   step: "complete" | "cancel",
@@ -82,7 +96,12 @@ const closeProject = async (
   const { project, outcome } = await takeStep(context, step, input);
   const today = dateIn(project.timeZone, context.clock.now());
   const ended = await endAllocations(context.unitOfWork, project.id, today);
-  return outcome({ ended }, { ended: { to: ended.map(({ id }) => id) } });
+  const cancelledTasks =
+    step === "cancel" ? await cancelTasks(context.unitOfWork, project.id) : 0;
+  return outcome(
+    { ended, cancelledTasks },
+    { ended: { to: ended.map(({ id }) => id) }, cancelledTasks: { to: cancelledTasks } },
+  );
 };
 
 export const createStepCommands = (ports: DeliveryPorts): RegisteredCommand[] => [

@@ -82,7 +82,12 @@ export function describeTwoCompanies(label: string, hasPolicies: boolean): void 
           const refused = await attempt(idIn(theirs, sample)(id));
           expect(refused.status).toBe(404);
           // The answer is the same as for a record that never existed.
-          const unknown = id.use === "public" ? "0".repeat(17) : newUuid();
+          const unknown = {
+            public: "0".repeat(17),
+            key: "NONE-1",
+            reference: newUuid(),
+            new: newUuid(),
+          }[id.use];
           const missing = await attempt(unknown);
           expect(refused.message).toBe(missing.message);
           expect(refused.details).toEqual(missing.details);

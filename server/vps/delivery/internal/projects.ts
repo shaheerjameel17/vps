@@ -1,4 +1,4 @@
-import { delivery } from "@vps/contracts";
+import { delivery, type AffectedWork } from "@vps/contracts";
 import { organizationSettings } from "@vps/server-platform/tenancy";
 import {
   AppError,
@@ -6,6 +6,7 @@ import {
   newPublicId,
   violates,
   type RegisteredCommand,
+  type UnitOfWork,
 } from "@vps/server-platform/kernel";
 import { requireActiveClient } from "../../clients/public";
 import { requireActivePerson } from "../../people/public";
@@ -18,6 +19,7 @@ import {
 import type { DeliveryPorts } from "./ports";
 import { lockProject } from "./scope";
 import type { Tables } from "./tables";
+import { openTasksOf } from "./task-view";
 
 const invalid = (path: string, message: string) =>
   new AppError("VALIDATION_FAILED", { issues: [{ path, message }] });
@@ -129,7 +131,12 @@ const createUpdateProject = ({ listAllocations }: DeliveryPorts) =>
         .execute();
       // I-PRJ-3: what no longer fits is listed, and stays as it is.
       const hasNewDates = Boolean(fields.startDate ?? fields.endDate);
-      const work = hasNewDates ? await listAllocations(unitOfWork, projectId) : [];
+      const work = hasNewDates
+        ? [
+            ...(await listAllocations(unitOfWork, projectId)),
+            ...(await listOpenTasks(unitOfWork, projectId)),
+          ]
+        : [];
       return {
         result: {
           projectId,
@@ -147,6 +154,23 @@ const createUpdateProject = ({ listAllocations }: DeliveryPorts) =>
       };
     },
   );
+
+async function listOpenTasks(
+  unitOfWork: UnitOfWork,
+  projectId: string,
+): Promise<AffectedWork[]> {
+  const rows = await openTasksOf(unitOfWork, projectId)
+    .select(["task.id", "task.title", "task.startDate", "task.dueDate"])
+    .orderBy("task.number")
+    .execute();
+  return rows.map(({ id, title, startDate, dueDate }) => ({
+    kind: "task",
+    id,
+    label: title,
+    startDate: startDate ?? dueDate,
+    endDate: dueDate ?? startDate,
+  }));
+}
 
 const definedOf = <Fields extends Record<string, unknown>>(fields: Fields) =>
   Object.fromEntries(

@@ -75,6 +75,10 @@ export const queryKeys = [
   "unfilledNeeds",
   "allocations",
   "allocationPreview",
+  "tasks",
+  "task",
+  "myTasks",
+  "taskByKey",
 ] as const;
 export type QueryKey = (typeof queryKeys)[number];
 

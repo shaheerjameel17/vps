@@ -11,7 +11,8 @@ export type ObjectType =
   | "client"
   | "project"
   | "staffingDemand"
-  | "allocation";
+  | "allocation"
+  | "task";
 
 /**
  * What an id field means. The isolation suite reads this to try another organization's ids on
@@ -20,7 +21,7 @@ export type ObjectType =
  */
 export const idFields = z.registry<{
   object: ObjectType;
-  use: "reference" | "new" | "public";
+  use: "reference" | "new" | "public" | "key";
 }>();
 
 /** The id of a record that exists already. */
@@ -40,6 +41,15 @@ export function publicId(object: ObjectType) {
     .regex(/^[A-Za-z0-9]{17}$/)
     .register(idFields, { object, use: "public" });
 }
+
+/** What people call a task, such as ACME-WEB-42. Only its own organization knows it. */
+export const taskKey = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .max(30)
+  .regex(/^[A-Z][A-Z0-9-]*-\d+$/)
+  .register(idFields, { object: "task", use: "key" });
 
 export const nameField = z.string().trim().min(1).max(120);
 /**

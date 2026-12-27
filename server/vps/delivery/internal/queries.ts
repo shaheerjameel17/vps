@@ -13,6 +13,7 @@ import { sql } from "kysely";
 import type { DeliveryPorts } from "./ports";
 import { colleagueFor, inScope } from "./scope";
 import type { Tables } from "./tables";
+import { openTasksOf } from "./task-view";
 
 const closed = ["completed", "cancelled"];
 
@@ -205,7 +206,11 @@ const createConsequences = ({ findConflicts, listAllocations }: DeliveryPorts) =
         .executeTakeFirst();
       if (!row) throw new AppError("NOT_FOUND");
       const today = dateIn(row.schedulingTimezone, clock.now());
+      const tasks = await openTasksOf(unitOfWork, row.id)
+        .select(sql<number>`count(*)::int`.as("count"))
+        .executeTakeFirst();
       return {
+        openTasks: tasks?.count ?? 0,
         conflicts:
           row.status === "tentative" ? await findConflicts(unitOfWork, row.id) : [],
         ending: closed.includes(row.status)
