@@ -19,6 +19,6 @@
     "@vps/api-client": "workspace:*",
     "@vps/config": "workspace:*",
     "@vps/test-kit": "workspace:*",
-    "wrangler": "4.171.1"
+    "wrangler": "4.177.0"
   }
 }
